@@ -6,11 +6,14 @@ import copy
 from base64 import b64decode
 import hashlib
 import json
+import posixpath
 import re
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import zipfile
+from xml.etree import ElementTree as ET
 
 import pandas as pd
 import pytest
@@ -56,9 +59,14 @@ def test_report_embeds_current_canonical_figures():
     figures = (
         "00_synthetic_sting.png",
         "sting_first_real.png",
+        "high_dim_sting_analysis.png",
         "papi_forecast_values.png",
         "papi_forecast_grid.png",
+        "regression_diagnostics_deep.png",
+        "rigor_inference_conformal_and_sting.png",
         "course_confusion_matrix.png",
+        "supervised_confusion.png",
+        "rigor_calibration_and_nested_cv.png",
         "evolution.png",
         "map_2024.png",
         "stakeholder_quadrants_2024.png",
@@ -67,6 +75,7 @@ def test_report_embeds_current_canonical_figures():
         "external_grdp_by_cluster.png",
         "external_wdi_panel.png",
         "external_poverty_by_cluster.png",
+        "panel_inference_diagnostics.png",
     )
     report = Document(REPORT_DOCX)
     shapes = list(report.inline_shapes)
@@ -101,6 +110,10 @@ def test_report_uses_the_user_final_template_geometry():
     cover_lines = [paragraph.text for paragraph in report.paragraphs[:16]]
     assert cover_lines.index("ThS. Lê Minh Tân") < cover_lines.index("KHÓA 2024–2028")
     assert cover_lines.index("KHÓA 2024–2028") < cover_lines.index("NHÓM 15 · MÃ HỌC PHẦN MALE431984")
+    omml_nodes = report.element.body.findall(
+        ".//{http://schemas.openxmlformats.org/officeDocument/2006/math}oMath"
+    )
+    assert len(omml_nodes) >= 18, f"Thiếu công thức toán OMML trong báo cáo ({len(omml_nodes)})"
 
 
 def check_pptx_submission(prs: Presentation) -> list[str]:
@@ -282,7 +295,10 @@ def test_unified_pptx_exists_notes_and_content():
     assert all(term in visible[9] for term in ("Quantile", "CLIQUE", "49,0%"))
     assert all(term in visible[10] for term in ("Year-FE CR1", "0,7007"))
     assert all(term in visible[11] for term in ("0,0156", "0,047", "0,094", "117 BH-FDR", "0,7930"))
-    assert all(term in visible[13] for term in ("293 kiểm thử", "Streamlit 6 Tab", "28 sheet", "16 hồ sơ"))
+    assert all(
+        term in visible[13]
+        for term in ("311 kiểm thử", "19 hình, 24 bảng, 18 công thức OMML", "Streamlit 6 Tab", "29 sheet", "23 & 9 code cell", "16 hồ sơ")
+    )
     assert "khách hàng" not in full_text.lower()
     assert THANK_YOU in visible[-1]
     assert "kết luận" in visible[-1].lower()
@@ -293,6 +309,28 @@ def test_unified_pptx_exists_notes_and_content():
     assert len(tables) >= 12, "Các bảng bằng chứng phải là bảng PowerPoint có thể chỉnh sửa"
     assert len(charts) == 2
     assert all(chart.part.chart_workbook.xlsx_part is not None for chart in charts)
+
+    with zipfile.ZipFile(SUBMISSION_PPTX, "r") as pptx_zip:
+        names = pptx_zip.namelist()
+        referenced: set[str] = set()
+        for rel_name in names:
+            if not rel_name.endswith(".rels"):
+                continue
+            rels_dir = posixpath.dirname(rel_name)
+            owner_dir = posixpath.dirname(rels_dir) if posixpath.basename(rels_dir) == "_rels" else rels_dir
+            for rel_el in ET.fromstring(pptx_zip.read(rel_name)):
+                if rel_el.attrib.get("TargetMode") == "External":
+                    continue
+                target = rel_el.attrib.get("Target", "")
+                if target:
+                    resolved = (
+                        target.lstrip("/")
+                        if target.startswith("/")
+                        else posixpath.normpath(posixpath.join(owner_dir, target))
+                    )
+                    referenced.add(resolved)
+        orphan_media = [n for n in names if n.startswith("ppt/media/") and n not in referenced]
+        assert not orphan_media, f"Tệp ảnh mồ côi trong slide PPTX: {orphan_media}"
 
     notes = "\n".join(slide.notes_slide.notes_text_frame.text for slide in presentation.slides)
     assert "khách hàng" not in notes.lower()
@@ -352,8 +390,11 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict)
         "Phụ lục D.",
         "Phụ lục E.",
         "Phụ lục F.",
+        "Phụ lục G.",
+        "Phụ lục H.",
     ):
         assert section in md_text, f"Thiếu mục {section}"
+    assert len(code_cells) == 23, f"Notebook phân tích cần 23 code cells, hiện có {len(code_cells)}"
     for calculation in ("KMeans(", "DBSCAN(", "build_stakeholder_tables", "PREPROCESSING_PIPELINE"):
         assert any(calculation in _cell_source_text(c) for c in code_cells)
 
@@ -467,3 +508,66 @@ def test_gate_detects_missing_output_in_memory(submission_notebook: dict):
             break
     violations = check_notebook_cells(mutant)
     assert any("không có output" in message for message in violations)
+
+
+def test_excel_workbook_has_29_sheets_and_rigor_toc():
+    import openpyxl
+
+    wb = openpyxl.load_workbook(ROOT / "results/KetQua_STING_PAPI.xlsx")
+    try:
+        assert len(wb.sheetnames) == 29
+        assert "Kiểm toán chuẩn mực Exp A-E" in wb.sheetnames
+        ws_toc = wb["Mục lục"]
+        toc_csvs = [ws_toc.cell(r, 6).value for r in range(6, ws_toc.max_row + 1) if ws_toc.cell(r, 6).value]
+        assert "rigor_nested_cv.csv" in toc_csvs
+        assert len(toc_csvs) == 28
+        ws_rig = wb["Kiểm toán chuẩn mực Exp A-E"]
+        assert "PapiAcademicRigor" in ws_rig.tables
+    finally:
+        wb.close()
+
+
+def test_report_cites_all_figures_and_tables_in_prose():
+    doc = Document(REPORT_DOCX)
+    fig_caps, tbl_caps = 0, 0
+    prose_figs, prose_tbls = set(), set()
+    ref_nums, cited_refs = set(), set()
+    in_refs = False
+    for p in doc.paragraphs:
+        txt = p.text.strip()
+        if not txt:
+            continue
+        if txt == "TÀI LIỆU THAM KHẢO":
+            in_refs = True
+            continue
+        if in_refs:
+            m_ref = re.match(r"^\[(\d+)\]\s+", txt)
+            if m_ref:
+                ref_nums.add(int(m_ref.group(1)))
+            continue
+        if re.match(r"^Hình\s+\d+\.", txt):
+            # Bỏ qua các dòng danh mục hình (có số trang cuối dòng) nhưng vẫn đếm một lần phần thân
+            if "\t" not in txt:
+                fig_caps += 1
+            continue
+        if re.match(r"^Bảng\s+\d+\.", txt):
+            if "\t" not in txt:
+                tbl_caps += 1
+            continue
+        for m in re.finditer(r"Hình\s+(\d+)", txt):
+            prose_figs.add(int(m.group(1)))
+        for m in re.finditer(r"Bảng\s+(\d+)", txt):
+            prose_tbls.add(int(m.group(1)))
+        for m in re.finditer(r"\[(\d+(?:\s*,\s*\d+)*)\]", txt):
+            nums = [int(num.strip()) for num in m.group(1).split(",")]
+            # Bỏ qua vector kích thước cụm giảm dần/không tăng như [807, 1], [303, 28], [453, 16, 5]
+            if len(nums) >= 2 and nums[0] >= nums[1]:
+                continue
+            cited_refs.update(nums)
+    assert fig_caps == 19
+    assert tbl_caps == 24
+    assert set(range(1, 20)) <= prose_figs, f"Hình chưa dẫn trong thân bài: {sorted(set(range(1, 20)) - prose_figs)}"
+    assert set(range(1, 25)) <= prose_tbls, f"Bảng chưa dẫn trong thân bài: {sorted(set(range(1, 25)) - prose_tbls)}"
+    assert ref_nums == set(range(1, 20)), f"Tài liệu tham khảo thiếu hoặc lệch: {sorted(ref_nums)}"
+    assert ref_nums <= cited_refs, f"Tài liệu tham khảo chưa được trích dẫn: {sorted(ref_nums - cited_refs)}"
+    assert cited_refs <= ref_nums, f"Trích dẫn [N] không tồn tại trong Tài liệu tham khảo: {sorted(cited_refs - ref_nums)}"

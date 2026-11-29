@@ -198,6 +198,8 @@ def build_evidence() -> dict:
         "panel_fe_ho_mae": float(rd_idx.loc["Panel FE: Ridge + OneHot 63 tỉnh", "holdout_mae"]),
         "panel_fe_ho_r2": float(rd_idx.loc["Panel FE: Ridge + OneHot 63 tỉnh", "holdout_r2"]),
         "ablation_cv_r2": float(rd_idx.loc["Ablation Ridge (7 đặc trưng, bỏ 6.1)", "metric_primary"]),
+        "ablation_ho_mae": float(rd_idx.loc["Ablation Ridge (7 đặc trưng, bỏ 6.1)", "holdout_mae"]),
+        "ablation_ho_r2": float(rd_idx.loc["Ablation Ridge (7 đặc trưng, bỏ 6.1)", "holdout_r2"]),
         "wilcoxon_oof_p": float(rd_idx.loc["OOF CV 2017–2022: Ridge vs Carry-Forward", "metric_secondary"]),
         "wilcoxon_ho_p": float(rd_idx.loc["Holdout 2023→2024: Ridge vs Carry-Forward", "metric_secondary"]),
         "conf90_cov": float(rd_idx.loc["Conformal 90% (OOF 2017–2022)", "metric_primary"]),
@@ -209,16 +211,22 @@ def build_evidence() -> dict:
         "d8q4_k": int(hd_df.loc["8D d1..d8 Quantile L=3 f=2 lv=1 mc=4", "n_clusters"]),
         "d8q4_noise": float(hd_df.loc["8D d1..d8 Quantile L=3 f=2 lv=1 mc=4", "noise_ratio"]),
         "d8q4_sil": float(hd_df.loc["8D d1..d8 Quantile L=3 f=2 lv=1 mc=4", "silhouette_orig"]),
+        "d8q5_k": int(hd_df.loc["8D d1..d8 Quantile mc=5 (time-split -> 2024)", "n_clusters"]),
+        "d8q5_noise": float(hd_df.loc["8D d1..d8 Quantile mc=5 (time-split -> 2024)", "noise_ratio"]),
+        "d8q5_sil": float(hd_df.loc["8D d1..d8 Quantile mc=5 (time-split -> 2024)", "silhouette_orig"]),
         "d8q5_ho": float(hd_df.loc["8D d1..d8 Quantile mc=5 (time-split -> 2024)", "holdout_2024_cov"]),
         "q7_k": int(hd_df.loc["8D Quantile L=3 f=2 lv=1 mc=7 (2.2x exp)", "n_clusters"]),
         "q7_noise": float(hd_df.loc["8D Quantile L=3 f=2 lv=1 mc=7 (2.2x exp)", "noise_ratio"]),
+        "q7_sil": float(hd_df.loc["8D Quantile L=3 f=2 lv=1 mc=7 (2.2x exp)", "silhouette_orig"]),
         "q7_ho": float(hd_df.loc["8D Quantile L=3 f=2 lv=1 mc=7 (2.2x exp)", "holdout_2024_cov"]),
         "cu5_k": int(hd_df.loc["CLIQUE Uniform 5D (1.3, 4.1..4.4) tau=0.03", "n_clusters"]),
         "cu5_noise": float(hd_df.loc["CLIQUE Uniform 5D (1.3, 4.1..4.4) tau=0.03", "noise_ratio"]),
         "cu5_sil": float(hd_df.loc["CLIQUE Uniform 5D (1.3, 4.1..4.4) tau=0.03", "silhouette_orig"]),
+        "cu5_ho": float(hd_df.loc["CLIQUE Uniform 5D (1.3, 4.1..4.4) tau=0.03", "holdout_2024_cov"]),
         "cq4_k": int(hd_df.loc["CLIQUE Quantile 4D (4.1..4.3, 6.3) tau=0.05", "n_clusters"]),
         "cq4_noise": float(hd_df.loc["CLIQUE Quantile 4D (4.1..4.3, 6.3) tau=0.05", "noise_ratio"]),
         "cq4_sil": float(hd_df.loc["CLIQUE Quantile 4D (4.1..4.3, 6.3) tau=0.05", "silhouette_orig"]),
+        "cq4_ho": float(hd_df.loc["CLIQUE Quantile 4D (4.1..4.3, 6.3) tau=0.05", "holdout_2024_cov"]),
         "q2d_noise": float(hd_df.loc["2D Quantile (4.2, 6.1) L=3 f=4 lv=2 mc=5", "noise_ratio"]),
         "q2d_sil": float(hd_df.loc["2D Quantile (4.2, 6.1) L=3 f=4 lv=2 mc=5", "silhouette_orig"]),
     }
@@ -226,10 +234,13 @@ def build_evidence() -> dict:
         "2d_pci_raw": float(pi_df.loc["2d_pci", "naive_mwu_raw_p"]),
         "2d_pci_b": float(pi_df.loc["2d_pci", "beta_yrfe"]),
         "2d_pci_cr1": float(pi_df.loc["2d_pci", "p_cr1_yrfe"]),
+        "2d_pci_n_cr1": int(pi_df.loc["2d_pci", "n_obs"]),
         "2d_pci_waldf": float(pi_df.loc["2d_pci", "joint_wald_f"]),
         "2d_pci_tw": float(pi_df.loc["2d_pci", "p_cr1_twfe"]),
+        "2d_grdp_n_cr1": int(pi_df.loc["2d_grdp", "n_obs"]),
         "2d_grdp_cr1": float(pi_df.loc["2d_grdp", "p_cr1_yrfe"]),
         "2d_grdp_tw": float(pi_df.loc["2d_grdp", "p_cr1_twfe"]),
+        "2d_pov_n_cr1": int(pi_df.loc["2d_poverty", "n_obs"]),
         "2d_pov_cr1": float(pi_df.loc["2d_poverty", "p_cr1_yrfe"]),
         "hd_pci_raw": float(pi_df.loc["hd8_q7_pci", "naive_mwu_raw_p"]),
         "hd_pci_b": float(pi_df.loc["hd8_q7_pci", "beta_yrfe"]),
@@ -243,13 +254,50 @@ def build_evidence() -> dict:
         "wy_pci_cr1": float(pi_df.loc["hd8_wy_pci", "p_cr1_yrfe"]),
         "wy_pci_tw": float(pi_df.loc["hd8_wy_pci", "p_cr1_twfe"]),
         "hd_grdp_raw": float(pi_df.loc["hd8_q7_grdp", "naive_mwu_raw_p"]),
+        "hd_grdp_b": float(pi_df.loc["hd8_q7_grdp", "beta_yrfe"]),
         "hd_grdp_cr1": float(pi_df.loc["hd8_q7_grdp", "p_cr1_yrfe"]),
+        "hd_grdp_tw": float(pi_df.loc["hd8_q7_grdp", "p_cr1_twfe"]),
+        "hd_grdp_holm_g": float(pi_df.loc["hd8_q7_grdp", "holm_p_global"]),
         "hd_pov_raw": float(pi_df.loc["hd8_q7_poverty", "naive_mwu_raw_p"]),
+        "hd_pov_b": float(pi_df.loc["hd8_q7_poverty", "beta_yrfe"]),
         "hd_pov_cr1": float(pi_df.loc["hd8_q7_poverty", "p_cr1_yrfe"]),
+        "hd_pov_tw": float(pi_df.loc["hd8_q7_poverty", "p_cr1_twfe"]),
         "sub_naive": int(pi_df.loc["subspace_pci", "n_overlap_years"]),
         "sub_bh": 117,
         "sub_by": 68,
         "sub_holm": 34,
+    }
+    ncv_df = pd.read_csv(ROOT / "results/rigor_nested_cv.csv")
+    cal_df = pd.read_csv(ROOT / "results/rigor_classification_calibration.csv")
+    rreg_df = pd.read_csv(ROOT / "results/rigor_regression_inference_conformal.csv")
+    rbnc_df = pd.read_csv(ROOT / "results/rigor_regime_and_sting_bench.csv")
+    ncv_clf = ncv_df[(ncv_df.section == "classification_summary") & (ncv_df.window_label == "2018-2022")].set_index("model")
+    cal_rf_ho = cal_df[(cal_df.section == "main_metrics") & (cal_df.regime == "holdout_2024") & (cal_df.model == "RF_bal") & (cal_df.calibration == "platt")].iloc[0]
+    r_rc = rreg_df[(rreg_df.section == "paired_oof_inference") & (rreg_df.comparison == "Ridge (8F) vs Carry-Forward") & (rreg_df.metric_or_test == "delta_mae")].iloc[0]
+    r_lg = rreg_df[(rreg_df.section == "residual_diagnostics") & (rreg_df.comparison == "Ridge (8F)") & (rreg_df.metric_or_test == "panel_lag1_autocorr") & (rreg_df.regime == "oof_2017_2022")].iloc[0]
+    r_rw2 = rreg_df[(rreg_df.section == "conformal_fold") & (rreg_df.comparison == "Rolling_W2") & (rreg_df.metric_or_test == "conformal_90%") & (rreg_df.regime == "origin=2023->target=2024")].iloc[0]
+    w7_r = rbnc_df[(rbnc_df.section == "window_regime_fold") & (rbnc_df.regime_or_box == "origin=2023->target=2024") & (rbnc_df.window_or_param == "rolling_W7") & (rbnc_df.method == "Ridge_tuned")].iloc[0]
+    w7_e = rbnc_df[(rbnc_df.section == "window_regime_fold") & (rbnc_df.regime_or_box == "origin=2023->target=2024") & (rbnc_df.window_or_param == "rolling_W7") & (rbnc_df.method == "ElasticNet_tuned")].iloc[0]
+    td_rows = rbnc_df[rbnc_df.section.isin(["query_top_down_papi", "query_top_down_64x64"]) & (rbnc_df.regime_or_box == "tight_core")]
+    rigor_summary = {
+        "ncv_rf_f1": float(ncv_clf.loc["RF balanced", "nested_score"]),
+        "ncv_rf_opt": float(ncv_clf.loc["RF balanced", "selection_optimism"]),
+        "ncv_nb_f1": float(ncv_clf.loc["GaussianNB", "nested_score"]),
+        "cal_rf_ho_auc": float(cal_rf_ho["roc_auc"]),
+        "cr1_rc_p": float(r_rc["p_cr1"]),
+        "wcr_rc_p": float(r_rc["p_wcr"]),
+        "lag1_r": float(r_lg["se_iid"]),
+        "lag1_p": float(r_lg["p_cr1"]),
+        "rw2_cov": float(r_rw2["estimate"]),
+        "rw2_w": float(r_rw2["se_iid"]),
+        "w7_ridge_mae": float(w7_r["mae"]),
+        "w7_ridge_r2": float(w7_r["r2"]),
+        "w7_en_mae": float(w7_e["mae"]),
+        "w7_en_r2": float(w7_e["r2"]),
+        "td_prune_lo": float(td_rows["noise_or_pruned"].min()),
+        "td_prune_hi": float(td_rows["noise_or_pruned"].max()),
+        "td_spd_lo": float(td_rows["speedup"].min()),
+        "td_spd_hi": float(td_rows["speedup"].max()),
     }
     spatial = {
         "obs61_i": float(pi_df.loc["all_2024_sd_6_1", "beta_yrfe"]),
@@ -275,6 +323,8 @@ def build_evidence() -> dict:
         "results/regression_deep_analysis.csv", "results/regression_conformal_2024.csv",
         "results/high_dim_sting.csv", "results/high_dim_sting_subspaces.csv",
         "results/panel_inference.csv", "results/future_work_backtest.csv",
+        "results/rigor_nested_cv.csv", "results/rigor_classification_calibration.csv",
+        "results/rigor_regression_inference_conformal.csv", "results/rigor_regime_and_sting_bench.csv",
         "results/figs/regression_diagnostics_deep.png", "results/figs/high_dim_sting_analysis.png",
         "results/figs/panel_inference_diagnostics.png", "results/figs/stakeholder_quadrants_2024.png",
         "reports/crosscheck_mendeley.md", "data/processed/papi_panel_scale_metadata.csv",
@@ -282,7 +332,7 @@ def build_evidence() -> dict:
         "data/processed/external_odm_health_63.csv", "scripts/common/midterm_clustering.py",
         "scripts/common/papi_forecast.py", "scripts/analysis/predict_sweep.py",
         "scripts/supervised/regression_deep_analysis.py", "scripts/analysis/high_dim_sting.py",
-        "scripts/analysis/panel_inference.py",
+        "scripts/analysis/panel_inference.py", "scripts/analysis/academic_rigor_experiments.py",
         "app.py", "scripts/analysis/client_product.py", "reports/customer_guide.md",
     ]
     def _source_digest(name: str) -> str:
@@ -295,7 +345,7 @@ def build_evidence() -> dict:
     payload = {"slide_count": SLIDE_COUNT, "config": config, "external_checks": external_checks,
                "preprocessing": preprocessing, "supervised_summary": supervised_summary,
                "regression_deep": regression_deep, "high_dim": high_dim,
-               "panel_inf": panel_inf, "spatial": spatial,
+               "panel_inf": panel_inf, "rigor_summary": rigor_summary, "spatial": spatial,
                "source_sha256": source_sha256,
                "panel_rows": len(panel), "panel_columns": len(panel.columns),
                "reference_n": len(ref), "all_complete_n": len(all_raw),

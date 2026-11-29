@@ -60,7 +60,9 @@ def build_notebook() -> nbf.NotebookNode:
 **Đồ án môn Học máy · Nhóm 15 · Chủ đề 6 — Grid-based clustering (STING)**<br>
 Nguyễn Tiến Sơn (24110054) · Trần Thị Ngọc Quyên (24110051) · GVHD: ThS. Lê Minh Tân
 
-**Hướng dẫn chạy lại.** Giải nén toàn bộ gói nộp (hoặc mở trong thư mục gốc repo) tại thư mục chứa `src/`, `data/`, `scripts/`, `models/`, `results/`, chọn **Restart Kernel → Run All** để thực thi từ đầu đến cuối (toàn bộ bảng và hình được tái lập tất định; notebook đi kèm về 6 bước làm sạch từ 14 Excel gốc là `Nhom15_TienXuLy_PAPI.ipynb`)."""))
+**Hướng dẫn chạy lại.** Giải nén toàn bộ gói nộp (hoặc mở trong thư mục gốc repo) tại thư mục chứa `src/`, `data/`, `scripts/`, `models/`, `results/`, chọn **Restart Kernel → Run All** để thực thi từ đầu đến cuối (toàn bộ bảng và hình được tái lập tất định; notebook đi kèm về 6 bước làm sạch từ 14 Excel gốc là `Nhom15_TienXuLy_PAPI.ipynb`).
+
+**Bố cục notebook:** Phần 1–7 (tiền xử lý, STING 3×3/240 điểm/PAPI 2011–2024, đối chứng K-Means/DBSCAN, bản đồ 63 tỉnh, dự báo 2024, đối chiếu nguồn ngoài, kết luận) · Phụ lục A–D (PCA/8D OFAT, học phần giám sát, 63 tỉnh & phiếu rà soát, hồi cứu 2023→2024) · Phụ lục E–H (17 cấu hình hồi quy & Conformal 90%, QuantileSTING & CLIQUE, suy luận bảng Year-FE CR1/TWFE/FDR/Moran's I, kiểm toán chuẩn mực Exp A–E)."""))
 
     cd(nbf.v4.new_code_cell("""import json
 import sys
@@ -660,6 +662,7 @@ for fig_name in (
 1. **Ý nghĩa thuật toán:** Biến thể STING (`16 × 16`, `min_count = 5`, kề 4 hướng) mô tả vùng dày chiếm ưu thế và các ô thưa. Khi dựng lại lưới đều trên cùng mẫu toàn kỳ, `869/869` điểm giữ nguyên chỉ số ô sau z-score; kết quả này không áp dụng cho mọi phép biến đổi hoặc mọi thuật toán.
 2. **Giá trị bàn giao:** Bảng mô tả 63 tỉnh gồm **48 trong vùng dày, 8 ngoài vùng dày về phía điểm cao, 5 ngoài vùng dày có điểm 6.1 thấp và 2 thiếu dữ liệu**. Bảng đi kèm dịch chuyển 2023→2024, chỉ số kịch bản hồi cứu và đối chiếu GRDP/PCI để gợi ý rà soát; chưa xếp hạng chất lượng hoặc xác định nguyên nhân.
 3. **Giới hạn:** Trên 808 quan sát lịch sử, 629/650 điểm đã vào cụm thuộc Cụm 2; các cụm 0 (`n=5`) và 1 (`n=16`) nhỏ. Kết quả nhạy với tham số và biểu diễn, còn một giai đoạn đối chiếu `2023→2024` chưa xác lập khả năng dự báo dài hạn. Cần dữ liệu độc lập và đánh giá cuốn chiếu trước khi dùng để ra quyết định.
+4. **Mở rộng học thuật & kiểm toán chuẩn mực (Phụ lục E–H):** Bốn nhánh mở rộng đã hoàn tất gồm (i) 17 cấu hình hồi quy `6.1`, khoảng Conformal 90% (phủ `94,9%`, Rolling W2 thu hẹp bề rộng `0,2437`) và Rolling W7 (ElasticNet MAE `0,0589`); (ii) STING đa chiều không rò rỉ 2024 (`QuantileSTING` & `Subspace CLIQUE`); (iii) suy luận bảng Year-FE CR1/TWFE, kiểm soát FDR trên 383 không gian con và Moran's I phần dư; và (iv) kiểm toán Exp A–E (Nested CV `+0,0511` ở RF balanced, hiệu chỉnh Platt/Isotonic, bootstrap 200 tỉnh và cắt tỉa `query_top_down` `79,6%–82,8%`).
 
 **Nguồn:** Wang, Yang & Muntz (VLDB 1997), PAPI (CECODES/VFF-CRT/RTA/UNDP), Mendeley DOI `10.17632/wbk42j9wc8.1`, VCCI–USAID PCI, GSO PX-Web & OD Mekong."""))
 
@@ -677,7 +680,7 @@ show_md(rob_tbl.to_markdown(index=False))"""))
 
     md(nbf.v4.new_markdown_cell("""## Phụ lục B. Thí nghiệm học phần có giám sát trên 6.1, nhãn lưới và cân bằng lớp
 
-Thí nghiệm đơn chỉ tiêu chọn mô hình hồi quy `6.1` theo CV R², bài toán phân loại đo mức khớp pseudo-label vùng dày STING (kèm `class_weight='balanced'` trên 6 fold expanding-origin 2017–2022) và đối chiếu 6 bộ phân loại chuẩn của học phần. Đây không phải nhãn chất lượng quản trị do chuyên gia cung cấp. Việc chọn tham số và báo cáo điểm trên cùng các fold có thể lạc quan; thông tin 2021–2022 từng dùng để chọn cấu hình STING còn chồng lấn các fold sau. Chưa định lượng độ lớn thiên lệch này."""))
+Thí nghiệm đơn chỉ tiêu chọn mô hình hồi quy `6.1` theo CV R², bài toán phân loại đo mức khớp pseudo-label vùng dày STING (kèm `class_weight='balanced'` trên 6 fold expanding-origin 2017–2022) và đối chiếu 6 bộ phân loại chuẩn của học phần. Đây không phải nhãn chất lượng quản trị do chuyên gia cung cấp. Việc chọn tham số và báo cáo điểm trên cùng các fold có thể lạc quan; thông tin 2021–2022 từng dùng để chọn cấu hình STING còn chồng lấn các fold sau. Độ lớn thiên lệch lựa chọn (`+0,0511` ở RF balanced trên 2018–2022) và độ nhạy chọn lưới STING theo năm được định lượng trực tiếp tại **Phụ lục H (Exp A)**."""))
 
     cd(nbf.v4.new_code_cell(r"""import joblib
 from sklearn.ensemble import RandomForestClassifier
@@ -838,6 +841,48 @@ spat_pi["p hoán vị (2 phía)"] = spat_pi["p hoán vị (2 phía)"].map(lambda
 print("Chẩn đoán Moran's I phần dư Holdout 2024:")
 show_md(spat_pi.to_markdown(index=False))
 display(Image(filename=str(ROOT / "results/figs/panel_inference_diagnostics.png")))"""))
+
+    md(nbf.v4.new_markdown_cell("""## Phụ lục H. Kiểm toán chuẩn mực học thuật (Thí nghiệm bổ sung Exp A–E)
+
+Tổng hợp 5 thí nghiệm kiểm chứng chuẩn mực từ `scripts/analysis/academic_rigor_experiments.py` (không dùng dữ liệu 2024 để chọn tham số hay hiệu chỉnh):
+- **Exp A:** Nested Temporal CV (outer `2018–2022` & `2019–2022`) đo thiên lệch lựa chọn và độ ổn định quét cấu hình STING theo thời gian.
+- **Exp B:** Đánh giá phân loại không ngưỡng (`ROC-AUC`, `PR-AUC₀`, `Brier`, `ECE`), hiệu chỉnh `Platt`/`Isotonic` nhân quả, ngưỡng `tau*` và đối soát `RF n_estimators ∈ {50, 100, 300, 500}`.
+- **Exp C:** Suy luận cặp OOF `n = 366` với `CR1 (G=63)`, Wild Cluster Bootstrap, Block Bootstrap, chẩn đoán phần dư `BP/SW/lag-1` và Conformal thích nghi.
+- **Exp D:** Đối chiếu `Silhouette` trên đúng tập giao (`n = 631` / `680`), `Agglomerative` 4 linkage, `GMM (BIC/AIC)` và `200` bootstrap cụm theo tỉnh.
+- **Exp E:** Cửa sổ trượt `W = 3, 5, 7`, quét `STING.significance_z` và benchmark cắt tỉa `STING.query_top_down` vs `query_rect`."""))
+
+    cd(nbf.v4.new_code_cell("""r_a = pd.read_csv(ROOT / "results/rigor_nested_cv.csv", encoding="utf-8-sig")
+r_b = pd.read_csv(ROOT / "results/rigor_classification_calibration.csv", encoding="utf-8-sig")
+r_c = pd.read_csv(ROOT / "results/rigor_regression_inference_conformal.csv", encoding="utf-8-sig")
+r_d = pd.read_csv(ROOT / "results/rigor_unsupervised_baselines.csv", encoding="utf-8-sig")
+r_e = pd.read_csv(ROOT / "results/rigor_regime_and_sting_bench.csv", encoding="utf-8-sig")
+
+print("Exp A — Nested vs Non-Nested Temporal CV (outer 2018–2022):")
+a_show = r_a[r_a["section"].isin(["regression_summary", "classification_summary"]) & (r_a["window_label"] == "2018-2022")][
+    ["task", "model", "nested_score", "non_nested_same_outer", "selection_optimism"]
+]
+show_md(a_show.round(4).to_markdown(index=False))
+
+print("Exp B — Đối soát RF n_estimators (50..500) & Platt Calibration (OOF/HO):")
+b_rf = r_b[r_b["section"] == "rf_reconciliation"][["model", "fold_roc_auc_mean", "fold_roc_auc_std", "macro_f1", "roc_auc", "brier"]]
+b_rf.columns = ["model", "cv_macro_f1", "oof_roc_auc", "ho_macro_f1", "ho_roc_auc", "ho_brier"]
+show_md(b_rf.round(4).to_markdown(index=False))
+
+print("Exp C — Suy luận cặp OOF CR1 / WCR / Block Bootstrap & Conformal 90%:")
+c_show = r_c[r_c["section"] == "paired_oof_inference"][["comparison", "metric_or_test", "estimate", "se_cr1", "p_cr1", "p_wcr", "p_boot"]]
+show_md(c_show.round(5).to_markdown(index=False))
+
+print("Exp D — Silhouette tập giao (n=631) & Bootstrap 200 tỉnh:")
+d_show = r_d[r_d["section"] == "province_bootstrap_200"][["method", "k", "noise_ratio", "retention_mean", "ari_full_vs_sting", "sil_boot_mean"]]
+show_md(d_show.round(4).to_markdown(index=False))
+
+print("Exp E — Quét STING.significance_z & Cửa sổ trượt W7 (2018–2023):")
+e_sz = r_e[r_e["section"] == "significance_z_sweep"][["window_or_param", "k_or_dense", "mae", "noise_or_pruned", "silhouette", "pci_cr1_p"]]
+e_sz.columns = ["significance_z", "k", "dense_cells", "noise_ratio", "silhouette", "pci_cr1_p"]
+show_md(e_sz.round(4).to_markdown(index=False))
+
+display(Image(filename=str(ROOT / "results/figs/rigor_calibration_and_nested_cv.png")))
+display(Image(filename=str(ROOT / "results/figs/rigor_inference_conformal_and_sting.png")))""", metadata={"tags": ["academic-rigor-exp-ae"]}))
 
     nb["cells"] = cells
     nb.metadata.kernelspec = {"display_name": "Python 3", "language": "python", "name": "python3"}
