@@ -59,6 +59,7 @@ def test_report_embeds_current_canonical_figures():
     figures = (
         "00_synthetic_sting.png",
         "sting_first_real.png",
+        "sting_2d_deep_dive.png",
         "high_dim_sting_analysis.png",
         "papi_forecast_values.png",
         "papi_forecast_grid.png",
@@ -297,7 +298,7 @@ def test_unified_pptx_exists_notes_and_content():
     assert all(term in visible[11] for term in ("0,0156", "0,047", "0,094", "117 BH-FDR", "0,7930"))
     assert all(
         term in visible[13]
-        for term in ("311 kiểm thử", "19 hình, 24 bảng, 18 công thức OMML", "Streamlit 6 Tab", "29 sheet", "23 & 9 code cell", "16 hồ sơ")
+        for term in ("317 kiểm thử", "20 hình, 25 bảng, 18 công thức OMML", "Streamlit 6 Tab", "30 sheet", "25 & 9 code cell", "16 hồ sơ")
     )
     assert "khách hàng" not in full_text.lower()
     assert THANK_YOU in visible[-1]
@@ -392,9 +393,10 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict)
         "Phụ lục F.",
         "Phụ lục G.",
         "Phụ lục H.",
+        "Phụ lục I.",
     ):
         assert section in md_text, f"Thiếu mục {section}"
-    assert len(code_cells) == 23, f"Notebook phân tích cần 23 code cells, hiện có {len(code_cells)}"
+    assert len(code_cells) == 25, f"Notebook phân tích cần 25 code cells, hiện có {len(code_cells)}"
     for calculation in ("KMeans(", "DBSCAN(", "build_stakeholder_tables", "PREPROCESSING_PIPELINE"):
         assert any(calculation in _cell_source_text(c) for c in code_cells)
 
@@ -423,6 +425,10 @@ def test_unified_notebook_contains_zscore_and_stakeholder_figures(submission_not
     stake_cell = next(c for c in cells if "results/figs/stakeholder_quadrants_2024.png" in _cell_source_text(c))
     png_s = next(out["data"]["image/png"] for out in stake_cell["outputs"] if "image/png" in out.get("data", {}))
     assert b64decode("".join(png_s)) == (ROOT / "results/figs/stakeholder_quadrants_2024.png").read_bytes()
+
+    deep2d_cell = next(c for c in cells if "sting-2d-deep-dive" in c.get("metadata", {}).get("tags", []))
+    png_2d = next(out["data"]["image/png"] for out in deep2d_cell["outputs"] if "image/png" in out.get("data", {}))
+    assert b64decode("".join(png_2d)) == (ROOT / "results/figs/sting_2d_deep_dive.png").read_bytes()
 
 
 def test_unified_slide_rejects_changed_panel_without_overwriting_reviewed_output(tmp_path):
@@ -515,14 +521,18 @@ def test_excel_workbook_has_29_sheets_and_rigor_toc():
 
     wb = openpyxl.load_workbook(ROOT / "results/KetQua_STING_PAPI.xlsx")
     try:
-        assert len(wb.sheetnames) == 29
+        assert len(wb.sheetnames) == 30
         assert "Kiểm toán chuẩn mực Exp A-E" in wb.sheetnames
+        assert "Phân tích sâu 2D (4.2×6.1)" in wb.sheetnames
         ws_toc = wb["Mục lục"]
         toc_csvs = [ws_toc.cell(r, 6).value for r in range(6, ws_toc.max_row + 1) if ws_toc.cell(r, 6).value]
         assert "rigor_nested_cv.csv" in toc_csvs
-        assert len(toc_csvs) == 28
+        assert "sting_2d_deep_dive.csv" in toc_csvs
+        assert len(toc_csvs) == 29
         ws_rig = wb["Kiểm toán chuẩn mực Exp A-E"]
         assert "PapiAcademicRigor" in ws_rig.tables
+        ws_2d = wb["Phân tích sâu 2D (4.2×6.1)"]
+        assert "PapiSting2DDeep" in ws_2d.tables
     finally:
         wb.close()
 
@@ -564,10 +574,10 @@ def test_report_cites_all_figures_and_tables_in_prose():
             if len(nums) >= 2 and nums[0] >= nums[1]:
                 continue
             cited_refs.update(nums)
-    assert fig_caps == 19
-    assert tbl_caps == 24
-    assert set(range(1, 20)) <= prose_figs, f"Hình chưa dẫn trong thân bài: {sorted(set(range(1, 20)) - prose_figs)}"
-    assert set(range(1, 25)) <= prose_tbls, f"Bảng chưa dẫn trong thân bài: {sorted(set(range(1, 25)) - prose_tbls)}"
+    assert fig_caps == 20
+    assert tbl_caps == 25
+    assert set(range(1, 21)) <= prose_figs, f"Hình chưa dẫn trong thân bài: {sorted(set(range(1, 21)) - prose_figs)}"
+    assert set(range(1, 26)) <= prose_tbls, f"Bảng chưa dẫn trong thân bài: {sorted(set(range(1, 26)) - prose_tbls)}"
     assert ref_nums == set(range(1, 20)), f"Tài liệu tham khảo thiếu hoặc lệch: {sorted(ref_nums)}"
     assert ref_nums <= cited_refs, f"Tài liệu tham khảo chưa được trích dẫn: {sorted(ref_nums - cited_refs)}"
     assert cited_refs <= ref_nums, f"Trích dẫn [N] không tồn tại trong Tài liệu tham khảo: {sorted(cited_refs - ref_nums)}"

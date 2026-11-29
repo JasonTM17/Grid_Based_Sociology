@@ -26,6 +26,7 @@ from scripts.analysis.dashboard_data import (
     load_regression_deep_assets,
     load_regression_models,
     load_stakeholder_summary,
+    load_sting_2d_deep_assets,
     poverty_cluster_tests,
     poverty_noise_vs_c2,
     prepare_classification_holdout,
@@ -118,6 +119,10 @@ _ACADEMIC_RIGOR_FILES = (
     "results/rigor_unsupervised_baselines.csv",
     "results/rigor_regime_and_sting_bench.csv",
 )
+_STING_2D_DEEP_FILES = (
+    "results/sting_2d_deep_dive.csv",
+    "results/sting_2d_trajectories_63.csv",
+)
 
 
 def artifact_identity(relative_paths: tuple[str, ...]) -> tuple[tuple[str, int | None, int | None], ...]:
@@ -199,6 +204,14 @@ def get_academic_rigor_assets(
 ) -> dict[str, pd.DataFrame] | None:
     del artifact_identity
     return load_academic_rigor_assets()
+
+
+@st.cache_resource(show_spinner="Đang đọc phân tích chuyên sâu STING 2D (4.2 × 6.1)…")
+def get_sting_2d_deep_assets(
+    artifact_identity: tuple[tuple[str, int | None, int | None], ...],
+) -> dict[str, pd.DataFrame] | None:
+    del artifact_identity
+    return load_sting_2d_deep_assets()
 
 
 def feature_label(feature: str, config: dict) -> str:
@@ -724,6 +737,77 @@ with sting_tab:
                         }
                     )
                     st.markdown(td_df.round(4).to_markdown(index=False))
+
+                deep2d_assets = get_sting_2d_deep_assets(artifact_identity(_STING_2D_DEEP_FILES))
+                if deep2d_assets is not None:
+                    d2_df = deep2d_assets["summary"]
+                    t2_df = deep2d_assets["trajectories"]
+                    st.markdown(
+                        "#### Phân tích chuyên sâu 2 chiều (4.2 × 6.1): dịch pha lưới, kề 4/8 hướng, hồi quy 4.2, Joint 2D Conformal & quỹ đạo 63 tỉnh"
+                    )
+                    st.caption(
+                        "Toàn bộ 4 trụ cột khớp thuần `<= 2023` / `OOF <= 2022` (không rò rỉ 2024; "
+                        "nguồn: `results/sting_2d_deep_dive.csv` & `results/sting_2d_trajectories_63.csv`)."
+                    )
+                    gsum = d2_df.loc[
+                        d2_df["subgroup"].eq("15_shifted_origins")
+                        | d2_df["param_or_model"].isin(["mc=5, conn=1 (4-huong)", "mc=5, conn=2 (8-huong)"]),
+                        ["section", "param_or_model", "k_or_dense", "metric_1", "metric_2", "metric_3", "metric_4", "note"],
+                    ].rename(
+                        columns={
+                            "section": "Nhánh",
+                            "param_or_model": "Cấu hình",
+                            "k_or_dense": "k",
+                            "metric_1": "ARI TB / vs gốc",
+                            "metric_2": "Phủ 24",
+                            "metric_3": "Nhiễu",
+                            "metric_4": "Đồng thuận / ARI 4h",
+                            "note": "Ghi chú",
+                        }
+                    )
+                    st.markdown("**1. Dịch pha gốc lưới 16×16 (15 pha) & Liên thông 4 vs 8 hướng (mc=5)**")
+                    st.markdown(gsum.round(4).to_markdown(index=False))
+
+                    c2d = d2_df.loc[
+                        d2_df["section"] == "joint_2d_conformal_90",
+                        ["param_or_model", "metric_1", "metric_2", "metric_4", "metric_5", "metric_3"],
+                    ].rename(
+                        columns={
+                            "param_or_model": "Vùng Joint 2D Conformal (90%)",
+                            "metric_1": "Phủ 2024 (n=59)",
+                            "metric_2": "Diện tích 2D",
+                            "metric_4": "Bán kính 4.2",
+                            "metric_5": "Bán kính 6.1",
+                            "metric_3": "Tỷ lệ vs Bonferroni",
+                        }
+                    )
+                    st.markdown("**2. Vùng dự báo đồng thời Joint 2D Conformal 90% (cal=364 OOF <= 2022)**")
+                    st.markdown(c2d.round(4).to_markdown(index=False))
+
+                    q2d = d2_df.loc[
+                        d2_df["section"] == "trajectories_quadrant_2d",
+                        ["param_or_model", "n_eval", "k_or_dense", "metric_1", "metric_2", "metric_4", "note"],
+                    ].rename(
+                        columns={
+                            "param_or_model": "Góc phần tư 2D (2011–13 → 2022–24)",
+                            "n_eval": "Số tỉnh",
+                            "k_or_dense": "Ngoài vùng 2024",
+                            "metric_1": "TB Δ4.2",
+                            "metric_2": "TB Δ6.1",
+                            "metric_4": "Quãng đường 2D TB",
+                            "note": "Đại diện & phân bố",
+                        }
+                    )
+                    st.markdown(f"**3. Quỹ đạo 2D trên {len(t2_df)} tỉnh/thành giai đoạn 2011–2024**")
+                    st.markdown(q2d.round(4).to_markdown(index=False))
+
+                    fig_2d = ROOT / "results/figs/sting_2d_deep_dive.png"
+                    if fig_2d.is_file():
+                        st.image(
+                            str(fig_2d),
+                            caption="Phân tích chuyên sâu STING 2D (4.2 × 6.1): dịch pha lưới, kề 4/8 hướng, Joint 2D Conformal & quỹ đạo 63 tỉnh.",
+                            width="stretch",
+                        )
 
 if regression_tab.open:
     with regression_tab:

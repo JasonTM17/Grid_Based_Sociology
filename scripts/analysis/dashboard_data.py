@@ -1021,3 +1021,33 @@ def load_academic_rigor_assets(root: Path = ROOT) -> dict[str, pd.DataFrame] | N
             raise DashboardDataError(f"{rel} không có dữ liệu.")
         out[key] = df
     return out
+
+
+_STING_2D_DEEP_SPECS: dict[str, tuple[str, set[str]]] = {
+    "summary": (
+        "results/sting_2d_deep_dive.csv",
+        {"section", "subgroup", "param_or_model", "n_eval", "k_or_dense", "metric_1", "metric_2", "metric_3", "note"},
+    ),
+    "trajectories": (
+        "results/sting_2d_trajectories_63.csv",
+        {"province_code", "province_vi", "delta_4_2", "delta_6_1", "vec_norm_2d", "path_length_2d", "quadrant_2d"},
+    ),
+}
+
+
+def load_sting_2d_deep_assets(root: Path = ROOT) -> dict[str, pd.DataFrame] | None:
+    """Load optional 2D STING deep-dive CSVs strictly read-only with schema validation."""
+    root = Path(root)
+    paths = {key: root / rel for key, (rel, _) in _STING_2D_DEEP_SPECS.items()}
+    if not all(p.is_file() for p in paths.values()):
+        return None
+    out: dict[str, pd.DataFrame] = {}
+    for key, (rel, required_cols) in _STING_2D_DEEP_SPECS.items():
+        df = pd.read_csv(paths[key], encoding="utf-8-sig")
+        missing = required_cols - set(df.columns)
+        if missing:
+            raise DashboardDataError(f"{rel} thiếu cột bắt buộc: {', '.join(sorted(missing))}.")
+        if df.empty:
+            raise DashboardDataError(f"{rel} không có dữ liệu.")
+        out[key] = df
+    return out
