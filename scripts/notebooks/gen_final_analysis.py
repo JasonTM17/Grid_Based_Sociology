@@ -60,9 +60,20 @@ def build_notebook() -> nbf.NotebookNode:
 **Đồ án môn Học máy · Nhóm 15 · Chủ đề 6 — Grid-based clustering (STING)**<br>
 Nguyễn Tiến Sơn (24110054) · Trần Thị Ngọc Quyên (24110051) · GVHD: ThS. Lê Minh Tân
 
-**Hướng dẫn chạy lại.** Giải nén toàn bộ gói nộp (hoặc mở trong thư mục gốc repo) tại thư mục chứa `src/`, `data/`, `scripts/`, `models/`, `results/`, chọn **Restart Kernel → Run All** để thực thi từ đầu đến cuối (toàn bộ bảng và hình được tái lập tất định; notebook đi kèm về 6 bước làm sạch từ 14 Excel gốc là `Nhom15_TienXuLy_PAPI.ipynb`).
+**Hướng dẫn chạy lại.** Giải nén toàn bộ gói nộp (hoặc mở trong thư mục gốc repo) tại thư mục chứa `src/`, `data/`, `scripts/`, `models/`, `results/`, chọn **Restart Kernel → Run All** để thực thi từ đầu đến cuối (toàn bộ bảng, kiểm định và hình được tái lập tất định; notebook đi kèm về 6 bước làm sạch từ 14 Excel gốc là `Nhom15_TienXuLy_PAPI.ipynb`).
 
-**Bố cục notebook:** Phần 1–7 (tiền xử lý, STING 3×3/240 điểm/PAPI 2011–2024, đối chứng K-Means/DBSCAN, bản đồ 63 tỉnh, dự báo 2024, đối chiếu nguồn ngoài, kết luận) · Phụ lục A–D (PCA/8D OFAT, học phần giám sát, 63 tỉnh & phiếu rà soát, hồi cứu 2023→2024) · Phụ lục E–H (17 cấu hình hồi quy & Conformal 90%, QuantileSTING & CLIQUE, suy luận bảng Year-FE CR1/TWFE/FDR/Moran's I, kiểm toán chuẩn mực Exp A–E)."""))
+### Quy ước mẫu số & Mục lục điều hướng nhanh
+
+Để tránh nhầm lẫn khi đọc bảng và biểu đồ, mọi phép thử giữ nguyên quy ước mẫu số dưới đây:
+- `882`: Bảng PAPI gốc (`63` tỉnh × `14` năm `2011–2024`, giữ nguyên thiếu cấu trúc, không nội suy).
+- `869`: Quan sát đủ cả hai chỉ tiêu chính (`4.2` & `6.1`) trong toàn kỳ `2011–2024` (dùng cho kiểm chứng bất biến z-score).
+- `808`: Tập lịch sử huấn luyện `2011–2023` dùng để fit `StandardScaler` và lưới STING đóng băng (`16×16`, `min_count=5`, kề 4 hướng).
+- `738`: Cặp chuyển tiếp `(t → t+1)` lịch sử `<= 2023` đủ 8 đặc trưng năm `t` và cả hai đích `4.2, 6.1` năm `t+1`.
+- `61`: Số tỉnh đủ cả hai điểm quan sát năm `2024` được gán lên lưới cố định (`48` Cụm 2, `13` ô thưa `−1`; `2` tỉnh thiếu dữ liệu).
+- `59`: Số tỉnh đủ bộ cặp đối chiếu `2023→2024` trong nhánh dự báo điểm và Joint 2D Conformal `90%`.
+- `63`: Toàn bộ 63 tỉnh/thành trong bảng bàn giao hành động và quỹ đạo vector `2011–2024`.
+
+**Bố cục notebook:** `Phần 1–7` (tiền xử lý, STING `3×3` / `240` điểm / PAPI `2011–2024`, đối chứng K-Means/DBSCAN, bản đồ `63` tỉnh, dự báo `2024`, đối chiếu nguồn ngoài, kết luận) · `Phụ lục A–D` (PCA/8D OFAT, học phần giám sát, 63 tỉnh & phiếu rà soát, hồi cứu `2023→2024`) · `Phụ lục E–I` (`17` cấu hình hồi quy & Conformal `90%`, `QuantileSTING` & `CLIQUE`, suy luận bảng `Year-FE CR1/TWFE/FDR/Moran's I`, kiểm toán chuẩn mực `Exp A–E`, và **phân tích chuyên sâu STING 2 chiều `4.2 × 6.1`** gồm dịch pha gốc lưới, kề 4 vs 8 hướng, hồi quy `4.2`, Joint 2D Conformal & quỹ đạo 63 tỉnh)."""))
 
     cd(nbf.v4.new_code_cell("""import json
 import sys
@@ -567,6 +578,16 @@ Trả lời trực tiếp yêu cầu thực tiễn từ phía giảng viên và 
 3. **Mô tả dịch chuyển 2023 → 2024:** trong 59 tỉnh đủ dữ liệu cả hai năm, 7 tỉnh rời vùng dày và 5 tỉnh đi vào. Trong 7 tỉnh rời vùng dày, 5 thuộc phía điểm cao và 2 có `6.1` thấp theo quy tắc 2024; nhãn không xác định nguyên nhân thay đổi.
 4. **Kịch bản ngoài vùng năm 2024** (`outside_scenario_share`) là chỉ số xếp hạng hồi kiểm 2023→2024, chưa phải xác suất hiệu chỉnh hoặc bằng chứng dự báo tiền cứu. Chênh lệch GRDP/người và điểm `6.1` chỉ mang tính mô tả.
 
+**Tóm tắt 5 đầu mục thống kê rút trực tiếp từ phân cụm STING để báo cáo / bàn giao:**
+
+| Đầu mục thống kê | Giá trị chính thức (năm 2024 / 2011–2024) | Ý nghĩa quản trị & lưu ý diễn giải |
+|---|---|---|
+| **1. Phân bố 4 nhóm 63 tỉnh** | `48` trong vùng dày (`76,2%`) · `8` phía điểm cao (`12,7%`) · `5` `6.1` thấp (`7,9%`) · `2` thiếu (`3,2%`) | Toàn bộ 63 tỉnh đều có dòng, không bỏ sót Vĩnh Phúc & Tiền Giang |
+| **2. Tách hai cực đối lập của nhãn `−1`** | `8` tỉnh vượt điểm (`Med 4.2=2,235`, `6.1=1,963`) vs `5` tỉnh rà soát `6.1` (`Med 6.1=1,788`, `GRDP=104,26` tr.đ) | Tránh hiểu nhầm nhãn nhiễu `−1` là tỉnh yếu kém toàn diện |
+| **3. Dịch chuyển & bền vững 14 năm** | `5` tỉnh giữ Cụm 2 cả `14/14` năm · `7` tỉnh rời Cụm 2 (`5` đi lên biên cao, `2` xuống rìa `6.1`) | Rời vùng dày không đồng nghĩa suy giảm; tách rành mạch hai chiều |
+| **4. Danh sách theo dõi trong lõi Cụm 2** | `7/48` tỉnh vùng dày có `6.1 < 1,8791` (TP.HCM, Đồng Nai, Lâm Đồng, Bình Phước, Hải Phòng, Điện Biên, Trà Vinh) | Cảnh báo sớm vùng rìa dưới ngay bên trong vùng tập trung |
+| **5. Quỹ đạo 2D dài hạn 2011–2024** | `53/63` (`84,1%`) cải thiện kép `(+,+)`, `8` `(+,−)`, `1` `(−,−)` (Long An), `1` `(−,+)` (Tiền Giang) | Đánh giá xu hướng hai trục đồng thời qua 14 năm (chi tiết Phụ lục I) |
+
 Các khóa nhóm cũ được giữ trong CSV để tương thích mã nguồn; bảng hiển thị dưới đây dùng tên mô tả thống nhất với Word và slide."""))
 
     cd(nbf.v4.new_code_cell("""from scripts.analysis.stakeholder_summary import build_stakeholder_tables
@@ -662,7 +683,7 @@ for fig_name in (
 1. **Ý nghĩa thuật toán:** Biến thể STING (`16 × 16`, `min_count = 5`, kề 4 hướng) mô tả vùng dày chiếm ưu thế và các ô thưa. Khi dựng lại lưới đều trên cùng mẫu toàn kỳ, `869/869` điểm giữ nguyên chỉ số ô sau z-score; kết quả này không áp dụng cho mọi phép biến đổi hoặc mọi thuật toán.
 2. **Giá trị bàn giao:** Bảng mô tả 63 tỉnh gồm **48 trong vùng dày, 8 ngoài vùng dày về phía điểm cao, 5 ngoài vùng dày có điểm 6.1 thấp và 2 thiếu dữ liệu**. Bảng đi kèm dịch chuyển 2023→2024, chỉ số kịch bản hồi cứu và đối chiếu GRDP/PCI để gợi ý rà soát; chưa xếp hạng chất lượng hoặc xác định nguyên nhân.
 3. **Giới hạn:** Trên 808 quan sát lịch sử, 629/650 điểm đã vào cụm thuộc Cụm 2; các cụm 0 (`n=5`) và 1 (`n=16`) nhỏ. Kết quả nhạy với tham số và biểu diễn, còn một giai đoạn đối chiếu `2023→2024` chưa xác lập khả năng dự báo dài hạn. Cần dữ liệu độc lập và đánh giá cuốn chiếu trước khi dùng để ra quyết định.
-4. **Mở rộng học thuật & kiểm toán chuẩn mực (Phụ lục E–H):** Bốn nhánh mở rộng đã hoàn tất gồm (i) 17 cấu hình hồi quy `6.1`, khoảng Conformal 90% (phủ `94,9%`, Rolling W2 thu hẹp bề rộng `0,2437`) và Rolling W7 (ElasticNet MAE `0,0589`); (ii) STING đa chiều không rò rỉ 2024 (`QuantileSTING` & `Subspace CLIQUE`); (iii) suy luận bảng Year-FE CR1/TWFE, kiểm soát FDR trên 383 không gian con và Moran's I phần dư; và (iv) kiểm toán Exp A–E (Nested CV `+0,0511` ở RF balanced, hiệu chỉnh Platt/Isotonic, bootstrap 200 tỉnh và cắt tỉa `query_top_down` `79,6%–82,8%`).
+4. **Mở rộng học thuật, kiểm toán chuẩn mực & đào sâu STING 2D (Phụ lục E–I):** Năm nhánh mở rộng đã hoàn tất gồm (i) 17 cấu hình hồi quy `6.1`, Conformal 90% và Rolling W7 (`ElasticNet MAE 0,0589`); (ii) STING đa chiều không rò rỉ 2024 (`QuantileSTING` & `Subspace CLIQUE`); (iii) suy luận bảng Year-FE CR1/TWFE, kiểm soát FDR trên 383 không gian con và Moran's I; (iv) kiểm toán Exp A–E (Nested CV `+0,0511`, Platt/Isotonic, bootstrap 200 tỉnh và cắt tỉa `query_top_down` `79,6%–82,8%`); và (v) đào sâu không gian 2D `sd_4_2 × sd_6_1` (dịch pha lưới `ARI TB = 0,6565`, kề 4 vs 8 hướng, 13 cấu hình hồi quy `4.2`, elip Mahalanobis 2D Conformal phủ `98,3%` / giảm `23,5%` diện tích và quỹ đạo 63 tỉnh `53/63` cải thiện kép).
 
 **Nguồn:** Wang, Yang & Muntz (VLDB 1997), PAPI (CECODES/VFF-CRT/RTA/UNDP), Mendeley DOI `10.17632/wbk42j9wc8.1`, VCCI–USAID PCI, GSO PX-Web & OD Mekong."""))
 
@@ -883,6 +904,134 @@ show_md(e_sz.round(4).to_markdown(index=False))
 
 display(Image(filename=str(ROOT / "results/figs/rigor_calibration_and_nested_cv.png")))
 display(Image(filename=str(ROOT / "results/figs/rigor_inference_conformal_and_sting.png")))""", metadata={"tags": ["academic-rigor-exp-ae"]}))
+
+    md(nbf.v4.new_markdown_cell("""## Phụ lục I. Phân tích chuyên sâu không gian STING 2 chiều (`sd_4_2 × sd_6_1`)
+
+### I.1 Độ nhạy dịch pha gốc lưới `16×16` và liên thông 4 hướng vs 8 hướng
+
+Phụ lục này giải quyết câu hỏi cốt lõi về hình học lưới 2D trên cặp chỉ tiêu chính `(sd_4_2, sd_6_1)` với nguyên tắc **zero-leakage** (toàn bộ `StandardScaler`, biên lưới, ngưỡng và mô hình chỉ khớp trên dữ liệu lịch sử `<= 2023`):
+1. **Dịch pha gốc lưới (`grid_shift_2d`):** Dựng lại lưới `16×16` dưới 15 pha dịch `(dx, dy) ∈ {0,25; 0,50; 0,75}` theo bước 1/4 cạnh ô để kiểm tra xem cấu trúc "1 vùng lõi lớn + dải ô thưa rìa" có phải sản phẩm ngẫu nhiên của vạch chia gốc `(0,00; 0,00)` hay không.
+2. **Liên thông 4 hướng vs 8 hướng (`connectivity ∈ {1, 2}`):** Khảo sát xem việc nới điều kiện chung cạnh sang chung đỉnh trên `min_count ∈ {3..8}` thay đổi cấu trúc cụm hay chỉ hợp nhất các cụm rìa nhỏ vào vùng lõi."""))
+
+    cd(nbf.v4.new_code_cell("""deep2d = pd.read_csv(ROOT / "results/sting_2d_deep_dive.csv", encoding="utf-8-sig")
+
+# 1) Bảng độ nhạy 16 pha dịch gốc lưới 16×16 (pha gốc + 15 pha dịch khác không)
+shift_tbl = deep2d[deep2d["section"] == "grid_shift_2d"][
+    ["param_or_model", "k_or_dense", "metric_3", "metric_1", "metric_2", "metric_4"]
+].copy()
+shift_tbl.columns = ["Pha (dx, dy)", "Số cụm k", "Tỷ lệ nhiễu (%)", "ARI vs gốc", "Phủ 2024 (%)", "Đồng thuận nhị phân 2024 (%)"]
+for col in ("Tỷ lệ nhiễu (%)", "Phủ 2024 (%)", "Đồng thuận nhị phân 2024 (%)"):
+    shift_tbl[col] = (shift_tbl[col].astype(float) * 100.0).round(1)
+shift_tbl["Số cụm k"] = shift_tbl["Số cụm k"].astype(int)
+shift_tbl["ARI vs gốc"] = shift_tbl["ARI vs gốc"].astype(float).round(4)
+
+print("Phân tích I.1a — Độ nhạy 16 pha dịch gốc lưới 16×16 (fit <= 2023, gán holdout 2024 n=61):")
+show_md(shift_tbl.to_markdown(index=False))
+
+# Kiểm chứng tự động bất biến pha gốc và ngưỡng đồng thuận >= 88.5%
+base_row = deep2d[(deep2d["section"] == "grid_shift_2d") & (deep2d["subgroup"] == "shift=(0.00,0.00)")].iloc[0]
+assert int(base_row["k_or_dense"]) == 3 and abs(float(base_row["metric_1"]) - 1.0) < 1e-9
+non_zero = deep2d[(deep2d["section"] == "grid_shift_2d") & (deep2d["subgroup"] != "shift=(0.00,0.00)")]
+assert float(non_zero["metric_4"].min()) >= 0.88
+
+shift_sum = deep2d[deep2d["section"] == "grid_shift_summary"][
+    ["param_or_model", "metric_1", "metric_5", "metric_2", "metric_4", "metric_3", "note"]
+].copy()
+shift_sum.columns = ["Tóm tắt 15 pha dịch", "ARI TB", "ARI min", "Phủ 2024 TB", "Đồng thuận 2024 min", "Nhiễu TB", "Ghi chú phạm vi"]
+for col in ("Phủ 2024 TB", "Đồng thuận 2024 min", "Nhiễu TB"):
+    shift_sum[col] = (shift_sum[col].astype(float) * 100.0).round(1)
+shift_sum["ARI TB"] = shift_sum["ARI TB"].astype(float).round(4)
+shift_sum["ARI min"] = shift_sum["ARI min"].astype(float).round(4)
+show_md(shift_sum.to_markdown(index=False))
+
+# 2) Bảng đối chiếu liên thông 4 hướng vs 8 hướng qua min_count = 3..8
+conn_tbl = deep2d[deep2d["section"] == "connectivity_mc_sweep"][
+    ["param_or_model", "k_or_dense", "metric_3", "metric_4", "metric_2", "metric_5", "note"]
+].copy()
+conn_tbl.columns = ["min_count & Liên thông", "Số cụm k", "Tỷ lệ nhiễu (%)", "ARI vs 4-hướng", "Phủ 2024 (%)", "Silhouette", "Kích thước cụm"]
+conn_tbl["Số cụm k"] = conn_tbl["Số cụm k"].astype(int)
+conn_tbl["Tỷ lệ nhiễu (%)"] = (conn_tbl["Tỷ lệ nhiễu (%)"].astype(float) * 100.0).round(1)
+conn_tbl["Phủ 2024 (%)"] = (conn_tbl["Phủ 2024 (%)"].astype(float) * 100.0).round(1)
+conn_tbl["ARI vs 4-hướng"] = conn_tbl["ARI vs 4-hướng"].astype(float).round(4)
+conn_tbl["Silhouette"] = conn_tbl["Silhouette"].map(lambda v: "—" if pd.isna(v) else f"{float(v):.3f}")
+
+print("Phân tích I.1b — Liên thông 4 hướng (conn=1) vs 8 hướng (conn=2) trên min_count 3..8:")
+show_md(conn_tbl.to_markdown(index=False))
+
+mc5_c1 = deep2d[(deep2d["section"] == "connectivity_mc_sweep") & (deep2d["param_or_model"] == "mc=5, conn=1 (4-huong)")].iloc[0]
+mc5_c2 = deep2d[(deep2d["section"] == "connectivity_mc_sweep") & (deep2d["param_or_model"] == "mc=5, conn=2 (8-huong)")].iloc[0]
+assert int(mc5_c1["k_or_dense"]) == 3 and int(mc5_c2["k_or_dense"]) == 1
+assert abs(float(mc5_c1["metric_2"]) - float(mc5_c2["metric_2"])) < 1e-9""", metadata={"tags": ["sting-2d-deep-grid"]}))
+
+    md(nbf.v4.new_markdown_cell("""### I.2 Hồi quy chuyên sâu `sd_4_2`, Joint 2D Conformal 90% và Quỹ đạo 63 tỉnh (2011–2024)
+
+Ba trụ cột tiếp theo đào sâu đồng thời hai chiều `sd_4_2 × sd_6_1`:
+1. **Hồi quy đơn chỉ tiêu `sd_4_2` (13 cấu hình, `train=738, CV=2017–2022, holdout=59`):** Đối chứng động lực tự hồi quy của *Kiểm soát tham nhũng* (`4.2`) so với nhánh `6.1`, giải thích vì sao `4.2` có CV `R²` âm hơn dù vẫn đạt `p_CR1 = 0,00015` (mô hình sai phân `Δ4.2`) và `HO MAE = 0,0697` (`HistGB`).
+2. **Joint 2D Conformal 90% (`cal = 364` OOF `<= 2022`, `n_eval = 59`):** So sánh **Marginal Box** (không bảo đảm đồng thời 2D), **Bonferroni Box** (`95%`/trục), **L∞ Box** và **Mahalanobis Ellipse 90%** — khai thác tương quan phần dư OOF (`r = +0,4793, p = 2,62e-22`) để giảm mạnh diện tích miền bất định 2D trong khi giữ phủ thực tế cao.
+3. **Quỹ đạo 63 tỉnh (`results/sting_2d_trajectories_63.csv`):** So khớp giai đoạn đầu (`2011–2013`) với giai đoạn cuối (`2022–2024`), định lượng góc phần tư dịch chuyển `(Δ4.2, Δ6.1)` và quãng đường 2D tổng hợp của toàn bộ 63 tỉnh/thành."""))
+
+    cd(nbf.v4.new_code_cell("""deep2d = pd.read_csv(ROOT / "results/sting_2d_deep_dive.csv", encoding="utf-8-sig")
+traj2d = pd.read_csv(ROOT / "results/sting_2d_trajectories_63.csv", encoding="utf-8-sig")
+
+# 1) 13 cấu hình hồi quy sd_4_2
+reg42 = deep2d[deep2d["section"] == "sd_4_2_regression_deep"][
+    ["param_or_model", "metric_1", "metric_2", "metric_4", "metric_3", "p_value"]
+].copy()
+reg42.columns = ["Cấu hình dự báo sd_4_2", "CV R²", "HO MAE", "HO RMSE", "HO R²", "p CR1 (63 tỉnh)"]
+reg42["CV R²"] = reg42["CV R²"].astype(float).round(4)
+reg42["HO MAE"] = reg42["HO MAE"].astype(float).round(4)
+reg42["HO RMSE"] = reg42["HO RMSE"].astype(float).round(4)
+reg42["HO R²"] = reg42["HO R²"].astype(float).round(3)
+reg42["p CR1 (63 tỉnh)"] = reg42["p CR1 (63 tỉnh)"].map(lambda v: "—" if pd.isna(v) else f"{float(v):.5f}")
+
+print("Phân tích I.2a — Hồi quy chuyên sâu biến sd_4_2 (train=738, holdout=59):")
+show_md(reg42.to_markdown(index=False))
+
+# 2) Joint 2D Conformal 90%
+conf2d = deep2d[deep2d["section"] == "joint_2d_conformal_90"][
+    ["param_or_model", "metric_1", "metric_2", "metric_4", "metric_5", "metric_3", "note"]
+].copy()
+conf2d.columns = ["Phương pháp vùng 2D (90%)", "Phủ 2024 (%)", "Diện tích 2D", "Bán kính 4.2", "Bán kính 6.1", "DT vs Bonferroni", "Ghi chú hiệu chỉnh"]
+conf2d["Phủ 2024 (%)"] = (conf2d["Phủ 2024 (%)"].astype(float) * 100.0).round(1)
+conf2d["Diện tích 2D"] = conf2d["Diện tích 2D"].astype(float).round(4)
+conf2d["Bán kính 4.2"] = conf2d["Bán kính 4.2"].astype(float).round(4)
+conf2d["Bán kính 6.1"] = conf2d["Bán kính 6.1"].astype(float).round(4)
+conf2d["DT vs Bonferroni"] = conf2d["DT vs Bonferroni"].astype(float).round(3)
+
+print("Phân tích I.2b — Vùng dự báo đồng thời Joint 2D Conformal 90% (cal=364 OOF <=2022, eval=59):")
+show_md(conf2d.to_markdown(index=False))
+
+bonf = deep2d[(deep2d["section"] == "joint_2d_conformal_90") & (deep2d["param_or_model"].str.startswith("Bonferroni"))].iloc[0]
+mahal = deep2d[(deep2d["section"] == "joint_2d_conformal_90") & (deep2d["param_or_model"].str.startswith("Mahalanobis"))].iloc[0]
+assert float(mahal["metric_1"]) >= 0.90
+assert float(mahal["metric_2"]) < float(bonf["metric_2"])
+
+# 3) Tóm tắt 4 góc phần tư & các tỉnh dẫn đầu / giảm điểm trên 63 tỉnh
+quad2d = deep2d[deep2d["section"] == "trajectories_quadrant_2d"][
+    ["param_or_model", "n_eval", "k_or_dense", "metric_1", "metric_2", "metric_4", "note"]
+].copy()
+quad2d.columns = ["Góc phần tư 2D (2011–13 → 2022–24)", "Số tỉnh", "Ngoài vùng 2024", "TB Δ4.2", "TB Δ6.1", "TB quãng đường 2D", "Đại diện & cấu trúc 2024"]
+quad2d["Số tỉnh"] = quad2d["Số tỉnh"].astype(int)
+quad2d["Ngoài vùng 2024"] = quad2d["Ngoài vùng 2024"].astype(int)
+for c in ("TB Δ4.2", "TB Δ6.1", "TB quãng đường 2D"):
+    quad2d[c] = quad2d[c].astype(float).round(4)
+
+print("Phân tích I.2c — Phân rã 63 quỹ đạo 2D (2011–13 → 2022–24):")
+show_md(quad2d.to_markdown(index=False))
+
+assert len(traj2d) == 63 and int(quad2d["Số tỉnh"].sum()) == 63
+top_pos = traj2d[traj2d["quadrant_2d"] == "Cải thiện kép (+,+)"].nlargest(5, "vec_norm_2d")
+neg_rows = traj2d[traj2d["quadrant_2d"].isin(["Suy giảm kép (−,−)", "Giảm 4.2 / tăng 6.1 (−,+)"])]
+highlight_2d = pd.concat([top_pos, neg_rows], ignore_index=True)[
+    ["province_vi", "quadrant_2d", "delta_4_2", "delta_6_1", "vec_norm_2d", "path_length_2d", "cell_2023", "cell_2024"]
+].copy()
+highlight_2d.columns = ["Tỉnh / Thành phố", "Góc phần tư", "Δ4.2", "Δ6.1", "Độ dài vector", "Tổng quãng đường", "Ô 2023", "Ô 2024"]
+for c in ("Δ4.2", "Δ6.1", "Độ dài vector", "Tổng quãng đường"):
+    highlight_2d[c] = highlight_2d[c].astype(float).round(4)
+print("Top 5 Cải thiện kép (+,+) và 2 tỉnh có Δ4.2 âm:")
+show_md(highlight_2d.to_markdown(index=False))
+
+display(Image(filename=str(ROOT / "results/figs/sting_2d_deep_dive.png")))""", metadata={"tags": ["sting-2d-deep-dive"]}))
 
     nb["cells"] = cells
     nb.metadata.kernelspec = {"display_name": "Python 3", "language": "python", "name": "python3"}

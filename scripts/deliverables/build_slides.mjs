@@ -158,7 +158,7 @@ function chart(s, type, name, config) {
   text(s, 'shared', `Silhouette chỉ tính trên ${d.shared_n} điểm cùng được STING và DBSCAN gán vào cụm.`, 60, 476, 1160, 66, 27, C.navy, true);
   text(s, 'warning', 'K-means có silhouette cao nhất trên mẫu này. Ý nghĩa quản trị cần kiểm chứng riêng.', 60, 536, 1160, 74, 26);
   text(s, 'affine', `Thí nghiệm toàn kỳ: ${d.same_cells}/869 điểm giữ nguyên ô STING sau z-score.`, 60, 624, 1160, 38, 24, C.teal, true);
-  notes(s, `Ba thuật toán fit cùng 808 quan sát chuẩn hóa. Mẫu giao ${d.shared_n} loại những điểm STING hoặc DBSCAN gán -1.`, ['src/sting.py', 'scripts/common/midterm_clustering.py', 'scripts/deliverables/build_slides.py', 'results/metrics.csv']);
+  notes(s, `Ba thuật toán fit cùng 808 quan sát chuẩn hóa. Mẫu giao ${d.shared_n} loại những điểm STING hoặc DBSCAN gán -1. Phân tích sâu 2D (sting_2d_deep_dive.py) xác nhận: dịch pha lưới 16×16 giữ ARI TB = 0,6565 (đồng thuận 2024 >= 88,5%); kề 8 hướng gộp k=3→1 (ARI=0,9087) còn Elip Mahalanobis 2D Conformal phủ 98,3% (thu gọn 23,5% diện tích vs Bonferroni).`, ['src/sting.py', 'scripts/common/midterm_clustering.py', 'scripts/analysis/sting_2d_deep_dive.py', 'results/sting_2d_deep_dive.csv', 'results/metrics.csv']);
 }
 // 06. Observed 2024 coordinates and the complete descriptive handoff table.
 {
@@ -305,11 +305,11 @@ function chart(s, type, name, config) {
   text(s, 'sys-p1-t', 'Dashboard Streamlit 6 Tab (chỉ-đọc, fail-closed)', 55, 138, 575, 32, 22.5, C.teal, true);
   text(s, 'sys-p1-b', '• Tổng quan & Lưới STING 63 tỉnh (14 năm) + Phân tích Đa chiều Quantile / CLIQUE.\n• Dự báo 6.1 (17 cấu hình, Conformal 90%) + Kiểm chứng ngoài (Year-FE CR1, FDR, Moran\'s I).\n• Kiểm toán thang đo 23/37 cột + Bảng bàn giao 63 tỉnh & In phiếu A4 từng địa phương.', 55, 172, 575, 124, 17.8);
   text(s, 'sys-p2-t', 'Bộ Hồ sơ Thống nhất & Khung Thẩm định Độc lập', 55, 318, 575, 32, 22.5, C.teal, true);
-  text(s, 'sys-p2-b', '• Báo cáo DOCX 7 chương (19 hình, 24 bảng, 18 công thức OMML) & Excel 29 sheet.\n• Bộ đôi Notebook thực thi sạch (23 & 9 code cell) + Bộ Slide bảo vệ 15 trang.\n• Khung thẩm định mù đôi 16 hồ sơ rà soát (cases.csv + external_dossier.csv phi-PAPI).', 55, 352, 575, 124, 17.8);
+  text(s, 'sys-p2-b', '• Báo cáo DOCX 7 chương (20 hình, 25 bảng, 18 công thức OMML) & Excel 30 sheet.\n• Bộ đôi Notebook thực thi sạch (25 & 9 code cell) + Bộ Slide bảo vệ 15 trang.\n• Khung thẩm định mù đôi 16 hồ sơ rà soát (cases.csv + external_dossier.csv phi-PAPI).', 55, 352, 575, 124, 17.8);
   card(s, 'sys-ci-box', 55, 500, 575, 154, C.paleBlue);
-  text(s, 'sys-ci-text', 'Kiểm chứng tự động & Đóng gói liên nền tảng (Ubuntu · Windows · macOS):\n• 311 kiểm thử pytest (bao phủ src/) · 265 tham chiếu Q&A hợp lệ.\n• Gói ZIP 185 tệp tự chứa khớp SHA-256 & replay notebook trên cả 3 HĐH.', 72, 510, 542, 136, 17, C.navy, true);
+  text(s, 'sys-ci-text', 'Kiểm chứng tự động & Đóng gói liên nền tảng (Ubuntu · Windows · macOS):\n• 317 kiểm thử pytest (bao phủ src/) · 269 tham chiếu Q&A hợp lệ.\n• Gói ZIP 190 tệp tự chứa khớp SHA-256 & replay notebook trên cả 3 HĐH.', 72, 510, 542, 136, 17, C.navy, true);
   picture(s, 'results/figs/stakeholder_quadrants_2024.png', 648, 138, 578, 520);
-  notes(s, 'Slide 14 minh họa sản phẩm tích hợp sẵn sàng bàn giao: Dashboard Streamlit 6 tab, Excel 29 sheet, DOCX 7 chương (19 hình, 24 bảng, 18 OMML), phiếu A4 63 tỉnh, khung thẩm định mù đôi 16 ca phi-PAPI và CI 3 HĐH.', ['app.py', 'scripts/analysis/client_product.py', 'results/KetQua_STING_PAPI.xlsx', 'results/stakeholder_province_summary_2024.csv', 'scripts/deliverables/build_report.py']);
+  notes(s, 'Slide 14 minh họa sản phẩm tích hợp sẵn sàng bàn giao: Dashboard Streamlit 6 tab, Excel 30 sheet, DOCX 7 chương (20 hình, 25 bảng, 18 OMML), phiếu A4 63 tỉnh, khung thẩm định mù đôi 16 ca phi-PAPI và CI 3 HĐH.', ['app.py', 'scripts/analysis/client_product.py', 'results/KetQua_STING_PAPI.xlsx', 'results/stakeholder_province_summary_2024.csv', 'scripts/deliverables/build_report.py']);
 }
 // 15. Complete 15-slide Synthesis: Conclusions, Methodological Limits & Next Steps.
 {

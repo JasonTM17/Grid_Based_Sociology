@@ -2,7 +2,7 @@
 
 Toàn bộ bảng số liệu và hình ảnh trong báo cáo/slide được sinh tự động từ các script trong `scripts/`.
 
-Mở [Bảng kết quả STING–PAPI trong Excel](KetQua_STING_PAPI.xlsx) để xem 29 sheet (Mục lục + 28 bảng kết quả trình bày theo cột, bao gồm **Thống kê khách hàng 2024**, **Hồi quy chuyên sâu**, **STING đa chiều**, **Suy luận bảng & FDR** và **Kiểm toán chuẩn mực Exp A-E**). Trang **Mục lục** dẫn đến từng bảng và ghi tên tệp nguồn. Bản Excel hiển thị dữ liệu tại thời điểm xuất.
+Mở [Bảng kết quả STING–PAPI trong Excel](KetQua_STING_PAPI.xlsx) để xem 30 sheet (Mục lục + 29 bảng kết quả trình bày theo cột, bao gồm **Thống kê khách hàng 2024**, **Hồi quy chuyên sâu**, **STING đa chiều**, **Suy luận bảng & FDR**, **Kiểm toán chuẩn mực Exp A-E** và **STING 2D chuyên sâu**). Trang **Mục lục** dẫn đến từng bảng và ghi tên tệp nguồn. Bản Excel hiển thị dữ liệu tại thời điểm xuất.
 
 ## Nhóm kết quả chính
 
@@ -20,6 +20,7 @@ Mở [Bảng kết quả STING–PAPI trong Excel](KetQua_STING_PAPI.xlsx) để
 | Mở rộng STING đa chiều | `high_dim_sting.{csv,md}`, `high_dim_sting_subspaces.csv` | Thang thưa lưới `d=2..8`, chọn tập con `2D/3D`, Subspace CLIQUE Apriori (`3D–6D`), QuantileSTING hiệu chuẩn `n/res^d` (`8D` sàng lọc & `d1–d8`), mở rộng `PCA(2–4)` và hình `figs/high_dim_sting_analysis.png` |
 | Suy luận bảng CR1, FDR & Không gian | `panel_inference.{csv,md}`, `figs/panel_inference_diagnostics.png` | Year-FE + Liang–Zeger CR1 (`63` tỉnh), Wild Cluster Bootstrap (`B=1.999`), TWFE Tỉnh+Năm, Holm/BH/BY FDR trên `383` không gian con & Moran's I phần dư Ridge 2024 |
 | Kiểm chứng chuẩn mực học thuật (`Exp A–E`) | `rigor_*.csv` (`5` tệp), `academic_rigor_summary.md`, `figs/rigor_*.png` (`2` hình), sheet `Kiểm toán chuẩn mực Exp A-E` | Nested temporal CV (`Exp A`), calibration/Platt/Isotonic + `PR-AUC₀` + `RF 50..500` (`Exp B`), paired CR1/WCR/Block-Bootstrap + Adaptive Conformal (`Exp C`), Agglomerative Ward/Average/Single + GMM BIC + `200` bootstrap cụm tỉnh (`Exp D`), rolling `W=3,5,7`, `significance_z` & `query_top_down` benchmark (`Exp E`) |
+| Phân tích chuyên sâu STING 2D (`4.2 × 6.1`) | `sting_2d_deep_dive.{csv,md}`, `sting_2d_trajectories_63.csv`, `figs/sting_2d_deep_dive.png`, sheet `STING 2D chuyên sâu` | Độ nhạy 15 pha dịch gốc lưới `16×16` (`ARI TB 0,6565`), kề 4 vs 8 hướng (`mc=3..8`), 13 cấu hình hồi quy `sd_4_2` (`Δ4.2`, `HistGB`), `Joint 2D Conformal 90%` (Elip Mahalanobis phủ `98,3%`, giảm `23,5%` diện tích vs Bonferroni) & quỹ đạo 63 tỉnh `2011–2024` |
 
 ## Biểu đồ đã xuất (`results/figs/`)
 

@@ -38,7 +38,7 @@ Các kết quả chính cần phân biệt xuyên suốt bài nói:
 | 11 | 10:40–11:25 | Đối chiếu PCI/GRDP/ODM/Nghèo: tách rõ `n (KW / CR1)` (`747/726`, `430/429`, `805/793`) và chứng minh bằng cột `Year-FE CR1 (63 tỉnh)` rằng PCI gộp trên 2D (`5,84e-7`) tan biến thành `p = 0,7007`. |
 | 12 | 11:25–12:35 | Suy luận bảng `FWL + CR1 + WCR Bootstrap (B=1.999) + TWFE`: `8D Quantile mc=7` đạt CR1 trên PCI (`β=+1,561, p=0,0156, WCR=0,0185`), Holm nội họ `0,0468`, Holm 6 phép `0,0937` (chưa đạt 5%), TWFE `p=0,3420` chưa bác bỏ 0; GRDP (`p=0,075`) & Nghèo (`p=0,104`); thăm dò `117/383 BH-FDR`; `residual_ridge` chưa phát hiện tự tương quan 5% (`I = −0,0431, p = 0,7930`). |
 | 13 | 12:35–13:30 | Thống kê & nhận xét 63 tỉnh (76,2%, 12,7%, 7,9%, 3,2%), đối chiếu `2,235` vs `2,032` và `1,787` vs `1,963`, cùng `7` tỉnh trong Cụm 2 dưới mốc `6.1`. |
-| 14 | 13:30–14:20 | Trình diễn hệ thống tích hợp: Dashboard Streamlit 6 tab (fail-closed), Excel 29 sheet, DOCX 7 chương (`19` hình, `24` bảng, `18` OMML), 2 notebook (`23` & `9` code cell), khung mù đôi 16 hồ sơ & CI 3 HĐH (`311` kiểm thử pytest, `265` tham chiếu Q&A). |
+| 14 | 13:30–14:20 | Trình diễn hệ thống tích hợp: Dashboard Streamlit 6 tab (fail-closed), Excel 30 sheet, DOCX 7 chương (`20` hình, `25` bảng, `18` OMML), 2 notebook (`25` & `9` code cell), khung mù đôi 16 hồ sơ & CI 3 HĐH (`317` kiểm thử pytest, `269` tham chiếu Q&A). |
 | 15 | 14:20–15:00 | Tổng kết 4 trụ cột (`STING 2D + Exp D/E`, `17 cấu hình + Exp A–C`, `QuantileSTING/CLIQUE`, `CR1/TWFE/FDR`), giới hạn phương pháp luận và 2 bước tiếp theo (chấm mù đôi 16 ca + kiểm định tiền cứu PAPI 2025). |
 
 ## Chuẩn bị demo

@@ -39,6 +39,7 @@ results\regression_deep_analysis.md         # đối chiếu 17 cấu hình hồ
 results\high_dim_sting.md                   # mở rộng STING đa chiều (QuantileSTING / CLIQUE)
 results\panel_inference.md                  # suy luận bảng Year-FE CR1 / TWFE / 117 BH-FDR / Moran's I
 results\academic_rigor_summary.md           # kiểm toán chuẩn mực học thuật M1 (Exp A–E)
+results\sting_2d_deep_dive.md               # đào sâu 2D: dịch pha lưới, kề 4/8, 4.2, Conformal elip & 63 quỹ đạo
 results\figs\course_confusion_matrix.png    # 6 panel confusion (học phần)
 results\figs\rigor_calibration_and_nested_cv.png      # tổng hợp Exp A & Exp B
 results\figs\rigor_inference_conformal_and_sting.png  # tổng hợp Exp C, D & E
@@ -86,7 +87,7 @@ Xem [kịch bản theo 15 slide](https://github.com/JasonTM17/Grid_Based_Sociolo
 - Slide 6–7: gán nhãn 61 tỉnh năm 2024 trên lưới cố định, dịch chuyển 59 tỉnh và phép tính ô cho Lạng Sơn `(13,9)→(12,10)`.
 - Slide 8–10: dự báo và phân loại cân bằng `C3/C1` + Nested CV & hiệu chỉnh Platt/Isotonic (Slide 8); hồi quy 17 cấu hình/`Conformal 90%`/`E3` (Slide 9); STING đa chiều `QuantileSTING`/`CLIQUE` & `query_top_down` (Slide 10).
 - Slide 11–12: đối chiếu nguồn ngoài PCI/Y tế/GRDP/Nghèo + cột `Year-FE CR1` (Slide 11) và suy luận bảng `CR1/TWFE/BH-FDR 117/383` + `Moran's I` (Slide 12).
-- Slide 13–15: thống kê và nhận xét 63 tỉnh (Slide 13), hệ thống tích hợp Streamlit 6 tab / DOCX (`19 hình, 24 bảng, 18 OMML`) / Excel (`29 sheet`) / Notebook / Phiếu A4 / CI 3 HĐH (Slide 14), kết luận 4 trụ cột & hỏi đáp (Slide 15).
+- Slide 13–15: thống kê và nhận xét 63 tỉnh (Slide 13), hệ thống tích hợp Streamlit 6 tab / DOCX (`20 hình, 25 bảng, 18 OMML`) / Excel (`30 sheet`) / Notebook / Phiếu A4 / CI 3 HĐH (Slide 14), kết luận 4 trụ cột & hỏi đáp (Slide 15).
 
 Khi cần minh họa trực quan hoặc đối chiếu PCI/hồi quy/Exp A–E, mở dashboard bằng
 `python -m streamlit run app.py` rồi chọn tab **Thống kê khách hàng** để xem bản đồ 63 tỉnh, lọc nhóm mô tả và tải **Phiếu rà soát tỉnh** dạng HTML; mở HTML trong trình duyệt để in hoặc lưu PDF. Tab **Kiểm chứng ngoại lai**, **STING theo năm** và **Hồi quy 2023 → 2024** trình bày đầy đủ các nguồn đối chiếu và mở rộng chuẩn mực học thuật.
@@ -127,7 +128,8 @@ Người nhận có thể làm theo [hướng dẫn dashboard](reports/customer_
 | STING đa chiều | `QuantileSTING` + `Subspace CLIQUE` (`src/high_dim.py`, fit `≤2023`): hạ nhiễu `8D d1..d8` từ `60,5%` xuống `44,7%` (`Silh +0,161`); `8D` sàng lọc `mc=7` tách `k=4` phủ `56,6%` train / `60,7%` 2024; `CLIQUE 4D Quantile` đạt `Silh 0,772`; `2D` giữ lưới đều (`19,6%` vs `49,0%` quantile). (`results/high_dim_sting.md`) |
 | Suy luận bảng CR1/TWFE/FDR & Moran's I | `Year-FE CR1` (`63 tỉnh`, `B=1.999` WCR): tín hiệu PCI trên `STING 2D` (`5,84e-7`) tan biến thành `p_cr1 = 0,7007`; `8D Quantile mc=7` giữ `β = +1,561` (`p_cr1 = 0,0156`, Holm nội họ `0,0468`, Holm 6 phép `0,0937`); `TWFE` (`p = 0,3420`) chưa bác bỏ 0; sàng lọc `117/383 BH-FDR`; `residual_ridge` chưa phát hiện tự tương quan 5% (`I = −0,0431, p = 0,7930`). (`results/panel_inference.md`) |
 | Kiểm toán chuẩn mực (Exp A–E) | Exp A Nested CV (`GNB 0,556 > RF_bal 0,480`, `Δ_opt = +0,0511`); Exp B Platt (`HO ROC-AUC 0,705`) & `RF 50..500` (`OOF AUC ~0,663`); Exp C `CR1` OOF `p = 0,00191`, `lag-1 r₁ = −0,153 (p=0,0108)`; Exp D Bootstrap 200 tỉnh (`STING 0,8742 > Ward 0,7071`); Exp E `query_top_down` cắt `79,6–82,8%` lá (`exact_match = 1,0`). (`results/academic_rigor_summary.md`) |
-| Bộ hồ sơ & kiểm chứng kỹ thuật | DOCX 7 chương (`19 hình, 24 bảng, 18 OMML`), PPTX 15 slide (`0` orphan), Excel `29 sheet`, Notebook `23 & 9` code cell, Dashboard Streamlit 6 tab, `311` pytest (`src/` `98%`), `265` tham chiếu Q&A (`0` lỗi), `ruff` 0 lỗi, ZIP `185` tệp SHA-256 (`--verify` PASS). |
+| Đào sâu STING 2D (`4.2 × 6.1`) | Dịch pha lưới `16×16` (`ARI TB = 0,6565`, đồng thuận 2024 `>= 88,5%`); kề 4 vs 8 hướng (`mc=5`: `k=3→1`, `ARI = 0,9087`); 13 cấu hình hồi quy `4.2` (`Δ4.2 p_CR1 = 0,00015`, `HistGB HO 0,0697`); Joint 2D Conformal 90% (`Elip Mahalanobis` phủ `98,3%`, giảm `23,5%` diện tích vs Bonferroni) & `53/63` tỉnh cải thiện kép. (`results/sting_2d_deep_dive.md`) |
+| Bộ hồ sơ & kiểm chứng kỹ thuật | DOCX 7 chương (`20 hình, 25 bảng, 18 OMML`), PPTX 15 slide (`0` orphan), Excel `30 sheet`, Notebook `25 & 9` code cell, Dashboard Streamlit 6 tab, `317` pytest (`src/` `98%`), `269` tham chiếu Q&A (`0` lỗi), `ruff` 0 lỗi, ZIP `190` tệp SHA-256 (`--verify` PASS). |
 
 ## 5. Sau khi tập luyện & bảo vệ cuối kỳ
 

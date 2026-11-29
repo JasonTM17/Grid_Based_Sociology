@@ -80,6 +80,7 @@ PACKAGE_SCRIPTS = (
     "analysis/protocol_sensitivity",
     "analysis/run_analysis",
     "analysis/stakeholder_summary",
+    "analysis/sting_2d_deep_dive",
     "supervised/classifier_label_baselines",
     "supervised/course_supervised_baselines",
     "supervised/predict_supervised",
@@ -143,6 +144,9 @@ PACKAGE_RESULTS = (
     "robustness.csv",
     "stakeholder_province_summary_2024.csv",
     "stakeholder_summary.md",
+    "sting_2d_deep_dive.csv",
+    "sting_2d_deep_dive.md",
+    "sting_2d_trajectories_63.csv",
     "supervised_depth.csv",
     "supervised_depth.md",
     "supervised_metrics.csv",
@@ -174,6 +178,7 @@ PACKAGE_FIGURES = (
     "rigor_calibration_and_nested_cv",
     "rigor_inference_conformal_and_sting",
     "stakeholder_quadrants_2024",
+    "sting_2d_deep_dive",
     "sting_first_real",
     "sting_grid_levels",
     "supervised_importance",
@@ -382,6 +387,7 @@ python scripts/data/preprocessing_audit.py
 python scripts/data/preprocessing_sensitivity.py
 python scripts/data/crosscheck_mendeley.py
 python -E scripts/analysis/stakeholder_summary.py --with-excel
+python -E scripts/analysis/sting_2d_deep_dive.py
 python scripts/figures/forecast_papi_grid.py
 
 4. ĐỐI CHIẾU NGUỒN TRONG WORD VÀ GHI CHÚ SLIDE
@@ -396,7 +402,9 @@ bốn tài liệu chính được chuyển lên cấp đầu để mở thuận 
 results/future_work.md, bốn CSV future_work_*, kết quả hồi quy chuyên sâu
 (regression_deep_analysis.*), mở rộng STING đa chiều (high_dim_sting.*,
 src/high_dim.py, scripts/analysis/high_dim_sting.py), suy luận bảng CR1/FDR
-(panel_inference.*, scripts/analysis/panel_inference.py) và thí nghiệm chuẩn mực học thuật
+(panel_inference.*, scripts/analysis/panel_inference.py), đào sâu STING 2D
+(sting_2d_deep_dive.*, sting_2d_trajectories_63.csv, scripts/analysis/sting_2d_deep_dive.py)
+và thí nghiệm chuẩn mực học thuật
 (academic_rigor_summary.md, rigor_*.csv, scripts/analysis/academic_rigor_experiments.py) được kèm để đối chiếu
 Mục 5.3–5.6, 6.5, 6.7 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
 thế kết quả chính hay kiểm chứng độc lập.
@@ -430,7 +438,7 @@ def verify_report_fields(data: bytes) -> None:
             content = "".join(t.text or "" for t in paragraph.findall(".//w:t", word))
             entries[name].append(content)
     chapters = {m.group(1) for line in entries["TOC1"] if (m := re.match(r"CHƯƠNG (\d+)\.", line))}
-    expected_catalog = (("Hình", 19), ("Bảng", 24))
+    expected_catalog = (("Hình", 20), ("Bảng", 25))
     if chapters != set("1234567") or any(
         sum(line.startswith(label + " ") for line in entries["TableofFigures"]) != count
         for label, count in expected_catalog

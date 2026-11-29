@@ -92,9 +92,9 @@ Grid_Based_Sociology/
 ├── data/
 │   ├── raw/                   #   Dữ liệu gốc & PROVENANCE.md từng nguồn (course/ lưu local)
 │   └── processed/             #   Panel PAPI 882×41 & các bảng dữ liệu ngoài đã làm sạch
-├── models/                    # Model STING (.pkl), scaler JSON và joblib hồi quy/phân loại
-├── results/                   # Kết quả CSV/MD/JSON, KetQua_STING_PAPI.xlsx (29 sheet) & figs/
-├── tests/                     # Bộ kiểm thử pytest toàn dự án
+├── models/                             # Model STING (.pkl), scaler JSON và joblib hồi quy/phân loại
+├── results/                            # Kết quả CSV/MD/JSON, KetQua_STING_PAPI.xlsx (30 sheet) & figs/
+├── tests/                              # Bộ kiểm thử pytest toàn dự án
 └── assets/                    # Ảnh bìa repo & mẫu XML trang bìa báo cáo
 ```
 
@@ -276,6 +276,13 @@ python scripts/supervised/predict_supervised.py   # 3) model ML có giám sát (
      Trên lưới mịn `2D 16×16` (`4.2, 6.1`), lưới đều vẫn ưu thế (`19,6%` vs `49,0%`), nên STING `2D`
      `3/4/5/2` giữ nguyên làm chuẩn chính. Nguồn: `results/high_dim_sting.{csv,md}`,
      `results/high_dim_sting_subspaces.csv`, `results/figs/high_dim_sting_analysis.png` và sheet `STING đa chiều`.
+   - **Phân tích chuyên sâu STING 2 chiều (`scripts/analysis/sting_2d_deep_dive.py`):** đào sâu 4 trụ cột
+     không rò rỉ 2024 trên `sd_4_2 × sd_6_1`: (i) dịch pha lưới `16×16` qua 15 pha `(dx, dy)` (`ARI TB = 0,6565`,
+     đồng thuận nhị phân 2024 `>= 88,5%`); (ii) liên thông 4 vs 8 hướng (`mc=5`: `k=3→1`, `ARI = 0,9087`);
+     (iii) 13 cấu hình hồi quy `sd_4_2` (`Δ4.2 Ridge α=50 CV R² = -0,2299, p_CR1 = 0,00015`, `HistGB HO MAE = 0,0697`);
+     (iv) `Joint 2D Conformal 90%` (`Elip Mahalanobis` phủ `98,3%`, giảm `23,5%` diện tích vs Bonferroni) và
+     quỹ đạo 63 tỉnh (`53` cải thiện kép `(+,+)`). Nguồn: `results/sting_2d_deep_dive.{csv,md}`,
+     `results/sting_2d_trajectories_63.csv`, `results/figs/sting_2d_deep_dive.png` và sheet `STING 2D chuyên sâu`.
    - **Phân loại phụ:** dự báo pseudo-label STING cutoff-local cho năm sau, với expanding
      CV theo origin 2017–2022 (warm-up 2011–2016). CV chọn **`random forest (balanced)`**
      (`macro-F1 0.524`, so với `logistic regression (balanced)` `0.486`, `logistic regression` `0.434`,

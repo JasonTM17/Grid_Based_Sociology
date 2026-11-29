@@ -299,6 +299,22 @@ def build_evidence() -> dict:
         "td_spd_lo": float(td_rows["speedup"].min()),
         "td_spd_hi": float(td_rows["speedup"].max()),
     }
+    s2d_df = pd.read_csv(ROOT / "results/sting_2d_deep_dive.csv")
+    gs_sum = s2d_df.loc[s2d_df["section"] == "grid_shift_summary"].iloc[0]
+    mc5_c2 = s2d_df.loc[(s2d_df["section"] == "connectivity_mc_sweep") & s2d_df["param_or_model"].str.startswith("mc=5, conn=2")].iloc[0]
+    conf_mah = s2d_df.loc[(s2d_df["section"] == "joint_2d_conformal_90") & s2d_df["param_or_model"].str.startswith("Mahalanobis")].iloc[0]
+    conf_bonf = s2d_df.loc[(s2d_df["section"] == "joint_2d_conformal_90") & s2d_df["param_or_model"].str.startswith("Bonferroni")].iloc[0]
+    sting_2d_deep = {
+        "gs_ari_mean": float(gs_sum["metric_1"]),
+        "gs_ari_min": float(gs_sum["metric_5"]),
+        "gs_cov24_mean": float(gs_sum["metric_2"]),
+        "gs_agree_min": float(gs_sum["metric_4"]),
+        "conn8_ari": float(mc5_c2["metric_4"]),
+        "mah_cov": float(conf_mah["metric_1"]),
+        "mah_area": float(conf_mah["metric_2"]),
+        "bonf_area": float(conf_bonf["metric_2"]),
+        "mah_area_ratio": float(conf_mah["metric_3"]),
+    }
     spatial = {
         "obs61_i": float(pi_df.loc["all_2024_sd_6_1", "beta_yrfe"]),
         "obs61_p": float(pi_df.loc["all_2024_sd_6_1", "p_cr1_yrfe"]),
@@ -325,14 +341,17 @@ def build_evidence() -> dict:
         "results/panel_inference.csv", "results/future_work_backtest.csv",
         "results/rigor_nested_cv.csv", "results/rigor_classification_calibration.csv",
         "results/rigor_regression_inference_conformal.csv", "results/rigor_regime_and_sting_bench.csv",
+        "results/sting_2d_deep_dive.csv", "results/sting_2d_trajectories_63.csv",
         "results/figs/regression_diagnostics_deep.png", "results/figs/high_dim_sting_analysis.png",
         "results/figs/panel_inference_diagnostics.png", "results/figs/stakeholder_quadrants_2024.png",
+        "results/figs/sting_2d_deep_dive.png",
         "reports/crosscheck_mendeley.md", "data/processed/papi_panel_scale_metadata.csv",
         "data/processed/external_gso_grdp_63.csv", "data/processed/external_gso_population_63_full.csv",
         "data/processed/external_odm_health_63.csv", "scripts/common/midterm_clustering.py",
         "scripts/common/papi_forecast.py", "scripts/analysis/predict_sweep.py",
         "scripts/supervised/regression_deep_analysis.py", "scripts/analysis/high_dim_sting.py",
         "scripts/analysis/panel_inference.py", "scripts/analysis/academic_rigor_experiments.py",
+        "scripts/analysis/sting_2d_deep_dive.py",
         "app.py", "scripts/analysis/client_product.py", "reports/customer_guide.md",
     ]
     def _source_digest(name: str) -> str:
@@ -345,7 +364,7 @@ def build_evidence() -> dict:
     payload = {"slide_count": SLIDE_COUNT, "config": config, "external_checks": external_checks,
                "preprocessing": preprocessing, "supervised_summary": supervised_summary,
                "regression_deep": regression_deep, "high_dim": high_dim,
-               "panel_inf": panel_inf, "rigor_summary": rigor_summary, "spatial": spatial,
+               "panel_inf": panel_inf, "rigor_summary": rigor_summary, "sting_2d_deep": sting_2d_deep, "spatial": spatial,
                "source_sha256": source_sha256,
                "panel_rows": len(panel), "panel_columns": len(panel.columns),
                "reference_n": len(ref), "all_complete_n": len(all_raw),

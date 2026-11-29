@@ -345,6 +345,16 @@ def build_detailed_deck(
     # 1. Update page footers on untouched visual slides (1, 3, 4, 5, 6, 7, 13)
     for pos in (1, 3, 4, 5, 6, 7, 13):
         _set_page_footer(prs.slides[pos - 1], pos, 15)
+    s2d = evidence.get("sting_2d_deep", {})
+    if s2d:
+        _set_notes(
+            prs.slides[4],
+            f"Ba thuật toán fit cùng 808 quan sát chuẩn hóa. Mẫu giao 631 loại những điểm STING hoặc DBSCAN gán -1. "
+            f"Phân tích sâu 2D (sting_2d_deep_dive.py) xác nhận: dịch gốc lưới 15 pha giữ ARI TB = {_dec(s2d['gs_ari_mean'], 4)} "
+            f"(đồng thuận nhị phân 2024 tối thiểu {_pct(s2d['gs_agree_min'])}); nới kề 4→8 hướng (mc=5) gộp k=3→1 (ARI={_dec(s2d['conn8_ari'], 4)}); "
+            f"và Elip Mahalanobis 2D Conformal 90% phủ {_pct(s2d['mah_cov'])} (giảm {100 * (1 - s2d['mah_area_ratio']):.1f}% diện tích so với Bonferroni).",
+            ["src/sting.py", "scripts/common/midterm_clustering.py", "scripts/analysis/sting_2d_deep_dive.py", "results/sting_2d_deep_dive.csv", "results/metrics.csv"],
+        )
 
     # ------------------------------------------------------------------
     # SLIDE 02 / 15: Data, 6-step Preprocessing Audit & Sensitivity
@@ -790,8 +800,8 @@ def build_detailed_deck(
     _add_text(
         s14,
         "sys-p2-b",
-        "• Báo cáo DOCX 7 chương (19 hình, 24 bảng, 18 công thức OMML) & Excel 29 sheet.\n"
-        "• Bộ đôi Notebook thực thi sạch (23 & 9 code cell) + Bộ Slide bảo vệ 15 trang.\n"
+        "• Báo cáo DOCX 7 chương (20 hình, 25 bảng, 18 công thức OMML) & Excel 30 sheet.\n"
+        "• Bộ đôi Notebook thực thi sạch (25 & 9 code cell) + Bộ Slide bảo vệ 15 trang.\n"
         "• Khung thẩm định mù đôi 16 hồ sơ rà soát (cases.csv + external_dossier.csv phi-PAPI).",
         55,
         352,
@@ -804,8 +814,8 @@ def build_detailed_deck(
         s14,
         "sys-ci-text",
         "Kiểm chứng tự động & Đóng gói liên nền tảng (Ubuntu · Windows · macOS):\n"
-        "• 311 kiểm thử pytest (bao phủ src/) · 265 tham chiếu Q&A hợp lệ.\n"
-        "• Gói ZIP 185 tệp tự chứa khớp SHA-256 & replay notebook trên cả 3 HĐH.",
+        "• 317 kiểm thử pytest (bao phủ src/) · 269 tham chiếu Q&A hợp lệ.\n"
+        "• Gói ZIP 190 tệp tự chứa khớp SHA-256 & replay notebook trên cả 3 HĐH.",
         72,
         510,
         542,
@@ -817,7 +827,7 @@ def build_detailed_deck(
     _fit_picture(s14, ROOT / "results/figs/stakeholder_quadrants_2024.png", 648, 138, 578, 520)
     _set_notes(
         s14,
-        "Slide 14 minh họa sản phẩm tích hợp sẵn sàng bàn giao và trình diễn thực tế: dashboard Streamlit 6 tab hoạt động hoàn toàn trên artifact đã kiểm chứng (fail-closed nếu lệch CSV), báo cáo DOCX 7 chương (19 hình, 24 bảng, 18 công thức OMML), bảng Excel 29 sheet đồng bộ chỉ mục động, phiếu A4 in được từng tỉnh, bộ hồ sơ thẩm định thực địa mù đôi 16 ca phi-PAPI cùng toàn bộ quy trình kiểm chứng 3 hệ điều hành trên GitHub Actions.",
+        "Slide 14 minh họa sản phẩm tích hợp sẵn sàng bàn giao và trình diễn thực tế: dashboard Streamlit 6 tab hoạt động hoàn toàn trên artifact đã kiểm chứng (fail-closed nếu lệch CSV), báo cáo DOCX 7 chương (20 hình, 25 bảng, 18 công thức OMML), bảng Excel 30 sheet đồng bộ chỉ mục động, phiếu A4 in được từng tỉnh, bộ hồ sơ thẩm định thực địa mù đôi 16 ca phi-PAPI cùng toàn bộ quy trình kiểm chứng 3 hệ điều hành trên GitHub Actions.",
         ["app.py", "scripts/analysis/client_product.py", "results/KetQua_STING_PAPI.xlsx", "results/stakeholder_province_summary_2024.csv", "scripts/deliverables/build_report.py"],
     )
 

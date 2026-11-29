@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "slide_count": 15,
-  "evidence_sha256": "67805387a0151b2a64bbb3ed202de47143cfc5a42999f702aa57ac129b2cee64",
-  "template_sha256": "cf188543fb34a6095dab7b32b200e0a2e2c54ba54c33a77a53865d9927f77270",
-  "authoring_source_sha256": "521d3b2533622cb3daa34107fbd4b42fe4eebfc22487493fe68461a2a0ab28fc",
+  "evidence_sha256": "29ae7e149dadb185dcbcc59f5be018247c7404060e1052538b57e03ba824332f",
+  "template_sha256": "00c61cb522b7bfb6e3c87a5f589febbc1c948b5b8fb4eb93f7c013d0852c239f",
+  "authoring_source_sha256": "48f706680d1b6291bdf79e3204709657ff6debe9be8439dad29dc4b4dacc4f9c",
   "evidence": {
     "slide_count": 15,
     "config": {
@@ -169,6 +169,17 @@
       "td_spd_lo": 1.5010667429,
       "td_spd_hi": 1.9158750723
     },
+    "sting_2d_deep": {
+      "gs_ari_mean": 0.6564657527,
+      "gs_ari_min": 0.6009503026,
+      "gs_cov24_mean": 0.7519125683,
+      "gs_agree_min": 0.8852459016,
+      "conn8_ari": 0.9087388542,
+      "mah_cov": 0.9830508475,
+      "mah_area": 0.1178084245,
+      "bonf_area": 0.1539302624,
+      "mah_area_ratio": 0.7653363459
+    },
     "spatial": {
       "obs61_i": 0.1834106778,
       "obs61_p": 0.0235,
@@ -178,8 +189,8 @@
       "resid_p": 0.793
     },
     "source_sha256": {
-      "scripts/deliverables/build_slides.py": "eb145541e6bdd7d4cc67484948980003de3d0a07906c884a7b16c5497e492f06",
-      "scripts/deliverables/slides_author.py": "7be603db485255f52dc755e8681ff024ce68a94d6cb7bd5292141e51228a30a8",
+      "scripts/deliverables/build_slides.py": "24b31e7cda175147112b47dbce5fcc29149c6fb3b361cecb93e2de67fc07f670",
+      "scripts/deliverables/slides_author.py": "3bdda8fd09f5d6e2c220ec6c68c2e030b016819d3d39c7c1baf2a9cfe7194cc6",
       "scripts/deliverables/slides_chart_workbooks.py": "d2fc944e416fbdd8997475f2d09e5e62097f11378ef4e56cf19175d63a533aa6",
       "src/sting.py": "b8f6f09fb73de4d682036461c13b0fdd86e46170b065fc55b0c9c788ee8fb1f2",
       "src/preprocessing.py": "a34fbc55410393a2a48a012d25fc595bccd5ea53ceab076f2c2107765cc2b2e3",
@@ -213,10 +224,13 @@
       "results/rigor_classification_calibration.csv": "9f5094e5e9af2521cbcd680943e60ea0f3f13e7b5c4b8cf6faee7b59c6cbddd9",
       "results/rigor_regression_inference_conformal.csv": "1acd18b1a486e8b0a24116c72a1c3a529f2f8dd2f36cfeaf6c67982ff7e1cebf",
       "results/rigor_regime_and_sting_bench.csv": "c79d1620dae75eed29fc22d67f52221af16873e0250658b58f2dacea1d1f5015",
+      "results/sting_2d_deep_dive.csv": "af8da6f657e5db80cb2fabb58698104714a22fc38926cd7c4d517991c891a96f",
+      "results/sting_2d_trajectories_63.csv": "0befb2400195a3c86ff75efc7777cb4c5862e2aed7d59bec86c8455fc9413f16",
       "results/figs/regression_diagnostics_deep.png": "36e59c8ec49a1d9235e691cc00e234715218710bc8aeba2a5f8597a34c562b73",
       "results/figs/high_dim_sting_analysis.png": "ba6d26aa4fda1aeda4243cbbb469f0ea497a76cc2c5352276938463b19c4bbc2",
       "results/figs/panel_inference_diagnostics.png": "d4f5c4a0181b8eda7f3c727baf0b18f034d36b4f96960ed45adcb5e6074b5946",
       "results/figs/stakeholder_quadrants_2024.png": "293ba75a65192a7341ed13e9d4bac8813bb34636774b20949ec7d00d3d6e1cc5",
+      "results/figs/sting_2d_deep_dive.png": "6ead6e6106a8280ecae655e79c65c3c381cf40f2aeae4a872d6b910033bde2b6",
       "reports/crosscheck_mendeley.md": "deccebdf869ec76af3a1465063298dae0abf353b746b71e56bd89ae7a351275e",
       "data/processed/papi_panel_scale_metadata.csv": "f52835a3c8cee130de6d9fa65cb14c8e142a391f959195bc9bfbfcc551c8bcc3",
       "data/processed/external_gso_grdp_63.csv": "1b5d186740be9f6d8d59bc4c0d72823dceecdfdde12b544b37256fd14b2a67b3",
@@ -229,7 +243,8 @@
       "scripts/analysis/high_dim_sting.py": "17cfe3b29268ef5fe0cfedd8b1818c0e18d5573d9c8778858daa7e434f613515",
       "scripts/analysis/panel_inference.py": "cab2197883aafcd02f5cb319439bf2cdd550812571b12cb39c7ddff2a7577862",
       "scripts/analysis/academic_rigor_experiments.py": "fc302ce9ef975c6ddef35c2ff808dc3f21f477d7b982c510462692bd73606025",
-      "app.py": "12c62e061db23291faba31be28aacf1ae21973614d07e10b7894065493067656",
+      "scripts/analysis/sting_2d_deep_dive.py": "3afc12721c853cc3f0741edcda2479ce902809878617b961ce48dbdd307f0c06",
+      "app.py": "991ad0a5c6e9deac0dc99d8fbea1a00baf69102ab9b4ca613c5108fc80d955f3",
       "scripts/analysis/client_product.py": "37a237cec502b4fad13acfe9a6695f289c194dd8e6fc82771f75bc9a12436c52",
       "reports/customer_guide.md": "e79c1a3950f35b4a39bdc0e38426d6e8f0b74fdd4f6a68b2cc3908b5b7de7077"
     },

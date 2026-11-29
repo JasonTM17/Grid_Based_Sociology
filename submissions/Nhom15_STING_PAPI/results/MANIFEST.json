@@ -5,32 +5,32 @@
   "files": [
     {
       "path": "DEMO.md",
-      "bytes": 14733,
-      "sha256": "08d8c0fc1156ab1097ba18fa1bfb77a7c95f577e0f9bd06475ec11f8d3ad621e",
+      "bytes": 15293,
+      "sha256": "d52b794afea406b0b9cd25c26ac3c900364fb264e09926f7da3524fb2ac503cf",
       "role": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt"
     },
     {
       "path": "HUONG_DAN.txt",
-      "bytes": 6672,
-      "sha256": "ffa6ba337ea23a2d970ec3b3eb8bc1caf3b7c6db9a202655a1eaa49bd49a0f69",
+      "bytes": 6835,
+      "sha256": "7f57676afbda2e977b2d389559ffb97a6d9bad2f092a52e378dfbbc92c308370",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 6159928,
-      "sha256": "f3187b675011be94aff403d04d1ae334fb74d0da77337d50cee61c453647874e",
+      "bytes": 7622133,
+      "sha256": "97fbd437375e4159d3dbbcc5fb692901607669a8cb48f5486c885429cda5f583",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 11054581,
-      "sha256": "f813c7f69d8ec5718e0dc950b52724e86cc298ef8eb9ac589fa4b550dfaf8347",
+      "bytes": 13029129,
+      "sha256": "16dd4e3e166add89013fbfe543a22e10231cf1cad8be74bb917fcad4ff54cc53",
       "role": "Notebook phân tích STING × PAPI & Thống kê khách hàng đã lưu kết quả"
     },
     {
       "path": "Nhom15_STING_PAPI.pptx",
       "bytes": 1940938,
-      "sha256": "cf188543fb34a6095dab7b32b200e0a2e2c54ba54c33a77a53865d9927f77270",
+      "sha256": "00c61cb522b7bfb6e3c87a5f589febbc1c948b5b8fb4eb93f7c013d0852c239f",
       "role": "Slide trình bày thống nhất (15 trang 16:9 kèm ghi chú)"
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "path": "app.py",
-      "bytes": 109393,
-      "sha256": "12c62e061db23291faba31be28aacf1ae21973614d07e10b7894065493067656",
+      "bytes": 113984,
+      "sha256": "991ad0a5c6e9deac0dc99d8fbea1a00baf69102ab9b4ca613c5108fc80d955f3",
       "role": "Ứng dụng dashboard Streamlit tương tác (6 tab, gồm Thống kê khách hàng)"
     },
     {
@@ -371,8 +371,8 @@
     },
     {
       "path": "results/KetQua_STING_PAPI.xlsx",
-      "bytes": 221438,
-      "sha256": "da53994f7e1b941d4884d1e24735d99f98e2d45d3cd58c72ac018fdcc00f1f0c",
+      "bytes": 228566,
+      "sha256": "ebc8c500cba1b6ffbfa9c1e6478f9f5587ab9e0c0b503dab7bb9a0abd0299100",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -595,6 +595,12 @@
       "path": "results/figs/stakeholder_quadrants_2024.png",
       "bytes": 312041,
       "sha256": "d872830a1af6cc12f829d2637d2502e6a02f8493db56e1cb00210e737dc6c1e5",
+      "role": "Hình minh họa trong báo cáo, slide và notebook"
+    },
+    {
+      "path": "results/figs/sting_2d_deep_dive.png",
+      "bytes": 1458614,
+      "sha256": "158fd27a2d7512bcf70a67e6ebd6f9bd8041c4f2b91fae4c4586da5df4357c40",
       "role": "Hình minh họa trong báo cáo, slide và notebook"
     },
     {
@@ -862,6 +868,24 @@
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
+      "path": "results/sting_2d_deep_dive.csv",
+      "bytes": 15646,
+      "sha256": "af8da6f657e5db80cb2fabb58698104714a22fc38926cd7c4d517991c891a96f",
+      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
+    },
+    {
+      "path": "results/sting_2d_deep_dive.md",
+      "bytes": 4070,
+      "sha256": "86f0c9a52f8ac6aa5d84a71b401655e8ba32cce67983a93aa974115425e36648",
+      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
+    },
+    {
+      "path": "results/sting_2d_trajectories_63.csv",
+      "bytes": 19569,
+      "sha256": "0befb2400195a3c86ff75efc7777cb4c5862e2aed7d59bec86c8455fc9413f16",
+      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
+    },
+    {
       "path": "results/supervised_depth.csv",
       "bytes": 12203,
       "sha256": "1d6bec508c68d679235125e51ca55ac2ff8f23d061d411596444d05bb289924e",
@@ -905,8 +929,8 @@
     },
     {
       "path": "scripts/analysis/dashboard_data.py",
-      "bytes": 43410,
-      "sha256": "5033402cc74a5d55b69ec40ef94a9325a7181e9992bcbb4e5ea0645016949cf5",
+      "bytes": 44670,
+      "sha256": "bb7669caf7fe0ec4490ea0ab178564a810f7891750e520209449190814b12558",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -973,6 +997,12 @@
       "path": "scripts/analysis/stakeholder_summary.py",
       "bytes": 46815,
       "sha256": "cecf0853ef768d53f999f9bbbc81adccf93e6776c647380b61ff754171c7f2cd",
+      "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
+    },
+    {
+      "path": "scripts/analysis/sting_2d_deep_dive.py",
+      "bytes": 63771,
+      "sha256": "3afc12721c853cc3f0741edcda2479ce902809878617b961ce48dbdd307f0c06",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1049,8 +1079,8 @@
     },
     {
       "path": "scripts/deliverables/demo_smoke.py",
-      "bytes": 7454,
-      "sha256": "81790027e6d1b6ecddd3b20fcacd95493a543c7a781947752dc9ba3cf3c22b42",
+      "bytes": 7616,
+      "sha256": "a94a1837078b15812d7b0d9733208317bdaa8fad46ffb002b762d114393ad538",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
