@@ -4,10 +4,10 @@ _Cập nhật ngày 28/11/2026 · Nhóm 15._
 
 ## Hồ sơ của đồ án
 
-- [x] **Báo cáo DOCX tiếng Việt** — `reports/Nhom15_BaoCao_STING_PAPI.docx` (bảy chương, có Mục 5.4 mở rộng STING đa chiều, Mục 5.5 mở rộng hồi quy 17 cấu hình / Conformal 90%, Mục 5.8 **Thống kê mô tả và gợi ý rà soát 63 tỉnh** và Mục 6.5.2 **Suy luận bảng CR1/TWFE, FDR & Moran's I**, mục lục và danh mục 13 hình, 18 bảng có số trang đã cập nhật), đồng bộ trong [gói thống nhất](../submissions/Nhom15_STING_PAPI.zip).
-- [x] **Notebook phân tích thống nhất** — `notebooks/Nhom15_STING_PAPI.ipynb` chạy sạch 22 code cell từ gói giải nén (gộp demo 3×3 giữa kỳ, 240 điểm giả lập, phân cụm PAPI, thống kê bàn giao 63 tỉnh, dự báo, kiểm chứng ngoại lai & phụ lục học phần/mở rộng `E2–E4`, hồi quy chuyên sâu, STING đa chiều và suy luận bảng CR1/FDR/không gian). [Kết quả chạy lại](../submissions/verification.json)
+- [x] **Báo cáo DOCX tiếng Việt** — `reports/Nhom15_BaoCao_STING_PAPI.docx` (bảy chương, có Mục 5.4 mở rộng STING đa chiều, Mục 5.5 mở rộng hồi quy 17 cấu hình / Conformal 90%, Mục 5.8 **Thống kê mô tả và gợi ý rà soát 63 tỉnh** và Mục 6.5.2 **Suy luận bảng CR1/TWFE, FDR & Moran's I**, mục lục và danh mục 19 hình, 24 bảng, 18 công thức OMML, tổng 101 mục điều hướng có số trang đã cập nhật), đồng bộ trong [gói thống nhất](../submissions/Nhom15_STING_PAPI.zip).
+- [x] **Notebook phân tích thống nhất** — `notebooks/Nhom15_STING_PAPI.ipynb` chạy sạch 23 code cell từ gói giải nén (gộp demo 3×3 giữa kỳ, 240 điểm giả lập, phân cụm PAPI, thống kê bàn giao 63 tỉnh, dự báo, kiểm chứng ngoại lai & Phụ lục A–H: học phần, mở rộng `E2–E4`, hồi quy chuyên sâu, STING đa chiều, suy luận bảng CR1/FDR/không gian và kiểm toán chuẩn mực `Exp A–E`). [Kết quả chạy lại](../submissions/verification.json)
 - [x] **Notebook tiền xử lý PAPI** — `notebooks/Nhom15_TienXuLy_PAPI.ipynb` chạy sạch 9 code cell trực tiếp từ 14 workbook PAPI gốc qua `PREPROCESSING_PIPELINE` 6 bước.
-- [x] **Slide trình bày thống nhất (15 trang)** — `slides/Nhom15_STING_PAPI.pptx` (bảng có thể chỉnh sửa, hai biểu đồ với workbook dữ liệu nhúng + 4 hình chẩn đoán nhúng; Slide 6–7 quan sát 2024 & dịch chuyển; Slide 8–12 dự báo/hồi quy 17 cấu hình/STING đa chiều/CR1-FDR-Moran's I; Slide 13 thống kê 63 tỉnh; Slide 14–15 hệ thống tích hợp & kết luận; sinh bằng `python scripts/deliverables/slides_author.py` / `build_slides.py`).
+- [x] **Slide trình bày thống nhất (15 trang)** — `slides/Nhom15_STING_PAPI.pptx` (bảng có thể chỉnh sửa, hai biểu đồ với workbook dữ liệu nhúng + 4 hình chẩn đoán nhúng không tệp ảnh mồ côi; Slide 6–7 quan sát 2024 & dịch chuyển; Slide 8–12 dự báo/hồi quy 17 cấu hình/STING đa chiều/CR1-FDR-Moran's I; Slide 13 thống kê 63 tỉnh; Slide 14–15 hệ thống tích hợp & kết luận; sinh bằng `python scripts/deliverables/slides_author.py` / `build_slides.py`).
 - [x] **Dataset thật ≥ 500 × ≥ 10** — panel 882×41 (`data/processed/papi_panel_63_2011_2024.csv`); check: `python scripts/data/check_data.py` → PASS.
 - [x] **Gỡ bỏ phân mảnh & thư mục `study/`** — bỏ các bản tách giữa kỳ/cuối kỳ rời, thư mục `study/` và `notebooks/exploratory/` để giữ 1 cấu trúc đồ án hoàn thiện duy nhất.
 
@@ -20,6 +20,7 @@ _Cập nhật ngày 28/11/2026 · Nhóm 15._
 - [x] **Mở rộng STING đa chiều (Thang thưa, Subspace CLIQUE & QuantileSTING)** — `src/high_dim.py` + `scripts/analysis/high_dim_sting.py` + `results/high_dim_sting.{csv,md}` + `results/high_dim_sting_subspaces.csv` + `results/figs/high_dim_sting_analysis.png` + sheet `STING đa chiều` trong Excel, Phụ lục F notebook & Tab 2 trên `app.py`.
 - [x] **Suy luận bảng CR1/TWFE, Kiểm soát Đa kiểm định (Holm/BH/BY FDR) & Moran's I** — `scripts/analysis/panel_inference.py` + `results/panel_inference.{csv,md}` + `results/figs/panel_inference_diagnostics.png` + sheet `Suy luận bảng & FDR` trong Excel, Mục 6.5.2 báo cáo, Phụ lục G notebook & Tab 4 trên `app.py`.
 - [x] **Baseline đánh giá nhãn (hoán vị / drift năm)** — `scripts/supervised/classifier_label_baselines.py` + `results/classifier_label_baselines.{csv,md}` (exploratory; không thay bảng primary).
+- [x] **Mở rộng chuẩn mực học thuật (`Exp A–E`)** — `scripts/analysis/academic_rigor_experiments.py` + `results/rigor_*.csv` (`5` tệp) + `results/academic_rigor_summary.md` + `results/figs/rigor_*.png` (`2` hình) + sheet `Kiểm toán chuẩn mực Exp A-E` (`29` sheet Excel) + `Phụ lục H` notebook (`23` code cell) + Tab 2–3 trên `app.py` + `tests/test_academic_rigor.py` (`11` test chống rò rỉ).
 - [x] **Q&A theo khái niệm bài giảng & phản biện GV** — `reports/on-tap/qa_course_concepts.md`, `qa_midterm.md`, `qa_final.md`.
 
 ## Tái lập / chất lượng mã
@@ -35,7 +36,7 @@ _Cập nhật ngày 28/11/2026 · Nhóm 15._
 
 ## Rà soát hình thức và nội dung
 
-- Bìa theo mẫu giảng viên cung cấp ngày 27/11/2026; giữ thông tin hai thành viên và đề tài. Các bảng Word dùng nền trắng, chữ và đường viền đen; mục lục và danh mục có 86 mục điều hướng.
+- Bìa theo mẫu giảng viên cung cấp ngày 27/11/2026; giữ thông tin hai thành viên và đề tài. Các bảng Word dùng nền trắng, chữ và đường viền đen; mục lục và danh mục có 101 mục điều hướng (19 hình, 24 bảng, 18 công thức OMML).
 - Báo cáo dùng cách diễn đạt học thuật, giải thích CV, MAE, RMSE, AUC và OFAT; giữ khai báo công cụ AI và phân biệt kết quả mô tả với kết luận đã được kiểm chứng.
 - Bộ slide gồm 15 trang với ghi chú, số liệu có nguồn và giới hạn đi cùng kết quả; trang cuối gộp kết luận và hỏi đáp. Kịch bản thuyết trình và tài liệu ôn tập dùng cùng số thứ tự slide.
 - Người nhận có [hướng dẫn sử dụng dashboard](customer_guide.md) và [giải thích bảng bàn giao 2024](ban-giao-khach-hang-2024.md), cùng nằm trong ZIP. Nhóm mô tả và chỉ số thăm dò không được trình bày như xếp hạng chất lượng chính thức.

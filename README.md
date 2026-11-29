@@ -93,7 +93,7 @@ Grid_Based_Sociology/
 │   ├── raw/                   #   Dữ liệu gốc & PROVENANCE.md từng nguồn (course/ lưu local)
 │   └── processed/             #   Panel PAPI 882×41 & các bảng dữ liệu ngoài đã làm sạch
 ├── models/                    # Model STING (.pkl), scaler JSON và joblib hồi quy/phân loại
-├── results/                   # Kết quả CSV/MD/JSON, KetQua_STING_PAPI.xlsx (28 sheet) & figs/
+├── results/                   # Kết quả CSV/MD/JSON, KetQua_STING_PAPI.xlsx (29 sheet) & figs/
 ├── tests/                     # Bộ kiểm thử pytest toàn dự án
 └── assets/                    # Ảnh bìa repo & mẫu XML trang bìa báo cáo
 ```
@@ -161,17 +161,18 @@ Bảng liên kết các nội dung học máy với mã nguồn, kết quả và
 | SVM tuyến tính + kernel RBF | Trong run `course_supervised_baselines` (cùng bảng CSV/MD và hình confusion gộp) |
 | Decision Tree, Random Forest | Cùng `scripts/supervised/course_supervised_baselines.py`; RF hồi quy thử trong `scripts/supervised/predict_supervised.py` (chọn model theo CV, không theo holdout) |
 | Tiền xử lý PAPI (làm sạch, tích hợp và chuẩn hóa) | Mô-đun `src/preprocessing.py` (`PREPROCESSING_PIPELINE` 6 bước, đọc trực tiếp 14 workbook PAPI + thử nghiệm Cleaning/Transformation) được nhập trực tiếp vào `notebooks/Nhom15_TienXuLy_PAPI.ipynb` và `notebooks/Nhom15_STING_PAPI.ipynb` (§2). `scripts/data/preprocessing_audit.py` và `scripts/data/preprocessing_sensitivity.py` tạo bảng kiểm tra và đối chiếu độ nhạy. |
-| Linear, Polynomial & Logistic Regression | Phụ lục B của `notebooks/Nhom15_STING_PAPI.ipynb` (OLS residual $\varepsilon_i$, đa thức $m \le n$, Sigmoid & Binary Cross-Entropy) |
-| K-Means, TRAP, Linkage & Dendrogram vs STING | Mục 1–3 & Phụ lục C của `notebooks/Nhom15_STING_PAPI.ipynb` (sơ đồ lưới 3×3, phản biện nhiễu `−1`, đối chứng K-Means/DBSCAN, Elbow/Silhouette & dendrogram phân cấp) |
-| Thống kê bàn giao khách hàng (63 tỉnh) | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.8 báo cáo Word & Slide 6–7 |
+| Hồi quy, phân loại có giám sát & Nested CV / Calibration | Phụ lục B & E của `notebooks/Nhom15_STING_PAPI.ipynb` (Ridge `6.1`, Logistic BCE & balanced `C3/C1`), `scripts/supervised/regression_deep_analysis.py` (17 cấu hình, `AR(1)` vs `Δ6.1`, Conformal `90%`) và `scripts/analysis/academic_rigor_experiments.py` (`Exp A–C`: Nested CV, hiệu chỉnh Platt/Isotonic, CR1 OOF & Conformal thích nghi) |
+| K-Means, TRAP, Phân cụm phân cấp (HC/Linkage) & GMM vs STING | Mục 1–3 của `notebooks/Nhom15_STING_PAPI.ipynb` (lưới `3×3`, phản biện nhãn `−1`, đối chứng K-Means/DBSCAN; Phụ lục C đối chiếu nghèo GSO `V14.47`), `scripts/analysis/academic_rigor_experiments.py` (`Exp D`: Agglomerative Ward/Average/Complete/Single, GMM BIC/AIC & `200` bootstrap cụm tỉnh) cùng `hc_linkage_and_dendrogram_figure()` (`scripts/common/midterm_clustering.py`) |
+| Thống kê bàn giao khách hàng (63 tỉnh) | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.8 báo cáo Word & Slide 6–7, 13 |
 | Q&A thi / vấn đáp theo slide | `reports/on-tap/qa_course_concepts.md`, `reports/on-tap/qa_midterm.md`, `reports/on-tap/qa_final.md` |
 
-Tái tạo audit và bảng classifier (nếu artifact cũ):
+Tái tạo audit, bảng classifier và thí nghiệm bổ sung chuẩn mực (`Exp A–E`):
 
 ```powershell
 python scripts/data/preprocessing_audit.py
 python scripts/supervised/course_supervised_baselines.py
 python scripts/supervised/classifier_label_baselines.py   # tùy chọn — sàn hoán vị / drift thời gian
+python scripts/analysis/academic_rigor_experiments.py     # tạo results/rigor_*.csv và 2 hình rigor_*.png
 ```
 
 ## Tái tạo bộ hồ sơ nộp và ZIP thống nhất
@@ -201,7 +202,7 @@ python scripts/deliverables/build_submission_packages.py --verify
 Lệnh dựng slide mặc định tái tạo bản đã duyệt sau khi kiểm tra lại dữ liệu. Khi đổi dữ liệu hoặc bố cục, xem [hướng dẫn tái sinh slide](slides/README.md). Trình cập nhật trường Word hỗ trợ Word trên Windows và đường LibreOffice trên Linux; không cần tự điền số trang.
 
 ZIP lấy các bản gốc trong `notebooks/`, `slides/` và `reports/`, đồng thời đồng bộ 1-1 ra thư mục `submissions/Nhom15_STING_PAPI/`.
-Slide 6–7 và mục 4–5 của `Nhom15_STING_PAPI.ipynb` cùng đọc kết quả quan sát 2024, ví dụ Lạng Sơn và thống kê 63 tỉnh; slide 12 gộp kết luận, lời cảm ơn và hỏi đáp. Khi cập nhật panel, chạy `python scripts/analysis/predict_demo.py` và `python scripts/analysis/stakeholder_summary.py --with-excel` trước khi tạo lại notebook, báo cáo và slide.
+Slide 6–7, 13 và mục 4–5 của `Nhom15_STING_PAPI.ipynb` cùng đọc kết quả quan sát 2024, ví dụ Lạng Sơn và thống kê 63 tỉnh; slide 15 gộp kết luận, giới hạn và hướng phát triển. Khi cập nhật panel, chạy `python scripts/analysis/predict_demo.py` và `python scripts/analysis/stakeholder_summary.py --with-excel` trước khi tạo lại notebook, báo cáo và slide.
 
 Gói mặc định có đủ Word, slide, hai notebook, mã nguồn, 14 workbook PAPI và dữ liệu để chạy lại. ZIP Mendeley được kèm nếu có sẵn. [PDF báo cáo PAPI gốc](data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf) vẫn được giữ trong repo; để giảm dung lượng nộp bài, tài liệu tham khảo này chỉ được đưa vào ZIP khi chọn:
 

@@ -14,8 +14,9 @@
 | `external_data_expansion.md` | Tổng hợp nguồn dữ liệu ngoại lai (PCI, GSO GRDP/dân số/nghèo/rác, ODM, WDI) |
 | `model_deep_dive.md` | Phân tích chuyên sâu độ ổn định mô hình và kết quả đối chiếu |
 | `panel_lock.md` | Bản ghi khóa SHA-256 của panel chuẩn `papi_panel_v1_LOCKED.csv` |
-| `report_format_notes.md` | Thông số định dạng bìa, font, mục lục cho `build_report.py` |
+| `report_format_notes.md` | Thông số định dạng bìa, font, mục lục (`101` mục, `19` hình, `24` bảng, `18` công thức OMML) cho `build_report.py` |
 | `submission_checklist.md` | Checklist rà soát trước khi nộp bài và thuyết trình |
+| `academic_audit_report.md` | Báo cáo kiểm toán học thuật & nhật ký khắc phục `28/28` lỗ hổng (`M1–M4`) |
 
 ## Ôn tập & Vấn đáp (`reports/on-tap/`)
 

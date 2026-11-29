@@ -2,7 +2,7 @@
 
 Toàn bộ bảng số liệu và hình ảnh trong báo cáo/slide được sinh tự động từ các script trong `scripts/`.
 
-Mở [Bảng kết quả STING–PAPI trong Excel](KetQua_STING_PAPI.xlsx) để xem 28 bảng kết quả được trình bày theo cột (bao gồm sheet **Thống kê khách hàng 2024**, **Hồi quy chuyên sâu**, **STING đa chiều** và **Suy luận bảng & FDR**). Trang **Mục lục** dẫn đến từng bảng và ghi tên tệp nguồn. Bản Excel hiển thị dữ liệu tại thời điểm xuất.
+Mở [Bảng kết quả STING–PAPI trong Excel](KetQua_STING_PAPI.xlsx) để xem 29 sheet (Mục lục + 28 bảng kết quả trình bày theo cột, bao gồm **Thống kê khách hàng 2024**, **Hồi quy chuyên sâu**, **STING đa chiều**, **Suy luận bảng & FDR** và **Kiểm toán chuẩn mực Exp A-E**). Trang **Mục lục** dẫn đến từng bảng và ghi tên tệp nguồn. Bản Excel hiển thị dữ liệu tại thời điểm xuất.
 
 ## Nhóm kết quả chính
 
@@ -19,6 +19,7 @@ Mở [Bảng kết quả STING–PAPI trong Excel](KetQua_STING_PAPI.xlsx) để
 | Hướng phát triển (đã tích hợp `E2–E4`) | `future_work.md`, `future_work_rank.csv`, `future_work_trajectory.csv`, `future_work_backtest.csv`, `future_work_spatial.csv` | Các nhánh mở rộng: chuẩn hóa hạng trong năm (`E1`, giữ đối chiếu vì phân mảnh `25` cụm / `54,1%` nhiễu), quỹ đạo OLS 63 tỉnh (`E2`), backtest cuốn chiếu `2018–2023` (`E3`), Moran's I (`E4`) & đã áp dụng cân bằng lớp `C3/C1` vào `supervised_metrics.csv` |
 | Mở rộng STING đa chiều | `high_dim_sting.{csv,md}`, `high_dim_sting_subspaces.csv` | Thang thưa lưới `d=2..8`, chọn tập con `2D/3D`, Subspace CLIQUE Apriori (`3D–6D`), QuantileSTING hiệu chuẩn `n/res^d` (`8D` sàng lọc & `d1–d8`), mở rộng `PCA(2–4)` và hình `figs/high_dim_sting_analysis.png` |
 | Suy luận bảng CR1, FDR & Không gian | `panel_inference.{csv,md}`, `figs/panel_inference_diagnostics.png` | Year-FE + Liang–Zeger CR1 (`63` tỉnh), Wild Cluster Bootstrap (`B=1.999`), TWFE Tỉnh+Năm, Holm/BH/BY FDR trên `383` không gian con & Moran's I phần dư Ridge 2024 |
+| Kiểm chứng chuẩn mực học thuật (`Exp A–E`) | `rigor_*.csv` (`5` tệp), `academic_rigor_summary.md`, `figs/rigor_*.png` (`2` hình), sheet `Kiểm toán chuẩn mực Exp A-E` | Nested temporal CV (`Exp A`), calibration/Platt/Isotonic + `PR-AUC₀` + `RF 50..500` (`Exp B`), paired CR1/WCR/Block-Bootstrap + Adaptive Conformal (`Exp C`), Agglomerative Ward/Average/Single + GMM BIC + `200` bootstrap cụm tỉnh (`Exp D`), rolling `W=3,5,7`, `significance_z` & `query_top_down` benchmark (`Exp E`) |
 
 ## Biểu đồ đã xuất (`results/figs/`)
 

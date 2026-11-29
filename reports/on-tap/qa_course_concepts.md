@@ -250,9 +250,9 @@ _Quy tắc: ≤60 giây/câu; mỗi thành viên phải giải thích được t
    - **Repo:** `scripts/common/midterm_clustering.py`; `scripts/notebooks/gen_final_analysis.py`.
    - **Bài giảng:** “Phân cụm”, tr.19–24 (TRAP).
 
-47. **Bốn khoảng cách Linkage của Hierarchical Clustering và mẹo cắt Dendrogram hoạt động thế nào?** — Agglomerative bắt đầu mỗi điểm một cụm rồi ghép dần từ dưới lên theo `#1 Closest points (Single)`, `#2 Furthest points (Complete)`, `#3 Centroid distance`, hoặc `#4 Average distance` (cùng `Ward` trong thực nghiệm); Dendrogram ghi độ cao ghép dần và trang 47 của bài giảng về phân cụm minh họa cách cắt ngang tại khoảng trống chiều cao lớn nhất. Bản STING của nhóm không xây Dendrogram HC mà nối ô dày ở đúng một mức lưới chọn trước.
+47. **Bốn khoảng cách Linkage của Hierarchical Clustering và mẹo cắt Dendrogram hoạt động thế nào?** — Agglomerative bắt đầu mỗi điểm một cụm rồi ghép dần từ dưới lên theo `#1 Closest points (Single)`, `#2 Furthest points (Complete)`, `#3 Centroid distance`, hoặc `#4 Average distance` (cùng `Ward` trong thực nghiệm); Dendrogram ghi độ cao ghép dần và trang 47 của bài giảng về phân cụm minh họa cách cắt ngang tại khoảng trống chiều cao lớn nhất. Thí nghiệm `Exp D` (`rigor_unsupervised_baselines.csv`) chạy đầy đủ HC (`Single/Average` bộc lộ hiệu ứng dây xích `[807, 1]` / `[622, 185, 1]`), `GMM` (`BIC=4300.25` tại `k=2`), và `200` bootstrap cụm 63 tỉnh (`STING retention = 0.8742 > Ward 0.7071`), đồng thời `hc_linkage_and_dendrogram_figure()` minh họa dendrogram trong repo. Bản STING chính nối ô dày ở một mức lưới chọn trước thay vì xây dendrogram HC.
    - **Hỏi bẫy:** "Single linkage luôn tốt nhất?" — Không; Single dễ bị hiện tượng dây xích nối bắc cầu qua vài điểm lẻ, còn Complete/Ward tạo cụm gọn hơn.
-   - **Repo:** `scripts/common/midterm_clustering.py`; `src/sting.py`.
+   - **Repo:** `scripts/common/midterm_clustering.py`; `src/sting.py`; `scripts/analysis/academic_rigor_experiments.py`.
    - **Bài giảng:** “Phân cụm”, tr.32–47 (bốn linkage tr.35, cắt dendrogram tr.47).
 
 ## Hồi quy tuyến tính, đa thức và logistic

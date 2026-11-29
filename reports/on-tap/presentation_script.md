@@ -32,14 +32,14 @@ Các kết quả chính cần phân biệt xuyên suốt bài nói:
 | 5 | 3:50–4:35 | Đối chứng STING/K-means/DBSCAN trên 631 điểm giao (0,366 / 0,457 / 0,258) và bất biến z-score 869/869 ô. |
 | 6 | 4:35–5:55 | Biểu đồ & bảng 63 tỉnh năm 2024: 48 Cụm 2, 8 rìa điểm cao, 5 rìa 6.1 thấp (`< 1,8791`), 2 thiếu dữ liệu. |
 | 7 | 5:55–7:15 | Dịch chuyển 59 tỉnh (7 rời, 5 vào) và truy vết phép chia ô cho Lạng Sơn năm 2023 `(13, 9)` → 2024 `(12, 10)` với 12 ≥ 5. |
-| 8 | 7:15–8:20 | Dự báo Ridge 2 đầu ra (bỏ sót 0/11 ca ngoài vùng, AUC 0,816) + phân loại cân bằng `C3 RF` (`CV 0,524`, `Acc 71,2%/F1 0,569`) và `C1 LR` (`74,6%/0,595`). |
-| 9 | 8:20–9:30 | Hồi quy 17 cấu hình `6.1`: cơ chế AR(1) (0,2679), sai phân `Δ6.1` Ridge (CV `0,2732`), `VIF = 3,76–5,00`, `Wilcoxon p = 0,01939`, `Conformal 90%` phủ `94,9%` (precision `4/28`, độ phủ ≠ độ chính xác cảnh báo), `E3` thắng 4/6 năm. |
-| 10 | 9:30–10:40 | Điểm nghẽn lưới đều (`PCA k=1`, `8D 60,5%`, `16^d` `24,1%→100%`, `0/28` cặp `≤90%`); `QuantileSTING` hạ nhiễu 8D còn `44,7%` (`Silh +0,161`), `8D sàng lọc mc=7` tách `k=4` phủ `60,7%` 2024, `CLIQUE 5D/4D`, và lý do giữ `2D 3/4/5/2`. |
-| 11 | 10:40–11:25 | Đối chiếu PCI/GRDP/ODM/Nghèo: chứng minh bằng cột `Year-FE CR1 (63 tỉnh)` rằng PCI gộp trên 2D (`5,84e-7`) tan biến thành `p = 0,7007`. |
-| 12 | 11:25–12:35 | Suy luận bảng `FWL + CR1 + WCR Bootstrap (B=1.999) + TWFE`: `8D Quantile mc=7` đạt CR1 trên PCI (`β=+1,561, p=0,0156, WCR=0,0185`), Holm nội họ `0,0468`, Holm 6 phép `0,0937` (chưa đạt 5%), TWFE `p=0,3420` chưa bác bỏ 0; thăm dò `117/383 BH-FDR`; `residual_ridge` chưa phát hiện tự tương quan 5% (`I = −0,0431, p = 0,7930`). |
+| 8 | 7:15–8:20 | Dự báo Ridge 2 đầu ra (bỏ sót 0/11 ca ngoài vùng, `6.1 MAE 0,0641` α=1,0 vs đơn đích `0,0640` α=0,1, AUC 0,816) + phân loại cân bằng `C3 RF` (`CV 0,524`, `Acc 71,2%/F1 0,569`) và `C1 LR` (`74,6%/0,595`), kèm **Exp A–B** (`Nested CV GNB 0,556 > RF_bal 0,480`, `Platt HO ROC-AUC 0,705`). |
+| 9 | 8:20–9:30 | Hồi quy 17 cấu hình `6.1`: cơ chế AR(1) (0,2679), sai phân `Δ6.1` Ridge (CV `0,2732`), `VIF = 3,76–5,00`, `Wilcoxon p = 0,01939` & `CR1 63 tỉnh p = 0,00191` (`lag-1 r₁ = −0,153, p = 0,0108`), `Conformal 90%` phủ `94,9%` (giả định hoán đổi, precision `4/28`, `Rolling W2` thu hẹp `0,2437`), `W7 EN 0,0589` & `E3` thắng 4/6 năm. |
+| 10 | 9:30–10:40 | Điểm nghẽn lưới đều (`PCA k=1`, `8D 60,5%`, `16^d` `24,1%→100%`, `0/28` cặp `≤90%`); `QuantileSTING` hạ nhiễu 8D còn `44,7%` (`Silh +0,161`, tách riêng `mc=5` time-split phủ `42,6%`), `8D sàng lọc mc=7` tách `k=4` phủ `60,7%` 2024, `CLIQUE 5D/4D` (`59% / 87,4%`), `Exp E query_top_down` (cắt `79,6–82,8%` lá) và lý do giữ `2D 3/4/5/2`. |
+| 11 | 10:40–11:25 | Đối chiếu PCI/GRDP/ODM/Nghèo: tách rõ `n (KW / CR1)` (`747/726`, `430/429`, `805/793`) và chứng minh bằng cột `Year-FE CR1 (63 tỉnh)` rằng PCI gộp trên 2D (`5,84e-7`) tan biến thành `p = 0,7007`. |
+| 12 | 11:25–12:35 | Suy luận bảng `FWL + CR1 + WCR Bootstrap (B=1.999) + TWFE`: `8D Quantile mc=7` đạt CR1 trên PCI (`β=+1,561, p=0,0156, WCR=0,0185`), Holm nội họ `0,0468`, Holm 6 phép `0,0937` (chưa đạt 5%), TWFE `p=0,3420` chưa bác bỏ 0; GRDP (`p=0,075`) & Nghèo (`p=0,104`); thăm dò `117/383 BH-FDR`; `residual_ridge` chưa phát hiện tự tương quan 5% (`I = −0,0431, p = 0,7930`). |
 | 13 | 12:35–13:30 | Thống kê & nhận xét 63 tỉnh (76,2%, 12,7%, 7,9%, 3,2%), đối chiếu `2,235` vs `2,032` và `1,787` vs `1,963`, cùng `7` tỉnh trong Cụm 2 dưới mốc `6.1`. |
-| 14 | 13:30–14:20 | Trình diễn hệ thống tích hợp: Dashboard Streamlit 6 tab (fail-closed), Excel 28 sheet, DOCX 7 chương, 2 notebook, khung mù đôi 16 hồ sơ & CI 3 HĐH (`293` test, `94%`). |
-| 15 | 14:20–15:00 | Tổng kết 4 trụ cột, giới hạn phương pháp luận và 2 bước tiếp theo (chấm mù đôi 16 ca + kiểm định tiền cứu PAPI 2025). |
+| 14 | 13:30–14:20 | Trình diễn hệ thống tích hợp: Dashboard Streamlit 6 tab (fail-closed), Excel 29 sheet, DOCX 7 chương (`19` hình, `24` bảng, `18` OMML), 2 notebook (`23` & `9` code cell), khung mù đôi 16 hồ sơ & CI 3 HĐH (`311` kiểm thử pytest, `265` tham chiếu Q&A). |
+| 15 | 14:20–15:00 | Tổng kết 4 trụ cột (`STING 2D + Exp D/E`, `17 cấu hình + Exp A–C`, `QuantileSTING/CLIQUE`, `CR1/TWFE/FDR`), giới hạn phương pháp luận và 2 bước tiếp theo (chấm mù đôi 16 ca + kiểm định tiền cứu PAPI 2025). |
 
 ## Chuẩn bị demo
 

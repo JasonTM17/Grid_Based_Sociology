@@ -8,5 +8,5 @@ Trong tiền xử lý, cờ bước nhảy trên toàn panel phục vụ báo c�
 
 | Tệp | Mục đích | Cách tái lập |
 |---|---|---|
-| `Nhom15_STING_PAPI.ipynb` | Notebook phân tích **thống nhất hoàn chỉnh** (cơ chế STING 3×3 & 240 điểm giả lập, phân cụm PAPI 2011–2024, đối chứng K-Means/DBSCAN & z-score, thống kê bàn giao 63 tỉnh, dự báo bổ trợ, kiểm chứng ngoại lai & phụ lục đối chiếu học phần) | `python scripts/notebooks/gen_final_analysis.py` |
+| `Nhom15_STING_PAPI.ipynb` | Notebook phân tích **thống nhất hoàn chỉnh** (`23` code cell: cơ chế STING 3×3 & 240 điểm giả lập, phân cụm PAPI 2011–2024, đối chứng K-Means/DBSCAN & z-score, thống kê bàn giao 63 tỉnh, dự báo bổ trợ, kiểm chứng ngoại lai & Phụ lục A–H gồm học phần, `E2–E4`, hồi quy chuyên sâu, STING đa chiều, suy luận bảng CR1/FDR và kiểm toán chuẩn mực `Exp A–E`) | `python scripts/notebooks/gen_final_analysis.py` |
 | `Nhom15_TienXuLy_PAPI.ipynb` | **Tiền xử lý PAPI** trực tiếp từ 14 bảng tính gốc (`882×41`), thử nghiệm làm sạch/biến đổi và pipeline 6 bước | `python scripts/notebooks/gen_preprocessing_notebook.py` |

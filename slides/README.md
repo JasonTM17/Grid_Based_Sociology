@@ -22,7 +22,7 @@ hỏi đáp. Xem [kịch bản theo từng slide](../reports/on-tap/presentation
 | 11 | Đối chiếu PCI, GRDP, ODM, nghèo và cột p Year-FE CR1 (63 tỉnh) chỉ ra nhiễu gộp |
 | 12 | Suy luận bảng FWL + CR1/TWFE, Wild Bootstrap, FDR 383 không gian con & Moran's I |
 | 13 | Số lượng, tỷ lệ và nhận xét về bốn nhóm mô tả năm 2024 trên 63 tỉnh |
-| 14 | Hệ thống tích hợp: Dashboard Streamlit 6 tab, Excel 28 sheet, DOCX, phiếu A4 & CI 3 HĐH |
+| 14 | Hệ thống tích hợp: Dashboard Streamlit 6 tab, Excel 29 sheet, DOCX, phiếu A4 & CI 3 HĐH |
 | 15 | Kết luận 4 trụ cột, giới hạn phương pháp luận, bước tiếp theo và hỏi đáp |
 
 Bản 15 trang giữ nguyên 2 biểu đồ PowerPoint nhúng workbook dữ liệu (Slide 4 & Slide 6)
