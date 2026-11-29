@@ -948,3 +948,22 @@ def test_tab4_panel_inference_expander_renders():
     assert any("Chẩn đoán tự tương quan không gian" in m.value for m in external.markdown)
     plotly_charts = [child for child in external.children.values() if child.type == "plotly_chart"]
     assert len(plotly_charts) == 3
+
+
+def test_tab2_and_tab3_academic_rigor_expanders_render():
+    at_sting = run_app("STING theo năm")
+    assert not at_sting.exception
+    assert not at_sting.error
+    sting_md = "\n".join(m.value for m in at_sting.tabs[1].markdown)
+    assert "Kiểm toán chuẩn mực STING (M1)" in sting_md
+    assert "Đối chứng ổn định cụm qua 200 Bootstrap" in sting_md
+    assert "Quét STING.significance_z & Benchmark query_top_down" in sting_md
+
+    at_reg = run_app(TAB_REGRESSION)
+    assert not at_reg.exception
+    assert not at_reg.error
+    reg_exps = at_reg.tabs[2].expander
+    assert any("Kiểm toán chuẩn mực Học có giám sát (M1)" in exp.label for exp in reg_exps)
+    reg_md = "\n".join(m.value for m in at_reg.tabs[2].markdown)
+    assert "Nested vs Non-Nested Temporal CV" in reg_md
+    assert "Cửa sổ Mở rộng vs Trượt W=3, 5, 7" in reg_md

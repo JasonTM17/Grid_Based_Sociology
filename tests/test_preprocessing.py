@@ -21,6 +21,8 @@ from preprocessing import (
     load_crosswalk,
     lookup_code,
     norm_name,
+    parse_new,
+    parse_old,
     run_preprocessing_pipeline,
     run_sting_preprocessing_experiments,
     scale_audit,
@@ -313,3 +315,75 @@ def test_feature_selection_experiments_and_external_integration_on_real_panel():
     assert ext["cardinality"] == "one_to_one"
     assert ext["same_keys"]
     assert ext["cells_over_tolerance"] == 0
+
+
+def test_preprocessing_validation_guards_and_edge_cases(tmp_path):
+    """Phủ các nhánh guard ngoại lệ và tích hợp biên của src/preprocessing.py."""
+    assert pd.isna(to_float(""))
+    assert pd.isna(to_float("không phải số"))
+
+    with pytest.raises(FileNotFoundError):
+        load_crosswalk(tmp_path / "missing_crosswalk.csv")
+    with pytest.raises(FileNotFoundError):
+        parse_old(2015, tmp_path / "missing.xlsx", [])
+    with pytest.raises(FileNotFoundError):
+        parse_new(2022, tmp_path / "missing.xlsx", [])
+
+    empty = pd.DataFrame(columns=["province_code", "year", "sd_4_2", "sd_6_1"])
+    assert count_range_violations(empty, _sample_metadata()) == 0
+    assert scale_audit(pd.DataFrame({"sd_4_2": [1.5, 2.0]})) == []
+    assert scale_audit(
+        pd.DataFrame({"year": [2020, 2021], "sd_4_2": [1.5, 2.0]}),
+        min_years=5,
+    ) == []
+    assert flag_outliers_zscore(empty, []).empty
+
+    miss_no_win = analyze_missingness(
+        pd.DataFrame([{"province_code": 1, "year": 2020, "sd_4_2": np.nan, "sd_6_1": 1.8}]),
+        pd.DataFrame(columns=["cot", "nam_bat_dau", "nam_ket_thuc"]),
+        ["sd_4_2", "sd_6_1"],
+    )
+    assert miss_no_win["in_window_missing"] == miss_no_win["total_missing"] == 1
+
+    with pytest.raises(ValueError, match="rỗng"):
+        step_deduplicate(_sample_ctx(empty))
+
+    _, code_map = load_crosswalk(CROSSWALK_PATH)
+    bad_int_ctx = _sample_ctx(pd.DataFrame([{"province_code": 9999, "year": 2022, "sd_4_2": 1.8, "sd_6_1": 1.9}]))
+    bad_int_ctx["clean"] = bad_int_ctx["raw"].copy()
+    bad_int_ctx["code_to_province"] = code_map
+    with pytest.raises(ValueError, match="mã tỉnh"):
+        step_integrate_panel(bad_int_ctx)
+
+    empty_train_ctx = _sample_ctx(pd.DataFrame([{"province_code": 1, "year": 2024, "sd_4_2": 1.8, "sd_6_1": 1.9}]))
+    empty_train_ctx["panel"] = empty_train_ctx["raw"].copy()
+    empty_train_ctx["cutoff_year"] = 2023
+    with pytest.raises(ValueError, match="2023"):
+        step_select_and_scale(empty_train_ctx)
+
+    mini_panel = pd.DataFrame(
+        [
+            {"province_code": 1, "year": 2020, "sd_4_2": 1.0, "sd_6_1": 1.0},
+            {"province_code": 2, "year": 2020, "sd_4_2": 2.0, "sd_6_1": 2.0},
+        ]
+    )
+    with pytest.raises(ValueError, match="ngoại lai"):
+        run_sting_preprocessing_experiments(mini_panel, z_threshold=0.5)
+
+    # check_external_integration với many_to_one & many_to_many & không có cột số dùng chung
+    master_one = pd.DataFrame([{"province_code": 1, "year": 2020, "ext_present": True}])
+    m_path = tmp_path / "master.csv"
+    master_one.to_csv(m_path, index=False)
+    p_dup = pd.DataFrame(
+        [
+            {"province_code": 1, "year": 2020, "sd_4_2": 1.8},
+            {"province_code": 1, "year": 2020, "sd_4_2": 1.9},
+        ]
+    )
+    ext_many = check_external_integration(p_dup, m_path)
+    assert ext_many["cardinality"] == "many_to_one"
+    assert ext_many["max_shared_diff"] == 0.0 and ext_many["cells_over_tolerance"] == 0
+
+    master_dup = pd.concat([master_one, master_one], ignore_index=True)
+    master_dup.to_csv(m_path, index=False)
+    assert check_external_integration(p_dup, m_path)["cardinality"] == "many_to_many"

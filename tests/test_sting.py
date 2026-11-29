@@ -658,3 +658,27 @@ def test_fractional_level_and_connectivity_raise_before_state_changes():
         with pytest.raises(ValueError, match="level"):
             query([(0, 1), (0, 1)], level=0.5)
     np.testing.assert_array_equal(model.predict(points), labels)
+
+
+def test_query_top_down_probabilistic_pruning_and_3d_neighbors():
+    """Phủ nhánh tỉa xác suất khi hộp giao biên ô cha và lọc kết nối 3D connectivity=2."""
+    rng = np.random.default_rng(123)
+    # Hai cụm rất lệch mật độ tại hai đầu ô gốc để kích thích ngưỡng xác suất của query_top_down
+    c_main = rng.normal(loc=[-5.0, -5.0], scale=0.25, size=(120, 2))
+    c_corner = rng.normal(loc=[5.0, 5.0], scale=0.1, size=(10, 2))
+    X = np.vstack([c_main, c_corner])
+    model = STING(n_levels=3, factor=2, min_count=1, significance_z=1.0).fit(X)
+    # Kiểm tra _parent_of ở level=0 trả None
+    root_cell = model.cell_stats(0)[0]
+    assert model._parent_of(root_cell) is None
+
+    # Hộp chạm sát rìa cụm chính (vùng [min_, max_] vẫn giao nhẹ, nhưng p_any rất thấp)
+    edge_rect = [(-4.2, -4.19), (-4.2, -4.19)]
+    td = model.query_top_down(edge_rect, confidence=0.1, level=2)
+    assert td["pruned_cells"] >= 1
+
+    # Phân cụm 3D với connectivity=2 phải bỏ qua offset (±1, ±1, ±1) có bậc 3 > 2
+    pts_3d = np.array([[0.1, 0.1, 0.1]] * 2 + [[0.9, 0.9, 0.9]] * 2)
+    m3 = STING(n_levels=2, factor=2, min_count=1).fit(pts_3d)
+    lab3 = m3.cluster(level=1, connectivity=2)
+    assert sorted(set(lab3.tolist())) == [0, 1]

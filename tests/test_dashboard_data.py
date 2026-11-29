@@ -1129,3 +1129,23 @@ def test_poverty_protocol_recomputed_on_real_artifacts():
     assert mw_raw["n"] == mw_dm["n"] == 793
     assert mw_raw["p"] > 0.05
     assert mw_dm["p"] > 0.10
+
+
+def test_load_academic_rigor_assets_reads_and_validates(tmp_path):
+    from scripts.analysis import dashboard_data as dd
+
+    assets = dd.load_academic_rigor_assets()
+    assert assets is not None
+    assert set(assets) == {"nested_cv", "calibration", "inference_conformal", "unsupervised", "regime_bench"}
+    assert all(not df.empty for df in assets.values())
+
+    assert dd.load_academic_rigor_assets(tmp_path) is None
+
+    (tmp_path / "results").mkdir(parents=True)
+    for key, (rel, _) in dd._ACADEMIC_RIGOR_SPECS.items():
+        df = assets[key].copy()
+        if key == "nested_cv":
+            df = df.drop(columns=["nested_score"])
+        df.to_csv(tmp_path / rel, index=False, encoding="utf-8-sig")
+    with pytest.raises(DashboardDataError, match="nested_score"):
+        dd.load_academic_rigor_assets(tmp_path)

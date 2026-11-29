@@ -234,3 +234,60 @@ def test_published_high_dim_artifacts_and_excel_sheet_exist():
     wb = openpyxl.load_workbook(xlsx_path, read_only=True)
     assert "STING đa chiều" in wb.sheetnames
     wb.close()
+
+
+def test_high_dim_validation_guards_and_empty_branches():
+    """Kiểm tra các nhánh guard ngoại lệ của QuantileSTING, SubspaceCLIQUE và high_dim_sparsity_grid."""
+    X = np.random.default_rng(19).normal(size=(60, 4))
+    warper = QuantileWarper.fit(X)
+    with pytest.raises(ValueError, match="chiều"):
+        warper.in_support(np.zeros((5, 3)))
+    with pytest.raises(ValueError, match="chiều"):
+        warper.transform(np.zeros((5, 3)))
+
+    with pytest.raises(ValueError):
+        QuantileSTING(n_levels=0)
+    with pytest.raises(ValueError):
+        QuantileSTING(min_count=0)
+    with pytest.raises(ValueError):
+        QuantileSTING(density_multiplier=0.0)
+    q_default = QuantileSTING(n_levels=2, factor=2).fit(X)
+    q_default.cluster(level=1)
+    assert q_default.effective_min_count_ >= 1
+
+    with pytest.raises(ValueError, match="density_level"):
+        QuantileSTING(n_levels=2, factor=2, density_level=5).fit(X)
+    with pytest.raises(ValueError, match="lưới quá lớn"):
+        QuantileSTING(n_levels=8, factor=8).fit(X)
+    with pytest.raises(RuntimeError, match="predict"):
+        QuantileSTING().predict(X)
+
+    with pytest.raises(ValueError):
+        SubspaceCLIQUE(n_bins=1)
+    with pytest.raises(ValueError):
+        SubspaceCLIQUE(tau=0.0)
+    with pytest.raises(ValueError):
+        SubspaceCLIQUE(min_points=0)
+    with pytest.raises(ValueError):
+        SubspaceCLIQUE(max_dim=0)
+
+    unfit_clq = SubspaceCLIQUE()
+    with pytest.raises(RuntimeError):
+        unfit_clq.discovered_subspaces()
+    with pytest.raises(RuntimeError):
+        unfit_clq.extract_subspace((0, 1))
+
+    clq = SubspaceCLIQUE(n_bins=4, tau=0.95).fit(X)
+    with pytest.raises(ValueError, match="rỗng"):
+        clq.extract_subspace(())
+    with pytest.raises(ValueError, match="shape"):
+        clq.extract_subspace((0, 1), X_raw=np.zeros((10, 4)))
+    empty_sub = clq.extract_subspace((0, 3))
+    assert empty_sub["n_clusters"] == 0 and empty_sub["noise_ratio"] == 1.0
+    with pytest.raises(ValueError, match="chiều"):
+        clq.predict_subspace((0, 1), np.zeros((4, 3)))
+
+    with pytest.raises(ValueError):
+        high_dim_sparsity_grid(X, dims_list=[2], n_levels=2, factor=1, min_count=1, level=1)
+    with pytest.raises(ValueError, match="phạm vi"):
+        high_dim_sparsity_grid(X, dims_list=[99], n_levels=2, factor=2, min_count=1, level=1)
