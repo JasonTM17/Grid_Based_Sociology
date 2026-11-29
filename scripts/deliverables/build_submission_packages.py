@@ -65,6 +65,7 @@ PACKAGE_SCRIPTS = (
     "data/crosscheck_mendeley",
     "data/preprocessing_audit",
     "data/preprocessing_sensitivity",
+    "analysis/academic_rigor_experiments",
     "analysis/cluster_profile",
     "analysis/client_product",
     "analysis/dashboard_data",
@@ -79,6 +80,7 @@ PACKAGE_SCRIPTS = (
     "analysis/protocol_sensitivity",
     "analysis/run_analysis",
     "analysis/stakeholder_summary",
+    "supervised/classifier_label_baselines",
     "supervised/course_supervised_baselines",
     "supervised/predict_supervised",
     "supervised/regression_deep_analysis",
@@ -90,7 +92,10 @@ PACKAGE_SCRIPTS = (
 
 PACKAGE_RESULTS = (
     "KetQua_STING_PAPI.xlsx",
+    "academic_rigor_summary.md",
     "analysis_summary.md",
+    "classifier_label_baselines.csv",
+    "classifier_label_baselines.md",
     "cluster_labels.csv",
     "cluster_profile.csv",
     "cluster_profile.md",
@@ -130,6 +135,11 @@ PACKAGE_RESULTS = (
     "regression_conformal_2024.csv",
     "regression_deep_analysis.csv",
     "regression_deep_analysis.md",
+    "rigor_classification_calibration.csv",
+    "rigor_nested_cv.csv",
+    "rigor_regime_and_sting_bench.csv",
+    "rigor_regression_inference_conformal.csv",
+    "rigor_unsupervised_baselines.csv",
     "robustness.csv",
     "stakeholder_province_summary_2024.csv",
     "stakeholder_summary.md",
@@ -161,6 +171,8 @@ PACKAGE_FIGURES = (
     "predict_2024",
     "protocol_sensitivity_grid",
     "regression_diagnostics_deep",
+    "rigor_calibration_and_nested_cv",
+    "rigor_inference_conformal_and_sting",
     "stakeholder_quadrants_2024",
     "sting_first_real",
     "sting_grid_levels",
@@ -383,9 +395,10 @@ bốn tài liệu chính được chuyển lên cấp đầu để mở thuận 
 
 results/future_work.md, bốn CSV future_work_*, kết quả hồi quy chuyên sâu
 (regression_deep_analysis.*), mở rộng STING đa chiều (high_dim_sting.*,
-src/high_dim.py, scripts/analysis/high_dim_sting.py) và suy luận bảng CR1/FDR
-(panel_inference.*, scripts/analysis/panel_inference.py) được kèm để đối chiếu
-Mục 5.4, 5.5, 6.5, 6.7 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
+src/high_dim.py, scripts/analysis/high_dim_sting.py), suy luận bảng CR1/FDR
+(panel_inference.*, scripts/analysis/panel_inference.py) và thí nghiệm chuẩn mực học thuật
+(academic_rigor_summary.md, rigor_*.csv, scripts/analysis/academic_rigor_experiments.py) được kèm để đối chiếu
+Mục 5.3–5.6, 6.5, 6.7 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
 thế kết quả chính hay kiểm chứng độc lập.
 Các bản thử nghiệm ứng viên lẻ (`candidates_*.md`), tài liệu ôn tập và phiếu rà soát chuyên viên
 không thuộc gói nộp. Các liên kết tới chúng mở trên repo khi cần đối chiếu.
@@ -417,7 +430,7 @@ def verify_report_fields(data: bytes) -> None:
             content = "".join(t.text or "" for t in paragraph.findall(".//w:t", word))
             entries[name].append(content)
     chapters = {m.group(1) for line in entries["TOC1"] if (m := re.match(r"CHƯƠNG (\d+)\.", line))}
-    expected_catalog = (("Hình", 13), ("Bảng", 18))
+    expected_catalog = (("Hình", 19), ("Bảng", 24))
     if chapters != set("1234567") or any(
         sum(line.startswith(label + " ") for line in entries["TableofFigures"]) != count
         for label, count in expected_catalog
@@ -747,7 +760,9 @@ def main() -> int:
         (args.output_dir / "verification.json").unlink(missing_ok=True)
         receipt = replay_package(archive, args.output_dir)
         (args.output_dir / "verification.json").write_text(
-            json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            json.dumps(receipt, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
         )
         print(
             f"{PACKAGE_NAME}: PASS ({receipt['preprocessing_code_cells']} preprocessing, "
@@ -762,7 +777,9 @@ def main() -> int:
     )
     manifest = verify_package(archive, "final")
     (args.output_dir / "SHA256SUMS.txt").write_text(
-        f"{sha256(archive.read_bytes())}  {archive.name}\n", encoding="utf-8"
+        f"{sha256(archive.read_bytes())}  {archive.name}\n",
+        encoding="utf-8",
+        newline="\n",
     )
     if args.output_dir == OUTPUT.resolve():
         sync_loose_deliverable(archive, args.output_dir)

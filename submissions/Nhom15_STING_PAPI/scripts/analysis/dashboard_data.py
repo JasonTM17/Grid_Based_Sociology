@@ -977,3 +977,47 @@ def load_panel_inference_assets(root: Path = ROOT) -> pd.DataFrame | None:
     if not path.is_file():
         return None
     return pd.read_csv(path, encoding="utf-8-sig")
+
+
+_ACADEMIC_RIGOR_SPECS: dict[str, tuple[str, set[str]]] = {
+    "nested_cv": (
+        "results/rigor_nested_cv.csv",
+        {"section", "window_label", "task", "model", "nested_score", "non_nested_same_outer", "selection_optimism"},
+    ),
+    "calibration": (
+        "results/rigor_classification_calibration.csv",
+        {"section", "regime", "model", "calibration", "threshold_mode", "roc_auc", "pr_auc_pos0", "macro_f1", "brier"},
+    ),
+    "inference_conformal": (
+        "results/rigor_regression_inference_conformal.csv",
+        {"section", "comparison", "metric_or_test", "regime", "estimate", "se_cr1", "p_cr1", "p_wcr"},
+    ),
+    "unsupervised": (
+        "results/rigor_unsupervised_baselines.csv",
+        {"section", "dataset", "method", "k", "silhouette_common", "retention_mean", "ari_full_vs_sting"},
+    ),
+    "regime_bench": (
+        "results/rigor_regime_and_sting_bench.csv",
+        {"section", "regime_or_box", "window_or_param", "method", "mae", "r2", "noise_or_pruned", "speedup", "exact_match"},
+    ),
+}
+
+
+def load_academic_rigor_assets(root: Path = ROOT) -> dict[str, pd.DataFrame] | None:
+    """Load optional M1 Exp A-E CSV artifacts strictly read-only with schema checks."""
+    root = Path(root)
+    paths = {key: root / rel for key, (rel, _) in _ACADEMIC_RIGOR_SPECS.items()}
+    if not all(p.is_file() for p in paths.values()):
+        return None
+    out: dict[str, pd.DataFrame] = {}
+    for key, (rel, required_cols) in _ACADEMIC_RIGOR_SPECS.items():
+        df = pd.read_csv(paths[key], encoding="utf-8-sig")
+        missing = required_cols - set(df.columns)
+        if missing:
+            raise DashboardDataError(
+                f"{rel} thiếu cột bắt buộc: {', '.join(sorted(missing))}."
+            )
+        if df.empty:
+            raise DashboardDataError(f"{rel} không có dữ liệu.")
+        out[key] = df
+    return out

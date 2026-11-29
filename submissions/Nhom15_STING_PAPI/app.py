@@ -16,6 +16,7 @@ from scripts.analysis.dashboard_data import (
     filter_regression_holdout,
     format_p_value,
     format_poverty_window,
+    load_academic_rigor_assets,
     load_classifier_model,
     load_dashboard_assets,
     load_external_validation_assets,
@@ -110,6 +111,13 @@ _HIGH_DIM_FILES = (
     "results/high_dim_sting_subspaces.csv",
 )
 _PANEL_INFERENCE_FILES = ("results/panel_inference.csv",)
+_ACADEMIC_RIGOR_FILES = (
+    "results/rigor_nested_cv.csv",
+    "results/rigor_classification_calibration.csv",
+    "results/rigor_regression_inference_conformal.csv",
+    "results/rigor_unsupervised_baselines.csv",
+    "results/rigor_regime_and_sting_bench.csv",
+)
 
 
 def artifact_identity(relative_paths: tuple[str, ...]) -> tuple[tuple[str, int | None, int | None], ...]:
@@ -183,6 +191,14 @@ def get_panel_inference_assets(
 ) -> pd.DataFrame | None:
     del artifact_identity
     return load_panel_inference_assets()
+
+
+@st.cache_resource(show_spinner="Đang đọc kiểm toán chuẩn mực học thuật M1 (Exp A–E)…")
+def get_academic_rigor_assets(
+    artifact_identity: tuple[tuple[str, int | None, int | None], ...],
+) -> dict[str, pd.DataFrame] | None:
+    del artifact_identity
+    return load_academic_rigor_assets()
 
 
 def feature_label(feature: str, config: dict) -> str:
@@ -631,6 +647,84 @@ with sting_tab:
                     )
                     st.markdown(disp_clq.to_markdown(index=False))
 
+                rigor_assets = get_academic_rigor_assets(artifact_identity(_ACADEMIC_RIGOR_FILES))
+                if rigor_assets is not None:
+                    st.markdown(
+                        "#### Kiểm toán chuẩn mực STING (M1): Exp D (HC/GMM/Bootstrap 200 tỉnh) & Exp E (significance_z / query_top_down)"
+                    )
+                    st.caption(
+                        "Thí nghiệm kiểm chứng không dùng dữ liệu holdout 2024 để chọn cấu hình "
+                        "(nguồn: `results/rigor_unsupervised_baselines.csv` & `results/rigor_regime_and_sting_bench.csv`)."
+                    )
+                    u_df = rigor_assets["unsupervised"]
+                    boot_df = u_df.loc[
+                        u_df["section"] == "province_bootstrap_200",
+                        ["method", "k", "noise_ratio", "retention_mean", "retention_ci95_lo", "retention_ci95_hi", "ari_full_vs_sting", "sil_boot_mean"],
+                    ].rename(
+                        columns={
+                            "method": "Thuật toán",
+                            "k": "k",
+                            "noise_ratio": "Nhiễu",
+                            "retention_mean": "Giữ nhãn TB",
+                            "retention_ci95_lo": "CI95 dưới",
+                            "retention_ci95_hi": "CI95 trên",
+                            "ari_full_vs_sting": "ARI vs gốc",
+                            "sil_boot_mean": "Silh. boot",
+                        }
+                    )
+                    st.markdown("**1. Đối chứng ổn định cụm qua 200 Bootstrap theo 63 tỉnh (Exp D)**")
+                    st.markdown(boot_df.round(4).to_markdown(index=False))
+
+                    comm_df = u_df.loc[
+                        (u_df["section"] == "common_sample_silhouette") & (u_df["dataset"] == "2011-2023 (n=808)"),
+                        ["method", "k", "noise_ratio", "silhouette_own", "silhouette_common", "ari_full_vs_sting"],
+                    ].rename(
+                        columns={
+                            "method": "Phương pháp (mẫu chung n=631)",
+                            "k": "k",
+                            "noise_ratio": "Nhiễu",
+                            "silhouette_own": "Silh. riêng",
+                            "silhouette_common": "Silh. giao n=631",
+                            "ari_full_vs_sting": "ARI vs STING",
+                        }
+                    )
+                    st.markdown("**2. Silhouette trên đúng tập giao n=631 (2011–2023)**")
+                    st.markdown(comm_df.round(4).to_markdown(index=False))
+
+                    rb_df = rigor_assets["regime_bench"]
+                    sz_df = rb_df.loc[
+                        rb_df["section"] == "significance_z_sweep",
+                        ["window_or_param", "k_or_dense", "mae", "noise_or_pruned", "silhouette", "coverage", "pci_cr1_p"],
+                    ].rename(
+                        columns={
+                            "window_or_param": "significance_z",
+                            "k_or_dense": "k",
+                            "mae": "Ô dày",
+                            "noise_or_pruned": "Nhiễu",
+                            "silhouette": "Silh.",
+                            "coverage": "Phủ 2024",
+                            "pci_cr1_p": "PCI p CR1",
+                        }
+                    )
+                    st.markdown("**3. Quét STING.significance_z & Benchmark query_top_down (Exp E)**")
+                    st.markdown(sz_df.round(4).to_markdown(index=False))
+                    td_df = rb_df.loc[
+                        rb_df["section"].isin(["query_top_down_papi", "query_top_down_64x64"])
+                        & rb_df["window_or_param"].eq("conf=0.95"),
+                        ["section", "regime_or_box", "k_or_dense", "mae", "noise_or_pruned", "speedup", "exact_match"],
+                    ].rename(
+                        columns={
+                            "section": "Miền lưới",
+                            "regime_or_box": "Hộp truy vấn",
+                            "k_or_dense": "Count",
+                            "mae": "Ô thăm",
+                            "noise_or_pruned": "Tỷ lệ tỉa",
+                            "speedup": "Speedup",
+                            "exact_match": "Khớp tuyệt đối",
+                        }
+                    )
+                    st.markdown(td_df.round(4).to_markdown(index=False))
+
 if regression_tab.open:
     with regression_tab:
         try:
@@ -905,6 +999,118 @@ if regression_tab.open:
                         st.markdown(test_tbl.to_markdown(index=False))
                         st.markdown("**3. Hiệu chỉnh Conformal & Quantile Regression (<=2022 → holdout 2024)**")
                         st.markdown(conf_tbl.to_markdown(index=False))
+
+                rigor_sup = get_academic_rigor_assets(artifact_identity(_ACADEMIC_RIGOR_FILES))
+                if rigor_sup is not None:
+                    with st.expander(
+                        "Kiểm toán chuẩn mực Học có giám sát (M1): Exp A (Nested CV), Exp B (Calibration / RF) & Exp C/E (CR1 / Conformal / W7)",
+                        expanded=False,
+                    ):
+                        st.caption(
+                            "Đánh giá nghiêm ngặt không dùng holdout 2024 để chọn siêu tham số "
+                            "(nguồn: `results/rigor_nested_cv.csv`, `rigor_classification_calibration.csv`, "
+                            "`rigor_regression_inference_conformal.csv` & `rigor_regime_and_sting_bench.csv`)."
+                        )
+                        a_df = rigor_sup["nested_cv"]
+                        a_tbl = a_df.loc[
+                            a_df["section"].isin(["regression_summary", "classification_summary"])
+                            & a_df["window_label"].eq("2018-2022"),
+                            ["task", "model", "nested_score", "non_nested_same_outer", "selection_optimism"],
+                        ].rename(
+                            columns={
+                                "task": "Nhánh",
+                                "model": "Mô hình",
+                                "nested_score": "Nested CV (18–22)",
+                                "non_nested_same_outer": "Non-Nested cùng 5 fold",
+                                "selection_optimism": "Lạc quan (Δ_opt)",
+                            }
+                        )
+                        st.markdown("**1. Nested vs Non-Nested Temporal CV (Exp A)**")
+                        st.markdown(a_tbl.round(4).to_markdown(index=False))
+
+                        b_df = rigor_sup["calibration"]
+                        b_rf = b_df.loc[
+                            b_df["section"] == "rf_reconciliation",
+                            ["model", "fold_roc_auc_mean", "fold_roc_auc_std", "macro_f1", "roc_auc", "brier"],
+                        ].rename(
+                            columns={
+                                "model": "Cấu hình RF",
+                                "fold_roc_auc_mean": "CV Macro-F1",
+                                "fold_roc_auc_std": "OOF ROC-AUC",
+                                "macro_f1": "Holdout Macro-F1",
+                                "roc_auc": "Holdout ROC-AUC",
+                                "brier": "Holdout Brier",
+                            }
+                        )
+                        b_cal = b_df.loc[
+                            (b_df["section"] == "main_metrics")
+                            & (b_df["regime"] == "holdout_2024")
+                            & (b_df["model"].isin(["RF_bal", "RF_unw", "LR_bal", "GNB", "SVC_unw"])),
+                            ["model", "calibration", "roc_auc", "pr_auc_pos0", "brier", "ece", "macro_f1"],
+                        ].rename(
+                            columns={
+                                "model": "Mô hình",
+                                "calibration": "Hiệu chỉnh",
+                                "roc_auc": "HO ROC-AUC",
+                                "pr_auc_pos0": "HO PR-AUC₀",
+                                "brier": "HO Brier",
+                                "ece": "HO ECE",
+                                "macro_f1": "HO Macro-F1 (0,50)",
+                            }
+                        )
+                        st.markdown("**2. Hiệu chỉnh Platt/Isotonic & Đối soát RF n_estimators 50..500 (Exp B)**")
+                        st.markdown(b_rf.round(4).to_markdown(index=False))
+                        st.markdown(b_cal.round(4).to_markdown(index=False))
+
+                        c_df = rigor_sup["inference_conformal"]
+                        c_inf = c_df.loc[
+                            (c_df["section"] == "paired_oof_inference") & (c_df["metric_or_test"] == "delta_mae"),
+                            ["comparison", "estimate", "se_iid", "se_cr1", "p_cr1", "p_wcr", "p_boot", "fold_wins"],
+                        ].rename(
+                            columns={
+                                "comparison": "So sánh OOF (n=366)",
+                                "estimate": "ΔMAE",
+                                "se_iid": "SE i.i.d.",
+                                "se_cr1": "SE CR1 (63 tỉnh)",
+                                "p_cr1": "p CR1",
+                                "p_wcr": "p WCR",
+                                "p_boot": "p Boot 2000",
+                                "fold_wins": "Fold thắng",
+                            }
+                        )
+                        c_conf = c_df.loc[
+                            (c_df["section"] == "conformal_summary_2019_2023")
+                            & (c_df["metric_or_test"] == "conformal_90%"),
+                            ["comparison", "estimate", "se_iid", "p_cr1", "p_wcr"],
+                        ].rename(
+                            columns={
+                                "comparison": "Phương pháp Conformal 90% (5 mốc)",
+                                "estimate": "Phủ TB",
+                                "se_iid": "Độ rộng TB",
+                                "p_cr1": "Precision cảnh báo",
+                                "p_wcr": "Recall cảnh báo",
+                            }
+                        )
+                        st.markdown("**3. Suy luận CR1/Bootstrap trên OOF & Conformal Thích nghi (Exp C)**")
+                        st.markdown(c_inf.round(5).to_markdown(index=False))
+                        st.markdown(c_conf.round(4).to_markdown(index=False))
+
+                        e_win = rigor_sup["regime_bench"].loc[
+                            (rigor_sup["regime_bench"]["section"] == "window_regime_summary")
+                            & (rigor_sup["regime_bench"]["window_or_param"].isin(["expanding", "rolling_W3", "rolling_W5", "rolling_W7"])),
+                            ["window_or_param", "method", "n_eval", "mae", "r2", "bias"],
+                        ].rename(
+                            columns={
+                                "window_or_param": "Cửa sổ",
+                                "method": "Mô hình",
+                                "n_eval": "n OOF",
+                                "mae": "MAE",
+                                "r2": "R²",
+                                "bias": "Bias",
+                            }
+                        )
+                        st.markdown("**4. Cửa sổ Mở rộng vs Trượt W=3, 5, 7 (Exp E)**")
+                        st.markdown(e_win.round(4).to_markdown(index=False))
 
 if external_tab.open:
     with external_tab:

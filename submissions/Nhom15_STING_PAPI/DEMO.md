@@ -12,7 +12,7 @@ python scripts/deliverables/demo_smoke.py
 ```
 
 Lệnh hỗ trợ cả repo và ZIP giải nén, in **KET LUAN: SAN SANG DEMO (N/N muc dat)**
-khi tài liệu, 12 slide, bảng kết quả và outputs notebook đã lưu đều đạt kiểm tra.
+khi tài liệu, 15 slide, bảng kết quả và outputs notebook đã lưu đều đạt kiểm tra.
 Trong bản giải nén, lệnh còn đối chiếu checksum với manifest. Lệnh này không
 thực thi lại các ô mã; dùng các lệnh `nbconvert` bên dưới để kiểm tra chạy lại.
 Sửa các mục FAIL rồi kiểm tra lại; nếu đã chủ động tái tạo dữ liệu làm đổi
@@ -35,7 +35,13 @@ results\preprocessing_sensitivity.md        # đối chiếu độ nhạy dropna
 submissions\Nhom15_STING_PAPI\Nhom15_TienXuLy_PAPI.ipynb  # notebook tiền xử lý 6 bước từ workbook gốc
 results\course_supervised_baselines.md      # bảng NB/KNN/SVM/cây/RF (pseudo-label STING)
 results\classifier_label_baselines.md       # sàn hoán vị nhãn + drift năm (exploratory)
+results\regression_deep_analysis.md         # đối chiếu 17 cấu hình hồi quy 6.1, β/VIF & Conformal 90%
+results\high_dim_sting.md                   # mở rộng STING đa chiều (QuantileSTING / CLIQUE)
+results\panel_inference.md                  # suy luận bảng Year-FE CR1 / TWFE / 117 BH-FDR / Moran's I
+results\academic_rigor_summary.md           # kiểm toán chuẩn mực học thuật M1 (Exp A–E)
 results\figs\course_confusion_matrix.png    # 6 panel confusion (học phần)
+results\figs\rigor_calibration_and_nested_cv.png      # tổng hợp Exp A & Exp B
+results\figs\rigor_inference_conformal_and_sting.png  # tổng hợp Exp C, D & E
 reports\on-tap\qa_course_concepts.md        # hỏi đáp về học máy và nhãn nhiễu STING
 reports\on-tap\qa_final.md                  # hỏi đáp tổng hợp & câu 45 bàn giao khách hàng
 ```
@@ -73,10 +79,17 @@ Từ thư mục repo, có thể kiểm tra riêng ZIP thống nhất bằng
 
 ## 2. Kịch bản 15 phút
 
-Xem [kịch bản theo 12 slide](https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/reports/on-tap/presentation_script.md) trong kho mã nguồn. Slide 2 trình bày dữ liệu và tiền xử lý. Slide 3–5 giải thích lưới 3×3, thí nghiệm giả lập, kết quả lịch sử và các đối chứng. Slide 6 gán nhãn cho 61 tỉnh đủ điểm năm 2024. Slide 7 đối chiếu 59 tỉnh ghép được hai năm và tính chỉ số ô cho Lạng Sơn. Slide 8–10 trình bày các kiểm tra bổ trợ. Slide 11 thống kê tỷ lệ trên 63 tỉnh và nhận xét từ các trung vị. Slide 12 kết luận và hỏi đáp.
+Xem [kịch bản theo 15 slide](https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/reports/on-tap/presentation_script.md) trong kho mã nguồn:
+- Slide 1: đề tài, mục tiêu và thông số lõi STING × PAPI.
+- Slide 2: dữ liệu 882×41, tiền xử lý 6 bước (`109 ô 0→NaN`) và kiểm tra độ nhạy.
+- Slide 3–5: cơ chế STING 3×3/giả lập (ARI 0,950), kết quả lịch sử 2011–2023 và đối chứng K-means/DBSCAN/HC/GMM/Bootstrap/z-score.
+- Slide 6–7: gán nhãn 61 tỉnh năm 2024 trên lưới cố định, dịch chuyển 59 tỉnh và phép tính ô cho Lạng Sơn `(13,9)→(12,10)`.
+- Slide 8–10: dự báo và phân loại cân bằng `C3/C1` + Nested CV & hiệu chỉnh Platt/Isotonic (Slide 8); hồi quy 17 cấu hình/`Conformal 90%`/`E3` (Slide 9); STING đa chiều `QuantileSTING`/`CLIQUE` & `query_top_down` (Slide 10).
+- Slide 11–12: đối chiếu nguồn ngoài PCI/Y tế/GRDP/Nghèo + cột `Year-FE CR1` (Slide 11) và suy luận bảng `CR1/TWFE/BH-FDR 117/383` + `Moran's I` (Slide 12).
+- Slide 13–15: thống kê và nhận xét 63 tỉnh (Slide 13), hệ thống tích hợp Streamlit 6 tab / DOCX (`19 hình, 24 bảng, 18 OMML`) / Excel (`29 sheet`) / Notebook / Phiếu A4 / CI 3 HĐH (Slide 14), kết luận 4 trụ cột & hỏi đáp (Slide 15).
 
-Khi cần minh họa trực quan cho khách hàng hoặc đối chiếu PCI, mở dashboard bằng
-`python -m streamlit run app.py` rồi chọn tab **Thống kê khách hàng** để xem bản đồ 63 tỉnh, lọc nhóm mô tả và tải **Phiếu rà soát tỉnh** dạng HTML; mở HTML trong trình duyệt để in hoặc lưu PDF. Tab **Kiểm chứng ngoại lai** trình bày các nguồn đối chiếu.
+Khi cần minh họa trực quan hoặc đối chiếu PCI/hồi quy/Exp A–E, mở dashboard bằng
+`python -m streamlit run app.py` rồi chọn tab **Thống kê khách hàng** để xem bản đồ 63 tỉnh, lọc nhóm mô tả và tải **Phiếu rà soát tỉnh** dạng HTML; mở HTML trong trình duyệt để in hoặc lưu PDF. Tab **Kiểm chứng ngoại lai**, **STING theo năm** và **Hồi quy 2023 → 2024** trình bày đầy đủ các nguồn đối chiếu và mở rộng chuẩn mực học thuật.
 
 Người nhận có thể làm theo [hướng dẫn dashboard](reports/customer_guide.md) và [giải thích kết quả bàn giao](reports/ban-giao-khach-hang-2024.md); cả hai tài liệu nằm trong ZIP.
 
@@ -84,7 +97,7 @@ Người nhận có thể làm theo [hướng dẫn dashboard](reports/customer_
 
 | Sự cố | Xử lý |
 |---|---|
-| Máy chiếu thiếu Python hoặc thư viện | Mở slide PPTX 12 trang, báo cáo Word và notebook đã lưu sẵn kết quả. |
+| Máy chiếu thiếu Python hoặc thư viện | Mở slide PPTX 15 trang, báo cáo Word và notebook đã lưu sẵn kết quả. |
 | Chạy nbconvert báo lỗi | Mở notebook đã lưu; chạy `python scripts/deliverables/demo_smoke.py` để xác định tệp hoặc đầu ra chưa đạt kiểm tra. |
 | Hình phân cụm không hiện trong notebook | Mở hình cùng số liệu tương ứng trên slide 3–6 hoặc `results/figs/`. |
 | Chữ tiếng Việt hiển thị lạ | Đặt terminal ở UTF-8. PowerPoint dùng phông Arial và notebook dùng DejaVu. |
@@ -110,6 +123,11 @@ Người nhận có thể làm theo [hướng dẫn dashboard](reports/customer_
 | Đối chứng thuật toán | Trên cùng 680 điểm giao (869): silhouette 0,380 (STING), 0,461 (K-means k=2), 0,274 (DBSCAN); trên 631 điểm giao (808): 0,366 vs 0,457 vs 0,258. |
 | Vai trò z-score | Dựng lại lưới theo biên từng trục giữ nguyên 869/869 chỉ số ô STING. Cùng k = 2, có 68 điểm đổi cụm K-means sau khi ghép tên cụm. |
 | Bài học lớn | Audit gãy thang đo: sd_5_4 đổi 0.25–2.5 → 0.33–3.33 tại 2021; mean 2020 = 1.897, bước nhảy +0.576, còn ×1.333 cộng +0.632 — cùng hướng đổi thang, workbook không chứng minh chỉ do hệ số đó |
+| Hồi quy 17 cấu hình & Conformal 90% | Đơn chỉ tiêu `6.1` (`740` cặp): AR(1) giải thích phần lớn tín hiệu (`CV R² = 0,2679`), sai phân `Δ6.1` Ridge (`CV R² = 0,2732`, `holdout MAE = 0,0640`), `Panel FE` (`0,289`) không vượt `Ridge 8F` (`CR1 p = 0,6328`); Conformal 90% phủ `94,9%` trên 59 tỉnh (`precision = 4/28`); cửa sổ trượt `W=7` giảm `MAE 2024` xuống `0,0589` (`ElasticNet`) / `0,0601` (`Ridge`). (`results/regression_deep_analysis.md`) |
+| STING đa chiều | `QuantileSTING` + `Subspace CLIQUE` (`src/high_dim.py`, fit `≤2023`): hạ nhiễu `8D d1..d8` từ `60,5%` xuống `44,7%` (`Silh +0,161`); `8D` sàng lọc `mc=7` tách `k=4` phủ `56,6%` train / `60,7%` 2024; `CLIQUE 4D Quantile` đạt `Silh 0,772`; `2D` giữ lưới đều (`19,6%` vs `49,0%` quantile). (`results/high_dim_sting.md`) |
+| Suy luận bảng CR1/TWFE/FDR & Moran's I | `Year-FE CR1` (`63 tỉnh`, `B=1.999` WCR): tín hiệu PCI trên `STING 2D` (`5,84e-7`) tan biến thành `p_cr1 = 0,7007`; `8D Quantile mc=7` giữ `β = +1,561` (`p_cr1 = 0,0156`, Holm nội họ `0,0468`, Holm 6 phép `0,0937`); `TWFE` (`p = 0,3420`) chưa bác bỏ 0; sàng lọc `117/383 BH-FDR`; `residual_ridge` chưa phát hiện tự tương quan 5% (`I = −0,0431, p = 0,7930`). (`results/panel_inference.md`) |
+| Kiểm toán chuẩn mực (Exp A–E) | Exp A Nested CV (`GNB 0,556 > RF_bal 0,480`, `Δ_opt = +0,0511`); Exp B Platt (`HO ROC-AUC 0,705`) & `RF 50..500` (`OOF AUC ~0,663`); Exp C `CR1` OOF `p = 0,00191`, `lag-1 r₁ = −0,153 (p=0,0108)`; Exp D Bootstrap 200 tỉnh (`STING 0,8742 > Ward 0,7071`); Exp E `query_top_down` cắt `79,6–82,8%` lá (`exact_match = 1,0`). (`results/academic_rigor_summary.md`) |
+| Bộ hồ sơ & kiểm chứng kỹ thuật | DOCX 7 chương (`19 hình, 24 bảng, 18 OMML`), PPTX 15 slide (`0` orphan), Excel `29 sheet`, Notebook `23 & 9` code cell, Dashboard Streamlit 6 tab, `311` pytest (`src/` `98%`), `265` tham chiếu Q&A (`0` lỗi), `ruff` 0 lỗi, ZIP `185` tệp SHA-256 (`--verify` PASS). |
 
 ## 5. Sau khi tập luyện & bảo vệ cuối kỳ
 
