@@ -116,11 +116,29 @@ function chart(s, type, name, config) {
 // 03. Mechanism: native table is an editable count grid, not decoration.
 {
   const s = slide('Cơ chế, công thức và cải tiến thuật toán STING');
-  paragraph(s, 'steps', 'Biến thể STING (Wang, Yang & Muntz, 1997)', '1. fit() dựng cây phân cấp L tầng trên lưới đều (lưu n, μ, s, min, max; lược bỏ dist).\n2. cluster() giữ ô dày n ≥ min_count và nối DFS kề 4 hướng (L∞ = 1, L₁ ≤ k).\n3. predict() lượng tử hóa điểm mới về ô lưới; ô thưa / ngoài miền nhận nhãn −1.', 55, 130, 695, 146, 17.5);
-  card(s, 'math-box', 55, 276, 695, 174, C.paleBlue);
-  text(s, 'math-body', 'Hệ thống công thức STING cốt lõi (VLDB \'97 + cài đặt số học):\n• Chỉ số & gộp: cⱼ(x) = min(⌊(xⱼ − lⱼ)/Δⱼ⌋, R − 1);  n = Σnᵢ, μ = Σnᵢμᵢ/n, s = √(Σnᵢ(sᵢ²+μᵢ²)/n − μ²).\n• Truy vấn xác suất: P₁ = ∏ Pⱼ (CDF chuẩn, s=0 xét điểm);  p_any = −expm1(n·log1p(−P₁)) ≥ 1 − conf.\n• Liên thông d chiều: c ~ₖ c\' ⇔ ‖c − c\'‖∞ = 1 ∧ ‖c − c\'‖₁ ≤ k   (|Nₖ| = Σ C(d,r)·2ʳ với 1 ≤ r ≤ k).', 70, 284, 665, 160, 15.3, C.ink);
-  card(s, 'custom-box', 55, 462, 695, 144, C.paleTeal);
-  text(s, 'custom-body', 'Điểm custom & cải tiến của Nhóm 15 (src/sting.py & src/high_dim.py):\n• Kẹp cứng cận biên trên bounds_max_ chống hụt ULP (_accumulate); dùng log-expm1 khử tràn p_any = 0.\n• Loại bùng nổ fᵈ & 3ᵈ qua child_map + combinations; tách fit/cluster/predict; tắt significance_z (None).\n• Mở rộng đa chiều QuantileWarper/QuantileSTING & SubspaceCLIQUE tránh rỗng hoàn toàn tại d = 4..8.', 70, 470, 665, 130, 15.1, C.navy);
+  paragraph(s, 'steps', 'Biến thể STING (Wang, Yang & Muntz, 1997)', '1. fit() dựng lưới phân cấp L tầng và lưu n, μ, s, min, max theo ô.\n2. cluster() giữ ô có n ≥ min_count và dùng DFS nối các ô dày chung cạnh.\n3. predict() tra ô của điểm mới. Ô thưa, ô rỗng và ngoài miền nhận nhãn −1.', 55, 130, 695, 146, 17.5);
+  card(s, 'math-box', 55, 251, 695, 200, C.paleBlue);
+  const math = text(s, 'math-body', [
+    'Công thức chính',
+    '• Chỉ số ô   cⱼ(x) = clip(⌊(xⱼ − lⱼ)/Δⱼ⌋, 0, R − 1)',
+    '• Gộp ô cha   n = ∑ nᵢ,   μ = ∑ nᵢμᵢ / n',
+    '  s² = ∑ nᵢ[sᵢ² + (μᵢ − μ)²] / n',
+    '• Truy vấn   P₁ = ∏ Pⱼ,   p_any = −expm1(n·log1p(−P₁))',
+    '  Mở nhánh khi p_any ≥ 1 − confidence',
+    '• Kề d chiều   ‖c − c′‖∞ = 1 và ‖c − c′‖₁ ≤ k',
+    '  Số láng giềng nội miền   ∑ C(d, r) · 2ʳ với 1 ≤ r ≤ k',
+  ].join('\n'), 70, 260, 665, 182, 19.5, C.ink);
+  math.text.get('Công thức chính').bold = true;
+  card(s, 'custom-box', 55, 462, 695, 150, C.paleTeal);
+  const contribution = text(s, 'custom-body', [
+    'Đóng góp của Nhóm 15',
+    '• Kẹp chỉ số ô để giữ điểm đúng cận trên bounds_max_.',
+    '• Dùng log1p và expm1 để tránh làm tròn xác suất về 0.',
+    '• Tra ô con bằng child_map, sinh ô kề bằng combinations.',
+    '• Tách fit, cluster và predict để gán trên lưới đã dựng.',
+    '• Mở rộng đa chiều với QuantileSTING và SubspaceCLIQUE.',
+  ].join('\n'), 70, 470, 665, 135, 18.5, C.navy);
+  contribution.text.get('Đóng góp của Nhóm 15').bold = true;
   text(s, 'toy-title', 'Ví dụ lưới 3 × 3 (mc = 3, kề cạnh)', 775, 130, 445, 32, 21.5, C.teal, true);
   const t = table(s, 'toy-grid', [[4, 3, 0], [1, 0, 4], [0, 0, 3]], 795, 172, [115, 115, 115], [66, 66, 66], 28);
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
@@ -131,7 +149,8 @@ function chart(s, type, name, config) {
   text(s, 'toy-result', '2 cụm × 7 điểm (A, B), 1 điểm nhãn −1\nKề góc chéo (0,1)−(1,2) không nối cụm', 775, 382, 445, 58, 17.5);
   text(s, 'implementation', 'PAPI 2D · Lưới 16 × 16 (L=3, f=4), min_count = 5.\nÁnh xạ từng trục xⱼ về [0, R−1], giữ bất biến\nz-score 869/869 ô và tắt mặc định significance_z.', 775, 456, 445, 142, 17.5, C.navy, true);
   text(s, 'synthetic', `Giả lập 240 điểm: ARI = ${dec(d.synthetic_ari)} · ${d.synthetic_clusters} cụm tách biệt · ${d.synthetic_noise}/240 điểm nhãn −1.`, 55, 620, 1165, 36, 19.5, C.teal, true);
-  notes(s, 'Slide 3 tóm tắt kiến trúc STING (VLDB 1997), 5 công thức cốt lõi và các điểm custom cải tiến (ULP clamp, expm1/log1p, child_map + combinations, fit/cluster/predict tách biệt, QuantileSTING 8D).', ['src/sting.py', 'src/high_dim.py', 'scripts/common/midterm_clustering.py', 'notebooks/Nhom15_STING_PAPI.ipynb'], ['https://www.vldb.org/conf/1997/P186.PDF', 'https://doi.org/10.1145/276305.276314']);
+  const { train_n, validation_n, rows: [three, five, eight] } = d.min_count_comparison;
+  notes(s, `Bài gốc dùng lưới phân cấp và thống kê ô để truy vấn. Nhóm cài đặt thêm kẹp biên, ổn định phép tính xác suất và tách bước dựng lưới, nối ô dày và gán điểm mới. Với P₁ = 10⁻¹⁸ và n = 10¹⁸, phép tính trực tiếp float64 cho 0. Dùng log1p và expm1 cho 0,6321205588285577. Ở minh họa 3 × 3, hai vùng đều có bảy điểm và chỉ chạm góc.\nChọn cấu hình trên ${train_n} quan sát học và ${validation_n} quan sát kiểm tra. Ngưỡng 5 phủ ${five.covered_validation}/${validation_n} và dẫn đầu lượt dò đã công bố với ${dec(five.score, 4)}. Ngưỡng 8 phủ ${eight.covered_validation}/${validation_n} và trượt bộ lọc. Ngưỡng 3 là phép tính bổ sung, phủ ${three.covered_validation}/${validation_n} và đạt ${dec(three.score, 4)}. Cụm lớn nhất ở ngưỡng 3 có ${three.largest_cluster} điểm, so với ${five.largest_cluster} ở ngưỡng 5.`, ['src/sting.py', 'src/high_dim.py', 'scripts/common/midterm_clustering.py', 'notebooks/Nhom15_STING_PAPI.ipynb', 'scripts/analysis/predict_sweep.py', 'results/predict_config_search.csv'], ['https://www.vldb.org/conf/1997/P186.PDF', 'https://doi.org/10.1145/276305.276314']);
 }
 // 04. Historical reference distribution.
 {
@@ -304,7 +323,7 @@ function chart(s, type, name, config) {
 }
 // 14. Public healthcare scores and counts below the reference threshold.
 {
-  const s = slide('Điểm y tế công lập theo nhóm tỉnh');
+  const s = slide('Thống kê 4.2 và 6.1 theo nhóm tỉnh');
   const zones = d.health_by_zone;
   const eligible = zones.reduce((sum, group) => sum + group.n, 0);
   const below = zones.reduce((sum, group) => sum + group.below, 0);
@@ -312,8 +331,8 @@ function chart(s, type, name, config) {
   const threshold = dec(d.threshold_61, 4);
   text(s, 'Subtitle', `PAPI 2024 trên ${eligible}/${d.observed.length} tỉnh đủ điểm 4.2 và 6.1`, 60, 117, 1160, 34, 24, C.gray);
   table(s, 'health-score-summary', [
-    ['Nhóm tỉnh', 'Số tỉnh', 'Phân vị 25%', 'Trung vị 6.1', 'Phân vị 75%'],
-    ...zones.map(g => [g.label, g.n, dec(g.q25), dec(g.median), dec(g.q75)]),
+    ['Nhóm tỉnh', 'Số tỉnh', 'Trung vị 4.2', 'Trung vị 6.1', 'Q1–Q3 của 6.1'],
+    ...zones.map(g => [g.label, g.n, dec(g.median_42), dec(g.median), `${dec(g.q25)}–${dec(g.q75)}`]),
   ], 60, 175, [355, 145, 220, 220, 220], [55, 62, 62], 24);
   text(s, 'health-below-title', `Tỉ lệ tỉnh có điểm 6.1 dưới mốc nội bộ ${threshold}`, 60, 393, 1160, 34, 28, C.navy, true);
   for (const [i, g] of zones.entries()) {
@@ -324,14 +343,14 @@ function chart(s, type, name, config) {
     card(s, `health-below-${i}`, 334, y + 4, 596 * share, 24, i === 0 ? C.teal : C.blue);
     text(s, `health-share-${i}`, `${g.below}/${g.n} tỉnh (${pct(share)})`, 957, y, 263, 34, 24, C.ink, true);
   }
-  text(s, 'health-takeaway', `Trong ${below} tỉnh dưới mốc, ${core.below} tỉnh thuộc Cụm 2.`, 60, 601, 1160, 36, 28, C.teal, true);
-  notes(s, `Năm 2024 có ${eligible} tỉnh đủ hai điểm. Sau khi phân nhóm, nhóm em báo cáo trung vị và khoảng giữa hai phân vị 25% và 75% của điểm y tế công lập. Mốc nội bộ ${threshold} lấy theo phân vị 25% trừ nửa khoảng tứ phân vị của Cụm 2. Trong ${below} tỉnh có 6.1 dưới mốc, ${core.below} tỉnh thuộc Cụm 2, nên cần đối chiếu hồ sơ y tế ở cả hai nhóm. Đây là thống kê mô tả trên điểm PAPI năm 2024.`, ['results/stakeholder_province_summary_2024.csv', 'reports/Nhom15_BaoCao_STING_PAPI.docx']);
+  text(s, 'health-takeaway', `Ngoài vùng dày có trung vị 4.2 cao hơn và trung vị 6.1 thấp hơn.\nTrong ${below} tỉnh dưới mốc 6.1, ${core.below} tỉnh thuộc Cụm 2.`, 60, 590, 1160, 67, 26, C.teal, true);
+  notes(s, `Chỉ tiêu 4.2 đo cảm nhận về kiểm soát tham nhũng trong cung ứng dịch vụ công, còn 6.1 là y tế công lập. Trung vị 4.2 ngoài vùng dày cao hơn ${dec(zones[1].median_42 - core.median_42, 8)} điểm. Trung vị 6.1 thấp hơn ${dec(core.median - zones[1].median, 8)} điểm. Q1–Q3 là khoảng giữa hai tứ phân vị của 6.1. Nhóm tính mốc nội bộ ${threshold} bằng Q1 trừ nửa IQR của 48 tỉnh Cụm 2. Tỷ lệ dưới mốc cao hơn ở ngoài vùng dày, còn số ca nhiều hơn trong Cụm 2. Vì hai điểm tham gia tạo nhóm, các chênh lệch là thống kê mô tả năm 2024. Đối chiếu hồ sơ y tế cùng kỳ ở cả hai nhóm là bước kiểm chứng tiếp theo.`, ['results/papi_observed_grid_2024.csv', 'results/stakeholder_province_summary_2024.csv', 'reports/Nhom15_BaoCao_STING_PAPI.docx']);
 }
 // 15. Complete 15-slide Synthesis: Conclusions, Methodological Limits & Next Steps.
 {
   const s = slide('Kết luận, giới hạn và hướng phát triển');
   paragraph(s, 'contribution', '1. Kết luận cốt lõi từ toàn bộ nghiên cứu', '• STING 2D (3/4/5/2) minh bạch, truy vết từng ô (ARI = 0,950 giả lập; bất biến 869/869 z-score; 48 tỉnh Cụm 2, 12 tỉnh ở ô thưa, 1 ở ô rỗng và 2 thiếu dữ liệu năm 2024; Exp E giảm 79,6–82,8% số ô thăm).\n• Hồi quy 17 cấu hình làm rõ động lực AR(1)/Δ6.1 (CV R² 0,2732; W7 EN 0,0589), Conformal 90% phủ 56/59 tỉnh (94,9%), C3 nâng F1 CV 0,524 (Nested CV 0,480) và phần dư Ridge chưa phát hiện tự tương quan 5% (p = 0,7930).\n• Mở rộng đa chiều (QuantileSTING / CLIQUE) giảm nhiễu 8D còn 44,7% (Silh. +0,161); Year-FE CR1 giữ PCI ở 8D (p = 0,0156, Holm nhánh 0,0468; Holm 6 phép 0,0937; thăm dò 117/383 BH-FDR).', 60, 136, 1160, 190, 18.5);
-  paragraph(s, 'limits', '2. Giới hạn phương pháp luận', '• STING 2D có Cụm 2 chiếm 96,8% điểm vào cụm; chia quantile chỉ hợp lý ở 3D–8D (gây vỡ lõi 2D lên 49,0% nhiễu) nên giữ chuẩn 2D lưới đều.\n• Nhãn phân loại là pseudo-label; chưa bác bỏ TWFE (p = 0,342) hay đạt Holm 6 phép chính (0,0937) và mới hồi kiểm trên một mốc holdout 2024.', 60, 338, 1160, 134, 19);
+  paragraph(s, 'limits', '2. Giới hạn phương pháp luận', '• Cụm 2 chiếm 96,8% điểm đã vào cụm STING. Với lưới 2D 16×16 và ngưỡng 5, tỷ lệ ngoài vùng dày là 49,0% khi chia phân vị và 19,6% khi chia đều.\n• Phân loại học nhãn do STING sinh. Đối chiếu PCI 8D còn mang tính thăm dò (TWFE p = 0,342 và Holm 6 phép p = 0,0937). Hồi kiểm chính dùng năm 2024.', 60, 338, 1160, 134, 19);
   paragraph(s, 'future', '3. Bước tiếp theo', '• Chuẩn bị lượt thẩm định 16 hồ sơ. Hai chuyên viên chấm độc lập khi đã ẩn nhãn STING.\n• Đối chiếu địa giới 63 và 34 tỉnh cùng thang đo trước khi kiểm chứng trên kỳ PAPI tiếp theo.', 60, 484, 1160, 120, 19);
   text(s, 'thanks', 'Cảm ơn thầy và các bạn. Nhóm xin nhận câu hỏi.', 60, 622, 1160, 36, 25, C.teal, true);
   notes(s, 'Slide 15 kết luận cô đọng 4 trụ cột của đồ án: STING 2D & bàn giao 63 tỉnh + benchmark top-down Exp E, hồi quy 17 cấu hình + Conformal 90% + W7 + C3/C1 kèm Nested CV/Platt, STING đa chiều QuantileSTING / CLIQUE, và suy luận bảng CR1/TWFE/Holm/FDR/Moran\'s I.', ['results/future_work.md', 'results/high_dim_sting.md', 'results/panel_inference.md', 'results/regression_deep_analysis.md', 'results/academic_rigor_summary.md', 'reports/Nhom15_BaoCao_STING_PAPI.docx'], ['https://www.vldb.org/conf/1997/P186.PDF', 'https://papi.org.vn/', 'https://doi.org/10.17632/wbk42j9wc8.1', 'https://otexts.com/fpp3/']);

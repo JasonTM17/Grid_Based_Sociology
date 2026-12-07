@@ -53,7 +53,7 @@ outputs đã lưu và checksum; dùng `nbconvert --execute` để thực thi l�
 
 CSV nguồn giữ các tên nhóm lịch sử để tái lập. Bảng Excel tổng hợp 63 tỉnh, dashboard và phiếu dùng cùng tên mô tả ở trên. Mốc `6.1 = 1.8791` phục vụ rà soát hồi cứu và được tính từ 48 tỉnh trong vùng dày năm 2024.
 
-Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ liệu và tiền xử lý 6 bước cùng kiểm tra độ nhạy (2), cơ chế STING và kiểm chứng giả lập (3), kết quả lịch sử (4), đối chứng thuật toán và z-score (5), quan sát 2024 (6), dịch chuyển và phép tính ô cho Lạng Sơn (7), dự báo và phân loại cân bằng `C3/C1` (8), hồi quy 17 cấu hình với `Conformal 90%` và `E3` (9), STING đa chiều `QuantileSTING` và `CLIQUE` (10), đối chiếu nguồn ngoài với cột `Year-FE CR1` (11), suy luận bảng `CR1/TWFE/FDR` và `Moran's I` (12), thống kê và nhận xét 63 tỉnh (13), phân bố điểm y tế công lập 6.1 theo nhóm tỉnh (14), kết luận và hỏi đáp (15). Kịch bản dự kiến 15 phút trình bày, thêm 5 phút hỏi đáp.
+Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ liệu và tiền xử lý 6 bước cùng kiểm tra độ nhạy (2), cơ chế STING và kiểm chứng giả lập (3), kết quả lịch sử (4), đối chứng thuật toán và z-score (5), quan sát 2024 (6), dịch chuyển và phép tính ô cho Lạng Sơn (7), dự báo và phân loại cân bằng `C3/C1` (8), hồi quy 17 cấu hình với `Conformal 90%` và `E3` (9), STING đa chiều `QuantileSTING` và `CLIQUE` (10), đối chiếu nguồn ngoài với cột `Year-FE CR1` (11), suy luận bảng `CR1/TWFE/FDR` và `Moran's I` (12), thống kê và nhận xét 63 tỉnh (13), so sánh trung vị 4.2, 6.1 và tỷ lệ dưới mốc y tế theo nhóm tỉnh (14), kết luận và hỏi đáp (15). Kịch bản dự kiến 15 phút trình bày, thêm 5 phút hỏi đáp.
 
 ### Hướng dẫn cho người nhận bàn giao
 

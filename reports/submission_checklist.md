@@ -8,7 +8,7 @@ _Cập nhật ngày 02/12/2026 · Nhóm 15._
 - [x] **Notebook phân tích chính** — `notebooks/Nhom15_STING_PAPI.ipynb` có 15 ô mã cho Phần 1–7, từ cơ chế STING đến thống kê 63 tỉnh, dự báo thăm dò và kết luận. [Kết quả chạy lại](../submissions/verification.json)
 - [x] **Notebook phụ lục** — `notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb` có 11 ô mã gồm khởi tạo và các thực nghiệm A–I. [Kết quả chạy lại](../submissions/verification.json)
 - [x] **Notebook tiền xử lý PAPI** — `notebooks/Nhom15_TienXuLy_PAPI.ipynb` chạy sạch 9 code cell trực tiếp từ 14 workbook PAPI gốc qua `PREPROCESSING_PIPELINE` 6 bước.
-- [x] **Slide trình bày thống nhất (15 trang).** `slides/Nhom15_STING_PAPI.pptx` có bảng chỉnh sửa được và hai biểu đồ kèm workbook nhúng. Slide 6–7 trình bày quan sát 2024 và dịch chuyển, 8–12 trình bày thực nghiệm bổ sung, 13 thống kê 63 tỉnh, 14 đối chiếu điểm y tế 6.1 theo nhóm và 15 tổng kết. Mã dựng nằm ở `scripts/deliverables/slides_author.py` và `build_slides.py`.
+- [x] **Slide trình bày thống nhất (15 trang).** `slides/Nhom15_STING_PAPI.pptx` có bảng chỉnh sửa được và hai biểu đồ kèm workbook nhúng. Slide 6–7 trình bày quan sát 2024 và dịch chuyển, 8–12 trình bày thực nghiệm bổ sung, 13 thống kê 63 tỉnh, 14 đối chiếu trung vị 4.2 và 6.1 cùng tỷ lệ dưới mốc y tế theo nhóm và 15 tổng kết. Mã dựng nằm ở `scripts/deliverables/slides_author.py` và `build_slides.py`.
 - [x] **Dataset thật ≥ 500 × ≥ 10** — panel 882×41 (`data/processed/papi_panel_63_2011_2024.csv`); check: `python scripts/data/check_data.py` → PASS.
 - [x] **Gỡ bỏ phân mảnh & thư mục `study/`** — bỏ các bản tách giữa kỳ/cuối kỳ rời, thư mục `study/` và `notebooks/exploratory/` để giữ 1 cấu trúc đồ án hoàn thiện duy nhất.
 
@@ -39,7 +39,7 @@ _Cập nhật ngày 02/12/2026 · Nhóm 15._
 ## Rà soát hình thức và nội dung
 
 - Bìa theo mẫu giảng viên cung cấp ngày 27/11/2026. Các bảng Word dùng nền trắng, chữ và đường viền đen. Mục lục, danh mục 11 hình và 24 bảng có số trang và liên kết nội bộ.
-- Báo cáo giải thích ARI, MAE, RMSE và AUC tại chỗ. Phụ lục ghi công cụ hỗ trợ và cách chạy lại. Đề xuất thẩm định ghi rõ 16 hồ sơ mới ở bước chuẩn bị.
+- Báo cáo giải thích ARI, MAE, RMSE và AUC tại chỗ. Mục 6.7 truy vết phép tính từ dữ liệu và mã. Gói nộp kèm hướng dẫn chạy lại. Đề xuất thẩm định ghi rõ 16 hồ sơ mới ở bước chuẩn bị.
 - Bộ slide gồm 15 trang với ghi chú, số liệu có nguồn và giới hạn đi cùng kết quả; trang cuối gộp kết luận và hỏi đáp. Kịch bản thuyết trình và tài liệu ôn tập dùng cùng số thứ tự slide.
 - Người nhận có [hướng dẫn sử dụng dashboard](huong-dan-dashboard-papi.md) và [giải thích thống kê năm 2024](thong-ke-63-tinh-2024.md), cùng nằm trong ZIP. Nhóm mô tả và chỉ số thăm dò không được trình bày như xếp hạng chất lượng chính thức.
 - Word, PowerPoint, notebook và các bản sao trong gói được đối chiếu từng byte. `results/MANIFEST.json` trong ZIP liệt kê tệp, vai trò và mã kiểm tra; [verification.json](../submissions/verification.json) gắn kết quả chạy lại với SHA-256 của đúng ZIP.

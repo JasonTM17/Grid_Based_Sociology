@@ -1,4 +1,4 @@
-"""Build the editable 12-slide Vietnamese STING–PAPI defense deck.
+"""Build the editable 15-slide Vietnamese STING–PAPI defense deck.
 
 Python reads the committed evidence and recomputes the shared-sample comparison.
 The companion ES module authors native PowerPoint tables/charts with
@@ -41,7 +41,9 @@ from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
 from sting import STING  # noqa: E402
+from scripts.analysis.predict_sweep import compare_min_counts  # noqa: E402
 
 OUT = ROOT / "slides" / "Nhom15_STING_PAPI.pptx"
 SLIDE_COUNT = 15
@@ -111,9 +113,11 @@ def build_evidence() -> dict:
                        "median_grdp": float(frame.grdp_2024_mil_vnd.median()),
                        "names": frame.province_vi.tolist()})
     health_by_zone = []
-    for label, scores in (("Cụm 2", core.sd_6_1), ("Ngoài vùng dày", stake.loc[sparse, "sd_6_1"])):
+    for label, frame in (("Cụm 2", core), ("Ngoài vùng dày", stake.loc[sparse])):
+        scores = frame.sd_6_1
         q25, median, q75 = scores.quantile([0.25, 0.5, 0.75])
         health_by_zone.append({"label": label, "n": int(scores.count()), "q25": float(q25),
+                               "median_42": float(frame.sd_4_2.median()),
                                "median": float(median), "q75": float(q75),
                                "below": int(scores.lt(lower).sum())})
     prev = recorded.loc[recorded.year.eq(2023)].set_index("province_code")
@@ -382,7 +386,7 @@ def build_evidence() -> dict:
                "synthetic_clusters": len(set(syn_labels[syn_labels >= 0])), "synthetic_noise": int((syn_labels == -1).sum()),
                "observed": _records(observed), "stakeholders": _records(stake),
                "groups": groups, "threshold_61": lower, "core_median_42": core_median_42,
-               "health_by_zone": health_by_zone,
+               "health_by_zone": health_by_zone, "min_count_comparison": compare_min_counts(panel, config),
                "grid_raw_lo": raw_lo.tolist(), "grid_raw_step": raw_step.tolist(),
                "transitions": transitions, "transition_n": len(codes), "trace": trace,
                "core_lower_n": int(core.sd_6_1.lt(lower).sum()),

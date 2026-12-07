@@ -32,6 +32,8 @@ from lxml import etree as ET
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from scripts.analysis.predict_sweep import compare_min_counts  # noqa: E402
+from scripts.common.papi_pred_common import load_panel  # noqa: E402
 from scripts.deliverables.report_style import apply_reference_style  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):
@@ -1056,6 +1058,9 @@ project_source("models/sting_predict_scaler.json · mean, scale và trained_on. 
 h1("CHƯƠNG 4. THIẾT KẾ THỰC NGHIỆM VÀ CÁC NHÁNH MỞ RỘNG")
 
 h2("4.1. Chọn cấu hình lưới 2D trước năm đánh giá và chống rò rỉ")
+_selection = compare_min_counts(load_panel(), json.loads((ROOT / "models/predict_config.json").read_text(encoding="utf-8")))
+_threshold_3, _threshold_5, _threshold_8 = _selection["rows"]
+_selection_train, _selection_val = _selection["train_n"], _selection["validation_n"]
 body(
     "**Lý do chọn hai trục.** Cặp 4.2 × 6.1 đặt điểm kiểm soát tham nhũng trong cung ứng dịch vụ công cạnh điểm y tế công lập, theo đánh giá của người dân [35, 36]. Lưới hai chiều giúp đọc ô của từng tỉnh–năm và theo dõi sự dịch chuyển trên từng chỉ tiêu."
 )
@@ -1063,9 +1068,17 @@ body(
     "Nhóm sàng lọc tám tiểu chỉ tiêu bằng kiểm tra bước nhảy trung bình đến năm 2020 và thông tin thay đổi thang đo của PAPI. Từ 28 cặp đặc trưng và 8 cấu hình STING, nhóm đánh giá **224 tổ hợp**. Mỗi tổ hợp dựng lưới tới năm 2020 và đo độ phủ trên 2021–2022. Điều kiện lọc là 2–6 cụm, tỷ lệ ngoài vùng dày ≤ 25%, cụm lớn nhất ≤ 85% tổng mẫu huấn luyện và độ phủ kiểm tra ≥ 75%."
 )
 body(
-    "Có **4/224 tổ hợp** qua bộ lọc. Điểm chọn bằng độ phủ trừ 0,50 lần tỷ lệ ngoài vùng dày, trừ 0,15 lần tỷ trọng cụm lớn nhất, trừ 0,02×|k−3| và cộng 0,03 nếu ổn định khi đổi ngưỡng ±1. Cặp **4.2 × 6.1** đứng đầu nhóm qua lọc với **0,6213**, phủ **85,1%** trong 2021–2022 và chưa đạt tiêu chí ổn định ±1. Cấu hình dùng L = 3, f = 4, L_{c} = 2 (**16 × 16 = 256 ô**), ngưỡng 5 và kề 4 hướng. Sau bước chọn, nhóm khớp lại lưới và bộ chuẩn hóa trên **808 điểm tới hết 2023** rồi cố định chúng khi gán quan sát 2024."
+    "Có **4/224 tổ hợp** qua bộ lọc. Điểm chọn bằng độ phủ trừ 0,50 lần tỷ lệ ngoài vùng dày, trừ 0,15 lần tỷ trọng cụm lớn nhất, trừ 0,02×|k−3| và cộng 0,03 nếu ổn định khi đổi ngưỡng ±1. "
+    f"Cặp **4.2 × 6.1** đứng đầu bốn tổ hợp qua lọc với **{vi(_threshold_5['score'], 4)}** trên lưới **16 × 16** (L = 3, f = 4, L_{{c}} = 2), ngưỡng 5 và kề cạnh. "
+    f"Trong **{_selection_train} điểm học**, có **{_threshold_5['outside_train']}/{_selection_train}** điểm ngoài vùng dày. Lưới phủ **{_threshold_5['covered_validation']}/{_selection_val}** điểm kiểm tra. "
+    "Cấu hình này chưa ổn định khi đổi ngưỡng ±1. Sau khi chọn, nhóm khớp lại lưới và bộ chuẩn hóa trên **808 điểm tới hết 2023**, rồi cố định khi gán quan sát 2024."
 )
-project_source("models/predict_config.json · selection_protocol và sting. results/predict_config_search.csv · 224 ứng viên. scripts/analysis/predict_demo.py.")
+body(
+    f"**Đối chiếu ngưỡng trên cùng mẫu lịch sử.** Ngưỡng 8 có **{_threshold_8['outside_train']}/{_selection_train}** điểm ngoài vùng và chỉ phủ **{_threshold_8['covered_validation']}/{_selection_val}**, trượt hai tiêu chí. "
+    f"Thử thêm ngưỡng 3 cho **{_threshold_3['outside_train']}/{_selection_train}** ngoài vùng, phủ **{_threshold_3['covered_validation']}/{_selection_val}** và đạt **{vi(_threshold_3['score'], 4)}**. "
+    f"Mức này nằm ngoài lượt dò ban đầu và cho cụm lớn nhất **{_threshold_3['largest_cluster']}** điểm, so với **{_threshold_5['largest_cluster']}** ở ngưỡng 5."
+).paragraph_format.keep_together = True
+project_source("models/predict_config.json · results/predict_config_search.csv. scripts/analysis/predict_sweep.py · compare_min_counts.")
 
 h2("4.2. Thiết kế hai nhánh phân tích đa chiều: QuantileSTING & CLIQUE")
 body(
@@ -1317,28 +1330,40 @@ _high_24_42, _low_24_42 = (
 _med_high_24_42, _med_low_24_42 = median(_high_24_42), median(_low_24_42)
 _low_health_at_core_42 = sum(x >= MED_42_CORE for x in _low_24_42)
 body(
-    f"**So sánh điểm 4.2.** Trung vị điểm kiểm soát tham nhũng trong cung ứng dịch vụ công của **{len(core_24_42)} tỉnh Cụm 2** là **{vi(MED_42_CORE, 16)}**. "
-    f"Ở **{len(_high_24_42)} tỉnh ngoài vùng dày phía điểm 4.2 cao**, trung vị là **{vi(_med_high_24_42, 16)}**, cao hơn Cụm 2 **{vi(_med_high_24_42 - MED_42_CORE, 16)} điểm**. "
-    f"Ở **{len(_low_24_42)} tỉnh ngoài vùng dày có 6.1 dưới mốc**, trung vị 4.2 là **{vi(_med_low_24_42, 16)}**, cao hơn Cụm 2 **{vi(_med_low_24_42 - MED_42_CORE, 16)} điểm**. "
-    f"Trong nhóm có 6.1 dưới mốc này, **{_low_health_at_core_42}/{len(_low_24_42)} tỉnh** có 4.2 từ trung vị Cụm 2 trở lên."
+    f"**So sánh điểm 4.2.** Cụm 2 ({len(core_24_42)} tỉnh) có trung vị **{vi(MED_42_CORE, 16)}**. "
+    f"Nhóm {len(_high_24_42)} tỉnh phía điểm cao có trung vị **{vi(_med_high_24_42, 16)}**, chênh **+{vi(_med_high_24_42 - MED_42_CORE, 16)}** điểm so với Cụm 2. "
+    f"Nhóm {len(_low_24_42)} tỉnh ngoài vùng dày có 6.1 dưới mốc đạt **{vi(_med_low_24_42, 16)}**, chênh **+{vi(_med_low_24_42 - MED_42_CORE, 16)}** điểm. "
+    f"Trong nhóm này, **{_low_health_at_core_42}/{len(_low_24_42)} tỉnh** có 4.2 từ trung vị Cụm 2 trở lên."
 ).paragraph_format.keep_together = True
-_outside_24_61 = [float(r["sd_6_1"]) for r in stakeholders if r["cluster"] == "-1.0" and r["sd_6_1"]]
+_outside_24 = [r for r in stakeholders if r["cluster"] == "-1.0" and r["sd_4_2"] and r["sd_6_1"]]
+_outside_24_42 = [float(r["sd_4_2"]) for r in _outside_24]
+_outside_24_61 = [float(r["sd_6_1"]) for r in _outside_24]
 _n_core_24, _n_outside_24 = len(core_24_61), len(_outside_24_61)
 _low_core_24 = sum(x < THRESH_61 for x in core_24_61)
 _low_outside_24 = sum(x < THRESH_61 for x in _outside_24_61)
 body(
-    f"**So sánh điểm y tế công lập.** Trên {_n_core_24 + _n_outside_24} tỉnh đủ điểm năm 2024, trung vị 6.1 lần lượt là **{vi(MED_61_CORE, 16)}** ở Cụm 2 "
-    f"và **{vi(median(_outside_24_61), 16)}** ở toàn bộ nhóm ngoài vùng dày. Theo mốc ở Công thức (14), tỷ lệ dưới mốc lần lượt là "
-    f"**{_low_core_24}/{_n_core_24} ({vi_pct(_low_core_24 / _n_core_24, 4)})** và **{_low_outside_24}/{_n_outside_24} ({vi_pct(_low_outside_24 / _n_outside_24, 4)})**. "
-    f"Trong **{_low_core_24 + _low_outside_24} tỉnh** dưới mốc, **{_low_core_24} tỉnh** thuộc Cụm 2. Nhóm đề xuất đối chiếu hồ sơ y tế ở cả hai nhóm."
+    f"**Đối chiếu hai vùng trên {_n_core_24 + _n_outside_24} tỉnh.** Nhóm ngoài vùng dày có trung vị 4.2 là **{vi(median(_outside_24_42), 16)}** "
+    f"(chênh **+{vi(median(_outside_24_42) - MED_42_CORE, 16)}** điểm so với Cụm 2). Trung vị 6.1 ở Cụm 2 là **{vi(MED_61_CORE, 16)}** "
+    f"và ngoài vùng dày là **{vi(median(_outside_24_61), 16)}**. Tỷ lệ 6.1 dưới mốc tương ứng là "
+    f"**{_low_core_24}/{_n_core_24} ({vi_pct(_low_core_24 / _n_core_24, 4)})** và **{_low_outside_24}/{_n_outside_24} ({vi_pct(_low_outside_24 / _n_outside_24, 4)})**."
+).paragraph_format.keep_together = True
+_iqr_61 = _q3_61 - _q1_61
+_counts_under_61 = [
+    sum(x < _q1_61 - coefficient * _iqr_61 for x in core_24_61 + _outside_24_61)
+    for coefficient in (0.0, 0.5, 1.5)
+]
+body(
+    f"**Độ nhạy của mốc 6.1.** Nội suy tuyến tính ở Cụm 2 cho Q_{{1}}\u00a0=\u00a0{vi(_q1_61, 8)}, "
+    f"Q_{{3}}\u00a0=\u00a0{vi(_q3_61, 8)} và IQR\u00a0=\u00a0{vi(_iqr_61, 8)}. Với mốc Q_{{1}}\u00a0−\u00a0h\u00a0×\u00a0IQR, "
+    f"h bằng 0, 0,5 và 1,5 lần lượt cho **{_counts_under_61[0]}/61**, **{_counts_under_61[1]}/61** "
+    f"và **{_counts_under_61[2]}/61** tỉnh dưới mốc. Nhóm dùng h\u00a0=\u00a00,5 để rà soát."
 ).paragraph_format.keep_together = True
 body(
-    "Nhóm 5 tỉnh 6.1 dưới mốc gồm Hà Nội, Cần Thơ, Gia Lai, Long An và Bình Dương, với điểm y tế công lập trong khoảng **1,686–1,808**. Trong Cụm 2, **7 tỉnh có 6.1 dưới mốc 1,8791** gồm TP. Hồ Chí Minh, Đồng Nai, Lâm Đồng, Bình Phước, Hải Phòng, Điện Biên và Trà Vinh. **5 tỉnh giữ nhãn Cụm 2 cả 14 năm** là Phú Thọ, Đà Nẵng, Bình Định, Ninh Thuận và Vĩnh Long. Tần suất giữ nhãn đo việc nằm trong cùng vùng lưới qua các năm."
+    "**Các tỉnh dưới mốc.** Ngoài vùng dày có Hà Nội, Cần Thơ, Gia Lai, Long An và Bình Dương (6.1 từ **1,686 đến 1,808**). **Bảy tỉnh Cụm 2** dưới mốc 1,8791 gồm TP. Hồ Chí Minh, Đồng Nai, Lâm Đồng, Bình Phước, Hải Phòng, Điện Biên và Trà Vinh. Phú Thọ, Đà Nẵng, Bình Định, Ninh Thuận và Vĩnh Long giữ nhãn Cụm 2 trong **14/14 năm** trên lưới cố định."
 )
 body(
-    "**Ý nghĩa sau phân cụm.** Nhóm 8 tỉnh có trung vị 4.2 cao hơn Cụm 2, trong khi trung vị 6.1 của hai nhóm lần lượt là 1,96305960 và 1,96286917. "
-    "Tỷ lệ 6.1 dưới mốc cao hơn ở ngoài vùng dày, còn số tỉnh dưới mốc nhiều hơn trong Cụm 2 do mẫu nhóm này lớn hơn. "
-    "Hai nhóm ngoài vùng dày được mô tả bằng chính điểm 4.2 và 6.1. Đối chiếu thực hành dịch vụ công và hồ sơ y tế cùng kỳ là bước kiểm chứng tiếp theo."
+    "**Ý nghĩa sau phân cụm.** Nhóm 8 tỉnh khác Cụm 2 chủ yếu ở 4.2 (Bảng 7). Hai chỉ tiêu tham gia tạo nhóm, nên các chênh lệch mô tả mẫu 2024. "
+    f"Trong {_low_core_24 + _low_outside_24} tỉnh dưới mốc 6.1, {_low_core_24} thuộc Cụm 2. Nhóm đề xuất đối chiếu hồ sơ cùng kỳ ở cả hai vùng."
 )
 project_source("results/papi_observed_grid_2024.csv · results/stakeholder_province_summary_2024.csv · scripts/analysis/stakeholder_summary.py.")
 body(

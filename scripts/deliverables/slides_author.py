@@ -4,7 +4,7 @@ Preserves the two existing native Excel-backed editable charts (Slide 4 bar char
 and Slide 6 scatter chart) and Slides 1, 3, 4, 5, 6, 7, 13 (updating page footers
 to `NN / 15`), while upgrading Slides 2, 8, 10, 11, 15 and authoring dedicated
 visual slides 09 (Hồi quy 17 cấu hình & Conformal 90%), 12 (Suy luận bảng CR1/TWFE,
-FDR 383 phép thử PCI & Moran's I), and 14 (Điểm y tế công lập theo nhóm tỉnh).
+FDR 383 phép thử PCI & Moran's I), and 14 (Thống kê 4.2 và 6.1 theo nhóm tỉnh).
 
 Usage:
     python scripts/deliverables/slides_author.py
@@ -343,45 +343,53 @@ def build_detailed_deck(
     _add_text(
         s3,
         "steps-body",
-        "1. fit() dựng cây phân cấp L tầng trên lưới đều (lưu n, μ, s, min, max; lược bỏ dist).\n"
-        "2. cluster() giữ ô dày n ≥ min_count và nối DFS kề 4 hướng (L∞ = 1, L₁ ≤ k).\n"
-        "3. predict() lượng tử hóa điểm mới về ô lưới; ô thưa / ngoài miền nhận nhãn −1.",
+        "1. fit() dựng lưới phân cấp L tầng và lưu n, μ, s, min, max theo ô.\n"
+        "2. cluster() giữ ô có n ≥ min_count và dùng DFS nối các ô dày chung cạnh.\n"
+        "3. predict() tra ô của điểm mới. Ô thưa, ô rỗng và ngoài miền nhận nhãn −1.",
         55,
         166,
         695,
         110,
         size_px=17.5,
     )
-    _add_card_rect(s3, "math-box", 55, 276, 695, 174, COLORS["paleBlue"])
-    _add_text(
+    _add_card_rect(s3, "math-box", 55, 251, 695, 200, COLORS["paleBlue"])
+    math = _add_text(
         s3,
         "math-body",
-        "Hệ thống công thức STING cốt lõi (VLDB '97 + cài đặt số học):\n"
-        "• Chỉ số & gộp: cⱼ(x) = min(⌊(xⱼ − lⱼ)/Δⱼ⌋, R − 1);  n = Σnᵢ, μ = Σnᵢμᵢ/n, s = √(Σnᵢ(sᵢ²+μᵢ²)/n − μ²).\n"
-        "• Truy vấn xác suất: P₁ = ∏ Pⱼ (CDF chuẩn, s=0 xét điểm);  p_any = −expm1(n·log1p(−P₁)) ≥ 1 − conf.\n"
-        "• Liên thông d chiều: c ~ₖ c' ⇔ ‖c − c'‖∞ = 1 ∧ ‖c − c'‖₁ ≤ k   (|Nₖ| = Σ C(d,r)·2ʳ với 1 ≤ r ≤ k).",
+        "Công thức chính\n"
+        "• Chỉ số ô   cⱼ(x) = clip(⌊(xⱼ − lⱼ)/Δⱼ⌋, 0, R − 1)\n"
+        "• Gộp ô cha   n = ∑ nᵢ,   μ = ∑ nᵢμᵢ / n\n"
+        "  s² = ∑ nᵢ[sᵢ² + (μᵢ − μ)²] / n\n"
+        "• Truy vấn   P₁ = ∏ Pⱼ,   p_any = −expm1(n·log1p(−P₁))\n"
+        "  Mở nhánh khi p_any ≥ 1 − confidence\n"
+        "• Kề d chiều   ‖c − c′‖∞ = 1 và ‖c − c′‖₁ ≤ k\n"
+        "  Số láng giềng nội miền   ∑ C(d, r) · 2ʳ với 1 ≤ r ≤ k",
         70,
-        284,
+        260,
         665,
-        160,
-        size_px=15.3,
+        182,
+        size_px=19.5,
         color=COLORS["ink"],
     )
-    _add_card_rect(s3, "custom-box", 55, 462, 695, 144, COLORS["paleTeal"])
-    _add_text(
+    math.text_frame.paragraphs[0].runs[0].font.bold = True
+    _add_card_rect(s3, "custom-box", 55, 462, 695, 150, COLORS["paleTeal"])
+    contribution = _add_text(
         s3,
         "custom-body",
-        "Điểm custom & cải tiến của Nhóm 15 (src/sting.py & src/high_dim.py):\n"
-        "• Kẹp cứng cận biên trên bounds_max_ chống hụt ULP (_accumulate); dùng log-expm1 khử tràn p_any = 0.\n"
-        "• Loại bùng nổ fᵈ & 3ᵈ qua child_map + combinations; tách fit/cluster/predict; tắt significance_z (None).\n"
-        "• Mở rộng đa chiều QuantileWarper/QuantileSTING & SubspaceCLIQUE tránh rỗng hoàn toàn tại d = 4..8.",
+        "Đóng góp của Nhóm 15\n"
+        "• Kẹp chỉ số ô để giữ điểm đúng cận trên bounds_max_.\n"
+        "• Dùng log1p và expm1 để tránh làm tròn xác suất về 0.\n"
+        "• Tra ô con bằng child_map, sinh ô kề bằng combinations.\n"
+        "• Tách fit, cluster và predict để gán trên lưới đã dựng.\n"
+        "• Mở rộng đa chiều với QuantileSTING và SubspaceCLIQUE.",
         70,
         470,
         665,
-        130,
-        size_px=15.1,
+        135,
+        size_px=18.5,
         color=COLORS["navy"],
     )
+    contribution.text_frame.paragraphs[0].runs[0].font.bold = True
     _add_text(s3, "toy-title", "Ví dụ lưới 3 × 3 (mc = 3, kề cạnh)", 775, 130, 445, 32, size_px=21.5, color=COLORS["teal"], bold=True)
     toy_tbl = _add_table(
         s3,
@@ -442,12 +450,21 @@ def build_detailed_deck(
         color=COLORS["teal"],
         bold=True,
     )
+    selection = evidence["min_count_comparison"]
+    three, five, eight = selection["rows"]
+    validation_n = selection["validation_n"]
     _set_notes(
         s3,
-        "Slide 3 tóm tắt kiến trúc thuật toán STING của Wang, Yang & Muntz (VLDB 1997), hệ thống công thức (chỉ số lưới, tổng hợp đáy–lên n/μ/s/min/max, truy vấn CDF chuẩn / Uniform qua −expm1(n·log1p(−P1)), liên thông L∞/L1 d chiều) "
-        "cùng các điểm custom của Nhóm 15: kẹp ULP cận trên bounds_max_, chống tràn dấu phẩy động p_any, thay duyệt f^d & 3^d bằng child_map & itertools.combinations, tách API fit/cluster/predict chống rò rỉ 2024 và mở rộng QuantileSTING/SubspaceCLIQUE (src/high_dim.py). "
-        "Ví dụ 3×3 minh họa 2 cụm 7 điểm tách rời vì chỉ nối kề cạnh; giả lập 240 điểm đạt ARI = 0,950 với 6/240 điểm nhiễu.",
-        ["src/sting.py", "src/high_dim.py", "scripts/common/midterm_clustering.py", "notebooks/Nhom15_STING_PAPI.ipynb"],
+        "Bài gốc dùng lưới phân cấp và thống kê ô để truy vấn. Nhóm cài đặt thêm kẹp biên, ổn định phép tính xác suất và tách bước dựng lưới, nối ô dày và gán điểm mới. "
+        "Với P₁ = 10⁻¹⁸ và n = 10¹⁸, phép tính trực tiếp float64 cho 0. Dùng log1p và expm1 cho 0,6321205588285577. "
+        "Ở minh họa 3 × 3, hai vùng đều có bảy điểm và chỉ chạm góc.\n"
+        f"Chọn cấu hình trên {selection['train_n']} quan sát học và {validation_n} quan sát kiểm tra. "
+        f"Ngưỡng 5 phủ {five['covered_validation']}/{validation_n} và dẫn đầu lượt dò đã công bố với {_dec(five['score'], 4)}. "
+        f"Ngưỡng 8 phủ {eight['covered_validation']}/{validation_n} và trượt bộ lọc. Ngưỡng 3 là phép tính bổ sung, "
+        f"phủ {three['covered_validation']}/{validation_n} và đạt {_dec(three['score'], 4)}. "
+        f"Cụm lớn nhất ở ngưỡng 3 có {three['largest_cluster']} điểm, so với {five['largest_cluster']} ở ngưỡng 5.",
+        ["src/sting.py", "src/high_dim.py", "scripts/common/midterm_clustering.py", "notebooks/Nhom15_STING_PAPI.ipynb",
+         "scripts/analysis/predict_sweep.py", "results/predict_config_search.csv"],
         ["https://www.vldb.org/conf/1997/P186.PDF", "https://doi.org/10.1145/276305.276314"],
     )
 
@@ -962,11 +979,11 @@ def build_detailed_deck(
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 14 / 15 — Điểm y tế công lập theo nhóm tỉnh
+    # SLIDE 14 / 15 — Thống kê 4.2 và 6.1 theo nhóm tỉnh
     # ------------------------------------------------------------------
     s14 = prs.slides[13]
     _clear_slide_shapes(s14)
-    _add_chrome(s14, "Điểm y tế công lập theo nhóm tỉnh")
+    _add_chrome(s14, "Thống kê 4.2 và 6.1 theo nhóm tỉnh")
     zones = evidence["health_by_zone"]
     eligible = sum(group["n"] for group in zones)
     below = sum(group["below"] for group in zones)
@@ -978,8 +995,8 @@ def build_detailed_deck(
     )
     _add_table(
         s14, "health-score-summary",
-        [["Nhóm tỉnh", "Số tỉnh", "Phân vị 25%", "Trung vị 6.1", "Phân vị 75%"]]
-        + [[g["label"], str(g["n"]), _dec(g["q25"]), _dec(g["median"]), _dec(g["q75"])] for g in zones],
+        [["Nhóm tỉnh", "Số tỉnh", "Trung vị 4.2", "Trung vị 6.1", "Q1–Q3 của 6.1"]]
+        + [[g["label"], str(g["n"]), _dec(g["median_42"]), _dec(g["median"]), f"{_dec(g['q25'])}–{_dec(g['q75'])}"] for g in zones],
         60, 175, [355, 145, 220, 220, 220], [55, 62, 62], font_px=24,
     )
     _add_text(
@@ -998,15 +1015,19 @@ def build_detailed_deck(
             957, y, 263, 34, size_px=24, bold=True,
         )
     _add_text(
-        s14, "health-takeaway", f"Trong {below} tỉnh dưới mốc, {core_below} tỉnh thuộc Cụm 2.",
-        60, 601, 1160, 36, size_px=28, color=COLORS["teal"], bold=True,
+        s14, "health-takeaway",
+        f"Ngoài vùng dày có trung vị 4.2 cao hơn và trung vị 6.1 thấp hơn.\nTrong {below} tỉnh dưới mốc 6.1, {core_below} tỉnh thuộc Cụm 2.",
+        60, 590, 1160, 67, size_px=26, color=COLORS["teal"], bold=True,
     )
     _set_notes(
         s14,
-        f"Năm 2024 có {eligible} tỉnh đủ hai điểm. Sau khi phân nhóm, nhóm em báo cáo trung vị và khoảng giữa hai phân vị 25% và 75% của điểm y tế công lập. "
-        f"Mốc nội bộ {threshold} lấy theo phân vị 25% trừ nửa khoảng tứ phân vị của Cụm 2. "
-        f"Trong {below} tỉnh có 6.1 dưới mốc, {core_below} tỉnh thuộc Cụm 2, nên cần đối chiếu hồ sơ y tế ở cả hai nhóm. Đây là thống kê mô tả trên điểm PAPI năm 2024.",
-        ["results/stakeholder_province_summary_2024.csv", "reports/Nhom15_BaoCao_STING_PAPI.docx"],
+        "Chỉ tiêu 4.2 đo cảm nhận về kiểm soát tham nhũng trong cung ứng dịch vụ công, còn 6.1 là y tế công lập. "
+        f"Trung vị 4.2 ngoài vùng dày cao hơn {_dec(zones[1]['median_42'] - zones[0]['median_42'], 8)} điểm. "
+        f"Trung vị 6.1 thấp hơn {_dec(zones[0]['median'] - zones[1]['median'], 8)} điểm. Q1–Q3 là khoảng giữa hai tứ phân vị của 6.1. "
+        f"Nhóm tính mốc nội bộ {threshold} bằng Q1 trừ nửa IQR của 48 tỉnh Cụm 2. "
+        "Tỷ lệ dưới mốc cao hơn ở ngoài vùng dày, còn số ca nhiều hơn trong Cụm 2. "
+        "Vì hai điểm tham gia tạo nhóm, các chênh lệch là thống kê mô tả năm 2024. Đối chiếu hồ sơ y tế cùng kỳ ở cả hai nhóm là bước kiểm chứng tiếp theo.",
+        ["results/papi_observed_grid_2024.csv", "results/stakeholder_province_summary_2024.csv", "reports/Nhom15_BaoCao_STING_PAPI.docx"],
     )
 
     # ------------------------------------------------------------------
@@ -1033,7 +1054,7 @@ def build_detailed_deck(
         s15,
         "limits-body",
         "• Cụm 2 chiếm 96,8% điểm đã vào cụm STING. Với lưới 2D 16×16 và ngưỡng 5, tỷ lệ ngoài vùng dày là 49,0% khi chia phân vị và 19,6% khi chia đều.\n"
-        "• Nhãn phân loại là pseudo-label; chưa bác bỏ TWFE (p = 0,342) hay đạt Holm 6 phép chính (0,0937) và mới hồi kiểm trên một mốc holdout 2024.",
+        "• Phân loại học nhãn do STING sinh. Đối chiếu PCI 8D còn mang tính thăm dò (TWFE p = 0,342 và Holm 6 phép p = 0,0937). Hồi kiểm chính dùng năm 2024.",
         60,
         376,
         1160,

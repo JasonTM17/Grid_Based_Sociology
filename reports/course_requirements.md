@@ -33,7 +33,7 @@ Các **hạng mục** (tên category) đọc được từ text trích PDF bài 
 
 Trang 10 của tài liệu `data/raw/course/bai-giang-nhap-mon-hoc-may.pdf` ghi điểm tiền xử lý **1.5**, học model **1**, đánh giá & thảo luận **2**, quy ước code + cảnh báo **1**, báo cáo **2.5** (nhóm, tổng 8); thi vấn đáp **2** (cá nhân). Chia theo Group/Individual nên phần Q&A mỗi thành viên phải tự trả lời được.
 
-Bộ trình bày gồm 15 slide về cơ chế STING, tiền xử lý PAPI, thực nghiệm phân cụm và dự báo, mở rộng đa chiều và đối chiếu thống kê với nguồn ngoài. Slide 13 tổng hợp 63 tỉnh. Slide 14 so phân bố điểm y tế công lập 6.1 theo nhóm trên 61 tỉnh đủ dữ liệu. Slide 15 tổng kết, nêu giới hạn và chuyển sang hỏi đáp.
+Bộ trình bày gồm 15 slide về cơ chế STING, tiền xử lý PAPI, thực nghiệm phân cụm và dự báo, mở rộng đa chiều và đối chiếu thống kê với nguồn ngoài. Slide 13 tổng hợp 63 tỉnh. Slide 14 so trung vị 4.2, trung vị 6.1 và tỷ lệ dưới mốc y tế giữa hai nhóm trên 61 tỉnh đủ dữ liệu. Slide 15 tổng kết, nêu giới hạn và chuyển sang hỏi đáp.
 
 ### Bài thực hành tiền xử lý dữ liệu
 

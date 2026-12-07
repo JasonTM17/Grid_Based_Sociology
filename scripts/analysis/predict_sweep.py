@@ -103,6 +103,39 @@ def stable_under_mc_pm1(ptr_f, pva_f, feats, sc, pred, nl, f, mc, lv) -> bool:
     return True
 
 
+def _candidate_quality(k, noise, largest, coverage, stable):
+    passed = K_RANGE[0] <= k <= K_RANGE[1] and noise <= NOISE_MAX and largest <= LARGEST_MAX and coverage >= COV_MIN
+    score = coverage - 0.5 * noise - 0.15 * largest - 0.02 * abs(k - 3) + (0.03 if stable else 0.0)
+    return passed, score
+
+
+def compare_min_counts(panel: pd.DataFrame, config: dict) -> dict:
+    """Compare the reported thresholds on the original historical split, without selecting a model."""
+    features = config["features"]
+    grid = config["sting"]
+    levels = grid["n_levels"]
+    factor = grid["factor"]
+    level = grid["cluster_level"]
+    train = panel.loc[panel.year.le(SELECT_MAX_YEAR), features].dropna()
+    validation = panel.loc[panel.year.isin(VALIDATE_YEARS), features].dropna()
+    rows = []
+    for threshold in (3, 5, 8):
+        params = (levels, factor, threshold, level)
+        k, sizes, noise, largest, labels, coverage, scaler = evaluate(train, validation, features, *params)
+        stable = stable_under_mc_pm1(train, validation, features, scaler, labels, *params)
+        passed, score = _candidate_quality(k, noise, largest, coverage, stable)
+        rows.append({
+            "threshold": threshold,
+            "in_sweep": params in CONFIGS,
+            "outside_train": len(train) - sum(sizes),
+            "largest_cluster": sizes[0] if sizes else 0,
+            "covered_validation": int((labels >= 0).sum()),
+            "passed": passed,
+            "score": score,
+        })
+    return {"train_n": len(train), "validation_n": len(validation), "rows": rows}
+
+
 def main() -> int:
     df = load_panel()
     ptr = df[df.year <= SELECT_MAX_YEAR]
@@ -120,16 +153,7 @@ def main() -> int:
                 ptr_f, pva_f, feats, nl, f, mc, lv
             )
             stable = stable_under_mc_pm1(ptr_f, pva_f, feats, sc, pred, nl, f, mc, lv)
-            passed = (
-                K_RANGE[0] <= k <= K_RANGE[1]
-                and noise <= NOISE_MAX
-                and largest <= LARGEST_MAX
-                and cov >= COV_MIN
-            )
-            score = (
-                cov - 0.5 * noise - 0.15 * largest - 0.02 * abs(k - 3)
-                + (0.03 if stable else 0.0)
-            )
+            passed, score = _candidate_quality(k, noise, largest, cov, stable)
             rows.append(
                 {
                     "features": "+".join(feats),

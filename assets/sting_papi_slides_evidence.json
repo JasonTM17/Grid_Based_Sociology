@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "slide_count": 15,
-  "evidence_sha256": "89259b48b1b1eb4a24f62001a901ca68ca59f8ec6f8d87fbeed16c3feadd4ca8",
-  "template_sha256": "e2c247dc1cfbe25d17ffca5ef13df432bc13c5c4fbdcadbb3cfe3acff169eb5c",
-  "authoring_source_sha256": "0cf81458c647208a4867ff2f7548d902f00c4c59020284f2f295ca61ba535838",
+  "evidence_sha256": "7f9753d43015ea37b9c18634d28a8b7a1f74f8bc7b9211b7480b07573e9fa3f7",
+  "template_sha256": "c0a69f46e5f381f5dc8c17507bbf3e958e0e4d02fc0ac35b52c41608d4dad63f",
+  "authoring_source_sha256": "28bcb9377b4bb8b9014c52b2f64301b6bebc27b045de2fe46ad4b2bd21914b1a",
   "evidence": {
     "slide_count": 15,
     "config": {
@@ -190,8 +190,8 @@
       "resid_p": 0.793
     },
     "source_sha256": {
-      "scripts/deliverables/build_slides.py": "7d77df585600776743c3324f1ec284d68b6f7bc20cc30b76b6c7517664f2824d",
-      "scripts/deliverables/slides_author.py": "15ed93d2200f61fe48af3bab7794e71e38435b32dd0551ba650ca4febd47b0f0",
+      "scripts/deliverables/build_slides.py": "a766a23390e0e4a1a32a482798df6ce2116c4a84bcce4724bb566f2a333a8e01",
+      "scripts/deliverables/slides_author.py": "d048dc571d7b55f74e2cad0f0d8a95c12fbc82867aa4a4b474f86f2291ce0b95",
       "scripts/deliverables/slides_chart_workbooks.py": "67f39e5eb1f459ac31fadb777e2e04351265c07cb4de1c2e90219126cd2d54a7",
       "src/sting.py": "d7cc8ddfc2887c35f0d461691b79c85f5ef222704ac988f339c44b1203c7ce27",
       "src/preprocessing.py": "fc116ead71ad26ac906aee37553f76626f8ebd774a3700dccb8166624afe9675",
@@ -238,7 +238,7 @@
       "data/processed/external_odm_health_63.csv": "06a439a68d4e4d1feeb2df63751e1c8544f95d7efc21496314702f188ccc9d6e",
       "scripts/common/midterm_clustering.py": "d7e48c71a1df306a0e473e989bbd0539065ffe390464ff8ac29ac8c25bd905f5",
       "scripts/common/papi_forecast.py": "3267b5744e0cdd036a46a260e10483515561648abfb950ad8ec4d6a246412983",
-      "scripts/analysis/predict_sweep.py": "3a382984b9321f6505ee63aebb965dc71a3268a4a191dcdd82a3055dea761090",
+      "scripts/analysis/predict_sweep.py": "7e47b3b6164f80862352f3747b26a433440cd6d8186e1b89e3a3d49dd5bdf92b",
       "scripts/supervised/regression_deep_analysis.py": "b2b6c5474632a5db16d6e2d9067b19b88268ece7170377630cd35b5c2bfc6da3",
       "scripts/analysis/high_dim_sting.py": "21f5a2e8503bdac7feb20eb65611f08a42452f3b38d716ba9d8778677001998a",
       "scripts/analysis/panel_inference.py": "47137cee5ec3628a427f320f8fef0871553c7ae35714c55af3aaab1aef4dcfd8",
@@ -3109,6 +3109,7 @@
         "label": "Cụm 2",
         "n": 48,
         "q25": 1.9229684174,
+        "median_42": 2.0316814184,
         "median": 1.9628691673,
         "q75": 2.0106750727,
         "below": 7
@@ -3117,11 +3118,45 @@
         "label": "Ngoài vùng dày",
         "n": 13,
         "q25": 1.8069070578,
+        "median_42": 2.1767821312,
         "median": 1.8891291618,
         "q75": 2.0016653538,
         "below": 5
       }
     ],
+    "min_count_comparison": {
+      "train_n": 626,
+      "validation_n": 121,
+      "rows": [
+        {
+          "threshold": 3,
+          "in_sweep": false,
+          "outside_train": 89,
+          "largest_cluster": 517,
+          "covered_validation": 106,
+          "passed": true,
+          "score": 0.6810650067
+        },
+        {
+          "threshold": 5,
+          "in_sweep": true,
+          "outside_train": 152,
+          "largest_cluster": 453,
+          "covered_validation": 103,
+          "passed": true,
+          "score": 0.6212875927
+        },
+        {
+          "threshold": 8,
+          "in_sweep": true,
+          "outside_train": 278,
+          "largest_cluster": 314,
+          "covered_validation": 83,
+          "passed": false,
+          "score": 0.3886660682
+        }
+      ]
+    },
     "grid_raw_lo": [
       1.1753091812,
       1.4348328114

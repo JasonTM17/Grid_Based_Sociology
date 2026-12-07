@@ -348,15 +348,26 @@ def test_unified_pptx_exists_notes_and_content():
         term in visible[2]
         for term in ("Wang, Yang & Muntz", "expm1", "bounds_max_", "QuantileSTING")
     )
-    assert "https://www.vldb.org/conf/1997/P186.PDF" in presentation.slides[2].notes_slide.notes_text_frame.text
+    algorithm_notes = presentation.slides[2].notes_slide.notes_text_frame.text
+    assert all(term in algorithm_notes for term in (
+        "https://www.vldb.org/conf/1997/P186.PDF", "0,6321205588285577", "103/121", "106/121", "0,6811",
+    ))
     assert all(
         term in visible[4]
         for term in ("Agglomerative Ward", "GMM full", "0,874", "0,707", "869/869")
     )
     assert all(
         term in visible[13]
-        for term in ("Điểm y tế công lập theo nhóm tỉnh", "61/63 tỉnh", "1,8791", "7/48 tỉnh (14,6%)", "5/13 tỉnh (38,5%)")
+        for term in (
+            "Thống kê 4.2 và 6.1 theo nhóm tỉnh", "61/63 tỉnh", "1,8791", "7/48 tỉnh (14,6%)", "5/13 tỉnh (38,5%)",
+        )
     )
+    zone_table, = [shape.table for shape in presentation.slides[13].shapes if shape.has_table]
+    assert [[c.text for c in row.cells] for row in zone_table.rows] == [
+        ["Nhóm tỉnh", "Số tỉnh", "Trung vị 4.2", "Trung vị 6.1", "Q1–Q3 của 6.1"],
+        ["Cụm 2", "48", "2,032", "1,963", "1,923–2,011"],
+        ["Ngoài vùng dày", "13", "2,177", "1,889", "1,807–2,002"],
+    ]
     assert "khách hàng" not in full_text.lower()
     assert THANK_YOU in visible[-1]
     assert "kết luận" in visible[-1].lower()
@@ -552,7 +563,7 @@ def test_unified_slide_rejects_changed_panel_without_overwriting_reviewed_output
     slide_builder = Path("scripts/deliverables/build_slides.py")
     copy_dirs = (
         "src", "scripts/common", "scripts/analysis", "scripts/supervised",
-        "scripts/deliverables", "data/processed", "models", "results",
+        "scripts/data", "scripts/deliverables", "data/processed", "models", "results",
         "reports", "assets",
     )
     for rel_dir in copy_dirs:
