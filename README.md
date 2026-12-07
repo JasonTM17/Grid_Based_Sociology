@@ -13,7 +13,11 @@ Luồng chính của cài đặt dựa trên STING gồm ba bước. `fit()` d�
 `cluster()` giữ các ô đủ điểm ở mức được chọn, rồi dùng DFS nối các ô dày chung cạnh.
 `predict()` tra ô và nhãn trên lưới đã học. Trong cấu hình PAPI, hai trục là chỉ tiêu 4.2
 và 6.1, lưới có 16 × 16 ô và ngưỡng là 5 quan sát mỗi ô. Bài báo gốc trình bày
-cấu trúc lưới thống kê và phép truy vấn phân cấp. Đồ án dùng biến thể phân cụm các ô đủ mật độ ở một mức lưới; không xem toàn bộ cài đặt là bản sao đầy đủ của thuật toán gốc. [STING, Wang, Yang và Muntz (1997)](https://www.vldb.org/conf/1997/P186.PDF)
+cấu trúc lưới thống kê và phép truy vấn phân cấp; đồ án bổ sung 6 nhóm cải tiến tái lập
+(kẹp ULP biên trên, xác suất `expm1/log1p`, danh sách kề tổng quát `d` chiều, tách `fit/cluster/predict`,
+mở rộng `QuantileSTING` & `CLIQUE Apriori`) được đối chiếu chi tiết tại Mục 2.3 và Bảng 1 của
+[Báo cáo Word (`11 hình, 24 bảng phân tích, 20 công thức OMML, 43 tài liệu có DOI/URL`)](reports/Nhom15_BaoCao_STING_PAPI.docx).
+Tham khảo: [STING — Wang, Yang & Muntz (VLDB 1997)](https://www.vldb.org/conf/1997/P186.PDF) · [CLIQUE — Agrawal et al. (SIGMOD 1998)](https://doi.org/10.1145/276304.276314).
 
 ## Hồ sơ nộp & Thống kê bàn giao khách hàng
 
@@ -48,7 +52,7 @@ outputs đã lưu và checksum; dùng `nbconvert --execute` để thực thi l�
 
 CSV nguồn giữ các tên nhóm lịch sử để tái lập. Sheet Excel **Thống kê khách hàng 2024**, dashboard và phiếu dùng cùng tên mô tả ở trên. Mốc `6.1 = 1.8791` phục vụ rà soát hồi cứu và được tính từ 48 tỉnh trong vùng dày năm 2024.
 
-Bộ trình bày gồm **15 slide**: đề tài và mục tiêu (1), dữ liệu và tiền xử lý 6 bước/độ nhạy (2), cơ chế STING và kiểm chứng giả lập (3), kết quả lịch sử (4), đối chứng thuật toán và z-score (5), quan sát 2024 (6), dịch chuyển và phép tính ô cho Lạng Sơn (7), dự báo và phân loại cân bằng `C3/C1` (8), hồi quy 17 cấu hình/`Conformal 90%`/`E3` (9), STING đa chiều `QuantileSTING`/`CLIQUE` (10), đối chiếu nguồn ngoài + cột `Year-FE CR1` (11), suy luận bảng `CR1/TWFE/FDR` + `Moran's I` (12), thống kê và nhận xét 63 tỉnh (13), hệ thống tích hợp 6 tab/DOCX/Excel/phiếu A4/CI (14), kết luận 4 trụ cột và hỏi đáp (15). Kịch bản dự kiến 15 phút trình bày, thêm 5 phút hỏi đáp.
+Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ liệu và tiền xử lý 6 bước cùng kiểm tra độ nhạy (2), cơ chế STING và kiểm chứng giả lập (3), kết quả lịch sử (4), đối chứng thuật toán và z-score (5), quan sát 2024 (6), dịch chuyển và phép tính ô cho Lạng Sơn (7), dự báo và phân loại cân bằng `C3/C1` (8), hồi quy 17 cấu hình với `Conformal 90%` và `E3` (9), STING đa chiều `QuantileSTING` và `CLIQUE` (10), đối chiếu nguồn ngoài với cột `Year-FE CR1` (11), suy luận bảng `CR1/TWFE/FDR` và `Moran's I` (12), thống kê và nhận xét 63 tỉnh (13), phân bố điểm y tế công lập 6.1 theo nhóm tỉnh (14), kết luận và hỏi đáp (15). Kịch bản dự kiến 15 phút trình bày, thêm 5 phút hỏi đáp.
 
 ### Hướng dẫn cho người nhận bàn giao
 
@@ -163,7 +167,7 @@ Bảng liên kết các nội dung học máy với mã nguồn, kết quả và
 | Tiền xử lý PAPI (làm sạch, tích hợp và chuẩn hóa) | Mô-đun `src/preprocessing.py` (`PREPROCESSING_PIPELINE` 6 bước, đọc trực tiếp 14 workbook PAPI + thử nghiệm Cleaning/Transformation) được nhập trực tiếp vào `notebooks/Nhom15_TienXuLy_PAPI.ipynb` và `notebooks/Nhom15_STING_PAPI.ipynb` (§2). `scripts/data/preprocessing_audit.py` và `scripts/data/preprocessing_sensitivity.py` tạo bảng kiểm tra và đối chiếu độ nhạy. |
 | Hồi quy, phân loại có giám sát & Nested CV / Calibration | Phụ lục B & E của `notebooks/Nhom15_STING_PAPI.ipynb` (Ridge `6.1`, Logistic BCE & balanced `C3/C1`), `scripts/supervised/regression_deep_analysis.py` (17 cấu hình, `AR(1)` vs `Δ6.1`, Conformal `90%`) và `scripts/analysis/academic_rigor_experiments.py` (`Exp A–C`: Nested CV, hiệu chỉnh Platt/Isotonic, CR1 OOF & Conformal thích nghi) |
 | K-Means, TRAP, Phân cụm phân cấp (HC/Linkage) & GMM vs STING | Mục 1–3 của `notebooks/Nhom15_STING_PAPI.ipynb` (lưới `3×3`, phản biện nhãn `−1`, đối chứng K-Means/DBSCAN; Phụ lục C đối chiếu nghèo GSO `V14.47`), `scripts/analysis/academic_rigor_experiments.py` (`Exp D`: Agglomerative Ward/Average/Complete/Single, GMM BIC/AIC & `200` bootstrap cụm tỉnh) cùng `hc_linkage_and_dendrogram_figure()` (`scripts/common/midterm_clustering.py`) |
-| Thống kê bàn giao khách hàng (63 tỉnh) | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.8 báo cáo Word & Slide 6–7, 13 |
+| Thống kê bàn giao khách hàng (63 tỉnh) | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.3–5.4 báo cáo Word và Slide 6–7, 13 |
 | Q&A thi / vấn đáp theo slide | `reports/on-tap/qa_course_concepts.md`, `reports/on-tap/qa_midterm.md`, `reports/on-tap/qa_final.md` |
 
 Tái tạo audit, bảng classifier và thí nghiệm bổ sung chuẩn mực (`Exp A–E`):

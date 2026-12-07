@@ -16,19 +16,19 @@ hỏi đáp. Xem [kịch bản theo từng slide](../reports/on-tap/presentation
 | 5 | Đối chứng STING, K-means, DBSCAN trên cùng mẫu và bất biến z-score |
 | 6 | Đồ thị quan sát 2024 cùng bảng mô tả đủ 63 tỉnh |
 | 7 | Dịch chuyển trên 59 tỉnh và phép tính chỉ số ô của Lạng Sơn |
-| 8 | Dự báo Ridge, 0/11 trường hợp ngoài vùng, AUC 0,816 & phân loại cân bằng C3/C1 |
+| 8 | Ridge phát hiện 0/11 tỉnh ngoài vùng dày, AUC kịch bản 0,816 và phân loại C3/C1 |
 | 9 | Hồi quy 17 cấu hình 6.1 (AR(1), Δ6.1, Panel FE), VIF, Wilcoxon, Conformal 90% & E3 |
 | 10 | Độ bền số chiều: điểm nghẽn lưới đều (16^d, 0/28 cặp) → QuantileSTING & Subspace CLIQUE |
-| 11 | Đối chiếu PCI, GRDP, ODM, nghèo và cột p Year-FE CR1 (63 tỉnh) chỉ ra nhiễu gộp |
+| 11 | Đối chiếu PCI, GRDP, ODM và nghèo. Phân biệt CR1 nhị phân với Wald bốn nhóm |
 | 12 | Suy luận bảng FWL + CR1/TWFE, Wild Bootstrap, FDR 383 không gian con & Moran's I |
 | 13 | Số lượng, tỷ lệ và nhận xét về bốn nhóm mô tả năm 2024 trên 63 tỉnh |
-| 14 | Hệ thống tích hợp: Dashboard Streamlit 6 tab, Excel 29 sheet, DOCX, phiếu A4 & CI 3 HĐH |
+| 14 | Phân vị điểm 6.1 và tỷ lệ dưới mốc rà soát theo nhóm. Cụm 2 có 7/48 tỉnh, nhóm ngoài vùng dày có 5/13 tỉnh dưới mốc |
 | 15 | Kết luận 4 trụ cột, giới hạn phương pháp luận, bước tiếp theo và hỏi đáp |
 
 Bản 15 trang giữ nguyên 2 biểu đồ PowerPoint nhúng workbook dữ liệu (Slide 4 & Slide 6)
 và mở rộng phần học thuật (hồi quy 17 cấu hình, Conformal 90%, QuantileSTING/CLIQUE,
-suy luận bảng CR1/TWFE/Holm/FDR, Moran's I) cùng phần hệ thống tích hợp thành các slide
-trực quan kèm 4 biểu đồ PNG chẩn đoán. Toàn bộ bảng dữ liệu đều là đối tượng PowerPoint có
+suy luận bảng CR1/TWFE/Holm/FDR, Moran's I) cùng phần thống kê theo nhóm tỉnh thành các slide
+trực quan kèm các biểu đồ PNG chẩn đoán. Toàn bộ bảng dữ liệu đều là đối tượng PowerPoint có
 thể chỉnh sửa; chi tiết tham số và đường dẫn kiểm chứng nằm trong ghi chú từng trang.
 
 ## Tái tạo bản đã chốt

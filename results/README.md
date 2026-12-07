@@ -22,6 +22,12 @@ Mở [Bảng kết quả STING–PAPI trong Excel](KetQua_STING_PAPI.xlsx) để
 | Kiểm chứng chuẩn mực học thuật (`Exp A–E`) | `rigor_*.csv` (`5` tệp), `academic_rigor_summary.md`, `figs/rigor_*.png` (`2` hình), sheet `Kiểm toán chuẩn mực Exp A-E` | Nested temporal CV (`Exp A`), calibration/Platt/Isotonic + `PR-AUC₀` + `RF 50..500` (`Exp B`), paired CR1/WCR/Block-Bootstrap + Adaptive Conformal (`Exp C`), Agglomerative Ward/Average/Single + GMM BIC + `200` bootstrap cụm tỉnh (`Exp D`), rolling `W=3,5,7`, `significance_z` & `query_top_down` benchmark (`Exp E`) |
 | Phân tích chuyên sâu STING 2D (`4.2 × 6.1`) | `sting_2d_deep_dive.{csv,md}`, `sting_2d_trajectories_63.csv`, `figs/sting_2d_deep_dive.png`, sheet `STING 2D chuyên sâu` | Độ nhạy 15 pha dịch gốc lưới `16×16` (`ARI TB 0,6565`), kề 4 vs 8 hướng (`mc=3..8`), 13 cấu hình hồi quy `sd_4_2` (`Δ4.2`, `HistGB`), `Joint 2D Conformal 90%` (Elip Mahalanobis phủ `98,3%`, giảm `23,5%` diện tích vs Bonferroni) & quỹ đạo 63 tỉnh `2011–2024` |
 
+## Đọc các bảng CSV
+
+Các bảng đầu ra dùng UTF-8 (có thể có BOM), dấu phẩy giữa các cột và dấu chấm thập phân. Dùng khóa `(province_code, year)` cho panel và bảng nhãn mọi năm, cùng khóa `province_code` cho bảng quan sát riêng năm 2024.
+
+`predict_all_years.csv` lưu điểm 4.2 và 6.1 theo độ chính xác dùng để gán nhãn. Workbook có thể hiển thị điểm với ít chữ số thập phân hơn. Trong `papi_observed_grid_2024.csv`, `cluster=-1` là điểm đủ chỉ tiêu nằm ngoài vùng cụm. `grid_status=missing_score` đi cùng ô nhãn trống. Trong `rigor_regime_and_sting_bench.csv`, `disabled` ghi cấu hình tắt `significance_z`.
+
 ## Biểu đồ đã xuất (`results/figs/`)
 
 Chứa các tệp `.png` phục vụ báo cáo Word, slide thuyết trình, thống kê bàn giao và dashboard (`00_synthetic_sting.png`, `evolution.png`, `map_2020.png`, `map_2024.png`, `predict_2024.png`, `stakeholder_quadrants_2024.png`, `papi_zscore_comparison.png`, `papi_forecast_*.png`, `external_*.png`, `future_work_overview.png`, `course_confusion_matrix.png`, `supervised_*.png`, ...).

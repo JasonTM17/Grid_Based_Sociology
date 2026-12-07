@@ -14,14 +14,14 @@
 | `external_data_expansion.md` | Tổng hợp nguồn dữ liệu ngoại lai (PCI, GSO GRDP/dân số/nghèo/rác, ODM, WDI) |
 | `model_deep_dive.md` | Phân tích chuyên sâu độ ổn định mô hình và kết quả đối chiếu |
 | `panel_lock.md` | Bản ghi khóa SHA-256 của panel chuẩn `papi_panel_v1_LOCKED.csv` |
-| `report_format_notes.md` | Thông số định dạng bìa, font, mục lục (`104` mục, `20` hình, `25` bảng, `18` công thức OMML) cho `build_report.py` |
+| `report_format_notes.md` | Thông số định dạng bìa, font, mục lục (`11` hình, `24` bảng đánh số, `20` công thức OMML, `43` tài liệu có DOI/URL) cho `build_report.py` |
 | `submission_checklist.md` | Checklist rà soát trước khi nộp bài và thuyết trình |
 | `academic_audit_report.md` | Báo cáo kiểm toán học thuật & nhật ký khắc phục `28/28` lỗ hổng (`M1–M4`) |
 
 ## Ôn tập & Vấn đáp (`reports/on-tap/`)
 
-- `qa_midterm.md` — 24 câu hỏi đáp trọng tâm phần cơ chế thuật toán & nhiễu `−1` (đã hoàn thành giữa kỳ và hợp nhất mạch vào bộ thống nhất).
-- `qa_final.md` — 48 câu hỏi đáp cuối kỳ (+ mở rộng dự báo, STING đa chiều, hồi quy chuyên sâu & suy luận bảng CR1/FDR/Moran's I).
+- `qa_midterm.md` — 24 câu hỏi đáp đánh số cùng phần tổng hợp phản biện giữa kỳ (đã hoàn thành giữa kỳ và hợp nhất mạch vào bộ thống nhất).
+- `qa_final.md` — 50 câu hỏi đáp đánh số cùng 4 câu trọng tâm dự báo (+ mở rộng dự báo, STING đa chiều, hồi quy chuyên sâu & suy luận bảng CR1/FDR/Moran's I).
 - `qa_course_concepts.md` — 63 câu hỏi đáp về các phương pháp học máy, 6 câu chuyên sâu về nhãn nhiễu STING, mở rộng STING đa chiều (`QuantileSTING` / `Subspace CLIQUE`) & suy luận bảng CR1/TWFE/FDR.
 - `presentation_script.md` — Kịch bản trình bày 15 slide (15 phút nói + 5 phút Q&A).
 - `rehearsal_log.md`, `midterm_feedback.md`, `mock_defense_log.md` — Nhật ký luyện tập và ghi nhận góp ý.

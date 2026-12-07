@@ -51,17 +51,17 @@ Trang 17 của bài giảng về tiền xử lý yêu cầu bài nhóm chạy pi
 
 Bìa dùng mẫu `Report-proj.pdf.docx` được cung cấp ngày 27/11/2026, với khung đen một nét, ba dòng tên trường/khoa/bộ môn, logo, sinh viên, đề tài, tên môn, giảng viên hướng dẫn và niên khóa 2024–2028. Thông tin của Nhóm 15 thay cho các vùng tô vàng trong mẫu.
 
-Thân báo cáo giữ bảy chương để trình bày phương pháp, dữ liệu, kết quả và giới hạn, kèm các phụ lục tái lập. [Ghi chú định dạng](report_format_notes.md) lưu thông số bìa và cách dựng lại tài liệu.
+Thân báo cáo có bảy chương. Các Mục 6.3–6.6 phân tích kết quả từ notebook, gồm đối chứng tiền xử lý và phân cụm, độ nhạy lưới, hồi kiểm và suy luận với nguồn ngoài. Mục 6.7 kiểm chứng từng bước tính ô, chọn đơn vị dày, dự báo Ridge và sai số CR1 trên dữ liệu thực. [Ghi chú định dạng](report_format_notes.md) lưu thông số bìa và cách dựng lại tài liệu.
 
 ## Hồ sơ theo yêu cầu môn học
 
 | Mốc | Yêu cầu đề | Tệp bàn giao | Trạng thái |
 |---|---|---|---|
-| Đồ án thống nhất (giữa kỳ, cuối kỳ và báo cáo kết quả) | Báo cáo DOCX tiếng Việt, slide PPTX, notebook thực thi sạch (Jupyter), dataset ≥500×10, kiểm chứng và thống kê trên 63 tỉnh | `reports/Nhom15_BaoCao_STING_PAPI.docx` + `slides/Nhom15_STING_PAPI.pptx` (15 slide) + `notebooks/Nhom15_STING_PAPI.ipynb` + `notebooks/Nhom15_TienXuLy_PAPI.ipynb` trong [gói thống nhất](../submissions/Nhom15_STING_PAPI.zip) | Hoàn thiện, đồng bộ 1-1 (`submissions/Nhom15_STING_PAPI/`). [Kết quả chạy lại](../submissions/verification.json) |
+| Đồ án thống nhất (giữa kỳ, cuối kỳ và báo cáo kết quả) | Báo cáo DOCX tiếng Việt, slide PPTX, notebook thực thi sạch (Jupyter), dataset vượt mốc 500 dòng và 10 cột, kiểm chứng và thống kê trên 63 tỉnh | `reports/Nhom15_BaoCao_STING_PAPI.docx` + `slides/Nhom15_STING_PAPI.pptx` (15 slide) + `notebooks/Nhom15_STING_PAPI.ipynb` + `notebooks/Nhom15_TienXuLy_PAPI.ipynb` trong [gói thống nhất](../submissions/Nhom15_STING_PAPI.zip) | Hoàn thiện, đồng bộ 1-1 (`submissions/Nhom15_STING_PAPI/`). [Kết quả chạy lại](../submissions/verification.json) |
 
 ## Thông tin đã chốt và mục cần xác nhận
 
-- [x] **Định dạng `.docx`** đã áp dụng theo file mẫu người dùng chọn (`reports/report_format_notes.md`), cấu trúc **7 chương** (mục 5.8 **Thống kê và nhận xét kết quả trên 63 tỉnh**).
+- [x] **Định dạng `.docx`** theo mẫu đã chọn (`reports/report_format_notes.md`). Báo cáo gồm **7 chương**, với thống kê và nhận xét 63 tỉnh ở mục 5.3–5.4 và đề xuất kiểm chứng ở Chương 7.
 - [x] **Số slide.** 15 slide thống nhất (`slides/Nhom15_STING_PAPI.pptx`), gồm cơ chế giữa kỳ (3×3, 240 điểm, z-score), quan sát 2024, **thống kê 63 tỉnh và dịch chuyển**, dự báo & cân bằng lớp `C3/C1`, hồi quy 17 cấu hình & Conformal 90%, STING đa chiều, suy luận bảng `CR1/TWFE/FDR/Moran's I`, hệ thống tích hợp 6 tab/DOCX/phiếu A4 và kết luận.
 - [x] **Nhóm: 2 người** — Nguyễn Tiến Sơn (24110054), Trần Thị Ngọc Quyên (24110051).
 - [x] **Phản hồi giữa kỳ đã xử lý** — đã trình bày giữa kỳ và bổ sung thống kê, nhận xét từ kết quả phân cụm (`scripts/analysis/stakeholder_summary.py`).
