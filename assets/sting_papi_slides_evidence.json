@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "slide_count": 15,
-  "evidence_sha256": "7f9753d43015ea37b9c18634d28a8b7a1f74f8bc7b9211b7480b07573e9fa3f7",
-  "template_sha256": "c0a69f46e5f381f5dc8c17507bbf3e958e0e4d02fc0ac35b52c41608d4dad63f",
-  "authoring_source_sha256": "28bcb9377b4bb8b9014c52b2f64301b6bebc27b045de2fe46ad4b2bd21914b1a",
+  "evidence_sha256": "f6914a69c7b104576faf46c9a20a4339f8e7648a314d06b6d57dcc0f6b039e78",
+  "template_sha256": "1df48dd71315b787f1223137063d49ba4bf2aa80996b4f8f4fbc39f8b755dd7c",
+  "authoring_source_sha256": "46bc31e679c700d7cbf5116873ffb21ac701de86440c0839e62d71f9797815fd",
   "evidence": {
     "slide_count": 15,
     "config": {
@@ -191,7 +191,7 @@
     },
     "source_sha256": {
       "scripts/deliverables/build_slides.py": "a766a23390e0e4a1a32a482798df6ce2116c4a84bcce4724bb566f2a333a8e01",
-      "scripts/deliverables/slides_author.py": "d048dc571d7b55f74e2cad0f0d8a95c12fbc82867aa4a4b474f86f2291ce0b95",
+      "scripts/deliverables/slides_author.py": "be8ef046c99a2a8f904ecc5ed6ef7112ef6cd870e5e453b13ee1a63b49e1b25c",
       "scripts/deliverables/slides_chart_workbooks.py": "67f39e5eb1f459ac31fadb777e2e04351265c07cb4de1c2e90219126cd2d54a7",
       "src/sting.py": "d7cc8ddfc2887c35f0d461691b79c85f5ef222704ac988f339c44b1203c7ce27",
       "src/preprocessing.py": "fc116ead71ad26ac906aee37553f76626f8ebd774a3700dccb8166624afe9675",
@@ -246,7 +246,7 @@
       "scripts/analysis/sting_2d_deep_dive.py": "4e7f804895ccbedd874029802206a2c7a2a11e92ee4662cb64a4cf8b6e73ad88",
       "app.py": "f2d1ee4096385410847964102fd2a06e07a1f33b786c87dec198fb2786f1138c",
       "scripts/analysis/client_product.py": "37a237cec502b4fad13acfe9a6695f289c194dd8e6fc82771f75bc9a12436c52",
-      "reports/huong-dan-dashboard-papi.md": "64f35335238823f06243f1faa9c97829fa1216e4c5e92440e22ad5c428d3bf89"
+      "reports/huong-dan-dashboard-papi.md": "055263792d66a6d1c1920e04b21b3af8308f5427474502764d6256a80fef4ddf"
     },
     "panel_rows": 882,
     "panel_columns": 41,

@@ -5,44 +5,44 @@
   "files": [
     {
       "path": "DEMO.md",
-      "bytes": 15937,
-      "sha256": "d44f1cc37d2081930794c85baa9883bb1f7b9edc3884520905b053b3bee08a05",
+      "bytes": 15796,
+      "sha256": "813eef6fa77c0edf588fb54dd3c6487fd4f3da5ece5c781ab6739bd61ac7bb49",
       "role": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt"
     },
     {
       "path": "HUONG_DAN.txt",
-      "bytes": 8221,
-      "sha256": "7eb413d04b63d1ffddbff58f515d027498e76db2af68cf89fa55ecb9c78089fb",
+      "bytes": 8061,
+      "sha256": "d885d25f56981b4b87c0b330f1521d18082f3ed4eae3eb4c8b1492eb6af809ce",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 5127756,
-      "sha256": "dcd0f26e48d05ce86e6dc62599337c22f6fe7db80a4a2012025d57b4566a4f27",
+      "bytes": 5118638,
+      "sha256": "e5b352223817a3f9e3a79635a256c91d239ef10fa5fdcb2e59de2b179d76d133",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 6106407,
-      "sha256": "afda1d69f68c35a2eca34ae7dda6b784d17736831721a08472fdf0a98389a346",
+      "bytes": 6106671,
+      "sha256": "71952c5008f50488fa02df29147f43cd9aab51ef9a20f50eb82701c143a04d7b",
       "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
       "path": "Nhom15_STING_PAPI.pptx",
-      "bytes": 1638822,
-      "sha256": "c0a69f46e5f381f5dc8c17507bbf3e958e0e4d02fc0ac35b52c41608d4dad63f",
+      "bytes": 1622680,
+      "sha256": "1df48dd71315b787f1223137063d49ba4bf2aa80996b4f8f4fbc39f8b755dd7c",
       "role": "Slide trình bày thống nhất (15 trang 16:9 kèm ghi chú)"
     },
     {
-      "path": "Nhom15_STING_PAPI_PhuLuc.ipynb",
-      "bytes": 7015036,
-      "sha256": "b8e2edaefc8b6a449a5de96e1717a9f208bbcb503964c8823b9997ad55632a08",
-      "role": "Notebook phụ lục A–I về các phân tích mở rộng STING × PAPI"
+      "path": "Nhom15_STING_PAPI_MoRong.ipynb",
+      "bytes": 7014891,
+      "sha256": "942300d593f0d27561e0faa6a447f0ab919e58aa5b2535c5d056d2f5c629281d",
+      "role": "Notebook phân tích mở rộng STING × PAPI"
     },
     {
       "path": "Nhom15_TienXuLy_PAPI.ipynb",
-      "bytes": 849601,
-      "sha256": "ee15aac3eb06e785ad5a8bc68834a782629973f0840640c22865badb5a35e099",
+      "bytes": 849438,
+      "sha256": "189fab2aae6af8f0098b18a1086518fd70aa0e5c37f2c0ded2872802bd2de3ba",
       "role": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả"
     },
     {
@@ -347,14 +347,14 @@
     },
     {
       "path": "reports/huong-dan-dashboard-papi.md",
-      "bytes": 13352,
-      "sha256": "64f35335238823f06243f1faa9c97829fa1216e4c5e92440e22ad5c428d3bf89",
+      "bytes": 13358,
+      "sha256": "055263792d66a6d1c1920e04b21b3af8308f5427474502764d6256a80fef4ddf",
       "role": "Hướng dẫn mở dashboard, đọc nhóm tỉnh và xuất kết quả"
     },
     {
       "path": "reports/model_deep_dive.md",
-      "bytes": 56819,
-      "sha256": "99ac6c18eff79e566349d5716725bdb71f0b832fa7939e55fe2b74efb3348f0f",
+      "bytes": 56843,
+      "sha256": "95c83241413a03a5f4c2946047498a3a9b6b5110f30d4bbc1ea274c5db064bc4",
       "role": "Minh chứng các phép phân tích bổ sung trong báo cáo"
     },
     {
@@ -647,8 +647,8 @@
     },
     {
       "path": "results/future_work.md",
-      "bytes": 10988,
-      "sha256": "6ac7040935799010585abc44b031a2e98d8bd6a75dbc9f91e993ba5dbaca08bf",
+      "bytes": 10914,
+      "sha256": "2389aa880a492f73e32300987d749ce5d9cea464226958436ce2aaebcb78dcb2",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -953,8 +953,8 @@
     },
     {
       "path": "scripts/analysis/future_work.py",
-      "bytes": 36821,
-      "sha256": "c6f2d02af6c9c9a009de5147dcf3aaa1aeeff15e6cf4ac6f6c01540a817c7fa0",
+      "bytes": 36747,
+      "sha256": "9b4359f07ef3aaab67e6584117e41b41d76c3a4fb987cd65f29df32c60ecfb1a",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1092,7 +1092,7 @@
     {
       "path": "scripts/deliverables/demo_smoke.py",
       "bytes": 7668,
-      "sha256": "72b15f7b6b4b02daf57a7b1702ae2f92906cbcd673407da342d99305f8bd50bb",
+      "sha256": "6dac162a5ed0a3a5428a2617484d237d54b63ef10175c507ec32551afa25043d",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {

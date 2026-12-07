@@ -21,7 +21,7 @@ Giữ nguyên cấu trúc thư mục sau khi giải nén `Nhom15_STING_PAPI.zip`
 | Trình chiếu | `slides/Nhom15_STING_PAPI.pptx` | `Nhom15_STING_PAPI.pptx` |
 | Notebook tiền xử lý | `notebooks/Nhom15_TienXuLy_PAPI.ipynb` | `Nhom15_TienXuLy_PAPI.ipynb` |
 | Notebook phân tích | `notebooks/Nhom15_STING_PAPI.ipynb` | `Nhom15_STING_PAPI.ipynb` |
-| Notebook phụ lục A–I | `notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb` | `Nhom15_STING_PAPI_PhuLuc.ipynb` |
+| Notebook phân tích mở rộng | `notebooks/Nhom15_STING_PAPI_MoRong.ipynb` | `Nhom15_STING_PAPI_MoRong.ipynb` |
 | Ứng dụng và dữ liệu | `app.py`, `data/`, `results/`, `models/` | Cùng đường dẫn tương đối |
 
 ## 2. Khởi động ứng dụng
@@ -109,7 +109,7 @@ Từ thư mục gốc của gói ZIP giải nén:
 ```sh
 python -m nbconvert --to notebook --execute Nhom15_TienXuLy_PAPI.ipynb --output TienXuLy_chay_lai
 python -m nbconvert --to notebook --execute Nhom15_STING_PAPI.ipynb --output STING_PAPI_chay_lai
-python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_PhuLuc.ipynb --output STING_PAPI_PhuLuc_chay_lai
+python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_MoRong.ipynb --output STING_PAPI_MoRong_chay_lai
 ```
 
 Trong kho mã nguồn đầy đủ, thêm `notebooks/` trước tên notebook đầu vào. Trong Jupyter hoặc VS Code, chọn kernel của cùng môi trường và dùng **Restart Kernel → Run All**. Tệp nguồn gồm 14 workbook PAPI gốc; dữ liệu thiếu không được điền bằng dự báo.

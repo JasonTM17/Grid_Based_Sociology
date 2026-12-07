@@ -29,14 +29,13 @@ const d = JSON.parse(await fs.readFile(args.data, 'utf8'));
 const ppt = Presentation.create({ slideSize: { width: 1280, height: 720 } });
 const FONT = 'Arial';
 const C = { navy: '#0F2B46', teal: '#146F78', blue: '#127EA1', orange: '#B9562A', gold: '#B17E20', gray: '#566574', light: '#F3F6F8', line: '#D7E0E7', ink: '#1B2834', white: '#FFFFFF', paleBlue: '#E9F2F8', paleTeal: '#E8F4F2' };
-const REPO = 'https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/';
 const dec = (v, n = 3) => Number(v).toFixed(n).replace('.', ',').replace('-', '−');
 const pct = (v, n = 1) => `${(Number(v) * 100).toFixed(n).replace('.', ',')}%`;
 const pStr = (v) => (Number(v) < 1e-4 ? Number(v).toExponential(2).replace('.', ',') : Number(v).toFixed(4).replace('.', ','));
 const none = { style: 'solid', fill: 'none', width: 0 };
 const axisText = { typeface: FONT, fontSize: '16pt', color: C.gray };
 const notes = (slide, prose, files = [], links = []) => {
-  slide.speakerNotes.text = `${prose}\n\nNguồn kiểm chứng:\n${files.map(x => REPO + x).concat(links).join('\n')}`;
+  slide.speakerNotes.text = `${prose}\n\nNguồn kiểm chứng:\n${files.concat(links).join('\n')}`;
 };
 function text(slide, name, value, x, y, w, h, size = 26, color = C.ink, bold = false, align = 'left') {
   const box = slide.shapes.add({ name, geometry: 'textbox', position: { left: x, top: y, width: w, height: h }, fill: 'none', line: none });

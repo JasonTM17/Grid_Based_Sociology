@@ -294,7 +294,7 @@ Mỗi điểm = train trên mọi cặp `year_t < v`, chấm trên đúng origin
 
 1. **Ablation bỏ `sd_6_1` khỏi features.** Kết quả tính sẵn trong `results/supervised_summary.md`: bỏ `sd_6_1` làm CV R² Ridge giảm từ `0,265` xuống `-0,264`, cho thấy lợi thế `6,3%` so với carry-forward chủ yếu đến từ tự tương quan trễ một năm của chính `sd_6_1`. Giữ nguyên 8 đặc trưng của `predict_supervised.py` kèm diễn giải trung thực này.
 2. **Quyết định về bộ lọc chọn cấu hình (B5):** giữ nguyên bộ lọc `predict_config.json` (`sd_4_2 + sd_6_1`, STING `3/4/5/2`) vì Lane A cho thấy `0/224` tổ hợp đạt bộ lọc sửa với `largest` trên non-noise.
-3. **Trạng thái công bố của các hướng mở rộng:** giữ nguyên cảnh báo `cluster 0/1` yếu hơn `cluster 2` theo bootstrap và giữ nguyên phân cụm `3/4/5/2`; riêng hai classifier cân bằng lớp `C3`/`C1` đã được tích hợp chính thức vào `predict_supervised.py`, còn `E2–E4` tích hợp vào `app.py`, `results/future_work.md` và Phụ lục D notebook.
+3. **Trạng thái công bố của các hướng mở rộng:** giữ nguyên cảnh báo `cluster 0/1` yếu hơn `cluster 2` theo bootstrap và giữ nguyên phân cụm `3/4/5/2`; riêng hai classifier cân bằng lớp `C3`/`C1` đã được tích hợp chính thức vào `predict_supervised.py`, còn `E2–E4` tích hợp vào `app.py`, `results/future_work.md` và Mục 4 của notebook phân tích mở rộng.
 4. **Cập nhật dữ liệu kỳ mới:** khi bộ PAPI năm tiếp theo (ví dụ sau năm 2024) được công bố chính thức với bảng đối chiếu địa giới tương thích, chạy lại chuỗi tái lập từ `build_panel.py`.
 5. **Hình ảnh kiểm chứng:** mọi hình trong `results/figs/` được sinh trực tiếp từ script và giữ khớp checksum với báo cáo/slide.
 

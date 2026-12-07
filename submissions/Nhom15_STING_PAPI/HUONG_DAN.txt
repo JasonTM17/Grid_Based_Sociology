@@ -18,7 +18,7 @@ Nhom15_STING_PAPI/
 ├── Nhom15_BaoCao_STING_PAPI.docx       Báo cáo đồ án (Word có mục lục và danh mục tự động)
 ├── Nhom15_STING_PAPI.pptx              Slide thuyết trình 15 trang 16:9 kèm ghi chú
 ├── Nhom15_STING_PAPI.ipynb             Notebook phân tích chính STING × PAPI (15 ô mã)
-├── Nhom15_STING_PAPI_PhuLuc.ipynb      Notebook phụ lục A–I (11 ô mã, gồm khởi tạo)
+├── Nhom15_STING_PAPI_MoRong.ipynb      Notebook phân tích mở rộng (11 ô mã, gồm khởi tạo)
 ├── Nhom15_TienXuLy_PAPI.ipynb          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
 ├── requirements.txt                    Danh mục thư viện Python cố định
@@ -34,7 +34,7 @@ Tài liệu đối chiếu kèm theo:
 ├── data/raw/mendeley/mendeley_replication.zip  Dữ liệu và mã đối chiếu của Le và cộng sự (2026), Mendeley Data, DOI 10.17632/wbk42j9wc8.1, CC BY 4.0
 
 Gói mặc định không kèm PDF báo cáo PAPI 2024. Đây là tài liệu tham khảo, không cần khi chạy notebook. Bản nguồn vẫn được giữ trong repo:
-https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf
+data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf
 Tùy chọn --include-reference-pdf của script đóng gói trong repo tạo gói kèm PDF này.
 
 2. CHẠY LẠI ĐỘC LẬP TRÊN MÁY KHÁC
@@ -49,11 +49,11 @@ python -m pip install -r requirements.txt
 python scripts/deliverables/demo_smoke.py
 python -m nbconvert --to notebook --execute Nhom15_TienXuLy_PAPI.ipynb --output Nhom15_TienXuLy_PAPI_chay_lai
 python -m nbconvert --to notebook --execute Nhom15_STING_PAPI.ipynb --output Nhom15_STING_PAPI_chay_lai
-python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_PhuLuc.ipynb --output Nhom15_STING_PAPI_PhuLuc_chay_lai
+python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_MoRong.ipynb --output Nhom15_STING_PAPI_MoRong_chay_lai
 python -m streamlit run app.py
 
 Mỗi notebook có thể chạy từ kernel mới. Báo cáo đánh số từ ô khởi tạo của
-từng tệp. Mã /15 thuộc notebook chính, /11 thuộc notebook phụ lục và /09
+từng tệp. Mã /15 thuộc notebook chính, /11 thuộc notebook phân tích mở rộng và /09
 thuộc notebook tiền xử lý.
 
 Hướng dẫn sử dụng dashboard: reports/huong-dan-dashboard-papi.md.
@@ -93,7 +93,7 @@ Word, slide và ba notebook được chuyển lên cấp đầu để mở thu�
   reports/Nhom15_BaoCao_STING_PAPI.docx -> Nhom15_BaoCao_STING_PAPI.docx
   slides/Nhom15_STING_PAPI.pptx -> Nhom15_STING_PAPI.pptx
   notebooks/Nhom15_STING_PAPI.ipynb -> Nhom15_STING_PAPI.ipynb
-  notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb -> Nhom15_STING_PAPI_PhuLuc.ipynb
+  notebooks/Nhom15_STING_PAPI_MoRong.ipynb -> Nhom15_STING_PAPI_MoRong.ipynb
   notebooks/Nhom15_TienXuLy_PAPI.ipynb -> Nhom15_TienXuLy_PAPI.ipynb
 
 results/future_work.md, bốn CSV future_work_*, kết quả hồi quy chuyên sâu
@@ -106,11 +106,9 @@ và thí nghiệm chuẩn mực học thuật
 Mục 5.2–5.5, 6.1–6.7, 7.1–7.3 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
 thế kết quả chính hay kiểm chứng độc lập.
 Các bản thử nghiệm ứng viên lẻ (`candidates_*.md`), tài liệu ôn tập và phiếu rà soát chuyên viên
-không thuộc gói nộp. Các liên kết tới chúng mở trên repo khi cần đối chiếu.
+nằm trong kho mã nguồn đầy đủ.
 
-Để sinh lại Word/PowerPoint, chạy các script tương ứng từ repo đầy đủ:
-https://github.com/JasonTM17/Grid_Based_Sociology
-Repo chứa scripts/deliverables/build_report.py, build_slides.py, mẫu và công cụ
+Để dựng lại Word và PowerPoint, dùng kho mã nguồn đầy đủ. Kho này chứa scripts/deliverables/build_report.py, build_slides.py, mẫu và công cụ
 định dạng; ZIP tập trung vào mở tài liệu đã hoàn thiện và chạy lại phân tích.
 Lệnh demo_smoke.py ở trên hỗ trợ cả cấu trúc repo và thư mục ZIP giải nén.
 Lệnh này kiểm tra tài liệu đã lưu và checksum. Dùng các lệnh nbconvert ở Mục 2

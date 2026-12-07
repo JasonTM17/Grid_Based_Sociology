@@ -28,7 +28,7 @@ Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 15 slid
 | Báo cáo Word (DOCX) | [`reports/Nhom15_BaoCao_STING_PAPI.docx`](reports/Nhom15_BaoCao_STING_PAPI.docx) | [`submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx`](submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx) |
 | Slide trình bày (15 trang) | [`slides/Nhom15_STING_PAPI.pptx`](slides/Nhom15_STING_PAPI.pptx) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx) |
 | Notebook phân tích chính | [`notebooks/Nhom15_STING_PAPI.ipynb`](notebooks/Nhom15_STING_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb) |
-| Notebook phụ lục A–I | [`notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb`](notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_PhuLuc.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_PhuLuc.ipynb) |
+| Notebook phân tích mở rộng | [`notebooks/Nhom15_STING_PAPI_MoRong.ipynb`](notebooks/Nhom15_STING_PAPI_MoRong.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_MoRong.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_MoRong.ipynb) |
 | Notebook tiền xử lý PAPI | [`notebooks/Nhom15_TienXuLy_PAPI.ipynb`](notebooks/Nhom15_TienXuLy_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_TienXuLy_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_TienXuLy_PAPI.ipynb) |
 | Gói ZIP tự chứa toàn đồ án | [`submissions/Nhom15_STING_PAPI.zip`](submissions/Nhom15_STING_PAPI.zip) | [`HUONG-DAN.txt`](submissions/HUONG-DAN.txt) · [`SHA256SUMS.txt`](submissions/SHA256SUMS.txt) |
 
@@ -84,10 +84,10 @@ Grid_Based_Sociology/
 │   ├── analysis/              #   Sweep cấu hình, gán cụm, thống kê 63 tỉnh, PCI/GRDP/nghèo
 │   ├── supervised/            #   Hồi quy & phân loại đối chứng theo nội dung môn học
 │   ├── figures/               #   Sinh hình phân tích & sơ đồ lưới
-│   ├── notebooks/             #   Sinh notebook phân tích, phụ lục và tiền xử lý
+│   ├── notebooks/             #   Sinh notebook phân tích chính, phân tích mở rộng và tiền xử lý
 │   ├── deliverables/          #   Sinh báo cáo Word, slide PPTX 15 trang, ZIP thống nhất & smoke test
 │   └── common/                #   Hàm dùng chung (fig_style, midterm_clustering, ...)
-├── notebooks/                 # Notebook phân tích chính, phụ lục và tiền xử lý
+├── notebooks/                 # Notebook phân tích chính, phân tích mở rộng và tiền xử lý
 ├── slides/                    # Slide PowerPoint thống nhất (Nhom15_STING_PAPI.pptx — 15 trang)
 ├── reports/                   # Báo cáo Word thống nhất (Nhom15_BaoCao_STING_PAPI.docx) & hồ sơ kỹ thuật
 │   └── on-tap/                #   Hỏi đáp, phản hồi giữa kỳ và kịch bản thuyết trình
@@ -166,8 +166,8 @@ Bảng liên kết các nội dung học máy với mã nguồn, kết quả và
 | SVM tuyến tính + kernel RBF | Trong run `course_supervised_baselines` (cùng bảng CSV/MD và hình confusion gộp) |
 | Decision Tree, Random Forest | Cùng `scripts/supervised/course_supervised_baselines.py`; RF hồi quy thử trong `scripts/supervised/predict_supervised.py` (chọn model theo CV, không theo holdout) |
 | Tiền xử lý PAPI (làm sạch, tích hợp và chuẩn hóa) | Mô-đun `src/preprocessing.py` (`PREPROCESSING_PIPELINE` 6 bước, đọc trực tiếp 14 workbook PAPI + thử nghiệm Cleaning/Transformation) được nhập trực tiếp vào `notebooks/Nhom15_TienXuLy_PAPI.ipynb` và `notebooks/Nhom15_STING_PAPI.ipynb` (§2). `scripts/data/preprocessing_audit.py` và `scripts/data/preprocessing_sensitivity.py` tạo bảng kiểm tra và đối chiếu độ nhạy. |
-| Hồi quy, phân loại có giám sát & Nested CV / Calibration | Phụ lục B & E của `notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb` (Ridge `6.1`, Logistic BCE & balanced `C3/C1`), `scripts/supervised/regression_deep_analysis.py` (17 cấu hình, `AR(1)` vs `Δ6.1`, Conformal `90%`) và `scripts/analysis/academic_rigor_experiments.py` (`Exp A–C`: Nested CV, hiệu chỉnh Platt/Isotonic, CR1 OOF & Conformal thích nghi) |
-| K-Means, TRAP, Phân cụm phân cấp (HC/Linkage) & GMM vs STING | Mục 1–3 của `notebooks/Nhom15_STING_PAPI.ipynb` (lưới `3×3`, phản biện nhãn `−1`, đối chứng K-Means/DBSCAN), `scripts/analysis/academic_rigor_experiments.py` (`Exp D`: Agglomerative Ward/Average/Complete/Single, GMM BIC/AIC & `200` bootstrap cụm tỉnh) và `hc_linkage_and_dendrogram_figure()` (`scripts/common/midterm_clustering.py`). Đối chiếu nghèo GSO `V14.47` nằm ở Phụ lục C của `notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb`. |
+| Hồi quy, phân loại có giám sát & Nested CV / Calibration | Mục 2 và 5 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb` (Ridge `6.1`, Logistic BCE & balanced `C3/C1`), `scripts/supervised/regression_deep_analysis.py` (17 cấu hình, `AR(1)` vs `Δ6.1`, Conformal `90%`) và `scripts/analysis/academic_rigor_experiments.py` (`Exp A–C`: Nested CV, hiệu chỉnh Platt/Isotonic, CR1 OOF & Conformal thích nghi) |
+| K-Means, TRAP, Phân cụm phân cấp (HC/Linkage) & GMM vs STING | Mục 1–3 của `notebooks/Nhom15_STING_PAPI.ipynb` (lưới `3×3`, phản biện nhãn `−1`, đối chứng K-Means/DBSCAN), `scripts/analysis/academic_rigor_experiments.py` (`Exp D`: Agglomerative Ward/Average/Complete/Single, GMM BIC/AIC & `200` bootstrap cụm tỉnh) và `hc_linkage_and_dendrogram_figure()` (`scripts/common/midterm_clustering.py`). Đối chiếu nghèo GSO `V14.47` nằm ở Mục 3 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb`. |
 | Thống kê trên 63 tỉnh năm 2024 | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.3–5.4 báo cáo Word và Slide 6–7, 13 |
 | Q&A thi / vấn đáp theo slide | `reports/on-tap/qa_course_concepts.md`, `reports/on-tap/qa_midterm.md`, `reports/on-tap/qa_final.md` |
 

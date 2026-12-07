@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORT_DOCX = ROOT / "reports" / "Nhom15_BaoCao_STING_PAPI.docx"
 SUBMISSION_PPTX = ROOT / "slides" / "Nhom15_STING_PAPI.pptx"
 SUBMISSION_NB = ROOT / "notebooks" / "Nhom15_STING_PAPI.ipynb"
-APPENDIX_NB = ROOT / "notebooks" / "Nhom15_STING_PAPI_PhuLuc.ipynb"
+EXTENDED_NB = ROOT / "notebooks" / "Nhom15_STING_PAPI_MoRong.ipynb"
 PROVENANCE = ROOT / "data" / "raw" / "papi" / "PROVENANCE.md"
 PAPI_PDF = ROOT / "data" / "raw" / "papi" / "PAPI_2024_REPORT_VIE_final.pdf"
 EXPECTED_ARI_STR = "0.950"
@@ -190,10 +190,10 @@ def notebook_markdown_text(nb: dict) -> str:
     )
 
 
-def test_report_and_notebook_explain_the_complete_grid_shift_design(appendix_notebook):
+def test_report_and_notebook_explain_the_complete_grid_shift_design(extended_notebook):
     report = Document(REPORT_DOCX)
     report_text = "\n".join(p.text for p in report.paragraphs)
-    notebook_text = notebook_markdown_text(appendix_notebook)
+    notebook_text = notebook_markdown_text(extended_notebook)
     for document in (report_text, notebook_text):
         assert "0, 1/4, 1/2 hoặc 3/4 bề rộng ô" in document
         assert "16 tổ hợp" in document and "15 pha dịch" in document
@@ -282,8 +282,8 @@ def submission_notebook() -> dict:
 
 
 @pytest.fixture(scope="module")
-def appendix_notebook() -> dict:
-    return json.loads(APPENDIX_NB.read_text(encoding="utf-8"))
+def extended_notebook() -> dict:
+    return json.loads(EXTENDED_NB.read_text(encoding="utf-8"))
 
 
 def test_unified_pptx_exists_notes_and_content():
@@ -403,6 +403,7 @@ def test_unified_pptx_exists_notes_and_content():
 
     notes = "\n".join(slide.notes_slide.notes_text_frame.text for slide in presentation.slides)
     assert "khách hàng" not in notes.lower()
+    assert "github.com/jasontm17/" not in notes.casefold()
     for name in ("Nhom15_BaoCao_STING_PAPI.docx", "Nhom15_STING_PAPI.ipynb", "Nhom15_TienXuLy_PAPI.ipynb"):
         assert name in notes
 
@@ -432,11 +433,11 @@ def test_unified_notebook_root_skips_incomplete_loose_folder(submission_notebook
     assert namespace["_find_project_root"]() == root
 
 
-def test_submission_notebook_cells(submission_notebook: dict, appendix_notebook: dict):
+def test_submission_notebook_cells(submission_notebook: dict, extended_notebook: dict):
     preproc_nb = json.loads((ROOT / "notebooks" / "Nhom15_TienXuLy_PAPI.ipynb").read_text(encoding="utf-8"))
     notebooks = {
         SUBMISSION_NB.name: submission_notebook,
-        APPENDIX_NB.name: appendix_notebook,
+        EXTENDED_NB.name: extended_notebook,
         "Nhom15_TienXuLy_PAPI.ipynb": preproc_nb,
     }
     for nb_label, nb_doc in notebooks.items():
@@ -450,6 +451,7 @@ def test_submission_notebook_cells(submission_notebook: dict, appendix_notebook:
         ]
         assert not consecutive_code, f"{nb_label} còn code cell liền kề tại vị trí {consecutive_code}"
         md_text = notebook_markdown_text(nb_doc)
+        assert "github.com/jasontm17/" not in md_text.casefold(), nb_label
         for token in ("Wang, Yang & Muntz", "https://www.vldb.org/conf/1997/P186.PDF", "$$"):
             assert token in md_text, f"{nb_label} thiếu {token}"
         assert "khách hàng" not in md_text.casefold(), nb_label
@@ -464,13 +466,13 @@ def test_submission_notebook_cells(submission_notebook: dict, appendix_notebook:
         assert not late_imports, f"{nb_label} còn import nằm ngoài Cell #01: {late_imports}"
 
 
-def test_submission_notebook_no_absolute_host_paths(submission_notebook: dict, appendix_notebook: dict):
-    for notebook in (submission_notebook, appendix_notebook):
+def test_submission_notebook_no_absolute_host_paths(submission_notebook: dict, extended_notebook: dict):
+    for notebook in (submission_notebook, extended_notebook):
         violations = check_notebook_no_absolute_host_paths(notebook)
         assert not violations, "\n".join(violations)
 
 
-def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict, appendix_notebook: dict):
+def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict, extended_notebook: dict):
     md_text = notebook_markdown_text(submission_notebook)
     code_cells = [c for c in submission_notebook.get("cells", []) if c.get("cell_type") == "code"]
     for section in (
@@ -484,14 +486,16 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict,
     ):
         assert section in md_text, f"Thiếu mục {section}"
     assert len(code_cells) == 15
-    assert f"]({APPENDIX_NB.name})" in md_text
-    assert not re.search(r"^## Phụ lục [A-I]\.", md_text, re.MULTILINE)
-    appendix_md = notebook_markdown_text(appendix_notebook)
-    assert f"]({SUBMISSION_NB.name})" in appendix_md
-    assert re.findall(r"^## Phụ lục ([A-I])\.", appendix_md, re.MULTILINE) == list("ABCDEFGHI")
-    appendix_code = [c for c in appendix_notebook["cells"] if c["cell_type"] == "code"]
-    assert len(appendix_code) == 11
-    for notebook_cells, total in ((code_cells, 15), (appendix_code, 11)):
+    assert f"]({EXTENDED_NB.name})" in md_text
+    extended_md = notebook_markdown_text(extended_notebook)
+    assert not re.search(r"phụ lục|phuluc", md_text + extended_md, re.IGNORECASE)
+    assert f"]({SUBMISSION_NB.name})" in extended_md
+    assert extended_md.startswith("# Phân tích mở rộng STING–PAPI")
+    assert "## 2. Hồi quy chỉ tiêu 6.1 và phân loại theo nhãn STING" in extended_md
+    assert re.findall(r"^## ([1-9])\.", extended_md, re.MULTILINE) == list("123456789")
+    extended_code = [c for c in extended_notebook["cells"] if c["cell_type"] == "code"]
+    assert len(extended_code) == 11
+    for notebook_cells, total in ((code_cells, 15), (extended_code, 11)):
         for number, cell in enumerate(notebook_cells, 1):
             assert f"Cell {number:02}/{total}" in _cell_source_text(cell).splitlines()[0]
     for calculation in ("KMeans(", "DBSCAN(", "build_stakeholder_tables", "PREPROCESSING_PIPELINE"):
@@ -522,11 +526,11 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict,
     assert "14.58333333" in density_table and "38.46153846" in density_table
 
 
-def test_report_notebook_references_match_split_files(submission_notebook, appendix_notebook):
+def test_report_notebook_references_match_split_files(submission_notebook, extended_notebook):
     report_text = "\n".join(p.text for p in Document(REPORT_DOCX).paragraphs)
     notebooks = {
         SUBMISSION_NB.name: submission_notebook,
-        APPENDIX_NB.name: appendix_notebook,
+        EXTENDED_NB.name: extended_notebook,
         "Nhom15_TienXuLy_PAPI.ipynb": json.loads(
             (ROOT / "notebooks/Nhom15_TienXuLy_PAPI.ipynb").read_text(encoding="utf-8")
         ),
@@ -534,6 +538,8 @@ def test_report_notebook_references_match_split_files(submission_notebook, appen
     for name, notebook in notebooks.items():
         count = sum(cell["cell_type"] == "code" for cell in notebook["cells"])
         assert f"{name} ({count} ô mã)" in report_text
+    assert "Notebook phân tích mở rộng, ô 03/11 và 09/11." in report_text
+    assert not re.search(r"notebook phụ lục|phuluc", report_text, re.IGNORECASE)
     assert not re.search(r"\b\d{2}/25\b", report_text)
     references = re.findall(r"\b(\d{2})(?:–(\d{2}))?/(09|11|15)\b", report_text)
     assert {total for _, _, total in references} == {"09", "11", "15"}
@@ -543,7 +549,7 @@ def test_report_notebook_references_match_split_files(submission_notebook, appen
     assert "Ô 12/15 dùng lưới riêng từng năm" in report_text
 
 
-def test_notebooks_contain_zscore_stakeholder_and_2d_figures(submission_notebook, appendix_notebook):
+def test_notebooks_contain_zscore_stakeholder_and_2d_figures(submission_notebook, extended_notebook):
     cells = submission_notebook["cells"]
     z_cell = next(c for c in cells if "papi-zscore-comparison" in c.get("metadata", {}).get("tags", []))
     png_z = next(out["data"]["image/png"] for out in z_cell["outputs"] if "image/png" in out.get("data", {}))
@@ -553,7 +559,7 @@ def test_notebooks_contain_zscore_stakeholder_and_2d_figures(submission_notebook
     png_s = next(out["data"]["image/png"] for out in stake_cell["outputs"] if "image/png" in out.get("data", {}))
     assert b64decode("".join(png_s)) == (ROOT / "results/figs/stakeholder_quadrants_2024.png").read_bytes()
 
-    deep2d_cell = next(c for c in appendix_notebook["cells"] if "sting-2d-deep-dive" in c.get("metadata", {}).get("tags", []))
+    deep2d_cell = next(c for c in extended_notebook["cells"] if "sting-2d-deep-dive" in c.get("metadata", {}).get("tags", []))
     png_2d = next(out["data"]["image/png"] for out in deep2d_cell["outputs"] if "image/png" in out.get("data", {}))
     assert b64decode("".join(png_2d)) == (ROOT / "results/figs/sting_2d_deep_dive.png").read_bytes()
 

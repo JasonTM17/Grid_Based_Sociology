@@ -26,7 +26,7 @@ RESULTS: list[tuple[str, bool, str]] = []
 PACKAGE_LAYOUT = (ROOT / "HUONG_DAN.txt").is_file() and (ROOT / "results/MANIFEST.json").is_file()
 DELIVERABLES = {
     "notebooks/Nhom15_STING_PAPI.ipynb": "Nhom15_STING_PAPI.ipynb",
-    "notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb": "Nhom15_STING_PAPI_PhuLuc.ipynb",
+    "notebooks/Nhom15_STING_PAPI_MoRong.ipynb": "Nhom15_STING_PAPI_MoRong.ipynb",
     "notebooks/Nhom15_TienXuLy_PAPI.ipynb": "Nhom15_TienXuLy_PAPI.ipynb",
     "slides/Nhom15_STING_PAPI.pptx": "Nhom15_STING_PAPI.pptx",
     "reports/Nhom15_BaoCao_STING_PAPI.docx": "Nhom15_BaoCao_STING_PAPI.docx",

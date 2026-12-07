@@ -87,7 +87,7 @@ def test_unified_generator_preserves_published_notebook_on_failure(tmp_path, mon
     destination.parent.mkdir()
     original = (ROOT / "notebooks/Nhom15_STING_PAPI.ipynb").read_bytes()
     destination.write_bytes(original)
-    appendix = destination.with_name("Nhom15_STING_PAPI_PhuLuc.ipynb")
+    appendix = destination.with_name("Nhom15_STING_PAPI_MoRong.ipynb")
     executed_appendix = (ROOT / "notebooks" / appendix.name).read_bytes()
     prior_appendix = b"previous-appendix"
     appendix.write_bytes(prior_appendix)
@@ -139,7 +139,9 @@ def test_repo_notebooks_are_clean_and_portable():
         if ".ipynb_checkpoints" not in p.parts
     ]
     assert {p.name for p in paths} == {
-        "Nhom15_STING_PAPI.ipynb", "Nhom15_STING_PAPI_PhuLuc.ipynb", "Nhom15_TienXuLy_PAPI.ipynb",
+        "Nhom15_STING_PAPI.ipynb",
+        "Nhom15_STING_PAPI_MoRong.ipynb",
+        "Nhom15_TienXuLy_PAPI.ipynb",
     }
     assert not (ROOT / "study").exists()
     for path in paths:

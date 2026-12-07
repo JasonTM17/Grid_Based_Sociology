@@ -13,7 +13,7 @@ tiền xử lý 6 bước từ Excel gốc và thống kê trên 63 tỉnh năm 
      + Nhom15_BaoCao_STING_PAPI.docx  (Báo cáo Word đầy đủ có mục lục & danh mục)
      + Nhom15_STING_PAPI.pptx           (Bộ slide bảo vệ 15 trang 16:9)
      + Nhom15_STING_PAPI.ipynb          (Notebook phân tích chính)
-     + Nhom15_STING_PAPI_PhuLuc.ipynb   (Notebook phụ lục A–I)
+     + Nhom15_STING_PAPI_MoRong.ipynb   (Notebook phân tích mở rộng)
      + Nhom15_TienXuLy_PAPI.ipynb    (Notebook tiền xử lý PAPI 6 bước)
      + app.py                          (Dashboard tương tác Streamlit)
      + reports/huong-dan-dashboard-papi.md       (Hướng dẫn người nhận sử dụng và xuất kết quả)
@@ -22,5 +22,5 @@ tiền xử lý 6 bước từ Excel gốc và thống kê trên 63 tỉnh năm 
    - Gói mặc định không kèm PDF báo cáo PAPI 2024 để giảm dung lượng.
    - PDF là tài liệu tham khảo, không cần khi chạy notebook.
    - Bản nguồn được giữ tại:
-     https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf
+     data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf
    - Trong repo đầy đủ, dùng --include-reference-pdf khi chạy script đóng gói để kèm thêm PDF.

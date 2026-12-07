@@ -54,7 +54,7 @@ Mở tài liệu theo đường dẫn của bộ đang dùng. Notebook đã lưu
 | Slide | `slides/Nhom15_STING_PAPI.pptx` | `Nhom15_STING_PAPI.pptx` |
 | Báo cáo Word | `reports/Nhom15_BaoCao_STING_PAPI.docx` | `Nhom15_BaoCao_STING_PAPI.docx` |
 | Notebook phân tích | `notebooks/Nhom15_STING_PAPI.ipynb` | `Nhom15_STING_PAPI.ipynb` |
-| Notebook phụ lục A–I | `notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb` | `Nhom15_STING_PAPI_PhuLuc.ipynb` |
+| Notebook phân tích mở rộng | `notebooks/Nhom15_STING_PAPI_MoRong.ipynb` | `Nhom15_STING_PAPI_MoRong.ipynb` |
 | Notebook tiền xử lý | `notebooks/Nhom15_TienXuLy_PAPI.ipynb` | `Nhom15_TienXuLy_PAPI.ipynb` |
 
 ### Chạy gói nộp thống nhất trên Windows, Linux và macOS
@@ -69,7 +69,7 @@ python -m pip install -r requirements.txt
 python scripts/deliverables/demo_smoke.py
 python -m nbconvert --to notebook --execute Nhom15_TienXuLy_PAPI.ipynb --output TienXuLy_chay_lai
 python -m nbconvert --to notebook --execute Nhom15_STING_PAPI.ipynb --output STING_PAPI_chay_lai
-python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_PhuLuc.ipynb --output STING_PAPI_PhuLuc_chay_lai
+python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_MoRong.ipynb --output STING_PAPI_MoRong_chay_lai
 ```
 
 Sau khi kích hoạt môi trường, chạy các lệnh trên với `python`. Có thể dùng
@@ -78,11 +78,10 @@ Sau khi kích hoạt môi trường, chạy các lệnh trên với `python`. C�
 kernel của môi trường vừa cài rồi dùng **Restart Kernel → Run All**.
 Từ thư mục repo, có thể kiểm tra riêng ZIP thống nhất bằng
 `python scripts/deliverables/build_submission_packages.py --verify`.
-[Các lượt kiểm tra CI](https://github.com/JasonTM17/Grid_Based_Sociology/actions/workflows/ci.yml)
 
 ## 2. Kịch bản 15 phút
 
-Xem [kịch bản theo 15 slide](https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/reports/on-tap/presentation_script.md) trong kho mã nguồn:
+Kịch bản đầy đủ nằm trong `reports/on-tap/presentation_script.md` của kho mã nguồn.
 - Slide 1: đề tài, mục tiêu và thông số lõi STING × PAPI.
 - Slide 2: dữ liệu 882×41, tiền xử lý 6 bước (`109 ô 0→NaN`) và kiểm tra độ nhạy.
 - Slide 3–5: cơ chế + 5 công thức + điểm custom STING 3×3/giả lập (ARI 0,950), kết quả lịch sử 2011–2023 và đối chứng 5 thuật toán (STING/K-Means/Ward/GMM/DBSCAN) + Bootstrap 200 + bất biến z-score.
@@ -131,7 +130,7 @@ Người nhận có thể làm theo [hướng dẫn dashboard](reports/huong-dan
 | Suy luận bảng CR1/TWFE/FDR & Moran's I | PCI trên STING 2D có `p CR1 = 0,7007` khi so Cụm 2 với nhãn `−1`. Kiểm định Wald bốn nhóm cho `F = 0,1586`, `p = 0,9237`. Với 8D Quantile mc=7, `β = +1,561`, `p CR1 = 0,0156` và Holm nội họ `0,0468`. Holm 6 phép (`0,0937`) và TWFE (`0,3420`) chưa đạt 5%. Sàng lọc thăm dò giữ `117/383` phép theo BH-FDR. Chưa phát hiện tự tương quan không gian trên phần dư Ridge ở mức 5% (`I = −0,0431`, `p = 0,7930`). (`results/panel_inference.md`) |
 | Kiểm toán chuẩn mực (Exp A–E) | Exp A Nested CV (`GNB 0,556 > RF_bal 0,480`, `Δ_opt = +0,0511`); Exp B Platt (`HO ROC-AUC 0,705`) & `RF 50..500` (`OOF AUC ~0,663`); Exp C `CR1` OOF `p = 0,00191`, `lag-1 r₁ = −0,153 (p=0,0108)`; Exp D Bootstrap 200 tỉnh (`STING 0,8742 > Ward 0,7071`); Exp E `query_top_down` cắt `79,6–82,8%` lá (`exact_match = 1,0`). (`results/academic_rigor_summary.md`) |
 | Đào sâu STING 2D (`4.2 × 6.1`) | Dịch pha lưới `16×16` (`ARI TB = 0,6565`, đồng thuận 2024 `>= 88,5%`); kề 4 vs 8 hướng (`mc=5`: `k=3→1`, `ARI = 0,9087`); 13 cấu hình hồi quy `4.2` (`Δ4.2 p_CR1 = 0,00015`, `HistGB HO 0,0697`); Joint 2D Conformal 90% (`Elip Mahalanobis` phủ `98,3%`, giảm `23,5%` diện tích vs Bonferroni) & `53/63` tỉnh cải thiện kép. (`results/sting_2d_deep_dive.md`) |
-| Bộ hồ sơ & kiểm chứng kỹ thuật | Word 7 chương, 24 bảng đánh số, 11 hình, 20 công thức OMML và 43 tài liệu tham khảo có DOI hoặc URL. Mục 2.3 đối chiếu STING gốc với phần nhóm cài đặt và mở rộng. PPTX 15 slide, Excel 30 sheet, ba notebook (phân tích 15 ô mã, phụ lục 11 ô, tiền xử lý 9 ô) và dashboard Streamlit 6 tab. Xem `submissions/verification.json` để đối chiếu SHA-256 và kết quả chạy lại notebook cho ZIP. |
+| Bộ hồ sơ & kiểm chứng kỹ thuật | Word 7 chương, 24 bảng đánh số, 11 hình, 20 công thức OMML và 43 tài liệu tham khảo có DOI hoặc URL. Mục 2.3 đối chiếu STING gốc với phần nhóm cài đặt và mở rộng. PPTX 15 slide, Excel 30 sheet, ba notebook (phân tích 15 ô mã, phân tích mở rộng 11 ô, tiền xử lý 9 ô) và dashboard Streamlit 6 tab. Xem `submissions/verification.json` để đối chiếu SHA-256 và kết quả chạy lại notebook cho ZIP. |
 
 ## 5. Sau khi tập luyện & bảo vệ cuối kỳ
 

@@ -31,7 +31,6 @@ sys.path.insert(0, str(ROOT))
 
 TEMPLATE = ROOT / "assets" / "sting_papi_slides_template.pptx"
 OUT = ROOT / "slides" / "Nhom15_STING_PAPI.pptx"
-REPO_URL = "https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/"
 FONT = "Arial"
 
 COLORS = {
@@ -115,7 +114,7 @@ def _strip_unreferenced_media(pptx_path: Path) -> None:
 
 
 def _set_notes(slide, prose: str, files: list[str] | None = None, links: list[str] | None = None) -> None:
-    refs = [REPO_URL + f for f in (files or [])] + (links or [])
+    refs = (files or []) + (links or [])
     body = prose if not refs else f"{prose}\n\nNguồn kiểm chứng:\n" + "\n".join(refs)
     tf = slide.notes_slide.notes_text_frame
     tf.text = body

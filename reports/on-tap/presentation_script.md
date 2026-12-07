@@ -38,7 +38,7 @@ Các kết quả chính cần phân biệt xuyên suốt bài nói:
 | 11 | 10:40–11:25 | PCI có 747 dòng trong kiểm định Kruskal–Wallis bốn nhóm và 726 dòng trong so sánh Cụm 2 với nhãn `−1` (Year-FE CR1, `p = 0,7007`). Wald đồng thời bốn nhóm sau hiệu chỉnh năm cho `F = 0,1586`, `p = 0,9237`. Hai kết quả đã hiệu chỉnh đều chưa đủ bằng chứng khác biệt PCI ở mức 5%. |
 | 12 | 11:25–12:35 | Suy luận bảng `FWL + CR1 + WCR Bootstrap (B=1.999) + TWFE`: `8D Quantile mc=7` đạt CR1 trên PCI (`β=+1,561, p=0,0156, WCR=0,0185`), Holm nội họ `0,0468`, Holm 6 phép `0,0937` (chưa đạt 5%), TWFE `p=0,3420` chưa bác bỏ 0; GRDP (`p=0,075`) & Nghèo (`p=0,104`); thăm dò `117/383 BH-FDR`; `residual_ridge` chưa phát hiện tự tương quan 5% (`I = −0,0431, p = 0,7930`). |
 | 13 | 12:35–13:30 | Thống kê & nhận xét 63 tỉnh (76,2%, 12,7%, 7,9%, 3,2%), đối chiếu `2,235` vs `2,032` và `1,787` vs `1,963`, cùng `7` tỉnh trong Cụm 2 dưới mốc `6.1`. |
-| 14 | 13:30–14:20 | So sánh điểm y tế công lập trên 61 tỉnh đủ dữ liệu. Trung vị 6.1 ở Cụm 2 là 1,963, ở nhóm ngoài vùng dày là 1,889. Dưới mốc nội bộ 1,8791 có 7/48 tỉnh ở Cụm 2 và 5/13 tỉnh ngoài vùng dày. Trong 12 tỉnh dưới mốc, 7 tỉnh thuộc Cụm 2. |
+| 14 | 13:30–14:20 | So sánh 48 tỉnh Cụm 2 với 13 tỉnh ngoài vùng dày. Trung vị 4.2 lần lượt là 2,032 và 2,177, còn trung vị 6.1 là 1,963 và 1,889. Dưới mốc y tế nội bộ 1,8791 có 7/48 tỉnh trong Cụm 2 và 5/13 tỉnh ngoài vùng dày. Tỷ lệ dưới mốc cao hơn ở ngoài vùng dày. Xét số tỉnh, 7 trong 12 ca vẫn ở Cụm 2. Hai chênh lệch mô tả mẫu quan sát năm 2024. |
 | 15 | 14:20–15:00 | Tổng kết STING 2D, dự báo, lưới đa chiều và suy luận bảng. Nêu kế hoạch chấm độc lập 16 hồ sơ đã chuẩn bị và đối chiếu địa giới, thang đo trước khi kiểm chứng trên kỳ PAPI tiếp theo. |
 
 ## Chuẩn bị demo

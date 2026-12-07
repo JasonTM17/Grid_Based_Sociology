@@ -36,9 +36,9 @@ from scripts.data.build_panel import NEW_FILES, OLD_FILES  # noqa: E402
 OUTPUT = ROOT / "submissions"
 PACKAGE_NAME = "Nhom15_STING_PAPI"
 ANALYSIS_NOTEBOOK = "Nhom15_STING_PAPI.ipynb"
-APPENDIX_NOTEBOOK = "Nhom15_STING_PAPI_PhuLuc.ipynb"
+EXTENDED_NOTEBOOK = "Nhom15_STING_PAPI_MoRong.ipynb"
 PREPROCESSING_NOTEBOOK = "Nhom15_TienXuLy_PAPI.ipynb"
-NOTEBOOKS = (PREPROCESSING_NOTEBOOK, ANALYSIS_NOTEBOOK, APPENDIX_NOTEBOOK)
+NOTEBOOKS = (PREPROCESSING_NOTEBOOK, ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK)
 REPORT_NAME = "Nhom15_BaoCao_STING_PAPI.docx"
 SLIDES_NAME = "Nhom15_STING_PAPI.pptx"
 
@@ -193,7 +193,7 @@ PACKAGE_FIGURES = (
 PACKAGE_FILES_CATALOG = {
     "reports/Nhom15_BaoCao_STING_PAPI.docx": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)",
     f"notebooks/{ANALYSIS_NOTEBOOK}": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024",
-    f"notebooks/{APPENDIX_NOTEBOOK}": "Notebook phụ lục A–I về các phân tích mở rộng STING × PAPI",
+    f"notebooks/{EXTENDED_NOTEBOOK}": "Notebook phân tích mở rộng STING × PAPI",
     f"notebooks/{PREPROCESSING_NOTEBOOK}": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả",
     "slides/Nhom15_STING_PAPI.pptx": "Slide trình bày thống nhất (15 trang 16:9 kèm ghi chú)",
     "app.py": "Dashboard Streamlit tương tác gồm 6 tab",
@@ -329,7 +329,7 @@ def instructions(*, source_references: tuple[str, ...] = ()) -> str:
         reference_pdf_note = (
             "\nGói mặc định không kèm PDF báo cáo PAPI 2024. Đây là tài liệu tham khảo, "
             "không cần khi chạy notebook. Bản nguồn vẫn được giữ trong repo:\n"
-            f"https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/{PAPI_REFERENCE_PDF}\n"
+            f"{PAPI_REFERENCE_PDF}\n"
             "Tùy chọn --include-reference-pdf của script đóng gói trong repo tạo gói kèm PDF này.\n"
         )
     return f"""================================================================================
@@ -352,7 +352,7 @@ Sinh viên thực hiện:
 ├── {REPORT_NAME}       Báo cáo đồ án (Word có mục lục và danh mục tự động)
 ├── {SLIDES_NAME}              Slide thuyết trình 15 trang 16:9 kèm ghi chú
 ├── {ANALYSIS_NOTEBOOK}             Notebook phân tích chính STING × PAPI (15 ô mã)
-├── {APPENDIX_NOTEBOOK}      Notebook phụ lục A–I (11 ô mã, gồm khởi tạo)
+├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (11 ô mã, gồm khởi tạo)
 ├── {PREPROCESSING_NOTEBOOK}          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
 ├── requirements.txt                    Danh mục thư viện Python cố định
@@ -376,11 +376,11 @@ python -m pip install -r requirements.txt
 python scripts/deliverables/demo_smoke.py
 python -m nbconvert --to notebook --execute {PREPROCESSING_NOTEBOOK} --output {Path(PREPROCESSING_NOTEBOOK).stem}_chay_lai
 python -m nbconvert --to notebook --execute {ANALYSIS_NOTEBOOK} --output {Path(ANALYSIS_NOTEBOOK).stem}_chay_lai
-python -m nbconvert --to notebook --execute {APPENDIX_NOTEBOOK} --output {Path(APPENDIX_NOTEBOOK).stem}_chay_lai
+python -m nbconvert --to notebook --execute {EXTENDED_NOTEBOOK} --output {Path(EXTENDED_NOTEBOOK).stem}_chay_lai
 python -m streamlit run app.py
 
 Mỗi notebook có thể chạy từ kernel mới. Báo cáo đánh số từ ô khởi tạo của
-từng tệp. Mã /15 thuộc notebook chính, /11 thuộc notebook phụ lục và /09
+từng tệp. Mã /15 thuộc notebook chính, /11 thuộc notebook phân tích mở rộng và /09
 thuộc notebook tiền xử lý.
 
 Hướng dẫn sử dụng dashboard: reports/huong-dan-dashboard-papi.md.
@@ -420,7 +420,7 @@ Word, slide và ba notebook được chuyển lên cấp đầu để mở thu�
   reports/{REPORT_NAME} -> {REPORT_NAME}
   slides/{SLIDES_NAME} -> {SLIDES_NAME}
   notebooks/{ANALYSIS_NOTEBOOK} -> {ANALYSIS_NOTEBOOK}
-  notebooks/{APPENDIX_NOTEBOOK} -> {APPENDIX_NOTEBOOK}
+  notebooks/{EXTENDED_NOTEBOOK} -> {EXTENDED_NOTEBOOK}
   notebooks/{PREPROCESSING_NOTEBOOK} -> {PREPROCESSING_NOTEBOOK}
 
 results/future_work.md, bốn CSV future_work_*, kết quả hồi quy chuyên sâu
@@ -433,11 +433,9 @@ và thí nghiệm chuẩn mực học thuật
 Mục 5.2–5.5, 6.1–6.7, 7.1–7.3 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
 thế kết quả chính hay kiểm chứng độc lập.
 Các bản thử nghiệm ứng viên lẻ (`candidates_*.md`), tài liệu ôn tập và phiếu rà soát chuyên viên
-không thuộc gói nộp. Các liên kết tới chúng mở trên repo khi cần đối chiếu.
+nằm trong kho mã nguồn đầy đủ.
 
-Để sinh lại Word/PowerPoint, chạy các script tương ứng từ repo đầy đủ:
-https://github.com/JasonTM17/Grid_Based_Sociology
-Repo chứa scripts/deliverables/build_report.py, build_slides.py, mẫu và công cụ
+Để dựng lại Word và PowerPoint, dùng kho mã nguồn đầy đủ. Kho này chứa scripts/deliverables/build_report.py, build_slides.py, mẫu và công cụ
 định dạng; ZIP tập trung vào mở tài liệu đã hoàn thiện và chạy lại phân tích.
 Lệnh demo_smoke.py ở trên hỗ trợ cả cấu trúc repo và thư mục ZIP giải nén.
 Lệnh này kiểm tra tài liệu đã lưu và checksum. Dùng các lệnh nbconvert ở Mục 2
@@ -743,20 +741,20 @@ print("Isolation guard enabled")
         code_cells, messages = replay_notebook(
             package / ANALYSIS_NOTEBOOK, guard, output / "replay-analysis.log"
         )
-        appendix_cells, appendix_messages = replay_notebook(
-            package / APPENDIX_NOTEBOOK, guard, output / "replay-appendix.log"
+        extended_cells, extended_messages = replay_notebook(
+            package / EXTENDED_NOTEBOOK, guard, output / "replay-extended.log"
         )
         return {
             "package": PACKAGE_NAME,
             "status": "PASS",
             "sha256": sha256(archive.read_bytes()),
             "code_cells": code_cells,
-            "appendix_code_cells": appendix_cells,
+            "appendix_code_cells": extended_cells,
             "preprocessing_code_cells": preprocessing_cells,
             "isolation_guard": True,
             "python": sys.version.split()[0],
             "system": platform.system(),
-            "launcher_messages": messages or appendix_messages or preprocessing_messages,
+            "launcher_messages": messages or extended_messages or preprocessing_messages,
             "engine": "nbconvert.ExecutePreprocessor",
             "external_jupyter_kernel_replay": True,
             "fresh_subprocess_per_notebook": True,
@@ -813,7 +811,7 @@ tiền xử lý 6 bước từ Excel gốc và thống kê trên 63 tỉnh năm 
      + {REPORT_NAME}  (Báo cáo Word đầy đủ có mục lục & danh mục)
      + {SLIDES_NAME}           (Bộ slide bảo vệ 15 trang 16:9)
      + {ANALYSIS_NOTEBOOK}          (Notebook phân tích chính)
-     + {APPENDIX_NOTEBOOK}   (Notebook phụ lục A–I)
+     + {EXTENDED_NOTEBOOK}   (Notebook phân tích mở rộng)
      + {PREPROCESSING_NOTEBOOK}    (Notebook tiền xử lý PAPI 6 bước)
      + app.py                          (Dashboard tương tác Streamlit)
      + reports/huong-dan-dashboard-papi.md       (Hướng dẫn người nhận sử dụng và xuất kết quả)
@@ -822,7 +820,7 @@ tiền xử lý 6 bước từ Excel gốc và thống kê trên 63 tỉnh năm 
    - {reference_pdf_note}
    - PDF là tài liệu tham khảo, không cần khi chạy notebook.
    - Bản nguồn được giữ tại:
-     https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/{PAPI_REFERENCE_PDF}
+     {PAPI_REFERENCE_PDF}
    - Trong repo đầy đủ, dùng --include-reference-pdf khi chạy script đóng gói để kèm thêm PDF.
 """
     (output / "HUONG-DAN.txt").write_text(guide, encoding="utf-8", newline="\n")
@@ -858,7 +856,7 @@ def main() -> int:
         )
         print(
             f"{PACKAGE_NAME}: PASS ({receipt['preprocessing_code_cells']} preprocessing, "
-            f"{receipt['code_cells']} analysis, {receipt['appendix_code_cells']} appendix code cells, "
+            f"{receipt['code_cells']} analysis, {receipt['appendix_code_cells']} extended analysis code cells, "
             f"Python {receipt['python']}, {receipt['system']})"
         )
         return 0

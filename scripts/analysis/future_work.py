@@ -625,7 +625,7 @@ def render_markdown(
             "",
             "## Hướng 5: Gợi ý đối chiếu định tính (ngoài phạm vi code tự động)",
             "",
-            "- Đối chiếu danh sách **8 tỉnh ngoài vùng dày phía điểm cao** (nhãn CSV lịch sử: `Biên bứt phá vượt chuẩn`) trong [`results/stakeholder_summary.md`](stakeholder_summary.md) và quy trình chấm phiếu độc lập tại [`reports/quy-trinh-tham-dinh-danh-sach-papi.md`](https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/reports/quy-trinh-tham-dinh-danh-sach-papi.md) (tuyệt đối không dùng điểm/nhãn STING để tự xác nhận).",
+            "- Đối chiếu danh sách **8 tỉnh ngoài vùng dày phía điểm cao** (nhãn CSV lịch sử: `Biên bứt phá vượt chuẩn`) trong [`results/stakeholder_summary.md`](stakeholder_summary.md) và quy trình chấm phiếu độc lập tại `reports/quy-trinh-tham-dinh-danh-sach-papi.md` trong kho mã nguồn đầy đủ (tuyệt đối không dùng điểm/nhãn STING để tự xác nhận).",
             "- Dưới đây là hợp của các tỉnh có độ dốc `6.1` cực trị (`E2`) và các tỉnh ô thưa năm 2024 (`-1`) làm **bảng ứng viên tham khảo** cho bước phỏng vấn / rà soát hồ sơ địa phương (không kết luận đúng/sai hay nhân quả):",
             "",
             "| Tỉnh | Tiêu chí gợi ý | Nhóm hành động 2024 | Độ dốc `4.2` | Độ dốc `6.1` | Điểm `6.1` (2024) |",

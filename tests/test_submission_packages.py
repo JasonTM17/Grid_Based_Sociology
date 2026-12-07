@@ -19,7 +19,7 @@ from scripts.common.notebook_checks import notebook_issues
 from scripts.deliverables import build_submission_packages as packaging
 from scripts.deliverables.build_submission_packages import (
     ANALYSIS_NOTEBOOK,
-    APPENDIX_NOTEBOOK,
+    EXTENDED_NOTEBOOK,
     MANIFEST_REL,
     PACKAGE_FILES_CATALOG,
     PACKAGE_NAME,
@@ -83,7 +83,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         REPORT_NAME,
         SLIDES_NAME,
         ANALYSIS_NOTEBOOK,
-        APPENDIX_NOTEBOOK,
+        EXTENDED_NOTEBOOK,
         PREPROCESSING_NOTEBOOK,
         "app.py",
         "HUONG_DAN.txt",
@@ -141,7 +141,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
     } <= files
 
     visible = {
-        REPORT_NAME, SLIDES_NAME, ANALYSIS_NOTEBOOK, APPENDIX_NOTEBOOK, PREPROCESSING_NOTEBOOK,
+        REPORT_NAME, SLIDES_NAME, ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK, PREPROCESSING_NOTEBOOK,
         "app.py", "DEMO.md", "HUONG_DAN.txt", "requirements.txt",
     }
     assert {p for p in files if "/" not in p} == visible
@@ -166,7 +166,9 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
             assert info.date_time[0] >= 2020, f"Timestamp lỗi 1980: {info.filename}"
         guide = archive.read(f"{PACKAGE_NAME}/HUONG_DAN.txt").decode("utf-8")
         assert f"--execute {ANALYSIS_NOTEBOOK}" in guide
-        assert f"--execute {APPENDIX_NOTEBOOK}" in guide
+        assert f"--execute {EXTENDED_NOTEBOOK}" in guide
+        assert "Notebook phân tích mở rộng" in guide
+        assert "github.com/jasontm17/" not in guide.casefold()
         assert f"--execute {PREPROCESSING_NOTEBOOK}" in guide
         assert "khách hàng" not in guide.casefold()
         assert "Kính gửi Thầy Lê Minh Tân" in guide
@@ -175,7 +177,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         assert archive.read(f"{PACKAGE_NAME}/{REPORT_NAME}") == (ROOT / "reports" / REPORT_NAME).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{SLIDES_NAME}") == (ROOT / "slides" / SLIDES_NAME).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{ANALYSIS_NOTEBOOK}") == (ROOT / "notebooks" / ANALYSIS_NOTEBOOK).read_bytes()
-        assert archive.read(f"{PACKAGE_NAME}/{APPENDIX_NOTEBOOK}") == (ROOT / "notebooks" / APPENDIX_NOTEBOOK).read_bytes()
+        assert archive.read(f"{PACKAGE_NAME}/{EXTENDED_NOTEBOOK}") == (ROOT / "notebooks" / EXTENDED_NOTEBOOK).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{PREPROCESSING_NOTEBOOK}") == (ROOT / PREPROCESSING_SOURCE).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/app.py") == (ROOT / "app.py").read_bytes()
         assert b"tabulate==" in archive.read(f"{PACKAGE_NAME}/requirements.txt")
@@ -233,7 +235,7 @@ def test_default_package_omits_reference_pdf_and_keeps_replication_zip(unified_p
         guide = archive.read(f"{PACKAGE_NAME}/HUONG_DAN.txt").decode("utf-8")
         assert "Gói mặc định không kèm PDF báo cáo PAPI 2024" in guide
         assert "--include-reference-pdf" in guide
-        assert f"blob/main/{PAPI_REFERENCE_PDF}" in guide
+        assert f"Bản nguồn vẫn được giữ trong repo:\n{PAPI_REFERENCE_PDF}\n" in guide
 
 
 def test_reference_pdf_can_be_explicitly_included_without_replication_zip(tmp_path):

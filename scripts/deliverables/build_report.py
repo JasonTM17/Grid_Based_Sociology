@@ -600,10 +600,10 @@ mendeley_overlap = sum(
 )
 pre_nb = json.loads((ROOT / "notebooks" / "Nhom15_TienXuLy_PAPI.ipynb").read_text(encoding="utf-8"))
 ana_nb = json.loads((ROOT / "notebooks" / "Nhom15_STING_PAPI.ipynb").read_text(encoding="utf-8"))
-appendix_nb = json.loads((ROOT / "notebooks" / "Nhom15_STING_PAPI_PhuLuc.ipynb").read_text(encoding="utf-8"))
+extended_nb = json.loads((ROOT / "notebooks" / "Nhom15_STING_PAPI_MoRong.ipynb").read_text(encoding="utf-8"))
 pre_code_cells = sum(1 for c in pre_nb["cells"] if c.get("cell_type") == "code")
 ana_code_cells = sum(1 for c in ana_nb["cells"] if c.get("cell_type") == "code")
-appendix_code_cells = sum(1 for c in appendix_nb["cells"] if c.get("cell_type") == "code")
+extended_code_cells = sum(1 for c in extended_nb["cells"] if c.get("cell_type") == "code")
 
 historical = Counter(int(r["pred_cluster"]) for r in label_rows if r["split"] == "train")
 n_hist = sum(historical.values())
@@ -1717,7 +1717,7 @@ project_source("results/panel_inference.csv · hypothesis_id=2d_pci, hd8_q7_pci,
 
 h2("6.3. Kiểm chứng tiền xử lý và phân cụm từ notebook")
 body(
-    f"Số ô được tính từ ô khởi tạo của từng tệp. Notebook chính `Nhom15_STING_PAPI.ipynb` ({ana_code_cells} ô mã), notebook phụ lục `Nhom15_STING_PAPI_PhuLuc.ipynb` ({appendix_code_cells} ô mã) và notebook tiền xử lý `Nhom15_TienXuLy_PAPI.ipynb` ({pre_code_cells} ô mã). Ví dụ, ô 07/15 dùng 869 điểm toàn kỳ rồi tái lập lưới tham chiếu 808 điểm. Mẫu số tùy thời điểm khớp lưới và dữ liệu quan sát.",
+    f"Số ô được tính từ ô khởi tạo của từng tệp. Notebook chính `Nhom15_STING_PAPI.ipynb` ({ana_code_cells} ô mã), notebook phân tích mở rộng `Nhom15_STING_PAPI_MoRong.ipynb` ({extended_code_cells} ô mã) và notebook tiền xử lý `Nhom15_TienXuLy_PAPI.ipynb` ({pre_code_cells} ô mã). Ví dụ, ô 07/15 dùng 869 điểm toàn kỳ rồi tái lập lưới tham chiếu 808 điểm. Mẫu số tùy thời điểm khớp lưới và dữ liệu quan sát.",
     align=WD_ALIGN_PARAGRAPH.LEFT,
 )
 h3("6.3.1. Độ nhạy khi giữ hoặc thay dữ liệu đầu vào")
@@ -1815,7 +1815,7 @@ body(
 body(
     "Bảng 9 giữ ngưỡng 10 để đối chiếu riêng cách đặt biên. Mục 6.7 tính lại hạng giữa và kiểm tra vì sao đủ hình chiếu CLIQUE vẫn có thể thiếu điểm ở không gian 4D."
 )
-project_source("Notebook chính, ô 11–13/15. Notebook phụ lục, ô 02/11, 07/11 và 10/11. results/per_year.csv · results/robustness.csv · results/high_dim_sting.csv · results/sting_2d_deep_dive.csv.")
+project_source("Notebook chính, ô 11–13/15. Notebook phân tích mở rộng, ô 02/11, 07/11 và 10/11. results/per_year.csv · results/robustness.csv · results/high_dim_sting.csv · results/sting_2d_deep_dive.csv.")
 
 h2("6.5. Hồi kiểm dự báo, Conformal và phân loại nhãn từ notebook")
 h3("6.5.1. Đối chiếu đủ 13 cấu hình cho 4.2 và 17 cấu hình cho 6.1")
@@ -1870,7 +1870,7 @@ body(
 body(
     "Ô 05/11 bổ sung hồi kiểm với năm gốc **2018–2023** và năm đích **2019–2024**, mỗi mốc chọn mô hình từ lịch sử sẵn có. Dự báo giảm MAE ở **4/6 mốc** cho từng trục. Năm đích 2019, MAE của 4.2 là **0,127941** so với **0,105980** khi giữ điểm. Năm đích 2021, chiều so sánh đổi thành **0,109033** so với **0,127246**. Recall ngoài vùng dày bằng **0** ở các năm đích 2021–2024 trong phép hồi kiểm này. Bằng chứng cuốn chiếu củng cố việc báo sai số điểm và khả năng nhận diện vùng bằng hai chỉ tiêu riêng."
 )
-project_source("Notebook chính, ô 14/15. Notebook phụ lục, ô 05–06/11, 09/11 và 11/11. results/papi_forecast_2024.json · results/sting_2d_deep_dive.csv · results/regression_deep_analysis.csv · results/future_work_backtest.csv · results/rigor_regression_inference_conformal.csv.")
+project_source("Notebook chính, ô 14/15. Notebook phân tích mở rộng, ô 05–06/11, 09/11 và 11/11. results/papi_forecast_2024.json · results/sting_2d_deep_dive.csv · results/regression_deep_analysis.csv · results/future_work_backtest.csv · results/rigor_regression_inference_conformal.csv.")
 
 h3("6.5.2. Khoảng một trục, vùng hai trục và điểm xếp hạng")
 body(
@@ -1904,7 +1904,7 @@ body(
 body(
     "**Điểm xếp hạng ngoài vùng dày.** Ô 14/15 cộng 364 phần dư lịch sử vào dự báo điểm của mỗi tỉnh. Tỷ lệ kịch bản ra ngoài vùng dày đạt **AUC 0,8162878788** trên 59 cặp."
 )
-project_source("Notebook chính, ô 14/15. Notebook phụ lục, ô 06/11 và 11/11. results/papi_forecast_provinces_2024.csv · results/regression_conformal_2024.csv · results/stakeholder_province_summary_2024.csv · results/sting_2d_deep_dive.csv.")
+project_source("Notebook chính, ô 14/15. Notebook phân tích mở rộng, ô 06/11 và 11/11. results/papi_forecast_provinces_2024.csv · results/regression_conformal_2024.csv · results/stakeholder_province_summary_2024.csv · results/sting_2d_deep_dive.csv.")
 
 h3("6.5.3. Khi chỉ số phân loại và thu hồi lớp hiếm đi khác chiều")
 body(
@@ -1938,7 +1938,7 @@ body(
 body(
     "Mục 6.1 đối chiếu thêm tác động của việc chọn siêu tham số và hiệu chỉnh xác suất. Các thước đo trong hai mục đều dùng nhãn tham chiếu do lưới tạo."
 )
-project_source("Notebook phụ lục, ô 03/11 và 09/11. results/course_supervised_baselines.csv · results/supervised_metrics.csv · results/rigor_nested_cv.csv · results/rigor_classification_calibration.csv.")
+project_source("Notebook phân tích mở rộng, ô 03/11 và 09/11. results/course_supervised_baselines.csv · results/supervised_metrics.csv · results/rigor_nested_cv.csv · results/rigor_classification_calibration.csv.")
 
 h2("6.6. Kiểm chứng nguồn ngoài và quỹ đạo dài hạn")
 _pci_kw = next(
@@ -1960,7 +1960,7 @@ body(
 body(
     "**Quỹ đạo (ô 11/11).** So trung bình **2011–2013** với **2022–2024**, có **53/63** tỉnh cùng tăng, **8/63** tăng 4.2 và giảm 6.1, **1/63** cùng giảm (Long An), **1/63** giảm 4.2 và tăng 6.1 (Tiền Giang). Trong nhóm tăng kép, mức tăng trung bình là **0,28402251** điểm ở 4.2 và **0,15929681** ở 6.1. Nhóm này có **11 tỉnh** ngoài vùng dày khi xét riêng năm 2024."
 )
-project_source("Notebook chính, ô 15/15. Notebook phụ lục, ô 04–05/11, 08/11 và 11/11. results/external_validation.csv · results/poverty_validation.csv · results/panel_inference.csv · results/sting_2d_trajectories_63.csv.")
+project_source("Notebook chính, ô 15/15. Notebook phân tích mở rộng, ô 04–05/11, 08/11 và 11/11. results/external_validation.csv · results/poverty_validation.csv · results/panel_inference.csv · results/sting_2d_trajectories_63.csv.")
 
 h2("6.7. Truy vết kỹ thuật từ dữ liệu đến kết quả")
 body(
