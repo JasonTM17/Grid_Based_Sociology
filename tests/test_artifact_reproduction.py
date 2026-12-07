@@ -11,6 +11,7 @@ Chạy: python -m pytest tests/test_artifact_reproduction.py -q
 """
 import json
 
+import numpy as np
 import pandas as pd
 import pytest
 from sklearn.preprocessing import StandardScaler
@@ -29,8 +30,8 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def _refit_labels(df, feats, sting_params):
-    """Refit scaler + STING như predict_demo.py và dự đoán cho mọi năm."""
+def _refit(df, feats, sting_params):
+    """Refit scaler và lưới từ các năm huấn luyện."""
     train = df[df.year <= TRAIN_MAX_YEAR]
     ptr = train[feats].dropna()
     scaler = StandardScaler().fit(ptr)
@@ -44,22 +45,7 @@ def _refit_labels(df, feats, sting_params):
         connectivity=sting_params["connectivity"],
     )
 
-    rows = []
-    for year in sorted(df.year.unique()):
-        sub = df[df.year == year].dropna(subset=feats)
-        if sub.empty:
-            continue
-        pred = model.predict(scaler.transform(sub[feats]))
-        rows.append(
-            pd.DataFrame(
-                {
-                    "year": int(year),
-                    "province_code": sub["province_code"].to_numpy(),
-                    "pred_cluster": pred,
-                }
-            )
-        )
-    return pd.concat(rows, ignore_index=True)
+    return scaler, model
 
 
 def test_predict_all_years_reproduces_from_frozen_config():
@@ -67,8 +53,15 @@ def test_predict_all_years_reproduces_from_frozen_config():
     cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     df = pd.read_csv(PANEL_PATH)
     saved = pd.read_csv(PREDICT_CSV, encoding="utf-8-sig")
+    feats = cfg["features"]
+    keys = ["year", "province_code"]
+    scaler, model = _refit(df, feats, cfg["sting"])
+    eligible = df.dropna(subset=feats)
+    refit = eligible[keys + feats].assign(pred_cluster=model.predict(scaler.transform(eligible[feats])))
 
-    refit = _refit_labels(df, cfg["features"], cfg["sting"])
+    csv_labels = model.predict(scaler.transform(saved[feats]))
+    mismatch = saved.loc[csv_labels != saved["pred_cluster"], keys + ["province_vi"]]
+    assert mismatch.empty, f"Điểm trong CSV cho nhãn khác tại: {mismatch.to_dict('records')}"
 
     assert len(saved) == len(refit), (
         f"predict_all_years.csv có {len(saved)} dòng nhưng refit sinh {len(refit)} "
@@ -76,7 +69,7 @@ def test_predict_all_years_reproduces_from_frozen_config():
     )
     merged = saved.merge(
         refit,
-        on=["year", "province_code"],
+        on=keys,
         how="left",
         suffixes=("_saved", "_refit"),
         validate="one_to_one",
@@ -87,3 +80,13 @@ def test_predict_all_years_reproduces_from_frozen_config():
         f"{n_diff}/{len(saved)} nhãn lệch khi refit từ config đóng băng "
         f"(rows lệch: {merged.loc[merged.pred_cluster_saved != merged.pred_cluster_refit, ['year', 'province_code']].to_dict('records')[:10]})"
     )
+    np.testing.assert_allclose(
+        merged[[f"{f}_saved" for f in feats]], merged[[f"{f}_refit" for f in feats]],
+        rtol=0, atol=1e-14,
+    )
+
+
+def test_significance_baseline_remains_a_category_after_csv_import():
+    sweep = pd.read_csv(ROOT / "results" / "rigor_regime_and_sting_bench.csv")
+    params = sweep.loc[sweep["section"] == "significance_z_sweep", "window_or_param"]
+    assert params.tolist() == ["disabled", "1.0", "1.5", "2.0", "2.5", "3.0"]

@@ -1,7 +1,9 @@
 """STING (STatistical INformation Grid) rút gọn, cài đặt bằng NumPy.
 
-Tham khảo: Wang, Yang & Muntz (1997), "STING: A Statistical Information Grid
-Approach to Spatial Data Mining", VLDB.
+Tham khảo: Wei Wang, Jiong Yang & Richard R. Muntz (1997), "STING: A Statistical
+Information Grid Approach to Spatial Data Mining", Proceedings of the 23rd
+International Conference on Very Large Data Bases (VLDB '97), tr. 186–195,
+Morgan Kaufmann. Liên kết toàn văn: https://www.vldb.org/conf/1997/P186.PDF
 
 Lưới phân cấp: mức ``l`` chia mỗi chiều thành ``factor ** l`` đoạn bằng nhau.
 Mỗi ô lưu count, mean, std, min, max theo từng chiều. Cụm là thành phần liên
@@ -15,6 +17,7 @@ thông của các ô dày (count >= min_count); điểm ở ô không dày nhậ
 from __future__ import annotations
 
 import itertools
+import math
 import pickle
 import warnings
 from collections.abc import Iterator, Sequence
@@ -89,9 +92,7 @@ class STING:
         for name in ("label_of_", "n_clusters_", "cluster_level_", "_cell_comp_"):
             self.__dict__.pop(name, None)
 
-        n, d = X.shape
-        self.n_samples_, self.n_dims_ = n, d
-
+        n = X.shape[0]
         lo = X.min(axis=0)
         hi = X.max(axis=0)
         width = hi - lo
@@ -103,6 +104,17 @@ class STING:
             if self.min_count is not None
             else max(1, int(round(0.02 * n)))
         )
+        self._build_grid(X)
+        return self
+
+    def _build_grid(self, X: np.ndarray) -> None:
+        """Xây lưới và thống kê mọi mức từ ``bounds_min_``/``bounds_max_`` hiện hành.
+
+        Điểm vào chung cho fit() thường và các không gian biến đổi (ví dụ quantile
+        trong QuantileSTING) để tránh hai đường code lệch nhau khi sửa lưới.
+        """
+        n, d = X.shape
+        self.n_samples_, self.n_dims_ = n, d
 
         self.cells_: dict[int, dict[tuple[int, ...], Cell]] = {}
         self._point_idx_: dict[int, np.ndarray] = {}
@@ -122,7 +134,41 @@ class STING:
             self._point_idx_[level] = idx
             self._flat_[level] = flat
             self.cells_[level] = self._accumulate(X, flat, res, level)
-        return self
+
+    @classmethod
+    def _fit_on_bounds(
+        cls,
+        X: np.ndarray,
+        bounds_min: np.ndarray,
+        bounds_max: np.ndarray,
+        *,
+        n_levels: int,
+        factor: int,
+        min_count: int,
+    ) -> STING:
+        """Fit trên biên ngoài cung cấp sẵn (không gian đã biến đổi), dùng cho QuantileSTING."""
+        X = np.asarray(X, dtype=float)
+        if X.ndim != 2 or X.shape[0] == 0 or X.shape[1] == 0:
+            raise ValueError("X phải là mảng 2 chiều (n_samples, n_dims) không rỗng")
+        if not np.all(np.isfinite(X)):
+            raise ValueError("X chứa NaN/inf; xử lý trước khi fit")
+        bounds_min = np.asarray(bounds_min, dtype=float)
+        bounds_max = np.asarray(bounds_max, dtype=float)
+        if bounds_min.shape != (X.shape[1],) or bounds_max.shape != (X.shape[1],):
+            raise ValueError(
+                f"bounds cần shape ({X.shape[1]},), nhận {bounds_min.shape} và {bounds_max.shape}"
+            )
+        if not np.all(np.isfinite(bounds_min)) or not np.all(np.isfinite(bounds_max)):
+            raise ValueError("bounds phải hữu hạn")
+        if np.any(bounds_max <= bounds_min):
+            raise ValueError("bounds_max phải lớn hơn bounds_min từng chiều")
+
+        model = cls(n_levels=n_levels, factor=factor, min_count=min_count)
+        model.bounds_min_ = bounds_min
+        model.bounds_max_ = bounds_max
+        model.min_count_ = int(min_count)
+        model._build_grid(X)
+        return model
 
     def cluster(self, level: int | None = None, connectivity: int = 1) -> np.ndarray:
         """Nhãn cụm của từng điểm tại mức ``level``; -1 là nhiễu.
@@ -249,9 +295,11 @@ class STING:
         visited_cells = 0
         pruned_cells = 0
 
+        n_branch = self.factor ** self.n_dims_
         for lvl in range(target_level + 1):
             next_frontier: list[Cell] = []
             visited_cells += len(frontier)
+            expand_parents: list[Cell] = []
             for cell in frontier:
                 if (
                     np.any(cell.bounds_max < lo)
@@ -264,21 +312,40 @@ class STING:
                 inside = np.all(cell.bounds_min >= lo) and np.all(cell.bounds_max <= hi)
                 if lvl < target_level:
                     p_one = self._cell_rect_prob(cell, lo, hi)
-                    p_any = 1.0 if p_one >= 1.0 else (1.0 - (1.0 - p_one) ** cell.count)
+                    if p_one >= 1.0:
+                        p_any = 1.0
+                    elif p_one <= 0.0:
+                        p_any = 0.0
+                    else:
+                        # Tránh triệt tiêu float64 khi 0 < p_one < 1e-16
+                        p_any = -math.expm1(cell.count * math.log1p(-p_one))
                     if not inside and p_any < (1.0 - confidence):
                         pruned_cells += 1
                         continue
-                    prefix = cell.index
-                    child_map = self.cells_[lvl + 1]
-                    for offsets in itertools.product(range(self.factor), repeat=self.n_dims_):
-                        ckey = tuple(p * self.factor + o for p, o in zip(prefix, offsets, strict=True))
-                        child = child_map.get(ckey)
-                        if child is not None:
-                            next_frontier.append(child)
+                    expand_parents.append(cell)
                 elif inside:
                     next_frontier.append(cell)
                 else:
                     pruned_cells += 1
+            if lvl < target_level and expand_parents:
+                child_map = self.cells_[lvl + 1]
+                if len(child_map) < len(expand_parents) * n_branch:
+                    by_parent: dict[tuple[int, ...], list[Cell]] = {}
+                    for ckey, child in child_map.items():
+                        pkey = tuple(c // self.factor for c in ckey)
+                        by_parent.setdefault(pkey, []).append(child)
+                    for parent_cell in expand_parents:
+                        children = by_parent.get(parent_cell.index)
+                        if children:
+                            next_frontier.extend(children)
+                else:
+                    for parent_cell in expand_parents:
+                        prefix = parent_cell.index
+                        for offsets in itertools.product(range(self.factor), repeat=self.n_dims_):
+                            ckey = tuple(p * self.factor + o for p, o in zip(prefix, offsets, strict=True))
+                            child = child_map.get(ckey)
+                            if child is not None:
+                                next_frontier.append(child)
             frontier = next_frontier
 
         stats = self._merge_cells(frontier)
@@ -346,8 +413,6 @@ class STING:
     @staticmethod
     def _cell_rect_prob(cell: Cell, lo: np.ndarray, hi: np.ndarray) -> float:
         """Xác suất xấp xỉ theo phân phối chuẩn các chiều ô rơi vào vùng ``[lo, hi]``."""
-        import math
-
         prob = 1.0
         inv_sqrt2 = 1.0 / math.sqrt(2.0)
         for mu, sigma, low, high in zip(cell.mean, cell.std, lo, hi, strict=True):
@@ -412,11 +477,15 @@ class STING:
         for group in np.split(order, boundaries):
             key = tuple(int(m) for m in np.unravel_index(int(flat[group[0]]), (res,) * self.n_dims_))
             pts = X[group]
+            key_arr = np.asarray(key, dtype=float)
+            # Khóa chính xác biên đầu (key=0) và biên cuối (key=res-1) tránh sai số ULP vượt bounds_max_
+            bmin = np.where(key_arr == 0, self.bounds_min_, self.bounds_min_ + key_arr * step)
+            bmax = np.where(key_arr == res - 1, self.bounds_max_, self.bounds_min_ + (key_arr + 1) * step)
             cells[key] = Cell(
                 level=level,
                 index=key,
-                bounds_min=self.bounds_min_ + np.asarray(key) * step,
-                bounds_max=self.bounds_min_ + (np.asarray(key) + 1) * step,
+                bounds_min=bmin,
+                bounds_max=bmax,
                 count=int(pts.shape[0]),
                 mean=pts.mean(axis=0),
                 std=pts.std(axis=0),
@@ -457,11 +526,18 @@ class STING:
                         yield (*index[:axis], neighbor, *index[axis + 1:])
             return
 
-        for offset in itertools.product((-1, 0, 1), repeat=self.n_dims_):
-            if all(o == 0 for o in offset):
-                continue
-            if sum(1 for o in offset if o != 0) > connectivity:
-                continue
-            cand = tuple(i + o for i, o in zip(index, offset))
-            if all(0 <= c < res for c in cand):
-                yield cand
+        d = self.n_dims_
+        k_max = min(connectivity, d)
+        for r in range(1, k_max + 1):
+            for dims in itertools.combinations(range(d), r):
+                for signs in itertools.product((-1, 1), repeat=r):
+                    cand = list(index)
+                    valid = True
+                    for dim, s in zip(dims, signs, strict=True):
+                        c = cand[dim] + s
+                        if not (0 <= c < res):
+                            valid = False
+                            break
+                        cand[dim] = c
+                    if valid:
+                        yield tuple(cand)

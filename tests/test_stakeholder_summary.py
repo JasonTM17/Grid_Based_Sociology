@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -35,6 +36,21 @@ def test_stakeholder_summary_covers_all_63_provinces_and_counts_match():
     assert counts_by_group["Ưu tiên cải thiện Y tế 6.1"] == 5
     assert counts_by_group["Thiếu dữ liệu 2024"] == 2
     assert len(benchmarks_14y) == 5
+
+
+@pytest.mark.parametrize("year", [2011, 2023])
+def test_stakeholder_rejects_duplicate_province_year_history(monkeypatch, year):
+    read_csv = pd.read_csv
+
+    def duplicate_history_row(path, *args, **kwargs):
+        frame = read_csv(path, *args, **kwargs)
+        if Path(path).name == "predict_all_years.csv":
+            return pd.concat([frame, frame.loc[frame["year"].eq(year)].iloc[[0]]], ignore_index=True)
+        return frame
+
+    monkeypatch.setattr(pd, "read_csv", duplicate_history_row)
+    with pytest.raises(ValueError, match=r"predict_all_years\.csv.*unique"):
+        build_stakeholder_tables(ROOT)
 
 
 def test_stakeholder_separates_frontier_from_low_health_without_hardcoding():

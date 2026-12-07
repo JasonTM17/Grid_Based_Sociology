@@ -1,7 +1,7 @@
 {
   "package": "Nhom15_STING_PAPI",
   "status": "PASS",
-  "sha256": "805787356f37ef774c96f40e78915e821d2313d05ed63f0751f7b641bcc3ebed",
+  "sha256": "afa555286aae2f380a58a7b10e32264229f28608ea09ca97f43d87e23e27e496",
   "code_cells": 25,
   "preprocessing_code_cells": 9,
   "isolation_guard": true,
@@ -12,7 +12,7 @@
   "external_jupyter_kernel_replay": true,
   "fresh_subprocess_per_notebook": true,
   "input_outputs_cleared": true,
-  "manifest_files": 190,
-  "archive_bytes": 39223393,
-  "checked_at": "2026-11-29T04:41:34.873631+00:00"
+  "manifest_files": 191,
+  "archive_bytes": 36707132,
+  "checked_at": "2026-12-07T03:08:37.089375+00:00"
 }

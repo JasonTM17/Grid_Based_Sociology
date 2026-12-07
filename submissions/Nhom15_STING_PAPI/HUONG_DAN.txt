@@ -63,9 +63,22 @@ python scripts/data/build_external_master.py
 python scripts/data/preprocessing_audit.py
 python scripts/data/preprocessing_sensitivity.py
 python scripts/data/crosscheck_mendeley.py
+python scripts/analysis/predict_demo.py
 python -E scripts/analysis/stakeholder_summary.py --with-excel
 python -E scripts/analysis/sting_2d_deep_dive.py
 python scripts/figures/forecast_papi_grid.py
+
+Các bảng CSV do nhóm xuất dùng UTF-8 (có thể có BOM), dấu phẩy giữa cột và
+dấu chấm thập phân. Trong Excel, chọn Dữ liệu → Từ Văn bản/CSV, chọn mã hóa
+UTF-8 và dấu phân cách là dấu phẩy. Nếu Excel dùng dấu phẩy thập phân, chọn
+khu vực Tiếng Anh (Hoa Kỳ) khi chuyển kiểu cho các cột điểm. Có thể mở tệp
+results/KetQua_STING_PAPI.xlsx để xem các bảng đã định dạng.
+
+Panel dùng khóa (province_code, year). predict_all_years.csv giữ độ chính xác
+của điểm 4.2 và 6.1 dùng để gán nhãn. Trong papi_observed_grid_2024.csv, nhãn
+-1 chỉ điểm đủ chỉ tiêu ở ngoài vùng cụm. Ô nhãn trống với trạng thái
+missing_score chỉ tỉnh thiếu điểm. Trong bảng quét significance_z, disabled
+ghi cấu hình tắt bộ lọc.
 
 4. ĐỐI CHIẾU NGUỒN TRONG WORD VÀ GHI CHÚ SLIDE
 --------------------------------------------------------------------------------
@@ -83,12 +96,12 @@ src/high_dim.py, scripts/analysis/high_dim_sting.py), suy luận bảng CR1/FDR
 (sting_2d_deep_dive.*, sting_2d_trajectories_63.csv, scripts/analysis/sting_2d_deep_dive.py)
 và thí nghiệm chuẩn mực học thuật
 (academic_rigor_summary.md, rigor_*.csv, scripts/analysis/academic_rigor_experiments.py) được kèm để đối chiếu
-Mục 5.3–5.6, 6.5, 6.7 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
+Mục 5.2–5.5, 6.1–6.7, 7.1–7.3 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
 thế kết quả chính hay kiểm chứng độc lập.
 Các bản thử nghiệm ứng viên lẻ (`candidates_*.md`), tài liệu ôn tập và phiếu rà soát chuyên viên
 không thuộc gói nộp. Các liên kết tới chúng mở trên repo khi cần đối chiếu.
 
-Lệnh sinh lại Word/PowerPoint trong phụ lục báo cáo phải chạy từ repo đầy đủ:
+Để sinh lại Word/PowerPoint, chạy các script tương ứng từ repo đầy đủ:
 https://github.com/JasonTM17/Grid_Based_Sociology
 Repo chứa scripts/deliverables/build_report.py, build_slides.py, mẫu và công cụ
 định dạng; ZIP tập trung vào mở tài liệu đã hoàn thiện và chạy lại phân tích.

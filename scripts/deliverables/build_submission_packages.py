@@ -29,6 +29,7 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from scripts.common.csv_checks import validate_csv  # noqa: E402
 from scripts.common.notebook_checks import notebook_issues  # noqa: E402
 from scripts.data.build_panel import NEW_FILES, OLD_FILES  # noqa: E402
 
@@ -57,6 +58,7 @@ PACKAGE_SCRIPTS = (
     "common/midterm_clustering",
     "common/notebook_checks",
     "common/papi_forecast",
+    "common/csv_checks",
     "common/papi_pred_common",
     "data/build_external_master",
     "data/build_panel",
@@ -386,9 +388,22 @@ python scripts/data/build_external_master.py
 python scripts/data/preprocessing_audit.py
 python scripts/data/preprocessing_sensitivity.py
 python scripts/data/crosscheck_mendeley.py
+python scripts/analysis/predict_demo.py
 python -E scripts/analysis/stakeholder_summary.py --with-excel
 python -E scripts/analysis/sting_2d_deep_dive.py
 python scripts/figures/forecast_papi_grid.py
+
+Các bảng CSV do nhóm xuất dùng UTF-8 (có thể có BOM), dấu phẩy giữa cột và
+dấu chấm thập phân. Trong Excel, chọn Dữ liệu → Từ Văn bản/CSV, chọn mã hóa
+UTF-8 và dấu phân cách là dấu phẩy. Nếu Excel dùng dấu phẩy thập phân, chọn
+khu vực Tiếng Anh (Hoa Kỳ) khi chuyển kiểu cho các cột điểm. Có thể mở tệp
+results/KetQua_STING_PAPI.xlsx để xem các bảng đã định dạng.
+
+Panel dùng khóa (province_code, year). predict_all_years.csv giữ độ chính xác
+của điểm 4.2 và 6.1 dùng để gán nhãn. Trong papi_observed_grid_2024.csv, nhãn
+-1 chỉ điểm đủ chỉ tiêu ở ngoài vùng cụm. Ô nhãn trống với trạng thái
+missing_score chỉ tỉnh thiếu điểm. Trong bảng quét significance_z, disabled
+ghi cấu hình tắt bộ lọc.
 
 4. ĐỐI CHIẾU NGUỒN TRONG WORD VÀ GHI CHÚ SLIDE
 --------------------------------------------------------------------------------
@@ -406,12 +421,12 @@ src/high_dim.py, scripts/analysis/high_dim_sting.py), suy luận bảng CR1/FDR
 (sting_2d_deep_dive.*, sting_2d_trajectories_63.csv, scripts/analysis/sting_2d_deep_dive.py)
 và thí nghiệm chuẩn mực học thuật
 (academic_rigor_summary.md, rigor_*.csv, scripts/analysis/academic_rigor_experiments.py) được kèm để đối chiếu
-Mục 5.3–5.6, 6.5, 6.7 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
+Mục 5.2–5.5, 6.1–6.7, 7.1–7.3 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
 thế kết quả chính hay kiểm chứng độc lập.
 Các bản thử nghiệm ứng viên lẻ (`candidates_*.md`), tài liệu ôn tập và phiếu rà soát chuyên viên
 không thuộc gói nộp. Các liên kết tới chúng mở trên repo khi cần đối chiếu.
 
-Lệnh sinh lại Word/PowerPoint trong phụ lục báo cáo phải chạy từ repo đầy đủ:
+Để sinh lại Word/PowerPoint, chạy các script tương ứng từ repo đầy đủ:
 https://github.com/JasonTM17/Grid_Based_Sociology
 Repo chứa scripts/deliverables/build_report.py, build_slides.py, mẫu và công cụ
 định dạng; ZIP tập trung vào mở tài liệu đã hoàn thiện và chạy lại phân tích.
@@ -426,24 +441,39 @@ Nhóm 15
 
 
 def verify_report_fields(data: bytes) -> None:
-    """Reject a draft DOCX whose Word table-of-contents or caption catalogs are empty."""
+    """Reject a draft DOCX whose Word TOC/caption catalogs are empty or out of sync.
+
+    Thay vì hardcode số Hình/Bảng (dễ lệch mỗi lần báo cáo được dựng lại), cổng
+    này đếm caption thực tế trong thân bài (style ``Caption``, văn bản ``Hình N.``/
+    ``Bảng N.`` đã cache số SEQ) và yêu cầu danh mục khớp đúng số đó, đồng thời
+    MỤC LỤC phải đủ 7 chương. Bản nhúng chưa chạy update_report_fields.py sẽ có
+    catalog rỗng hoặc caption chưa có số -> bị loại.
+    """
     word = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
     with zipfile.ZipFile(io.BytesIO(data)) as docx:
         document = ElementTree.fromstring(docx.read("word/document.xml"))
     entries = {"TOC1": [], "TableofFigures": []}
+    captions = {"Hình": 0, "Bảng": 0}
     for paragraph in document.findall(".//w:p", word):
         style = paragraph.find("w:pPr/w:pStyle", word)
         name = style.get(f"{{{word['w']}}}val") if style is not None else None
+        content = "".join(t.text or "" for t in paragraph.findall(".//w:t", word))
         if name in entries:
-            content = "".join(t.text or "" for t in paragraph.findall(".//w:t", word))
             entries[name].append(content)
+        elif name == "Caption":
+            for label in captions:
+                if re.match(rf"{label} \d+\.", content):
+                    captions[label] += 1
     chapters = {m.group(1) for line in entries["TOC1"] if (m := re.match(r"CHƯƠNG (\d+)\.", line))}
-    expected_catalog = (("Hình", 20), ("Bảng", 25))
-    if chapters != set("1234567") or any(
-        sum(line.startswith(label + " ") for line in entries["TableofFigures"]) != count
-        for label, count in expected_catalog
+    if (
+        chapters != set("1234567")
+        or any(count == 0 for count in captions.values())
+        or any(
+            sum(line.startswith(label + " ") for line in entries["TableofFigures"]) != count
+            for label, count in captions.items()
+        )
     ):
-        raise ValueError("Mục lục hoặc danh mục Word chưa đầy đủ; chạy update_report_fields.py để cập nhật trường và số trang.")
+        raise ValueError("Mục lục hoặc danh mục Word chưa đầy đủ/không khớp thân bài; chạy update_report_fields.py để cập nhật trường và số trang.")
 
 
 def _trimmed_requirements(root: Path) -> bytes:
@@ -473,6 +503,8 @@ def build_package(
         issues = notebook_issues(json.loads(payload[filename]))
         if issues:
             raise ValueError(f"{filename}: " + "; ".join(issues))
+    for path, data in payload.items():
+        verify_result_csv(path, data)
 
     payload["requirements.txt"] = _trimmed_requirements(root)
     mtimes["requirements.txt"] = now_dt
@@ -530,6 +562,12 @@ def check_member(name: str) -> None:
         raise ValueError(f"Đường dẫn ZIP không an toàn: {name}")
 
 
+def verify_result_csv(path: str, data: bytes) -> None:
+    """Kiểm tra cấu trúc CSV do dự án xuất và giữ định dạng của dữ liệu nguồn."""
+    if path.endswith(".csv") and path.startswith(("data/processed/", "results/")):
+        validate_csv(path, data)
+
+
 def verify_package(archive: Path, milestone: str = "final") -> dict:
     manifest_path = f"{PACKAGE_NAME}/{MANIFEST_REL}"
     with zipfile.ZipFile(archive) as zipped:
@@ -559,6 +597,7 @@ def verify_package(archive: Path, milestone: str = "final") -> dict:
             data = zipped.read(f"{PACKAGE_NAME}/{row['path']}")
             if len(data) != row["bytes"] or sha256(data) != row["sha256"]:
                 raise ValueError(f"Checksum sai: {row['path']}")
+            verify_result_csv(row["path"], data)
         for filename in (ANALYSIS_NOTEBOOK, PREPROCESSING_NOTEBOOK):
             issues = notebook_issues(json.loads(zipped.read(f"{PACKAGE_NAME}/{filename}")))
             if issues:

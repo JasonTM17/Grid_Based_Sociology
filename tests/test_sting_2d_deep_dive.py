@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -14,6 +15,8 @@ if str(ROOT) not in sys.path:
 
 from scripts.analysis import dashboard_data as dd  # noqa: E402
 from scripts.analysis import sting_2d_deep_dive as s2d  # noqa: E402
+
+pytestmark = pytest.mark.slow
 
 
 def _load_panel_and_cfg():
@@ -37,6 +40,10 @@ def test_grid_shift_all_16_phases_finite_and_bounded():
     df_shift, _ = s2d.run_grid_shift_sensitivity(panel, cfg)
     phases = df_shift.loc[df_shift["section"] == "grid_shift_2d"]
     assert len(phases) == 16
+    assert {"shift=(0.00,0.25)", "shift=(0.25,0.00)"} <= set(phases["subgroup"])
+    summary = df_shift.loc[df_shift["section"] == "grid_shift_summary"].iloc[0]
+    assert int(summary["n_eval"]) == 15
+    assert "{0.00,0.25,0.50,0.75}^2" in summary["param_or_model"]
     assert (phases["k_or_dense"] >= 1).all()
     assert phases["metric_1"].between(-1.0, 1.0).all()
     assert phases["metric_2"].between(0.0, 1.0).all()
@@ -93,6 +100,14 @@ def test_trajectories_2d_has_all_63_provinces_and_valid_quadrants():
     assert int(quad_sum["n_eval"].sum()) == 63
     assert np.isfinite(traj_df["path_length_2d"]).all()
     assert (traj_df["path_length_2d"] > 0.0).all()
+    groups = traj_df.set_index("province_vi")["group_2024"]
+    assert groups.loc[["Lạng Sơn", "Quảng Ninh", "Hà Nội", "Vĩnh Phúc"]].tolist() == [
+        "Trong vùng dày (Cụm 2)",
+        "Ngoài vùng dày phía điểm cao",
+        "Ngoài vùng dày, 6.1 thấp",
+        "Thiếu dữ liệu 2024",
+    ]
+    assert groups.value_counts().sort_values().tolist() == [2, 5, 8, 48]
 
 
 def test_sting_2d_deep_artifacts_exist_and_loader_matches():
@@ -108,6 +123,7 @@ def test_sting_2d_deep_artifacts_exist_and_loader_matches():
     loaded = dd.load_sting_2d_deep_assets(ROOT)
     assert loaded is not None
     assert len(loaded["trajectories"]) == 63
+    assert loaded["trajectories"]["group_2024"].value_counts().sort_values().tolist() == [2, 5, 8, 48]
     assert {"grid_shift_2d", "connectivity_mc_sweep", "sd_4_2_regression_deep", "joint_2d_conformal_90"} <= set(
         loaded["summary"]["section"]
     )

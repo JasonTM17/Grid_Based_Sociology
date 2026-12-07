@@ -11,7 +11,7 @@ Quy trình:
 Đầu ra:
   models/sting_predict_model.pkl   — model đã huấn luyện (pickle)
   models/sting_predict_scaler.json — tham số chuẩn hóa z-score + provenance
-  results/predict_all_years.csv    — nhãn gán từ điểm quan sát của mọi năm
+  results/predict_all_years.csv    — nhãn và điểm quan sát giữ nguyên độ chính xác
   results/papi_observed_grid_2024.csv — chỉ tiêu, nhãn và lý do gán của từng tỉnh
   results/predict_summary.md       — tóm tắt số liệu (cho báo cáo/slide)
   results/figs/predict_2024.png    — hình các điểm quan sát và nhãn lưới
@@ -105,7 +105,7 @@ def main() -> int:
     pte = assignments.loc[assignments.cluster.notna()].copy()
     pred_te = pte.cluster.to_numpy(dtype=int)
     Xte = scaler.transform(pte[feats])
-    assignments.to_csv(ASSIGNMENT_PATH, index=False, encoding="utf-8-sig")
+    assignments.to_csv(ASSIGNMENT_PATH, index=False, encoding="utf-8-sig", lineterminator="\n")
 
 
     rows = []
@@ -121,14 +121,14 @@ def main() -> int:
                     "year": int(y),
                     "province_code": int(r["province_code"]),
                     "province_vi": r["province_vi"],
-                    feats[0]: round(float(r[feats[0]]), 3),
-                    feats[1]: round(float(r[feats[1]]), 3),
+                    feats[0]: float(r[feats[0]]),
+                    feats[1]: float(r[feats[1]]),
                     "pred_cluster": int(c),
                     "split": split,
                 }
             )
     out = pd.DataFrame(rows)
-    out.to_csv(CSV_PATH, index=False, encoding="utf-8-sig")
+    out.to_csv(CSV_PATH, index=False, encoding="utf-8-sig", lineterminator="\n")
 
 
     cov = float((pred_te != -1).mean())

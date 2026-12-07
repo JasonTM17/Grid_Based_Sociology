@@ -86,7 +86,7 @@ def main() -> int:
             }
         )
     out = pd.DataFrame(rows)
-    OUT.write_text(out.to_csv(index=False), encoding="utf-8-sig", newline="\n")
+    out.to_csv(OUT, index=False, encoding="utf-8-sig", lineterminator="\n")
     print(f"Đã ghi {OUT} ({len(out)} cột)")
     changed = [r["cot"] for r in rows if r["nam_doi_thang"] or r["nam_ngung_thu_thap"]]
     print(f"Cột đổi thang/ngừng thu thập theo workbook: {', '.join(changed)}")

@@ -265,6 +265,11 @@ def build_stakeholder_tables(root: Path = ROOT) -> dict[str, object]:
 
     if len(obs) != 63:
         raise ValueError(f"Expected 63 provinces in 2024 observed file, got {len(obs)}.")
+    if obs["province_code"].isna().any() or obs["province_code"].duplicated().any():
+        raise ValueError("papi_observed_grid_2024.csv requires a non-missing, unique province_code.")
+    history_keys = ["province_code", "year"]
+    if all_years[history_keys].isna().any().any() or all_years.duplicated(history_keys).any():
+        raise ValueError("predict_all_years.csv requires non-missing, unique (province_code, year) keys.")
 
     bench = compute_core_benchmarks(obs)
 
@@ -334,13 +339,13 @@ def build_stakeholder_tables(root: Path = ROOT) -> dict[str, object]:
     )
 
     summary = (
-        obs.merge(hist, on="province_code", how="left")
-        .merge(y2023, on="province_code", how="left")
-        .merge(fc, on="province_code", how="left")
-        .merge(pci_2022, on="province_code", how="left")
-        .merge(grdp_2024, on="province_code", how="left")
-        .merge(pov_2024, on="province_code", how="left")
-        .merge(pop_2024, on="province_code", how="left")
+        obs.merge(hist, on="province_code", how="left", validate="one_to_one")
+        .merge(y2023, on="province_code", how="left", validate="one_to_one")
+        .merge(fc, on="province_code", how="left", validate="one_to_one")
+        .merge(pci_2022, on="province_code", how="left", validate="one_to_one")
+        .merge(grdp_2024, on="province_code", how="left", validate="one_to_one")
+        .merge(pov_2024, on="province_code", how="left", validate="one_to_one")
+        .merge(pop_2024, on="province_code", how="left", validate="one_to_one")
     )
 
     classified = summary.apply(lambda r: _classify_row(r, bench), axis=1, result_type="expand")
@@ -968,7 +973,7 @@ def main(argv: list[str] | None = None) -> int:
 
     data = build_stakeholder_tables(ROOT)
     summary: pd.DataFrame = data["summary"]  # type: ignore[assignment]
-    summary.to_csv(OUT_CSV, index=False, encoding="utf-8-sig")
+    summary.to_csv(OUT_CSV, index=False, encoding="utf-8-sig", lineterminator="\n")
     write_stakeholder_markdown(data, OUT_MD)
     make_stakeholder_figure(data, OUT_FIG)
     if args.with_excel:

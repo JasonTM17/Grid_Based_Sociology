@@ -355,7 +355,7 @@ def _make_figure(
             color, fmt = styles.get(spec, (PALETTE["gray"], "-o"))
             ax.plot(sub["d"], 100.0 * sub["noise_ratio"], fmt, color=color, linewidth=2.0, label=spec)
         ax.axhline(50.0, color=PALETTE["gray"], linestyle="--", linewidth=1.1, label="Ngưỡng nhiễu 50%")
-        ax.set_title("A. Lời nguyền số chiều: tăng d làm bùng nổ ô rỗng & nhiễu", fontweight="bold")
+        ax.set_title("A. Độ thưa theo chiều (bỏ cấu hình vượt 10 triệu ô)", fontweight="bold")
         ax.set_xlabel("Số chiều d (trên 8 tiểu chỉ tiêu sàng lọc, n=808)")
         ax.set_ylabel("Tỷ lệ nhiễu (%)")
         ax.set_xticks([2, 3, 4, 5, 6, 7, 8])
@@ -464,7 +464,7 @@ def _make_figure(
             patch.set_facecolor(color)
             patch.set_alpha(0.75)
         ax.axhline(0.0, color="black", linestyle="--", linewidth=1.0)
-        ax.set_title("D. Kiểm chứng ngoài PCI (khử trung vị năm) — 8D Quantile mc=7", fontweight="bold")
+        ax.set_title("D. PCI mô tả theo cụm 8D Quantile (mc=7)", fontweight="bold")
         ax.set_ylabel("PCI - trung vị PCI của năm (điểm)")
         ax.grid(True, axis="y", linestyle=":", alpha=0.45)
 
@@ -474,7 +474,8 @@ def _make_figure(
             fontweight="bold",
             y=0.99,
         )
-        add_source(fig, "PAPI 2011–2024, PCI 2011–2022 & GSO GRDP 2018–2024", retrieved="2026-11-28")
+        pci_2023_n = ext_plot_df.loc[ext_plot_df["year"].eq(2023), "pci_dm"].notna().sum()
+        add_source(fig, f"PAPI 2011–2024, panel D: PCI 2011–2022 và {pci_2023_n} dòng ghép năm 2023", retrieved="2026-11-28")
         fig.tight_layout(rect=(0, 0.04, 1, 0.96))
         save_png(fig, out_path, dpi=220)
 

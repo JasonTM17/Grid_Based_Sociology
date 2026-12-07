@@ -16,6 +16,9 @@ from src.high_dim import (
 )
 
 
+pytestmark = pytest.mark.slow
+
+
 def test_quantile_warper_and_quantile_sting_support_and_validation():
     rng = np.random.default_rng(12)
     c0 = rng.normal(loc=-2.0, scale=0.35, size=(60, 3))
@@ -291,3 +294,35 @@ def test_high_dim_validation_guards_and_empty_branches():
         high_dim_sparsity_grid(X, dims_list=[2], n_levels=2, factor=1, min_count=1, level=1)
     with pytest.raises(ValueError, match="phạm vi"):
         high_dim_sparsity_grid(X, dims_list=[99], n_levels=2, factor=2, min_count=1, level=1)
+
+
+def test_subspace_clique_tied_tails_and_tiny_scale_stay_within_domain():
+    """Tách biên quantile trùng ở mức 1e-16 hoặc dồn đuôi trên phải giữ [lo, hi] nguyên vẹn."""
+    X_tiny16 = np.column_stack([np.concatenate([np.zeros(90), np.full(10, 1e-16)]), np.linspace(0.0, 1.0, 100)])
+    clq16 = SubspaceCLIQUE(n_bins=4, tau=0.05, adaptive=True).fit(X_tiny16)
+    edges16 = clq16.edges_[0][2]
+    assert edges16[0] == 0.0 and edges16[-1] == pytest.approx(1e-16, abs=0.0, rel=1e-12)
+    assert np.all(np.diff(edges16) > 0)
+    assert len(np.unique(clq16.train_bins_[:, 0])) >= 2
+
+    X_upper_tie = np.column_stack([np.concatenate([np.zeros(25), np.ones(75)]), np.linspace(0.0, 1.0, 100)])
+    clq_hi = SubspaceCLIQUE(n_bins=4, tau=0.05, adaptive=True).fit(X_upper_tie)
+    edges_hi = clq_hi.edges_[0][2]
+    assert edges_hi[0] == 0.0 and edges_hi[-1] == 1.0
+    assert np.all(np.diff(edges_hi) > 0)
+    assert len(np.unique(clq_hi.train_bins_[:, 0])) >= 2
+
+
+def test_quantile_sting_and_clique_accept_1d_single_sample():
+    rng = np.random.default_rng(42)
+    X = np.vstack([rng.normal(-2.0, 0.2, size=(40, 3)), rng.normal(+2.0, 0.2, size=(40, 3))])
+    qs = QuantileSTING(n_levels=2, factor=2, density_multiplier=1.5, density_level=1).fit(X)
+    qs.cluster(level=1)
+    pred_1d = qs.predict(X[0])
+    assert pred_1d.shape == (1,)
+    np.testing.assert_array_equal(pred_1d, qs.predict(X[:1]))
+
+    clq = SubspaceCLIQUE(n_bins=4, tau=0.10, adaptive=True).fit(X)
+    sub_1d = clq.predict_subspace((0, 1), X[0])
+    assert sub_1d.shape == (1,)
+    np.testing.assert_array_equal(sub_1d, clq.predict_subspace((0, 1), X[:1]))

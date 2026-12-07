@@ -338,16 +338,16 @@ def main() -> int:
     ax.set_yticklabels(list(piv.index), fontsize=6)
     ax.set_xlabel("Năm")
     ax.set_ylabel("Tỉnh/Thành phố")
-    ax.set_title("Dịch chuyển cụm STING 2011–2024 (lưới toàn cục; xám = nhiễu/–1)")
+    ax.set_title("Nhãn STING 2011–2024 trên lưới tham chiếu 2011–2023")
     cbar = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, pad=0.01)
     cbar.set_ticks([-1, 0, 1, 2])
-    cbar.set_ticklabels([CLUSTER_LABELS[c] for c in (-1, 0, 1, 2)])
+    cbar.set_ticklabels(["ngoài vùng dày (−1)", *[CLUSTER_LABELS[c] for c in (0, 1, 2)]])
     cbar.set_label("Cụm STING")
     add_source(fig, PAPI_SOURCE, retrieved=PAPI_RETRIEVED)
 
 
 
-    fig.text(0.01, 0.032, "Ô trắng = không có dự đoán (thiếu dữ liệu năm đó)",
+    fig.text(0.01, 0.032, "Ô trắng = thiếu điểm để gán nhãn năm đó",
              fontsize=8, color="#555555")
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     save_png(fig, FIGS / "evolution.png", dpi=200)

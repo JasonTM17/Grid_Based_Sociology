@@ -110,6 +110,12 @@ def build_evidence() -> dict:
                        "median_61": float(frame.sd_6_1.median()) if frame.sd_6_1.notna().any() else None,
                        "median_grdp": float(frame.grdp_2024_mil_vnd.median()),
                        "names": frame.province_vi.tolist()})
+    health_by_zone = []
+    for label, scores in (("Cụm 2", core.sd_6_1), ("Ngoài vùng dày", stake.loc[sparse, "sd_6_1"])):
+        q25, median, q75 = scores.quantile([0.25, 0.5, 0.75])
+        health_by_zone.append({"label": label, "n": int(scores.count()), "q25": float(q25),
+                               "median": float(median), "q75": float(q75),
+                               "below": int(scores.lt(lower).sum())})
     prev = recorded.loc[recorded.year.eq(2023)].set_index("province_code")
     curr = recorded.loc[recorded.year.eq(2024)].set_index("province_code")
     codes = prev.index.intersection(curr.index)
@@ -236,6 +242,7 @@ def build_evidence() -> dict:
         "2d_pci_cr1": float(pi_df.loc["2d_pci", "p_cr1_yrfe"]),
         "2d_pci_n_cr1": int(pi_df.loc["2d_pci", "n_obs"]),
         "2d_pci_waldf": float(pi_df.loc["2d_pci", "joint_wald_f"]),
+        "2d_pci_waldp": float(pi_df.loc["2d_pci", "joint_wald_p"]),
         "2d_pci_tw": float(pi_df.loc["2d_pci", "p_cr1_twfe"]),
         "2d_grdp_n_cr1": int(pi_df.loc["2d_grdp", "n_obs"]),
         "2d_grdp_cr1": float(pi_df.loc["2d_grdp", "p_cr1_yrfe"]),
@@ -343,7 +350,7 @@ def build_evidence() -> dict:
         "results/rigor_regression_inference_conformal.csv", "results/rigor_regime_and_sting_bench.csv",
         "results/sting_2d_deep_dive.csv", "results/sting_2d_trajectories_63.csv",
         "results/figs/regression_diagnostics_deep.png", "results/figs/high_dim_sting_analysis.png",
-        "results/figs/panel_inference_diagnostics.png", "results/figs/stakeholder_quadrants_2024.png",
+        "results/figs/panel_inference_diagnostics.png",
         "results/figs/sting_2d_deep_dive.png",
         "reports/crosscheck_mendeley.md", "data/processed/papi_panel_scale_metadata.csv",
         "data/processed/external_gso_grdp_63.csv", "data/processed/external_gso_population_63_full.csv",
@@ -375,6 +382,7 @@ def build_evidence() -> dict:
                "synthetic_clusters": len(set(syn_labels[syn_labels >= 0])), "synthetic_noise": int((syn_labels == -1).sum()),
                "observed": _records(observed), "stakeholders": _records(stake),
                "groups": groups, "threshold_61": lower, "core_median_42": core_median_42,
+               "health_by_zone": health_by_zone,
                "grid_raw_lo": raw_lo.tolist(), "grid_raw_step": raw_step.tolist(),
                "transitions": transitions, "transition_n": len(codes), "trace": trace,
                "core_lower_n": int(core.sd_6_1.lt(lower).sum()),

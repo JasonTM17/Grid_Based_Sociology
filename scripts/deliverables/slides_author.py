@@ -4,13 +4,14 @@ Preserves the two existing native Excel-backed editable charts (Slide 4 bar char
 and Slide 6 scatter chart) and Slides 1, 3, 4, 5, 6, 7, 13 (updating page footers
 to `NN / 15`), while upgrading Slides 2, 8, 10, 11, 15 and authoring dedicated
 visual slides 09 (Hồi quy 17 cấu hình & Conformal 90%), 12 (Suy luận bảng CR1/TWFE,
-FDR 383 không gian con & Moran's I), and 14 (Hệ thống tích hợp & Phiếu 63 tỉnh).
+FDR 383 không gian con & Moran's I), and 14 (Điểm y tế công lập theo nhóm tỉnh).
 
 Usage:
     python scripts/deliverables/slides_author.py
 """
 from __future__ import annotations
 
+import csv
 import posixpath
 import sys
 import xml.etree.ElementTree as ET
@@ -324,7 +325,7 @@ def build_detailed_deck(
         return fallback
 
     if len(prs.slides) == 12:
-        # Insert 3 blank slides (for Slide 09 Deep Regression, Slide 12 Panel Inference, Slide 14 Dashboard/Products)
+        # Insert slides for regression, panel inference, and group-level health statistics.
         idx_s9_reg = len(prs.slides)
         prs.slides.add_slide(blank_layout)
         idx_s12_inf = len(prs.slides)
@@ -342,18 +343,278 @@ def build_detailed_deck(
     # Double-check indices match expected roles cleanly
     assert _find_idx_by_title("lưới STING", 2) in (0, 2)
 
-    # 1. Update page footers on untouched visual slides (1, 3, 4, 5, 6, 7, 13)
-    for pos in (1, 3, 4, 5, 6, 7, 13):
+    # 1. Update page footers on template slides preserved structurally (1, 4, 6, 7, 13),
+    #    credit VLDB 1997 cleanly on Slide 1 & Slide 7, and author upgraded Slides 3 & 5.
+    for pos in (1, 4, 6, 7, 13):
         _set_page_footer(prs.slides[pos - 1], pos, 15)
+    for sh in prs.slides[0].shapes:
+        if sh.name == "goals" and sh.has_text_frame:
+            paras = sh.text_frame.paragraphs
+            goal_lines = [
+                "Thuật toán gốc: Wei Wang, Jiong Yang & Richard R. Muntz (VLDB 1997) · https://www.vldb.org/conf/1997/P186.PDF",
+                "Cải tiến số học STING · 8D Quantile/CLIQUE · Conformal 90% · Suy luận Bảng CR1/FDR",
+            ]
+            for idx, txt in enumerate(goal_lines):
+                p = paras[idx] if idx < len(paras) else sh.text_frame.add_paragraph()
+                r = p.runs[0] if p.runs else p.add_run()
+                r.text = txt
+                r.font.size = Pt(16)
+    for pos, src_txt in (
+        (4, "Nguồn: nhãn lưới cố định 2011–2023, n = 808 · STING (Wang et al., VLDB '97) · PAPI"),
+        (6, "Nguồn: 63 tỉnh PAPI 2024; stakeholder_province_summary_2024.csv · STING (Wang et al., VLDB '97)"),
+        (7, "Nguồn: 59 tỉnh đủ hai năm (Wang et al., VLDB '97; PAPI 2011–2024); bảng chuyển tiếp 2023→2024"),
+        (13, "Nguồn: 63 tỉnh PAPI 2024 trên lưới STING 2011–2023 (Wang et al., VLDB '97; Mendeley 10.17632/wbk42j9wc8.1)"),
+    ):
+        for sh in prs.slides[pos - 1].shapes:
+            if sh.name == "source" and sh.has_text_frame and sh.text_frame.paragraphs[0].runs:
+                sh.text_frame.paragraphs[0].runs[0].text = src_txt
+
+    # ------------------------------------------------------------------
+    # SLIDE 03 / 15 (UPGRADED): STING Mechanism, 5 Core Formulas & Custom Fixes
+    # ------------------------------------------------------------------
+    s3 = prs.slides[2]
+    _clear_slide_shapes(s3)
+    _add_chrome(
+        s3,
+        "Cơ chế, công thức và cải tiến thuật toán STING",
+        "Nguồn: Wei Wang, Jiong Yang & Richard R. Muntz (VLDB 1997) · https://www.vldb.org/conf/1997/P186.PDF · src/sting.py",
+        3,
+        15,
+    )
+    _add_text(s3, "steps-title", "Biến thể STING (Wang, Yang & Muntz, 1997)", 55, 130, 695, 32, size_px=22, color=COLORS["teal"], bold=True)
+    _add_text(
+        s3,
+        "steps-body",
+        "1. fit() dựng cây phân cấp L tầng trên lưới đều (lưu n, μ, s, min, max; lược bỏ dist).\n"
+        "2. cluster() giữ ô dày n ≥ min_count và nối DFS kề 4 hướng (L∞ = 1, L₁ ≤ k).\n"
+        "3. predict() lượng tử hóa điểm mới về ô lưới; ô thưa / ngoài miền nhận nhãn −1.",
+        55,
+        166,
+        695,
+        110,
+        size_px=17.5,
+    )
+    _add_card_rect(s3, "math-box", 55, 276, 695, 174, COLORS["paleBlue"])
+    _add_text(
+        s3,
+        "math-body",
+        "Hệ thống công thức STING cốt lõi (VLDB '97 + cài đặt số học):\n"
+        "• Chỉ số & gộp: cⱼ(x) = min(⌊(xⱼ − lⱼ)/Δⱼ⌋, R − 1);  n = Σnᵢ, μ = Σnᵢμᵢ/n, s = √(Σnᵢ(sᵢ²+μᵢ²)/n − μ²).\n"
+        "• Truy vấn xác suất: P₁ = ∏ Pⱼ (CDF chuẩn, s=0 xét điểm);  p_any = −expm1(n·log1p(−P₁)) ≥ 1 − conf.\n"
+        "• Liên thông d chiều: c ~ₖ c' ⇔ ‖c − c'‖∞ = 1 ∧ ‖c − c'‖₁ ≤ k   (|Nₖ| = Σ C(d,r)·2ʳ với 1 ≤ r ≤ k).",
+        70,
+        284,
+        665,
+        160,
+        size_px=15.3,
+        color=COLORS["ink"],
+    )
+    _add_card_rect(s3, "custom-box", 55, 462, 695, 144, COLORS["paleTeal"])
+    _add_text(
+        s3,
+        "custom-body",
+        "Điểm custom & cải tiến của Nhóm 15 (src/sting.py & src/high_dim.py):\n"
+        "• Kẹp cứng cận biên trên bounds_max_ chống hụt ULP (_accumulate); dùng log-expm1 khử tràn p_any = 0.\n"
+        "• Loại bùng nổ fᵈ & 3ᵈ qua child_map + combinations; tách fit/cluster/predict; tắt significance_z (None).\n"
+        "• Mở rộng đa chiều QuantileWarper/QuantileSTING & SubspaceCLIQUE tránh rỗng hoàn toàn tại d = 4..8.",
+        70,
+        470,
+        665,
+        130,
+        size_px=15.1,
+        color=COLORS["navy"],
+    )
+    _add_text(s3, "toy-title", "Ví dụ lưới 3 × 3 (mc = 3, kề cạnh)", 775, 130, 445, 32, size_px=21.5, color=COLORS["teal"], bold=True)
+    toy_tbl = _add_table(
+        s3,
+        "toy-grid",
+        [["4", "3", "0"], ["1", "0", "4"], ["0", "0", "3"]],
+        795,
+        172,
+        [115, 115, 115],
+        [66, 66, 66],
+        font_px=28,
+    )
+    for r_i in range(3):
+        for c_i in range(3):
+            cell = toy_tbl.table.cell(r_i, c_i)
+            is_a = (r_i == 0 and c_i < 2)
+            is_b = (c_i == 2 and r_i > 0)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = COLORS["paleTeal"] if is_a else (COLORS["paleBlue"] if is_b else COLORS["light"])
+            p = cell.text_frame.paragraphs[0]
+            p.alignment = PP_ALIGN.CENTER
+            run = p.runs[0]
+            run.font.bold = (is_a or is_b)
+            run.font.size = _pt(28)
+            run.font.color.rgb = COLORS["teal"] if is_a else (COLORS["blue"] if is_b else COLORS["gray"])
+    _add_text(
+        s3,
+        "toy-result",
+        "2 cụm × 7 điểm (A, B), 1 điểm nhãn −1\nKề góc chéo (0,1)−(1,2) không nối cụm",
+        775,
+        382,
+        445,
+        58,
+        size_px=17.5,
+    )
+    _add_text(
+        s3,
+        "implementation",
+        "PAPI 2D · Lưới 16 × 16 (L=3, f=4), min_count = 5.\n"
+        "Ánh xạ từng trục xⱼ về [0, R−1], giữ bất biến\n"
+        "z-score 869/869 ô và tắt mặc định significance_z.",
+        775,
+        456,
+        445,
+        142,
+        size_px=17.5,
+        color=COLORS["navy"],
+        bold=True,
+    )
+    _add_text(
+        s3,
+        "synthetic",
+        f"Giả lập 240 điểm: ARI = {_dec(evidence['synthetic_ari'])} · {evidence['synthetic_clusters']} cụm tách biệt · {evidence['synthetic_noise']}/240 điểm nhãn −1.",
+        55,
+        620,
+        1165,
+        36,
+        size_px=19.5,
+        color=COLORS["teal"],
+        bold=True,
+    )
+    _set_notes(
+        s3,
+        "Slide 3 tóm tắt kiến trúc thuật toán STING của Wang, Yang & Muntz (VLDB 1997), hệ thống công thức (chỉ số lưới, tổng hợp đáy–lên n/μ/s/min/max, truy vấn CDF chuẩn / Uniform qua −expm1(n·log1p(−P1)), liên thông L∞/L1 d chiều) "
+        "cùng các điểm custom của Nhóm 15: kẹp ULP cận trên bounds_max_, chống tràn dấu phẩy động p_any, thay duyệt f^d & 3^d bằng child_map & itertools.combinations, tách API fit/cluster/predict chống rò rỉ 2024 và mở rộng QuantileSTING/SubspaceCLIQUE (src/high_dim.py). "
+        "Ví dụ 3×3 minh họa 2 cụm 7 điểm tách rời vì chỉ nối kề cạnh; giả lập 240 điểm đạt ARI = 0,950 với 6/240 điểm nhiễu.",
+        ["src/sting.py", "src/high_dim.py", "scripts/common/midterm_clustering.py", "notebooks/Nhom15_STING_PAPI.ipynb"],
+        ["https://www.vldb.org/conf/1997/P186.PDF", "https://doi.org/10.1145/276305.276314"],
+    )
+
+    # ------------------------------------------------------------------
+    # SLIDE 05 / 15 (UPGRADED): 5-Algorithm Shared-Sample Comparison + Boot 200
+    # ------------------------------------------------------------------
+    with (ROOT / "results" / "rigor_unsupervised_baselines.csv").open(encoding="utf-8-sig", newline="") as _fh:
+        _unsup_rows = list(csv.DictReader(_fh))
+    _u631 = {
+        r["method"]: r
+        for r in _unsup_rows
+        if r["section"] == "common_sample_silhouette" and r["dataset"] == "2011-2023 (n=808)"
+    }
+    _uboot = {r["method"]: r for r in _unsup_rows if r["section"] == "province_bootstrap_200"}
+    _ugmm2 = next(r for r in _unsup_rows if r["section"] == "gmm_808" and r["method"] == "GMM full (k=2)")
+
+    def _uf(val: str, d: int = 3) -> str:
+        return _dec(float(val), d)
+
+    s5 = prs.slides[4]
+    _clear_slide_shapes(s5)
+    _add_chrome(
+        s5,
+        "Đối chứng 5 thuật toán & Bootstrap 200",
+        "Nguồn: metrics.csv; rigor_unsupervised_baselines.csv · Rousseeuw (1987); Hubert & Arabie (1985); Wang et al. (1997)",
+        5,
+        15,
+    )
+    _add_table(
+        s5,
+        "comparison",
+        [
+            ["Phương pháp (trên 808 điểm ≤ 2023)", "Cụm", "Nhiễu −1", "Silh. / 631", "DB / CH", "Boot 200 (Giữ / ARI)"],
+            [
+                "STING (3/4/5/2)",
+                "3",
+                _pct(float(_u631["STING (3/4/5/2)"]["noise_ratio"])),
+                _uf(_u631["STING (3/4/5/2)"]["silhouette_common"]),
+                f"{_uf(_u631['STING (3/4/5/2)']['davies_bouldin'])} / {_uf(_u631['STING (3/4/5/2)']['calinski_harabasz'], 1)}",
+                f"{_uf(_uboot['STING (3/4/5/2)']['retention_mean'])} / {_uf(_uboot['STING (3/4/5/2)']['ari_full_vs_sting'])}",
+            ],
+            [
+                "K-Means (k = 2)",
+                "2",
+                "0,0%",
+                _uf(_u631["KMeans (k=2)"]["silhouette_common"]),
+                f"{_uf(_u631['KMeans (k=2)']['davies_bouldin'])} / {_uf(_u631['KMeans (k=2)']['calinski_harabasz'], 1)}",
+                f"{_uf(_uboot['KMeans (k=2)']['retention_mean'])} / {_uf(_uboot['KMeans (k=2)']['ari_full_vs_sting'])}",
+            ],
+            [
+                "Agglomerative Ward (k = 3)",
+                "3",
+                "0,0%",
+                _uf(_u631["Agglomerative Ward (k=3)"]["silhouette_common"]),
+                f"{_uf(_u631['Agglomerative Ward (k=3)']['davies_bouldin'])} / {_uf(_u631['Agglomerative Ward (k=3)']['calinski_harabasz'], 1)}",
+                f"{_uf(_uboot['Agglomerative Ward (k=3)']['retention_mean'])} / {_uf(_uboot['Agglomerative Ward (k=3)']['ari_full_vs_sting'])}",
+            ],
+            [
+                "GMM full (k = 3)",
+                "3",
+                "0,0%",
+                _uf(_u631["GMM full (k=3)"]["silhouette_common"]),
+                f"{_uf(_u631['GMM full (k=3)']['davies_bouldin'])} / {_uf(_u631['GMM full (k=3)']['calinski_harabasz'], 1)}",
+                f"BIC k=2: {float(_ugmm2['bic']):,.1f}".replace(",", "X").replace(".", ",").replace("X", "."),
+            ],
+            [
+                "DBSCAN (ε = 0,2, MinPts = 5)",
+                "5",
+                _pct(float(_u631["DBSCAN (eps=0.2, min_samples=5)"]["noise_ratio"])),
+                _uf(_u631["DBSCAN (eps=0.2, min_samples=5)"]["silhouette_common"]),
+                f"{_uf(_u631['DBSCAN (eps=0.2, min_samples=5)']['davies_bouldin'])} / {_uf(_u631['DBSCAN (eps=0.2, min_samples=5)']['calinski_harabasz'], 1)}",
+                f"{_uf(_uboot['DBSCAN (eps=0.2, min_samples=5)']['retention_mean'])} / {_uf(_uboot['DBSCAN (eps=0.2, min_samples=5)']['ari_full_vs_sting'])}",
+            ],
+        ],
+        55,
+        142,
+        [335, 76, 130, 150, 195, 284],
+        [54, 58, 58, 58, 58, 58],
+        font_px=19,
+    )
+    _add_text(
+        s5,
+        "shared",
+        f"Silhouette, DB và CH chỉ tính trên cùng tập giao {evidence['shared_n']} điểm được STING và DBSCAN đồng thời gán vào cụm.",
+        55,
+        504,
+        1170,
+        38,
+        size_px=20.5,
+        color=COLORS["navy"],
+        bold=True,
+    )
+    _add_text(
+        s5,
+        "warning",
+        f"K-Means đạt Silhouette cao nhất vì chia đôi hình cầu; ngược lại trên 200 lần bootstrap theo tỉnh, STING ổn định ({_uf(_uboot['STING (3/4/5/2)']['retention_mean'])}) vượt Ward ({_uf(_uboot['Agglomerative Ward (k=3)']['retention_mean'])}).",
+        55,
+        548,
+        1170,
+        52,
+        size_px=19,
+    )
+    _add_text(
+        s5,
+        "affine",
+        f"Thí nghiệm toàn kỳ: {evidence['same_cells']}/869 điểm giữ nguyên ô STING sau z-score · Truy vấn top-down cắt 79,6%–82,8% lá.",
+        55,
+        614,
+        1170,
+        36,
+        size_px=20,
+        color=COLORS["teal"],
+        bold=True,
+    )
     s2d = evidence.get("sting_2d_deep", {})
     if s2d:
         _set_notes(
-            prs.slides[4],
-            f"Ba thuật toán fit cùng 808 quan sát chuẩn hóa. Mẫu giao 631 loại những điểm STING hoặc DBSCAN gán -1. "
+            s5,
+            f"Năm họ thuật toán fit cùng 808 quan sát chuẩn hóa. Mẫu giao 631 loại những điểm STING hoặc DBSCAN gán -1. "
+            f"STING giữ 0,874 nhãn qua 200 vòng bootstrap tỉnh (ARI = 0,637), vượt Ward (0,707 / 0,475); GMM full k=2 đạt BIC thấp nhất (4.300,3). "
             f"Phân tích sâu 2D (sting_2d_deep_dive.py) xác nhận: dịch gốc lưới 15 pha giữ ARI TB = {_dec(s2d['gs_ari_mean'], 4)} "
             f"(đồng thuận nhị phân 2024 tối thiểu {_pct(s2d['gs_agree_min'])}); nới kề 4→8 hướng (mc=5) gộp k=3→1 (ARI={_dec(s2d['conn8_ari'], 4)}); "
             f"và Elip Mahalanobis 2D Conformal 90% phủ {_pct(s2d['mah_cov'])} (giảm {100 * (1 - s2d['mah_area_ratio']):.1f}% diện tích so với Bonferroni).",
-            ["src/sting.py", "scripts/common/midterm_clustering.py", "scripts/analysis/sting_2d_deep_dive.py", "results/sting_2d_deep_dive.csv", "results/metrics.csv"],
+            ["src/sting.py", "scripts/common/midterm_clustering.py", "scripts/analysis/sting_2d_deep_dive.py", "results/rigor_unsupervised_baselines.csv", "results/sting_2d_deep_dive.csv", "results/metrics.csv"],
+            ["https://doi.org/10.1016/0377-0427(87)90125-7", "https://doi.org/10.1007/BF01908075"],
         )
 
     # ------------------------------------------------------------------
@@ -364,7 +625,7 @@ def build_detailed_deck(
     _add_chrome(
         s2,
         "Dữ liệu PAPI, tiền xử lý 6 bước & kiểm chứng độ nhạy",
-        "Nguồn: panel 882×41 khóa; preprocessing_audit.csv; preprocessing_sensitivity.csv",
+        "Nguồn: CECODES–UNDP PAPI (882×41) · Mendeley DOI 10.17632/wbk42j9wc8.1 · preprocessing_{audit,sensitivity}.csv",
         2,
         15,
     )
@@ -405,13 +666,13 @@ def build_detailed_deck(
             ["Bước kiểm định", "Quyết định bảo toàn dữ liệu"],
             ["Dedup & mã 0", f"0/882 trùng · {pr['zero_to_nan']} ô 0→NaN · Giữ {missing_fmt} ô thiếu"],
             ["Scale & |z|>3", f"{pr['scale_flagged']}/37 cờ nhảy · Giữ {pr['outliers_train2d']}/808 |z|>3 (xóa → nhiễu {pr['drop_outlier_noise']})"],
-            ["Độ nhạy B/C vs A", f"|Δ CV| ≤ {pr['max_abs_delta']} < cv_std(A) ở Ridge, LR, NB"],
+            ["Độ nhạy B/C vs A", f"|Δ CV| ≤ {pr['max_abs_delta']} < cv_std(A) (Ridge, LR, GNB)"],
         ],
         60,
         434,
-        [185, 355],
+        [168, 372],
         [46, 56, 58, 56],
-        font_px=17.5,
+        font_px=16.5,
     )
     _add_text(s2, "protocol-heading", "Phân tách chặt theo thời gian", 640, 190, 580, 34, size_px=23, color=COLORS["teal"], bold=True)
     _add_table(
@@ -467,7 +728,7 @@ def build_detailed_deck(
     _add_chrome(
         s8,
         "Dự báo điểm cải thiện MAE nhưng bỏ sót vùng rìa",
-        "Nguồn: papi_forecast_2024.json; supervised_metrics.csv; course_supervised_baselines.csv (n = 59)",
+        "Nguồn: papi_forecast_2024.json; supervised_metrics.csv · Hoerl & Kennard (1970); Breiman (2001); Platt (2000)",
         8,
         15,
     )
@@ -492,12 +753,18 @@ def build_detailed_deck(
     cb = {r["model"]: r for r in evidence["course_baselines"]}
     nb = cb["gaussian naive bayes"]
     sup = evidence["supervised_summary"]
-    _add_text(s8, "recall-value", f"0 / {evidence['forecast']['actual_outside']}", 60, 326, 520, 58, size_px=50, color=COLORS["orange"], bold=True)
+    forecast_grid = next(row for row in evidence["forecast"]["grid"] if row["method"] == "forecast")
+    outside = evidence["forecast"]["actual_outside"]
+    missed = forecast_grid["missed_out"]
+    total = forecast_grid["n"]
+    predicted_inside = total - forecast_grid["out_correct"] - forecast_grid["false_out"]
+    _add_text(s8, "recall-value", f"{forecast_grid['out_correct']} / {outside}", 60, 326, 520, 58, size_px=50, color=COLORS["orange"], bold=True)
     _add_text(
         s8,
         "recall-label",
-        "tỉnh ngoài vùng dày bị dự báo điểm bỏ sót (59/59 rơi vào Cụm 2 · BAcc = 0,500).\n"
-        "Dự báo 2 đích α=1,0 (n=738): 6.1 MAE 0,0641 vs đơn đích 6.1 α=0,1 (n=740): 0,0640.",
+        "tỉnh ngoài vùng dày được nhận diện.\n"
+        f"Bỏ sót {missed}/{outside} tỉnh. {predicted_inside}/{total} dự báo vào vùng dày.\n"
+        f"Độ đúng cân bằng {_dec(forecast_grid['balanced_zone_accuracy'], 3)}.",
         60,
         388,
         560,
@@ -508,8 +775,8 @@ def build_detailed_deck(
     _add_text(
         s8,
         "auc-label",
-        f"{evidence['forecast']['scenario_count']} cặp phần dư tạo kịch bản xếp hạng (Hồi cứu thăm dò).\n"
-        f"Platt (C3) nâng holdout ROC-AUC lên {_dec(rg['cal_rf_ho_auc'], 3)}; chưa phải xác suất hiệu chỉnh tiền cứu.",
+        f"Hồi cứu thăm dò từ {evidence['forecast']['scenario_count']} cặp phần dư Ridge.\n"
+        f"Mô hình phân loại C3 (Platt) đạt ROC-AUC {_dec(rg['cal_rf_ho_auc'], 3)}.",
         655,
         388,
         565,
@@ -524,10 +791,10 @@ def build_detailed_deck(
         f"• Baseline học phần (6 model): GaussianNB CV {_dec(nb['value_cv'])} (HO F1 {_dec(nb['holdout_macro_f1'])}); "
         f"KNN {_dec(cb['knn']['value_cv'])}; SVM-RBF {_dec(cb['svm (rbf)']['value_cv'])}; LR {_dec(cb['logistic regression']['value_cv'])}; "
         f"DT {_dec(cb['decision tree']['value_cv'])}; RF gốc {_dec(cb['random forest']['value_cv'])}.\n"
-        f"• Cân bằng lớp (thắng 6/6 fold CV): C3 RF (balanced) CV macro-F1 {_dec(sup['rf_bal_cv'])} (HO {_pct(sup['rf_bal_acc'])} / F1 {_dec(sup['rf_bal_f1'])}); "
+        f"• Cân bằng lớp: C3 RF (balanced) CV macro-F1 {_dec(sup['rf_bal_cv'])} (HO {_pct(sup['rf_bal_acc'])} / F1 {_dec(sup['rf_bal_f1'])}); "
         f"C1 LR (balanced) {_dec(sup['lr_bal_cv'])} (HO {_pct(sup['lr_bal_acc'])} / {_dec(sup['lr_bal_f1'])}).\n"
-        f"• Nested CV 2018–2022 (Exp A): tinh chỉnh theo năm kéo RF_bal còn {_dec(rg['ncv_rf_f1'], 3)} (lạc quan +{_dec(rg['ncv_rf_opt'], 4)}), "
-        f"thấp hơn GNB cố định ({_dec(rg['ncv_nb_f1'], 3)}).",
+        f"• Nested CV 2018–2022 (Exp A): tinh chỉnh theo năm kéo RF cân bằng còn {_dec(rg['ncv_rf_f1'], 3)} (lạc quan +{_dec(rg['ncv_rf_opt'], 4)}), "
+        f"thấp hơn GaussianNB cố định ({_dec(rg['ncv_nb_f1'], 3)}).",
         72,
         510,
         1136,
@@ -538,7 +805,9 @@ def build_detailed_deck(
     )
     _set_notes(
         s8,
-        "Slide 8 trình bày nhánh học có giám sát 2024 trên cùng n = 59 tỉnh. Dự báo 2 đích Ridge α=1,0 (n=738) đạt 6.1 MAE 0,0641 (so với đơn đích 6.1 Ridge α=0,1 n=740 là 0,0640 ở Slide 9), cả hai co về vùng trung tâm Cụm 2 nên recall ngoài vùng = 0/11 (Balanced Acc = 0,500). Baseline học phần 6 model: GaussianNB (0,514), KNN (0,486), SVM-RBF (0,437), LR (0,434), DT (0,426), RF gốc (0,394). Cân bằng lớp C3/C1 nâng CV macro-F1 lên 0,524 / 0,486 (holdout Acc 74,6% / Macro-F1 0,595 ở C1); tuy nhiên Exp A Nested CV cho thấy outer macro-F1 thực chất của RF_bal giảm còn 0,480 (độ lạc quan +0,0511) so với GaussianNB cố định 0,556, và Platt (Exp B) đẩy holdout ROC-AUC lên 0,705 nhưng ECE OOF còn 0,277 nên cần thận trọng khi kích hoạt ngưỡng cảnh báo.",
+        f"Ridge dự báo hai chỉ tiêu cho {total} tỉnh có đủ dữ liệu đối chiếu. Khi đặt hai điểm dự báo lên lưới, mô hình nhận diện {forecast_grid['out_correct']}/{outside} tỉnh ngoài vùng dày và bỏ sót {missed}/{outside}. "
+        "Ridge hai đích α=1,0 (n=738) cho MAE 6.1 là 0,0641. Slide 9 trình bày bài toán đơn đích 6.1 với Ridge α=0,1 (n=740, MAE 0,0640). "
+        "AUC 0,816 thuộc phân tích kịch bản sai số của Ridge hai đích. ROC-AUC 0,705 thuộc mô hình phân loại C3 hiệu chỉnh Platt. C3/C1 đạt macro-F1 CV 0,524 / 0,486. Riêng Nested CV, RF cân bằng đạt 0,480 và GaussianNB đạt 0,556.",
         [
             "results/papi_forecast_2024.json",
             "results/supervised_metrics.csv",
@@ -556,12 +825,12 @@ def build_detailed_deck(
     _add_chrome(
         s9,
         "Hồi quy 17 cấu hình 6.1, Conformal 90% & Backtest E3",
-        "Nguồn: regression_deep_analysis.{csv,md}; regression_conformal_2024.csv; future_work_backtest.csv; rigor_*",
+        "Nguồn: regression_deep_analysis.{csv,md}; conformal_2024.csv · Hoerl & Kennard (1970); Zou & Hastie (2005); Vovk et al. (2005)",
         9,
         15,
     )
     reg = evidence["regression_deep"]
-    _add_text(s9, "reg-head", "Đối chiếu 17 cấu hình hồi quy 6.1 (train 740, α=0,1)", 55, 136, 580, 32, size_px=21, color=COLORS["teal"], bold=True)
+    _add_text(s9, "reg-head", "17 cấu hình, 740 cặp huấn luyện (Ridge 8 biến α=0,1)", 55, 136, 580, 32, size_px=21, color=COLORS["teal"], bold=True)
     _add_table(
         s9,
         "reg-table",
@@ -585,20 +854,20 @@ def build_detailed_deck(
         s9,
         "reg-findings",
         f"Phát hiện cơ chế, suy luận cặp, Conformal & W7:\n"
-        f"• VIF 4.1–4.3 = 3,76–5,00 (κ = 5,09); Ridge vượt carry OOF (n=366, Wilcoxon p = {_dec(reg['wilcoxon_oof_p'], 5)}, CR1 63 tỉnh p = {_dec(rg['cr1_rc_p'], 5)}, WCR = {_dec(rg['wcr_rc_p'], 4)}); lag-1 r₁ = {_dec(rg['lag1_r'], 3)} (p = {_dec(rg['lag1_p'], 4)}).\n"
-        f"• Conformal 90% (±{_dec(reg['conf90_rad'], 4)}): phủ {_pct(reg['conf90_cov'])} (giả định hoán đổi); <1,7848 báo 28 tỉnh (4/28 chính xác). Rolling W2 thu hẹp {_dec(rg['rw2_w'], 4)} (phủ {_pct(rg['rw2_cov'])}).\n"
-        f"• Rolling W7 (Exp E): MAE Ridge {_dec(rg['w7_ridge_mae'], 4)} (R² {_dec(rg['w7_ridge_r2'], 3)}) / EN {_dec(rg['w7_en_mae'], 4)} ({_dec(rg['w7_en_r2'], 3)}); E3 thắng 4/6 năm; Moran I = {_dec(evidence['spatial']['resid_i'], 4)} (p = {_dec(evidence['spatial']['resid_p'], 4)}).",
+        f"• VIF 4.1–4.3 = 3,76–5,00 (κ = 5,09); Ridge vượt carry trên OOF (n=366, Wilcoxon p = {_dec(reg['wilcoxon_oof_p'], 4)}, CR1 63 tỉnh p = {_dec(rg['cr1_rc_p'], 4)}, WCR = {_dec(rg['wcr_rc_p'], 4)}); lag-1 r₁ = {_dec(rg['lag1_r'], 3)} (p = {_dec(rg['lag1_p'], 4)}).\n"
+        f"• Conformal 90% (±{_dec(reg['conf90_rad'], 4)}): phủ {_pct(reg['conf90_cov'])} trên 59 tỉnh. Cận dưới <1,7848: 4/28 tỉnh được báo thuộc nhóm 6.1 thấp ngoài vùng dày. W2 rộng {_dec(rg['rw2_w'], 4)} (phủ {_pct(rg['rw2_cov'])}).\n"
+        f"• Cửa sổ W7 (Exp E): MAE Ridge {_dec(rg['w7_ridge_mae'], 4)} (R² {_dec(rg['w7_ridge_r2'], 3)}) / EN {_dec(rg['w7_en_mae'], 4)} ({_dec(rg['w7_en_r2'], 3)}); E3 thắng 4/6 năm; Moran's I = {_dec(evidence['spatial']['resid_i'], 4)} (p = {_dec(evidence['spatial']['resid_p'], 4)}).",
         70,
         465,
         552,
         190,
-        size_px=15.4,
+        size_px=14.8,
         color=COLORS["ink"],
     )
     _fit_picture(s9, ROOT / "results/figs/regression_diagnostics_deep.png", 648, 138, 578, 520)
     _set_notes(
         s9,
-        "Slide 9 trình bày kết quả đối chiếu 17 mô hình hồi quy đơn chỉ tiêu 6.1: tín hiệu dự báo cốt lõi đến từ quán tính AR(1) (bỏ 6.1 R² sụp về −0,2637, holdout 0,0658 / R² 0,289), mô hình sai phân Δ6.1 Ridge α=50 đạt CV R² cao nhất 0,2732 (phi tuyến RF/KNN/HistGB chỉ đạt 0,168–0,197), Ridge vượt carry-forward có ý nghĩa cả theo Wilcoxon OOF (p=0,01939) lẫn cluster-robust CR1 63 tỉnh (p=0,00191; WCR=0,0040), dù phần dư OOF vẫn còn tự tương quan âm nhẹ lag-1 (r₁=−0,153, p=0,0108). Conformal 90% hiệu chỉnh trên OOF ≤2022 đạt độ phủ 94,9% (bán kính ±0,1403, giả định hoán đổi), cảnh báo cận dưới < 1,7848 báo 28 tỉnh (4/28 chính xác, độ phủ ≠ precision), Rolling W2 thu hẹp bề rộng còn 0,2437 (phủ 93,2%). Ở cửa sổ trượt 7 năm (Exp E), ElasticNet W7 đạt MAE 0,0589 (R² 0,438) và Backtest E3 Ridge thắng MAE 4/6 năm; Moran's I phần dư 2024 chưa phát hiện tự tương quan 5% (I = −0,0431, p = 0,7930).",
+        "Slide 9 trình bày kết quả đối chiếu 17 mô hình hồi quy đơn chỉ tiêu 6.1: tín hiệu dự báo cốt lõi đến từ quán tính AR(1) (bỏ 6.1 R² sụp về −0,2637, holdout 0,0658 / R² 0,289), mô hình sai phân Δ6.1 Ridge α=50 đạt CV R² cao nhất 0,2732 (phi tuyến RF/KNN/HistGB chỉ đạt 0,168–0,197), Ridge vượt carry-forward có ý nghĩa cả theo Wilcoxon OOF (p=0,01939) lẫn cluster-robust CR1 63 tỉnh (p=0,00191; WCR=0,0040), dù phần dư OOF vẫn còn tự tương quan âm nhẹ lag-1 (r₁=−0,153, p=0,0108). Khoảng Conformal 90% dùng phần dư ngoài fold năm đích 2018–2023, bán kính ±0,1403 và độ phủ thực nghiệm 56/59 (94,9%) năm 2024. Cận dưới <1,7848 đánh dấu 28 tỉnh, gặp 4/4 tỉnh ngoài vùng dày có 6.1 thấp theo mốc nội bộ 2024 là 1,8791. Khi so điểm quan sát với mốc lịch sử 1,7848, danh sách bốn tỉnh thay đổi và precision vẫn là 4/28. W2 có bề rộng 0,2437, phủ 93,2%. Ở cửa sổ trượt 7 năm (Exp E), ElasticNet W7 đạt MAE 0,0589 (R² 0,438) và Backtest E3 Ridge thắng MAE 4/6 năm; Moran's I phần dư 2024 chưa phát hiện tự tương quan 5% (I = −0,0431, p = 0,7930).",
         [
             "scripts/supervised/regression_deep_analysis.py",
             "results/regression_deep_analysis.csv",
@@ -618,7 +887,7 @@ def build_detailed_deck(
     _add_chrome(
         s10,
         "Độ bền số chiều: Từ loãng lưới đến STING đa chiều",
-        "Nguồn: robustness.csv; src/high_dim.py; high_dim_sting.{csv,md}; rigor_regime_and_sting_bench.csv (train ≤ 2023)",
+        "Nguồn: robustness.csv; src/high_dim.py; high_dim_sting.csv · Agrawal et al. (SIGMOD '98 · doi:10.1145/276305.276314)",
         10,
         15,
     )
@@ -634,11 +903,11 @@ def build_detailed_deck(
             ["8D Quant. mc=4 (toàn kỳ)", str(hd["d8q4_k"]), _pct(hd["d8q4_noise"]), f"+{_dec(hd['d8q4_sil'], 3)}", "toàn kỳ"],
             ["8D Quant. mc=5 (≤23→24)", str(hd["d8q5_k"]), _pct(hd["d8q5_noise"]), f"+{_dec(hd['d8q5_sil'], 3)}", _pct(hd["d8q5_ho"])],
             ["8D sàng Quant. mc=7 (≤23→24)", str(hd["q7_k"]), _pct(hd["q7_noise"]), f"+{_dec(hd['q7_sil'], 3)}", _pct(hd["q7_ho"])],
-            ["CLIQUE 5D đều / 4D Quant.", f"{hd['cu5_k']} / {hd['cq4_k']}", f"{_pct(hd['cu5_noise'], 0)} / {_pct(hd['cq4_noise'])}", f"{_dec(hd['cu5_sil'], 3)} / {_dec(hd['cq4_sil'], 3)}", f"{_pct(hd['cu5_ho'], 0)} / {_pct(hd['cq4_ho'], 0)}"],
+            ["CLIQUE 5D đều / 4D Quantile", f"{hd['cu5_k']} / {hd['cq4_k']}", f"{_pct(hd['cu5_noise'], 0)} / {_pct(hd['cq4_noise'])}", f"{_dec(hd['cu5_sil'], 3)} / {_dec(hd['cq4_sil'], 3)}", f"{_pct(hd['cu5_ho'], 0)} / {_pct(hd['cq4_ho'], 0)}"],
         ],
         55,
         172,
-        [214, 52, 114, 110, 90],
+        [226, 48, 114, 102, 90],
         [38, 40, 40, 40, 40, 40, 44],
         font_px=15,
     )
@@ -647,7 +916,7 @@ def build_detailed_deck(
         s10,
         "hd-takeaway",
         f"Vì sao lưới đều 8D thất bại, hiệu năng Top-Down & giữ chuẩn 2D:\n"
-        f"• Thang thưa 16^d (f=4 lv=2 mc=5): nhiễu nhảy {_pct(hd['d2_f4_noise'])} (d=2) → {_pct(hd['d3_f4_noise'])} (d=3) → 100% (d=4, 65.536 ô); 0/28 cặp ≤ 90%.\n"
+        f"• Thang thưa 16ᵈ (f=4 lv=2 mc=5): nhiễu nhảy {_pct(hd['d2_f4_noise'])} (d=2) → {_pct(hd['d3_f4_noise'])} (d=3) → 100% (d=4, 65.536 ô); 0/28 cặp ≤ 90%.\n"
         f"• Truy vấn top-down (Exp E): cắt {_pct(rg['td_prune_lo'])}–{_pct(rg['td_prune_hi'])} lá (nhanh {_dec(rg['td_spd_lo'], 2)}–{_dec(rg['td_spd_hi'], 2)}×, lưới 16²–64²); significance_z tắt mặc định.\n"
         f"• Giữ bản chính 2D (3/4/5/2): Quantile trên 2D 16×16 cắt nát vùng lõi lên {_pct(hd['q2d_noise'])} nhiễu (Silh. {_dec(hd['q2d_sil'], 3)}).",
         70,
@@ -674,7 +943,7 @@ def build_detailed_deck(
     _add_chrome(
         s11,
         "Đối chiếu nguồn ngoài PAPI & Giới hạn gộp",
-        "Nguồn: external_validation.{csv,md}; poverty_validation.csv; panel_inference.csv (PCI 2011–2022)",
+        "Nguồn: external_validation.csv; panel_inference.csv · Kruskal & Wallis (1952); Liang & Zeger (1986)",
         11,
         15,
     )
@@ -684,11 +953,11 @@ def build_detailed_deck(
         s11,
         "external",
         [
-            ["Nguồn / giai đoạn", "n (KW / CR1)", "p gộp (Kruskal)", "p Year-FE CR1 (63 tỉnh)", "Diễn giải mô tả"],
-            ["PCI 2011–2022", f"{ext['pci_n']} / {pi['2d_pci_n_cr1']}", f"{_p_str(ext['pci_p'])} (raw)", f"{_p_str(pi['2d_pci_cr1'])} (Wald {_dec(pi['2d_pci_waldf'], 2)})", "Trung vị Cụm 2: 62,16 vs −1: 59,16\nBiến mất hoàn toàn khi thêm Year-FE"],
-            ["GRDP/người 2018–2024", f"{ext['grdp_n']} / {pi['2d_grdp_n_cr1']}", _p_str(ext["grdp_p"]), f"{_p_str(pi['2d_grdp_cr1'])} (TWFE {_p_str(pi['2d_grdp_tw'])})", "Khác biệt mô tả giữa nhóm,\nchưa đạt ngưỡng 5% dưới CR1"],
-            ["Điểm y tế ODM 2020", f"{ext['odm_n']} / —", _p_str(ext["odm_p"]), "Snapshot 1 năm", f"Chưa có bằng chứng khác biệt;\n{ext['odm_zero_count']} tỉnh không ghi nhận điểm nguồn"],
-            ["Nghèo GSO 2012–2024", f"{ext['poverty_n']} / {pi['2d_pov_n_cr1']}", f"{_dec(ext['poverty_raw_p'], 3)} (thô)", f"{_p_str(pi['2d_pov_cr1'])} (C2 vs −1)", f"Trừ median năm KW p={_dec(ext['poverty_demeaned_p'], 6)}\nHiệu ứng ANOVA {ext['poverty_eta_note'].split(' (')[0].replace('.', ',')}"],
+            ["Nguồn / giai đoạn", "n (KW / CR1)", "p gộp (Kruskal)", "p Year-FE CR1\n(Cụm 2 so với −1)", "Diễn giải mô tả"],
+            ["PCI 2011–2022", f"{ext['pci_n']} / {pi['2d_pci_n_cr1']}", _p_str(ext["pci_p"]), _p_str(pi["2d_pci_cr1"]), "Trung vị Cụm 2 / −1 là 62,16 / 59,16.\nChưa đủ bằng chứng sau hiệu chỉnh."],
+            ["GRDP/người 2018–2024", f"{ext['grdp_n']} / {pi['2d_grdp_n_cr1']}", _p_str(ext["grdp_p"]), _p_str(pi["2d_grdp_cr1"]), "Khác biệt mô tả giữa nhóm,\nchưa đạt ngưỡng 5% dưới CR1"],
+            ["Điểm y tế ODM 2020", f"{ext['odm_n']} / —", _p_str(ext["odm_p"]), "—", f"Chưa có bằng chứng khác biệt.\n{ext['odm_zero_count']} tỉnh không có điểm ODM ghi nhận."],
+            ["Nghèo GSO 2012–2024", f"{ext['poverty_n']} / {pi['2d_pov_n_cr1']}", f"{_dec(ext['poverty_raw_p'], 3)} (thô)", _p_str(pi["2d_pov_cr1"]), f"Trừ median năm KW p={_dec(ext['poverty_demeaned_p'], 6)}\nHiệu ứng ANOVA {ext['poverty_eta_note'].split(' (')[0].replace('.', ',').replace('eta²', 'η²')}"],
         ],
         55,
         148,
@@ -699,7 +968,8 @@ def build_detailed_deck(
     _add_text(
         s11,
         "external-limit",
-        "Quan sát lặp theo tỉnh & xu hướng năm làm p-value gộp gây nhiễu dương giả trên 2D — chi tiết hiệu chỉnh CR1/TWFE & FDR 383 không gian con ở Slide 12.",
+        f"PCI · Wald bốn nhóm sau hiệu chỉnh năm có F = {_dec(pi['2d_pci_waldf'], 4)}, p = {_p_str(pi['2d_pci_waldp'])}.\n"
+        "Kiểm định gộp xem các dòng tỉnh–năm như độc lập. CR1 tính đến các quan sát lặp theo tỉnh.",
         55,
         584,
         1170,
@@ -710,7 +980,9 @@ def build_detailed_deck(
     )
     _set_notes(
         s11,
-        "So với bảng gộp thô trước đây, cột n (KW / CR1) tách rõ mẫu 4 nhóm trong Kruskal–Wallis (PCI 747, GRDP 430, ODM 63, Nghèo 805) khỏi mẫu so sánh nhị phân Cụm 2 vs −1 trong Year-FE CR1 (726, 429, 793 — loại 21 dòng Cụm 0/1 trên PCI). Kiểm định gộp gây hiểu lầm: PCI 2011–2022 trên STING 2D cho p gộp 5,84e-7 (raw C2 vs −1 = 8,14e-7) nhưng khi thêm Fixed Effects theo năm + CR1 63 tỉnh chỉ còn β = −0,174 (p = 0,7007, WCR = 0,7075; Wald 4 nhóm p = 0,9237) — hoàn toàn là nhiễu trộn theo năm (2011–2013 điểm PCI cả nước thấp hơn và tỷ lệ C2 thấp hơn). GRDP cũng trượt ngưỡng 5% (p CR1 = 0,0662) và Nghèo C2 vs −1 cho p CR1 = 0,8888.",
+        f"PCI có {ext['pci_n']} dòng trong Kruskal–Wallis bốn nhóm. Year-FE CR1 so sánh Cụm 2 với nhãn −1 trên {pi['2d_pci_n_cr1']} dòng và cho β = {_dec(pi['2d_pci_b'], 3)}, p = {_p_str(pi['2d_pci_cr1'])}. "
+        f"Kiểm định Wald đồng thời bốn nhóm sau hiệu chỉnh năm cho F = {_dec(pi['2d_pci_waldf'], 4)}, p = {_p_str(pi['2d_pci_waldp'])}. Cả hai phép kiểm định đã hiệu chỉnh đều chưa đủ bằng chứng về khác biệt PCI ở mức 5%. "
+        f"GRDP có p CR1 = {_p_str(pi['2d_grdp_cr1'])} và p TWFE = {_p_str(pi['2d_grdp_tw'])}. Nghèo có p CR1 = {_p_str(pi['2d_pov_cr1'])}.",
         ["results/external_validation.csv", "results/poverty_validation.csv", "results/panel_inference.csv", "results/panel_inference.md"],
     )
 
@@ -722,7 +994,7 @@ def build_detailed_deck(
     _add_chrome(
         s12,
         "Suy luận bảng CR1 / TWFE, FDR & Moran's I",
-        "Nguồn: panel_inference.{csv,md}; FWL + Liang–Zeger CR1 (63 tỉnh); B = 1.999 WCR / hoán vị quanh E[I]",
+        "Nguồn: panel_inference.{csv,md} · FWL (1933); Liang & Zeger CR1 (1986); Holm (1979); Moran (1950)",
         12,
         15,
     )
@@ -732,9 +1004,9 @@ def build_detailed_deck(
         "panel-inf-table",
         [
             ["Nhánh · Biến ngoài", "Naive thô", "Year-FE CR1 (β, p)", "TWFE · Holm (3 / 6)"],
-            ["STING 2D · PCI (n=726)", _p_str(pi["2d_pci_raw"]), f"{_dec(pi['2d_pci_b'], 3)} ({_p_str(pi['2d_pci_cr1'])})", f"TW {_p_str(pi['2d_pci_tw'])} · Loại"],
+            ["STING 2D · PCI (n=726)", _p_str(pi["2d_pci_raw"]), f"{_dec(pi['2d_pci_b'], 3)} ({_p_str(pi['2d_pci_cr1'])})", f"TW {_p_str(pi['2d_pci_tw'])}"],
             ["8D Quant. mc=7 · PCI (411)", _p_str(pi["hd_pci_raw"]), f"{_dec(pi['hd_pci_b'], 3)} ({_p_str(pi['hd_pci_cr1'])})", f"{_dec(pi['hd_pci_tw'], 3)} · {_dec(pi['hd_pci_holm'], 3)} / {_dec(pi['hd_pci_holm_g'], 3)}"],
-            ["8D wy-z mc=7 · PCI (415)", _p_str(pi["wy_pci_raw"]), f"{_dec(pi['wy_pci_b'], 3)} ({_p_str(pi['wy_pci_cr1'])})", f"TW {_p_str(pi['wy_pci_tw'])} (độ nhạy)"],
+            ["8D wy-z mc=7 · PCI (415)", _p_str(pi["wy_pci_raw"]), f"{_dec(pi['wy_pci_b'], 3)} ({_p_str(pi['wy_pci_cr1'])})", f"TW {_dec(pi['wy_pci_tw'], 4)}"],
             [
                 "8D Quant. · GRDP (201) / Nghèo (393)",
                 f"{_dec(pi['hd_grdp_raw'], 3)} / {_p_str(pi['hd_pov_raw'])}",
@@ -753,82 +1025,78 @@ def build_detailed_deck(
     _add_text(
         s12,
         "inf-notes",
-        f"Kết luận suy luận, Sàng lọc 383 KGC & Chẩn đoán không gian 2024:\n"
-        f"• Thăm dò 383 KGC PCI (KW): {pi['sub_naive']} naive (<0,05) → {pi['sub_bh']} BH-FDR 5% · {pi['sub_by']} BY · {pi['sub_holm']} Holm.\n"
-        f"• Kiểm soát 6 phép & TWFE: 8D mc=7 đạt CR1 (p = {_p_str(pi['hd_pci_cr1'])}, WCR = {_dec(pi['hd_pci_wcr'], 4)}) và Holm nội họ 8D ({_dec(pi['hd_pci_holm'], 4)}), chưa đạt Holm 6 phép ({_dec(pi['hd_pci_holm_g'], 4)}); TWFE p = {_dec(pi['hd_pci_tw'], 4)} chưa bác bỏ 0.\n"
-        f"• Không gian (Queen 63 tỉnh): sd_6_1 I = +{_dec(sp['obs61_i'], 4)} (p={_p_str(sp['obs61_p'])}); pred_ridge I = +{_dec(sp['pred_i'], 4)} (p={_p_str(sp['pred_p'])}); phần dư Ridge chưa phát hiện tự tương quan 5% (I = {_dec(sp['resid_i'], 4)}, p = {_p_str(sp['resid_p'])}).",
+        f"Đối chiếu PCI và chẩn đoán không gian 2024\n"
+        f"• 383 phép Kruskal–Wallis trên 223 bộ đặc trưng PCI: {pi['sub_naive']} p thô <0,05 · {pi['sub_bh']} BH-FDR 5% · {pi['sub_by']} BY · {pi['sub_holm']} Holm.\n"
+        f"• PCI 8D mc=7 là đối chiếu thăm dò. p CR1 = {_p_str(pi['hd_pci_cr1'])}, WCR = {_dec(pi['hd_pci_wcr'], 4)}, Holm nhánh 8D = {_dec(pi['hd_pci_holm'], 4)}, Holm 6 phép = {_dec(pi['hd_pci_holm_g'], 4)} và p TWFE = {_dec(pi['hd_pci_tw'], 4)}.\n"
+        f"• Không gian (Queen 63 tỉnh): điểm 6.1 I = +{_dec(sp['obs61_i'], 4)} (p={_p_str(sp['obs61_p'])}); dự báo Ridge I = +{_dec(sp['pred_i'], 4)} (p={_p_str(sp['pred_p'])}); phần dư Ridge chưa có tự tương quan 5% (I = {_dec(sp['resid_i'], 4)}, p = {_p_str(sp['resid_p'])}).",
         70,
-        457,
+        456,
         552,
         198,
-        size_px=15.4,
+        size_px=14.8,
         color=COLORS["ink"],
     )
     _fit_picture(s12, ROOT / "results/figs/panel_inference_diagnostics.png", 648, 138, 578, 520)
     _set_notes(
         s12,
-        "Slide 12 là trụ cột suy luận thống kê của đồ án: phép chiếu Frisch–Waugh–Lovell (FWL) + Liang–Zeger CR1 trên 63 tỉnh và WCR Bootstrap (B=1.999, chiếu lại Year-FE) loại bỏ hoàn toàn nhiễu trộn theo năm ở 2D PCI (p=0,7007) và dương giả trên GRDP/Nghèo ở 8D Quantile (GRDP β=−23,20, CR1=0,075, TWFE=0,108; Nghèo β=−3,91, CR1=0,104, TWFE=0,725; Holm 6 phép=0,331). Với 8D Quantile mc=7 trên PCI, β=+1,561 (p=0,0156, WCR=0,0185) đạt Holm nội họ 8D (0,0468) nhưng chưa đạt Holm 6 phép chính (0,0937) và TWFE p=0,3420 chưa bác bỏ 0 (không tự chứng minh phân tầng cấu trúc hay nhân quả). Sàng lọc thăm dò 383 KGC (Kruskal–Wallis thuần hậu kiểm) giữ 117 BH-FDR 5% (68 BY, 34 Holm); Moran's I phần dư Ridge (I=−0,0431, p=0,7930) chưa phát hiện tự tương quan 5% nhưng không đồng nghĩa chứng minh nhiễu trắng.",
+        "Sau khi kiểm soát năm và tính sai số gộp theo tỉnh, so sánh PCI giữa Cụm 2 và nhãn −1 có p CR1 = 0,7007. Với nhánh 8D Quantile mc=7, GRDP và nghèo cũng chưa có bằng chứng ở mức 5% theo CR1. "
+        "Nhánh 8D xét hai cụm qua ngưỡng tối thiểu 50 điểm và đặt thứ tự cao–thấp theo trung vị cụm của PCI sau khi trừ trung vị năm. Đây là đối chiếu thăm dò. Holm họ 8D là 0,0468, Holm trên 6 phép là 0,0937 và p TWFE là 0,3420. "
+        "Trong 383 phép Kruskal–Wallis dùng các dòng lặp theo tỉnh, có 117 p hiệu chỉnh dưới 0,05 theo BH, 68 theo BY và 34 theo Holm. Kiểm định Moran trên phần dư Ridge năm 2024 cho I = −0,0431 và p = 0,7930, chưa phát hiện tự tương quan không gian ở mức 5%.",
         ["scripts/analysis/panel_inference.py", "results/panel_inference.csv", "results/panel_inference.md", "results/figs/panel_inference_diagnostics.png", "tests/test_panel_inference.py"],
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 14 / 15 (NEW): Dashboard 6 Tab, Excel 29 Sheet, Báo cáo DOCX & Phiếu 63 tỉnh
+    # SLIDE 14 / 15 — Điểm y tế công lập theo nhóm tỉnh
     # ------------------------------------------------------------------
     s14 = prs.slides[13]
     _clear_slide_shapes(s14)
     _add_chrome(
         s14,
-        "Hệ thống tích hợp: Dashboard, Báo cáo & Phiếu 63 tỉnh",
-        "Nguồn: app.py; KetQua_STING_PAPI.xlsx; stakeholder_quadrants_2024.png; client_product.py",
+        "Điểm y tế công lập theo nhóm tỉnh",
+        "Nguồn: Bảng 7 của báo cáo và stakeholder_province_summary_2024.csv",
         14,
         15,
     )
-    _add_text(s14, "sys-p1-t", "Dashboard Streamlit 6 Tab (chỉ-đọc, fail-closed)", 55, 138, 575, 32, size_px=22.5, color=COLORS["teal"], bold=True)
+    zones = evidence["health_by_zone"]
+    eligible = sum(group["n"] for group in zones)
+    below = sum(group["below"] for group in zones)
+    core_below = zones[0]["below"]
+    threshold = _dec(evidence["threshold_61"], 4)
     _add_text(
-        s14,
-        "sys-p1-b",
-        "• Tổng quan & Lưới STING 63 tỉnh (14 năm) + Phân tích Đa chiều Quantile / CLIQUE.\n"
-        "• Dự báo 6.1 (17 cấu hình, Conformal 90%) + Kiểm chứng ngoài (Year-FE CR1, FDR, Moran's I).\n"
-        "• Kiểm toán thang đo 23/37 cột + Bảng bàn giao 63 tỉnh & In phiếu A4 từng địa phương.",
-        55,
-        172,
-        575,
-        124,
-        size_px=17.8,
+        s14, "Subtitle", f"PAPI 2024 trên {eligible}/{len(evidence['observed'])} tỉnh đủ điểm 4.2 và 6.1",
+        60, 117, 1160, 34, size_px=24, color=COLORS["gray"],
     )
-    _add_text(s14, "sys-p2-t", "Bộ Hồ sơ Thống nhất & Khung Thẩm định Độc lập", 55, 318, 575, 32, size_px=22.5, color=COLORS["teal"], bold=True)
+    _add_table(
+        s14, "health-score-summary",
+        [["Nhóm tỉnh", "Số tỉnh", "Phân vị 25%", "Trung vị 6.1", "Phân vị 75%"]]
+        + [[g["label"], str(g["n"]), _dec(g["q25"]), _dec(g["median"]), _dec(g["q75"])] for g in zones],
+        60, 175, [355, 145, 220, 220, 220], [55, 62, 62], font_px=24,
+    )
     _add_text(
-        s14,
-        "sys-p2-b",
-        "• Báo cáo DOCX 7 chương (20 hình, 25 bảng, 18 công thức OMML) & Excel 30 sheet.\n"
-        "• Bộ đôi Notebook thực thi sạch (25 & 9 code cell) + Bộ Slide bảo vệ 15 trang.\n"
-        "• Khung thẩm định mù đôi 16 hồ sơ rà soát (cases.csv + external_dossier.csv phi-PAPI).",
-        55,
-        352,
-        575,
-        124,
-        size_px=17.8,
+        s14, "health-below-title", f"Tỉ lệ tỉnh có điểm 6.1 dưới mốc nội bộ {threshold}",
+        60, 393, 1160, 34, size_px=28, color=COLORS["navy"], bold=True,
     )
-    _add_card_rect(s14, "sys-ci-box", 55, 500, 575, 154, COLORS["paleBlue"])
+    for index, group in enumerate(zones):
+        y = 447 + index * 61
+        share = group["below"] / group["n"]
+        _add_text(s14, f"health-group-{index}", group["label"], 60, y, 263, 34, size_px=24, bold=True)
+        _add_card_rect(s14, f"health-total-{index}", 334, y + 4, 596, 24, COLORS["light"])
+        color = COLORS["teal"] if index == 0 else COLORS["blue"]
+        _add_card_rect(s14, f"health-below-{index}", 334, y + 4, 596 * share, 24, color)
+        _add_text(
+            s14, f"health-share-{index}", f"{group['below']}/{group['n']} tỉnh ({_pct(share)})",
+            957, y, 263, 34, size_px=24, bold=True,
+        )
     _add_text(
-        s14,
-        "sys-ci-text",
-        "Kiểm chứng tự động & Đóng gói liên nền tảng (Ubuntu · Windows · macOS):\n"
-        "• 317 kiểm thử pytest (bao phủ src/) · 269 tham chiếu Q&A hợp lệ.\n"
-        "• Gói ZIP 190 tệp tự chứa khớp SHA-256 & replay notebook trên cả 3 HĐH.",
-        72,
-        510,
-        542,
-        136,
-        size_px=17,
-        color=COLORS["navy"],
-        bold=True,
+        s14, "health-takeaway", f"Trong {below} tỉnh dưới mốc, {core_below} tỉnh thuộc Cụm 2.",
+        60, 601, 1160, 36, size_px=28, color=COLORS["teal"], bold=True,
     )
-    _fit_picture(s14, ROOT / "results/figs/stakeholder_quadrants_2024.png", 648, 138, 578, 520)
     _set_notes(
         s14,
-        "Slide 14 minh họa sản phẩm tích hợp sẵn sàng bàn giao và trình diễn thực tế: dashboard Streamlit 6 tab hoạt động hoàn toàn trên artifact đã kiểm chứng (fail-closed nếu lệch CSV), báo cáo DOCX 7 chương (20 hình, 25 bảng, 18 công thức OMML), bảng Excel 30 sheet đồng bộ chỉ mục động, phiếu A4 in được từng tỉnh, bộ hồ sơ thẩm định thực địa mù đôi 16 ca phi-PAPI cùng toàn bộ quy trình kiểm chứng 3 hệ điều hành trên GitHub Actions.",
-        ["app.py", "scripts/analysis/client_product.py", "results/KetQua_STING_PAPI.xlsx", "results/stakeholder_province_summary_2024.csv", "scripts/deliverables/build_report.py"],
+        f"Năm 2024 có {eligible} tỉnh đủ hai điểm. Sau khi phân nhóm, nhóm em báo cáo trung vị và khoảng giữa hai phân vị 25% và 75% của điểm y tế công lập. "
+        f"Mốc nội bộ {threshold} lấy theo phân vị 25% trừ nửa khoảng tứ phân vị của Cụm 2. "
+        f"Trong {below} tỉnh có 6.1 dưới mốc, {core_below} tỉnh thuộc Cụm 2, nên cần đối chiếu hồ sơ y tế ở cả hai nhóm. Đây là thống kê mô tả trên điểm PAPI năm 2024.",
+        ["results/stakeholder_province_summary_2024.csv", "reports/Nhom15_BaoCao_STING_PAPI.docx"],
     )
 
     # ------------------------------------------------------------------
@@ -839,7 +1107,7 @@ def build_detailed_deck(
     _add_chrome(
         s15,
         "Kết luận, giới hạn và hướng phát triển",
-        "Tài liệu chính: Wang, Yang & Muntz (VLDB 1997); PAPI; Mendeley; PCI, GSO, ODM; CR1/FDR",
+        "Tài liệu: Wang et al. (VLDB '97); Agrawal et al. (SIGMOD '98); PAPI; Mendeley · github.com/JasonTM17/Grid_Based_Sociology",
         15,
         15,
     )
@@ -848,8 +1116,8 @@ def build_detailed_deck(
         s15,
         "contribution-body",
         "• STING 2D (3/4/5/2) minh bạch, truy vết từng ô (ARI = 0,950 giả lập; bất biến 869/869 z-score; 48 Cụm 2 / 13 ô thưa / 2 thiếu 2024; Exp E cắt 79,6–82,8% lá).\n"
-        "• Hồi quy 17 cấu hình làm rõ động lực AR(1)/Δ6.1 (CV R² 0,2732; W7 EN 0,0589), Conformal 90% phủ 94,9% (precision 4/28), C3 nâng F1 CV 0,524 (Nested CV 0,480) và phần dư Ridge chưa phát hiện tự tương quan 5% (p = 0,7930).\n"
-        "• Mở rộng đa chiều (QuantileSTING / CLIQUE) giảm nhiễu 8D còn 44,7% (Silh. +0,161); Year-FE CR1 giữ PCI ở 8D (p = 0,0156, Holm nhánh 0,0468; Holm 6 phép 0,0937; thăm dò 117/383 BH-FDR).",
+        "• Hồi quy 17 cấu hình làm rõ động lực AR(1)/Δ6.1 (CV R² 0,2732; W7 EN 0,0589), Conformal 90% phủ 94,9% (4/28 đúng nhóm 6.1 thấp ngoài vùng dày), C3 nâng F1 CV 0,524 (Nested CV 0,480) và phần dư Ridge chưa phát hiện tự tương quan 5% (p = 0,7930).\n"
+        "• QuantileSTING 8D với ngưỡng 10 cho 4 cụm và phủ 33/61 tỉnh. Lưới đều cùng ngưỡng cho 1 cụm và phủ 47/61. Đối chiếu PCI ở ngưỡng 7 mang tính thăm dò (Holm 6 phép = 0,0937).",
         60,
         174,
         1160,
@@ -860,7 +1128,7 @@ def build_detailed_deck(
     _add_text(
         s15,
         "limits-body",
-        "• STING 2D có Cụm 2 chiếm 96,8% điểm vào cụm; chia quantile chỉ hợp lý ở 3D–8D (gây vỡ lõi 2D lên 49,0% nhiễu) nên giữ chuẩn 2D lưới đều.\n"
+        "• Cụm 2 chiếm 96,8% điểm đã vào cụm STING. Với lưới 2D 16×16 và ngưỡng 5, tỷ lệ ngoài vùng dày là 49,0% khi chia phân vị và 19,6% khi chia đều.\n"
         "• Nhãn phân loại là pseudo-label; chưa bác bỏ TWFE (p = 0,342) hay đạt Holm 6 phép chính (0,0937) và mới hồi kiểm trên một mốc holdout 2024.",
         60,
         376,

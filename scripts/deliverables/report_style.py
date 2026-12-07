@@ -13,7 +13,7 @@ from pathlib import Path
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor, Twips
@@ -28,16 +28,18 @@ COVER_LOGO = ASSETS / "report-cover-logo.png"
 
 
 def _font(run, size=None):
-    run.font.name = "Times New Roman"
+    target_font = "Consolas" if run.font.name == "Consolas" else "Times New Roman"
+    run.font.name = target_font
     run.font.color.rgb = BLACK
     if size is not None:
-        run.font.size = Pt(size)
+        eff_size = max(size - 1.5, 9.5) if target_font == "Consolas" else size
+        run.font.size = Pt(eff_size)
     fonts = run._r.get_or_add_rPr().rFonts
     for name in list(fonts.attrib):
         if name.endswith("Theme"):
             del fonts.attrib[name]
     for family in ("ascii", "hAnsi", "eastAsia", "cs"):
-        fonts.set(qn(f"w:{family}"), "Times New Roman")
+        fonts.set(qn(f"w:{family}"), target_font)
 
 
 def _format_table(table):
@@ -66,6 +68,19 @@ def _format_table(table):
             borders.append(item)
         for attribute, value in {"val": "single", "sz": "4", "color": "000000"}.items():
             item.set(qn(f"w:{attribute}"), value)
+    is_cmd_table = any("python " in cell.text for row in table.rows for cell in row.cells)
+    col_centered = [
+        all(
+            len(row.cells[col_idx].text.strip()) <= 14
+            and (
+                any(c.isdigit() for c in row.cells[col_idx].text)
+                or row.cells[col_idx].text.strip() in {"—", "n/a", "Đạt", "-"}
+            )
+            for row in table.rows[1:]
+        )
+        for col_idx in range(len(table.columns))
+    ]
+    tbl_font_sz = 10 if is_cmd_table else (10.5 if len(table.columns) >= 5 else (11 if len(table.columns) >= 4 else 12))
     for row_index, row in enumerate(table.rows):
         row.height = None
         props = row._tr.get_or_add_trPr()
@@ -84,7 +99,7 @@ def _format_table(table):
             if margins is None:
                 margins = OxmlElement("w:tcMar")
                 props.append(margins)
-            for edge, value in {"top": 65, "bottom": 65, "left": 85, "right": 85}.items():
+            for edge, value in {"top": 90, "bottom": 90, "left": 105, "right": 105}.items():
                 item = margins.find(qn(f"w:{edge}"))
                 if item is None:
                     item = OxmlElement(f"w:{edge}")
@@ -100,17 +115,26 @@ def _format_table(table):
             props.insert_element_before(shade, "w:tcMar", "w:vAlign")
             for paragraph in cell.paragraphs:
                 fmt = paragraph.paragraph_format
-                fmt.space_before = fmt.space_after = Pt(1)
-                fmt.line_spacing = 1.05
+                fmt.space_before = fmt.space_after = Pt(2)
+                fmt.line_spacing = 1.15
                 fmt.first_line_indent = Twips(0)
+                fmt.widow_control = True
                 paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
                 if row_index == 0:
                     paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
                     fmt.keep_with_next = True
-                elif len(cell.text) <= 14 and any(c.isdigit() for c in cell.text):
+                elif col_centered[column_index]:
                     paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 for run in paragraph.runs:
-                    _font(run, 11 if len(table.columns) >= 4 else 12)
+                    if row_index == 0:
+                        run.bold = True
+                    _font(run, tbl_font_sz)
+    for row_index, row in enumerate(table.rows):
+        trPr = row._tr.get_or_add_trPr()
+        if trPr.find(qn("w:cantSplit")) is None:
+            trPr.append(OxmlElement("w:cantSplit"))
+        if row_index == 0 and len(table.rows) > 1 and trPr.find(qn("w:tblHeader")) is None:
+            trPr.append(OxmlElement("w:tblHeader"))
 
 
 def _set_page(section, *, cover=False):
@@ -209,13 +233,13 @@ def apply_reference_style(document):
     for section in document.sections:
         _set_page(section)
     formats = {
-        "Normal": (13, False, 1.35, 0, 7),
+        "Normal": (13, False, 1.4, 0, 6),
         "Body Text": (13, False, 1.5, 0, 6),
         "Title": (20, True, 1.15, 0, 12),
         "Heading 1": (16, True, 1.15, 18, 10),
         "Heading 2": (14, True, 1.15, 13, 6),
         "Heading 3": (12, True, 1.15, 10, 5),
-        "Caption": (12, True, 1.0, 2, 8),
+        "Caption": (12, True, 1.15, 6, 9),
     }
     for name, (size, bold, leading, before, after) in formats.items():
         style = document.styles[name]
@@ -225,6 +249,9 @@ def apply_reference_style(document):
         fmt = style.paragraph_format
         fmt.line_spacing, fmt.space_before, fmt.space_after = leading, Pt(before), Pt(after)
         fmt.first_line_indent = Twips(720 if name == "Body Text" else 0)
+        fmt.widow_control = True
+        if name in ("Title", "Heading 1", "Heading 2", "Heading 3"):
+            fmt.keep_with_next = True
         if name == "Body Text":
             fmt.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         if name in ("Title", "Caption"):
@@ -236,15 +263,40 @@ def apply_reference_style(document):
         properties = style.element.get_or_add_pPr()
         for border in list(properties.findall(qn("w:pBdr"))):
             properties.remove(border)
-    for level, (indent, line_spacing, after) in enumerate(((0, 1.15, 2), (260, 1.15, 5), (480, 1.15, 5)), 1):
+    toc_specs = (
+        (1, 13, True, 0, 1.03, 3, 0.5),
+        (2, 12.5, False, 320, 1.02, 0, 0.5),
+        (3, 12, False, 640, 1.02, 0, 0.5),
+    )
+    for level, sz, is_bold, indent, line_spacing, before, after in toc_specs:
         name = f"TOC {level}"
         if name not in document.styles:
             document.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH, builtin=True)
         style = document.styles[name]
-        style.font.name, style.font.size = "Times New Roman", Pt(12)
-        style.paragraph_format.left_indent = Twips(indent)
-        style.paragraph_format.line_spacing = line_spacing
-        style.paragraph_format.space_after = Pt(after)
+        style.font.name, style.font.size = "Times New Roman", Pt(sz)
+        style.font.bold = is_bold
+        style.font.color.rgb = BLACK
+        pfmt = style.paragraph_format
+        pfmt.left_indent = Twips(indent)
+        pfmt.right_indent = Twips(480)
+        pfmt.line_spacing = line_spacing
+        pfmt.space_before = Pt(before)
+        pfmt.space_after = Pt(after)
+        pfmt.tab_stops.clear_all()
+        pfmt.tab_stops.add_tab_stop(Twips(TEXT_WIDTH), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+    for tof_name in ("Table of Figures",):
+        if tof_name not in document.styles:
+            document.styles.add_style(tof_name, WD_STYLE_TYPE.PARAGRAPH, builtin=True)
+        tof = document.styles[tof_name]
+        tof.font.name, tof.font.size = "Times New Roman", Pt(11.5)
+        tof.font.color.rgb = BLACK
+        tof.paragraph_format.left_indent = Twips(0)
+        tof.paragraph_format.right_indent = Twips(560)
+        tof.paragraph_format.line_spacing = 1.2
+        tof.paragraph_format.space_before = Pt(0)
+        tof.paragraph_format.space_after = Pt(3)
+        tof.paragraph_format.tab_stops.clear_all()
+        tof.paragraph_format.tab_stops.add_tab_stop(Twips(TEXT_WIDTH), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
     for paragraph in document.paragraphs:
         name = paragraph.style.name
         size = formats[name][0] if name in formats and name != "Normal" else None

@@ -535,7 +535,7 @@ def plot_panel_inference_diagnostics(
     *,
     retrieved: str = "2026-11-28",
 ) -> None:
-    """Vẽ figure 4 khung tổng hợp kiểm định CR1/TWFE, Between vs Within, FDR 383 subspaces & Moran's I."""
+    """Vẽ bốn khung về CR1/TWFE, đối chiếu PCI, sàng lọc đa kiểm định và Moran's I."""
     vermilion = "#D55E00"
     short_labels = {
         "2d_pci": "2D STING · PCI",
@@ -560,19 +560,19 @@ def plot_panel_inference_diagnostics(
         v_tw = -np.log10(np.clip(p_sub["p_cr1_twfe"].to_numpy(), 1e-8, 1.0))
 
         ax.barh(y_pos + h, v_naive, height=h, color=PALETTE["gray"], label="Naive pooled MWU (gộp thô)")
-        ax.barh(y_pos, v_yr, height=h, color=PALETTE["blue"], label="Year-FE + CR1 (63 tỉnh)")
+        ax.barh(y_pos, v_yr, height=h, color=PALETTE["blue"], label="Year-FE + CR1 theo tỉnh")
         ax.barh(y_pos - h, v_tw, height=h, color=PALETTE["orange"], label="Two-Way FE (Tỉnh + Năm)")
         ax.axvline(-np.log10(0.05), color=vermilion, linestyle="--", linewidth=1.1, label="p = 0,05")
         ax.set_yticks(y_pos)
         ax.set_yticklabels([short_labels[k] for k in p_sub["hypothesis_id"]], fontsize=8.8)
         ax.invert_yaxis()
         ax.set_xlim(0.0, 9.4)
-        ax.set_xlabel("-log₁₀(p-value)  [càng cao càng có ý nghĩa]")
+        ax.set_xlabel("−log₁₀(p), giá trị p dưới 10⁻⁸ cùng hiển thị tại 8")
         ax.set_title("A. Naive Gộp thô vs Year-FE CR1 vs Two-Way FE", fontweight="bold")
         ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.67), fontsize=7.6, frameon=True)
         ax.grid(True, axis="x", linestyle=":", alpha=0.45)
 
-        # (B) Effect sizes in PCI score points (beta +- 1.96 * SE_CR1): Between vs Within decomposition
+        # (B) PCI differences and 95% intervals, using the same t degrees of freedom as CR1 p-values
         ax = axes[0, 1]
         pci_specs = [
             ("2D STING (Year-FE CR1)", "2d_pci", "yrfe", PALETTE["gray"]),
@@ -587,7 +587,7 @@ def plot_panel_inference_diagnostics(
             r = by_id.loc[hid]
             b_val = float(r[f"beta_{kind}"])
             se_val = float(r[f"se_cr1_{kind}"])
-            ci_val = 1.96 * se_val
+            ci_val = stats.t.ppf(0.975, df=int(r["g_provinces"]) - 1) * se_val
             p_val = float(r[f"p_cr1_{kind}"])
             ax.errorbar(
                 b_val,
@@ -612,11 +612,11 @@ def plot_panel_inference_diagnostics(
         ax.set_yticklabels([s[0] for s in pci_specs], fontsize=8.6)
         ax.invert_yaxis()
         ax.set_xlim(-1.6, 4.35)
-        ax.set_xlabel("Chênh lệch điểm PCI (± 1,96·SE CR1)")
-        ax.set_title("B. Phân tách PCI: Between-Province vs Within-Province FE", fontweight="bold")
+        ax.set_xlabel("Chênh lệch điểm PCI và khoảng tin cậy 95% theo CR1")
+        ax.set_title("B. Đối chiếu PCI với hiệu ứng năm và hiệu ứng tỉnh–năm", fontweight="bold")
         ax.grid(True, axis="x", linestyle=":", alpha=0.45)
 
-        # (C) Subspace multiple-testing survival curve (m = 383 subspaces)
+        # (C) Ordered p-values and FDR thresholds for the exploratory tests.
         ax = axes[1, 0]
         p_raw = np.sort(sub_pci["raw_sorted"])
         m_sub = len(p_raw)
@@ -627,11 +627,12 @@ def plot_panel_inference_diagnostics(
         ax.plot(ranks, 0.05 * ranks / (m_sub * c_m), color=PALETTE["orange"], linestyle="-.", linewidth=1.4, label=f"BY FDR 0,05 ({sub_pci['n_by_05']}/{m_sub})")
         ax.axhline(0.05, color=PALETTE["gray"], linestyle=":", linewidth=1.2, label=f"Naive α=0,05 ({sub_pci['n_naive_05']}/{m_sub})")
         ax.set_yscale("log")
-        ax.set_ylim(1e-6, 1.5)
+        smallest = np.min(p_raw[p_raw > 0], initial=0.05 / (m_sub * c_m))
+        ax.set_ylim(10 ** np.floor(np.log10(smallest)), 1.5)
         ax.set_xlim(1, m_sub)
-        ax.set_xlabel("Thứ hạng không gian con được khai phá (m = 383)")
+        ax.set_xlabel(f"Thứ hạng p-value của {m_sub} phép thử")
         ax.set_ylabel("p-value (thang log)")
-        ax.set_title("C. Kiểm soát FDR trên 383 không gian con SubspaceCLIQUE/2D-3D", fontweight="bold")
+        ax.set_title("C. Sàng lọc PCI trên các cấu hình không gian con", fontweight="bold")
         ax.legend(loc="lower right", fontsize=7.6, frameon=True)
         ax.grid(True, linestyle=":", alpha=0.45)
 
@@ -662,7 +663,7 @@ def plot_panel_inference_diagnostics(
             ax.text(pos_x, yi, f"I={iv:+.3f} (p={_fmt_p(pv)}, {sig})", va="center", fontsize=8.0)
         ax.set_xlim(-0.14, 0.56)
         ax.set_xlabel("Moran's I (Queen Contiguity, 1.999 hoán vị)")
-        ax.set_title("D. Tự tương quan không gian: Hấp thụ hết vào Ridge 2024", fontweight="bold")
+        ax.set_title("D. Tự tương quan không gian của điểm, dự báo và phần dư 2024", fontweight="bold")
         ax.grid(True, axis="x", linestyle=":", alpha=0.45)
 
         fig.suptitle(
@@ -692,9 +693,11 @@ def _sync_excel_sheet(
 
     wb = openpyxl.load_workbook(xlsx_path)
     sheet_name = "Suy luận bảng & FDR"
+    sheet_index = None
     if sheet_name in wb.sheetnames:
+        sheet_index = wb.sheetnames.index(sheet_name)
         del wb[sheet_name]
-    ws = wb.create_sheet(title=sheet_name)
+    ws = wb.create_sheet(title=sheet_name, index=sheet_index)
     ws.views.sheetView[0].showGridLines = False
 
     white_fill = PatternFill("solid", fgColor="FFFFFF")
@@ -973,9 +976,7 @@ def run_study(root: Path = ROOT, write_outputs: bool = True) -> dict:
 
     for idx, row in primary_df.iterrows():
         hid = row["hypothesis_id"]
-        if hid == "2d_pci":
-            v = "Nhiễu giả theo năm: biến mất hoàn toàn khi thêm Year-FE & CR1 SE (p=0,70)"
-        elif hid in {"2d_grdp", "2d_poverty"}:
+        if hid in {"2d_pci", "2d_grdp", "2d_poverty"}:
             v = "Không đủ bằng chứng dưới Year-FE CR1 (ngưỡng 5%)"
         elif hid == "hd8_q7_pci":
             v = (
@@ -984,7 +985,7 @@ def run_study(root: Path = ROOT, write_outputs: bool = True) -> dict:
                 f"TWFE p={_fmt_p(row['p_cr1_twfe'])} không bác bỏ 0"
             )
         elif hid in {"hd8_q7_grdp", "hd8_q7_poverty"}:
-            v = "Bị loại sau Year-FE CR1 & Holm nhánh (naive MWU từng gây nhiễu dương giả)"
+            v = "Chưa đạt ngưỡng 5% theo Year-FE CR1 và Holm nhánh"
         elif hid == "hd8_wy_pci":
             v = "Độ nhạy, không nằm trong Holm xác nhận: within-year z"
         elif hid == "clq4_pci":
@@ -1107,9 +1108,9 @@ def run_study(root: Path = ROOT, write_outputs: bool = True) -> dict:
                 "",
                 "### Phát hiện suy luận trọng yếu",
                 "",
-                f"- **STING 2D chính thức trên PCI 2011–2022 (`2d_pci`)**: kiểm định gộp thô cho `p = {_fmt_p(r_2d_pci['naive_mwu_raw_p'])}`, nhưng khi đưa Fixed Effects theo năm + CR1 theo 63 tỉnh, chênh lệch Cụm 2 vs Nhiễu chỉ còn `β = {r_2d_pci['beta_yrfe']:+.3f}` (SE = {r_2d_pci['se_cr1_yrfe']:.3f}, `p_cr1 = {_fmt_p(r_2d_pci['p_cr1_yrfe'])}`, `p_wcr = {_fmt_p(r_2d_pci['p_wcr_yrfe'])}`; kiểm định đồng thời 4 nhóm Wald `F = {r_2d_pci['joint_wald_f']:.4f}, p = {_fmt_p(r_2d_pci['joint_wald_p'])}`). Bằng chứng này khẳng định tín hiệu PCI trên STING 2D chủ yếu là **nhiễu trộn theo năm (year composition confounding)**.",
+                f"- **PCI 2011–2022 trên STING 2D (`2d_pci`).** So sánh Cụm 2 với nhãn −1 cho `p = {_fmt_p(r_2d_pci['naive_mwu_raw_p'])}` theo Mann–Whitney gộp thô. Sau khi kiểm soát năm và gộp sai số theo tỉnh, ước lượng là `β = {r_2d_pci['beta_yrfe']:+.3f}` (`SE CR1 = {r_2d_pci['se_cr1_yrfe']:.3f}`, `p CR1 = {_fmt_p(r_2d_pci['p_cr1_yrfe'])}`, `p WCR = {_fmt_p(r_2d_pci['p_wcr_yrfe'])}`). Kiểm định Wald đồng thời bốn nhóm cho `F = {r_2d_pci['joint_wald_f']:.4f}` và `p = {_fmt_p(r_2d_pci['joint_wald_p'])}`. Cả hai kiểm định đã hiệu chỉnh đều chưa đủ bằng chứng về khác biệt PCI ở mức 5%.",
                 f"- **8D QuantileSTING mc=7 trên PCI (`hd8_q7_pci`)**: sau Year-FE + CR1, vùng cao cao hơn vùng thấp `β = {r_hd_pci['beta_yrfe']:+.3f}` điểm PCI (SE = {r_hd_pci['se_cr1_yrfe']:.3f}, `p_cr1 = {_fmt_p(r_hd_pci['p_cr1_yrfe'])}`, `p_wcr = {_fmt_p(r_hd_pci['p_wcr_yrfe'])}`). **Holm nội họ 8D (3 phép) = {_fmt_p(r_hd_pci['holm_p_family'])}**; **Holm 6 phép chính = {_fmt_p(r_hd_pci['holm_p_global'])} (không đạt 5%)**. Chuẩn hóa within-year z là độ nhạy ngoài Holm (`hd8_wy_pci`: `β = {r_wy_pci['beta_yrfe']:+.3f}`, `p_cr1 = {_fmt_p(r_wy_pci['p_cr1_yrfe'])}`). TWFE cho `β = {r_hd_pci['beta_twfe']:+.3f}, p = {_fmt_p(r_hd_pci['p_cr1_twfe'])}` (switchers `n = {int(r_hd_pci['n_switchers'])}`, `p_t = {_fmt_p(r_hd_pci['p_switcher_t'])}`): **chưa đủ bằng chứng** cho dao động ngắn hạn nội tỉnh; không suy ra đã chứng minh phân tầng cấu trúc.",
-                f"- **Loại dương giả trên GRDP**: ngay cả trên 8D Quantile mc=7, `naive MWU` từng cho `p_thô = {_fmt_p(r_hd_grdp['naive_mwu_raw_p'])}` (`p_dm = {_fmt_p(r_hd_grdp['naive_mwu_dm_p'])}`) trên GRDP 2018–2023, nhưng khi hiệu chỉnh Year-FE CR1 biến mất (`p_cr1 = {_fmt_p(r_hd_grdp['p_cr1_yrfe'])}`, Holm = `{_fmt_p(r_hd_grdp['holm_p_family'])}`).",
+                f"- **GRDP 2018–2023 trên 8D Quantile mc=7.** Kiểm định Mann–Whitney gộp cho `p = {_fmt_p(r_hd_grdp['naive_mwu_raw_p'])}` (`p = {_fmt_p(r_hd_grdp['naive_mwu_dm_p'])}` sau khi trừ trung vị năm). Sau hiệu chỉnh, `p CR1 = {_fmt_p(r_hd_grdp['p_cr1_yrfe'])}` và Holm nội họ là `{_fmt_p(r_hd_grdp['holm_p_family'])}`. Cả hai đều chưa đạt ngưỡng 5%.",
                 "",
                 f"## 2. Kiểm soát Đa kiểm định thăm dò (Holm / BH / BY) trên {sub_pci_summary['m_tested']} p-value Kruskal–Wallis xếp chồng (`high_dim_sting_subspaces.csv`; {sub_pci_summary['n_unique_features']} bộ đặc trưng PCI)",
                 "",

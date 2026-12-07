@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from scripts.data import build_external_master
 from preprocessing import (
     ALLOWLIST_FEATURES,
     DEFAULT_CUTOFF_YEAR,
@@ -40,6 +41,36 @@ ROOT = Path(__file__).resolve().parents[1]
 CROSSWALK_PATH = (
     ROOT / "data" / "raw" / "mendeley" / "Replication_package" / "data" / "province_crosswalk_63.csv"
 )
+
+
+@pytest.mark.parametrize("column,value", [("province_code", "1.9"), ("year", "2024.5"), ("year", "")])
+def test_external_source_rejects_invalid_join_keys(tmp_path, monkeypatch, column, value):
+    row = {"province_code": "1.0", "year": "2024", "papi_province_code": "1", "pci_weighted_score": 61.2}
+    source = tmp_path / "pci.csv"
+    pd.DataFrame([dict(row, **{column: value})]).to_csv(source, index=False)
+    monkeypatch.setitem(build_external_master.SOURCES, "pci", source)
+
+    with pytest.raises(SystemExit, match=f"pci.*{column}"):
+        build_external_master.load_source("pci")
+
+
+def test_external_source_accepts_integer_keys_written_as_decimal(tmp_path, monkeypatch):
+    source = tmp_path / "pci.csv"
+    source.write_text("province_code,year,papi_province_code,pci_weighted_score\n1.0,2024.0,1,61.2\n", encoding="utf-8")
+    monkeypatch.setitem(build_external_master.SOURCES, "pci", source)
+
+    actual = build_external_master.load_source("pci")
+    assert actual.loc[0, ["province_code", "year"]].tolist() == [1, 2024]
+    assert all(pd.api.types.is_integer_dtype(actual[key]) for key in build_external_master.KEYS)
+
+
+def test_external_source_rejects_extra_csv_fields_instead_of_inventing_an_index(tmp_path, monkeypatch):
+    source = tmp_path / "pci.csv"
+    source.write_text("province_code,year,papi_province_code,pci_weighted_score\n999,1,2024,1,61.2\n", encoding="utf-8")
+    monkeypatch.setitem(build_external_master.SOURCES, "pci", source)
+
+    with pytest.raises(SystemExit, match="pci.*bản ghi 2"):
+        build_external_master.load_source("pci")
 
 
 def _sample_metadata() -> pd.DataFrame:

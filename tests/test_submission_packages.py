@@ -1,6 +1,8 @@
 """Unified submission dependency closure, checksums, and unsafe-archive negative cases."""
 
+import csv
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -35,6 +37,9 @@ from scripts.deliverables.build_submission_packages import (
     replay_notebook,
     verify_package,
 )
+
+
+pytestmark = pytest.mark.slow
 
 
 def test_replay_saves_cell_stderr_after_nbconvert_exits_successfully(tmp_path, monkeypatch):
@@ -85,6 +90,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         "src/preprocessing.py",
         "src/high_dim.py",
         "scripts/common/midterm_clustering.py",
+        "scripts/common/csv_checks.py",
         "scripts/common/papi_pred_common.py",
         "scripts/common/papi_forecast.py",
         "scripts/common/fig_style.py",
@@ -275,6 +281,21 @@ def test_delivered_zip_matches_sources_notebooks_and_loose_mirror():
         )
         guide = archive.read(f"{PACKAGE_NAME}/HUONG_DAN.txt").decode("utf-8")
         assert guide == instructions(source_references=references)
+        notebook = json.loads(archive.read(f"{PACKAGE_NAME}/{ANALYSIS_NOTEBOOK}"))
+        notebook_intro = "".join(notebook["cells"][0]["source"])
+        guide_name = re.search(r"`(HUONG[-_]DAN\.txt)`", notebook_intro)
+        assert guide_name and f"{PACKAGE_NAME}/{guide_name.group(1)}" in archive.namelist()
+        preprocessing = json.loads(archive.read(f"{PACKAGE_NAME}/{PREPROCESSING_NOTEBOOK}"))
+        sensitivity = next(
+            output["data"]
+            for cell in preprocessing["cells"]
+            for output in cell.get("outputs", [])
+            if "delta_vs_A" in "".join(output.get("data", {}).get("text/plain", ""))
+        )
+        for mime in ("text/plain", "text/html"):
+            rendered = "".join(sensitivity[mime])
+            assert "Chênh lệch nhỏ" in rendered
+            assert "không khác biệt" not in rendered
 
 
 @pytest.mark.parametrize("name", ["../escape", "/absolute", "root/../escape", "C:/escape", "root\\escape", "root//duplicate"])
@@ -338,6 +359,34 @@ def test_corrupted_data_is_rejected(unified_package, tmp_path):
         verify_package(broken)
 
 
+@pytest.mark.parametrize("damage", ["short_row", "semicolon_delimiter"])
+def test_malformed_csv_is_rejected_even_with_valid_checksum(unified_package, tmp_path, damage):
+    broken = tmp_path / "malformed.zip"
+    path = "results/predict_all_years.csv"
+    with zipfile.ZipFile(unified_package) as original:
+        contents = original.read(f"{PACKAGE_NAME}/{path}")
+    if damage == "short_row":
+        contents += b"2024,46\n"
+    else:
+        with io.StringIO(contents.decode("utf-8-sig"), newline="") as source, io.StringIO(newline="") as result:
+            csv.writer(result, delimiter=";", lineterminator="\n").writerows(csv.reader(source))
+            contents = result.getvalue().encode("utf-8-sig")
+
+    def replace(name, data):
+        if name == f"{PACKAGE_NAME}/{path}":
+            return contents
+        if name == f"{PACKAGE_NAME}/{MANIFEST_REL}":
+            manifest = json.loads(data)
+            row = next(entry for entry in manifest["files"] if entry["path"] == path)
+            row.update(bytes=len(contents), sha256=hashlib.sha256(contents).hexdigest())
+            return json.dumps(manifest).encode("utf-8")
+        return data
+
+    _rewrite(unified_package, broken, replace)
+    with pytest.raises(ValueError, match=path):
+        verify_package(broken)
+
+
 def test_missing_input_is_reported_before_build(tmp_path):
     with pytest.raises(FileNotFoundError, match="dependency"):
         package_files(tmp_path)
@@ -390,17 +439,19 @@ def test_preprocessing_rebuilds_master_and_audit_from_extracted_package(unified_
         )
         assert result.returncode == 0, result.stderr
 
-    assert master.read_text(encoding="utf-8-sig") == saved_master.read_text(encoding="utf-8-sig")
-    assert (package / "results/preprocessing_audit.csv").read_text(encoding="utf-8-sig") == (
+    assert master.read_bytes() == saved_master.read_bytes()
+    assert (package / "results/preprocessing_audit.csv").read_bytes() == (
         ROOT / "results/preprocessing_audit.csv"
-    ).read_text(encoding="utf-8-sig")
+    ).read_bytes()
 
 
 def test_standalone_folder_runs_panel_and_preprocessing_notebook(tmp_path):
     standalone = tmp_path / PACKAGE_NAME
     shutil.copytree(ROOT / "submissions" / PACKAGE_NAME, standalone)
     panel = standalone / "data/processed/papi_panel_63_2011_2024.csv"
-    saved_panel = panel.read_text(encoding="utf-8")
+    saved_panel = panel.read_bytes()
+    metadata = standalone / "data/processed/papi_panel_scale_metadata.csv"
+    saved_metadata = metadata.read_bytes()
     panel.unlink()
     env = {key: value for key, value in os.environ.items() if key not in {"PYTHONPATH", "MPLBACKEND"}}
     for cmd in (
@@ -420,7 +471,8 @@ def test_standalone_folder_runs_panel_and_preprocessing_notebook(tmp_path):
             timeout=60,
         )
         assert proc.returncode == 0, proc.stderr
-    assert panel.read_text(encoding="utf-8") == saved_panel
+    assert panel.read_bytes() == saved_panel
+    assert metadata.read_bytes() == saved_metadata
 
     nb_copy = standalone / PREPROCESSING_NOTEBOOK
     nb = nbf.read(nb_copy, as_version=4)

@@ -317,6 +317,10 @@ with st.sidebar:
         "Năm và cụm chỉ lọc phần Tổng quan/STING. Bộ lọc tỉnh cũng áp dụng cho "
         "bảng khách hàng; tab khách hàng luôn dùng năm 2024. Hồi quy giữ kỳ đánh giá 2023→2024."
     )
+    st.caption(
+        "Cơ sở khoa học: STING (Wang, Yang & Muntz, VLDB 1997) · "
+        "Dữ liệu: CECODES–UNDP PAPI 2011–2024 · DOI 10.17632/wbk42j9wc8.1."
+    )
 
 sting_view, sting_counts = prepare_sting_view(
     panel,
@@ -1891,7 +1895,9 @@ with client_tab:
                 "poverty_2024_pct",
                 "client_recommendation",
             ]
-            csv_bytes = filtered_s[export_cols].to_csv(index=False).encode("utf-8-sig")
+            csv_bytes = filtered_s[export_cols].to_csv(
+                index=False, lineterminator="\n"
+            ).encode("utf-8-sig")
             with ctrl_col2:
                 st.download_button(
                     f"Tải CSV bàn giao ({len(filtered_s)} tỉnh)",

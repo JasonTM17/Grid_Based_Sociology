@@ -233,7 +233,7 @@ def main() -> int:
     df = df[id_cols + dim_cols + sub_cols].sort_values(["province_code", "year"]).reset_index(drop=True)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUT, index=False)
+    df.to_csv(OUT, index=False, lineterminator="\n")
 
     print("=== Layout survey ===")
     for d in diagnostics:

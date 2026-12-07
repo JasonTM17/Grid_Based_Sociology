@@ -1,5 +1,14 @@
 """Phân tích STING chiều cao: lưới thích nghi quantile, khai phá subspace CLIQUE và thang thưa lưới.
 
+Tham khảo phương pháp gốc:
+- STING: Wei Wang, Jiong Yang & Richard R. Muntz (1997), "STING: A Statistical
+  Information Grid Approach to Spatial Data Mining", VLDB '97, tr. 186–195.
+  https://www.vldb.org/conf/1997/P186.PDF
+- CLIQUE: Rakesh Agrawal, Johannes Gehrke, Dimitrios Gunopulos & Prabhakar Raghavan
+  (1998), "Automatic Subspace Clustering of High Dimensional Data for Data Mining
+  Applications", ACM SIGMOD '98, tr. 94–105.
+  https://doi.org/10.1145/276305.276314
+
 Các lớp và hàm dùng chung được tách khỏi `src/sting.py` để giữ nguyên cấu hình đóng băng 2D,
 đồng thời bảo đảm mọi biên độ chia ô quantile hoặc khai phá không gian con chỉ học trên tập train.
 """
@@ -121,34 +130,15 @@ class QuantileSTING:
             effective_mc = max(1, int(round(0.02 * n)))
         self.effective_min_count_ = effective_mc
 
-        max_res = self.factor ** (self.n_levels - 1)
-        grid_cells = max_res ** d
-        if max_res > _MAX_GRID_CELLS or grid_cells > _MAX_GRID_CELLS:
-            raise ValueError(
-                f"lưới quá lớn (res={max_res}, số ô={grid_cells}); "
-                f"giảm n_levels, factor hoặc số chiều (giới hạn {_MAX_GRID_CELLS} ô)"
-            )
-
-        sting = STING(
+        varying = self.warper_.train_max > self.warper_.train_min
+        self.sting_ = STING._fit_on_bounds(
+            warped,
+            np.where(varying, 0.0, 0.5),
+            np.where(varying, 1.0, 1.5),
             n_levels=self.n_levels,
             factor=self.factor,
             min_count=effective_mc,
         )
-        sting.n_samples_, sting.n_dims_ = n, d
-        varying = self.warper_.train_max > self.warper_.train_min
-        sting.bounds_min_ = np.where(varying, 0.0, 0.5)
-        sting.bounds_max_ = np.where(varying, 1.0, 1.5)
-        sting.min_count_ = effective_mc
-        sting.cells_ = {}
-        sting._point_idx_ = {}
-        sting._flat_ = {}
-        for level in range(self.n_levels):
-            res_l = self.factor ** level
-            idx, flat = sting._assign(warped, res_l)
-            sting._point_idx_[level] = idx
-            sting._flat_[level] = flat
-            sting.cells_[level] = sting._accumulate(warped, flat, res_l, level)
-        self.sting_ = sting
         return self
 
     def cluster(self, level: int | None = None, connectivity: int = 1) -> np.ndarray:
@@ -162,7 +152,10 @@ class QuantileSTING:
     def predict(self, X: np.ndarray) -> np.ndarray:
         if not hasattr(self, "sting_") or not hasattr(self, "n_clusters_"):
             raise RuntimeError("Hãy gọi fit(X) và cluster() trước khi predict()")
-        arr = _validate_matrix(X, "X")
+        arr = np.asarray(X, dtype=float)
+        if arr.ndim == 1 and arr.size > 0:
+            arr = arr.reshape(1, -1)
+        arr = _validate_matrix(arr, "X")
         warped, support = self.warper_.transform(arr)
         preds = self.sting_.predict(warped)
         preds = preds.copy()
@@ -205,18 +198,66 @@ class SubspaceCLIQUE:
                     edges[idx] = float(np.nextafter(edges[idx - 1], np.inf))
             return lo, hi, edges
         if self.adaptive:
-            edges = np.quantile(col, np.linspace(0.0, 1.0, self.n_bins + 1))
-            span = hi - lo
-            for idx in range(1, len(edges)):
-                if edges[idx] <= edges[idx - 1]:
-                    step = max(span * 1e-9, abs(edges[idx - 1]) * 1e-12, 1e-15)
-                    cand = edges[idx - 1] + step
-                    if cand <= edges[idx - 1]:
-                        cand = float(np.nextafter(edges[idx - 1], np.inf))
-                    edges[idx] = cand
+            edges = np.quantile(col, np.linspace(0.0, 1.0, self.n_bins + 1)).astype(float)
+            edges[0] = lo
+            edges[-1] = hi
+            edges = self._break_edge_ties(edges, lo, hi)
         else:
             edges = np.linspace(lo, hi, self.n_bins + 1)
         return lo, hi, edges
+
+    @staticmethod
+    def _break_edge_ties(edges: np.ndarray, lo: float, hi: float) -> np.ndarray:
+        """Tách các biên quantile trùng nhau trong phạm vi ``[lo, hi]`` mà không làm trôi đỉnh ``hi``."""
+        n_edges = len(edges)
+        span = hi - lo
+        out = edges.copy()
+        # 1) Nếu phần đuôi chạm đỉnh hi (out[hi_start..] == hi), dời các biên nội bộ xuống sát dưới hi
+        hi_start = n_edges - 1
+        while hi_start > 1 and out[hi_start - 1] >= hi:
+            hi_start -= 1
+        if hi_start < n_edges - 1:
+            left_anchor = float(out[hi_start - 1])
+            m_tail = (n_edges - 1) - hi_start
+            avail = hi - left_anchor
+            step = min(max(span * 1e-9, abs(hi) * 1e-12), avail / (m_tail + 2))
+            for k in range(hi_start, n_edges - 1):
+                cand = hi - ((n_edges - 1) - k) * step
+                if left_anchor < cand < out[k + 1]:
+                    out[k] = cand
+        # 2) Các đoạn trùng còn lại nằm hoàn toàn dưới một neo phải lớn hơn chặt -> tách tăng dần trong (left, right)
+        idx = 1
+        while idx < n_edges - 1:
+            if out[idx] > out[idx - 1]:
+                idx += 1
+                continue
+            left_anchor = float(out[idx - 1])
+            next_anchor_pos = idx + 1
+            while next_anchor_pos < n_edges and out[next_anchor_pos] <= left_anchor:
+                next_anchor_pos += 1
+            if next_anchor_pos < n_edges:
+                right_anchor = float(out[next_anchor_pos])
+                m_ties = next_anchor_pos - idx
+                avail = right_anchor - left_anchor
+                base_step = max(span * 1e-9, abs(left_anchor) * 1e-12)
+                step = min(base_step, avail / (m_ties + 2))
+                for k in range(idx, next_anchor_pos):
+                    cand = left_anchor + (k - idx + 1) * step
+                    if cand <= out[k - 1]:
+                        cand = float(np.nextafter(out[k - 1], right_anchor))
+                    if cand < right_anchor:
+                        out[k] = cand
+            idx = max(idx + 1, next_anchor_pos)
+        # 3) Dự phòng duy nhất nếu [lo, hi] chứa ít hơn n_edges giá trị float64 phân biệt
+        for idx in range(1, n_edges):
+            if out[idx] <= out[idx - 1]:
+                if idx < n_edges - 1 and out[idx + 1] > out[idx - 1]:
+                    mid = out[idx - 1] + 0.5 * (out[idx + 1] - out[idx - 1])
+                    out[idx] = mid if out[idx - 1] < mid < out[idx + 1] else float(np.nextafter(out[idx - 1], np.inf))
+                else:
+                    cand = out[idx - 1] + max(span * 1e-9, abs(out[idx - 1]) * 1e-12)
+                    out[idx] = cand if cand > out[idx - 1] else float(np.nextafter(out[idx - 1], np.inf))
+        return out
 
     def _digitize(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         n, d = X.shape
@@ -296,6 +337,7 @@ class SubspaceCLIQUE:
         for units in levels.values():
             for (dims, coords), pts in units.items():
                 self.dense_by_dims_.setdefault(dims, {})[coords] = pts
+        self._subspace_cache_: dict[tuple[int, ...], dict] = {}
         return self
 
     def discovered_subspaces(self, min_dim: int = 2) -> list[tuple[int, ...]]:
@@ -408,22 +450,32 @@ class SubspaceCLIQUE:
         dims: tuple[int, ...] | Iterable[int],
         X_new: np.ndarray,
     ) -> np.ndarray:
-        """Gán nhãn cho điểm mới trong subspace ``dims`` theo đơn vị dày đã học từ train."""
-        info = self.extract_subspace(dims)
-        dims_t = info["dims"]
-        arr = _validate_matrix(X_new, "X_new")
+        """Gán nhãn cho điểm mới trong subspace ``dims`` theo đơn vị dày đã học từ train.
+
+        Kết quả BFS thành phần liên thông của subspace được cache lại từ fit()
+        nên gọi nhiều lần với cùng ``dims`` không tốn chi phí lặp lại.
+        """
+        if not hasattr(self, "dense_by_dims_"):
+            raise RuntimeError("Hãy gọi fit(X) trước khi predict_subspace()")
+        dims_t = self._normalize_dims(dims)
+        info = self._subspace_cache_.get(dims_t)
+        if info is None:
+            info = self.extract_subspace(dims_t)
+            self._subspace_cache_[dims_t] = info
+        arr = np.asarray(X_new, dtype=float)
+        if arr.ndim == 1 and arr.size > 0:
+            arr = arr.reshape(1, -1)
+        arr = _validate_matrix(arr, "X_new")
         if arr.shape[1] != self.n_dims_:
             raise ValueError(f"số chiều X_new={arr.shape[1]} khác lúc fit ({self.n_dims_})")
         bins, support = self._digitize(arr)
         sub_ok = np.all(support[:, list(dims_t)], axis=1)
         c2lbl = info["coord_to_cluster"]
         out = np.full(len(arr), -1, dtype=int)
-        for i in range(len(arr)):
-            if not sub_ok[i]:
-                continue
-            coord = tuple(int(bins[i, j]) for j in dims_t)
-            if coord in c2lbl:
-                out[i] = c2lbl[coord]
+        rows = np.flatnonzero(sub_ok)
+        if len(rows):
+            coords = bins[rows][:, list(dims_t)].tolist()
+            out[rows] = [c2lbl.get(tuple(coord), -1) for coord in coords]
         return out
 
 

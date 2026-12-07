@@ -68,7 +68,7 @@ def main() -> int:
     lines.append(f"**Kết luận: {verdict}**")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(lines), encoding="utf-8")
+    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(lines))
     print()
     print("saved:", OUT)

@@ -1,8 +1,8 @@
 """Phân tích chuyên sâu không gian 2 chiều STING PAPI (sd_4_2 × sd_6_1).
 
 Module này đào sâu đúng lát cắt lõi 2 chiều của đồ án gồm 4 trụ cột phân tích
-tái lập và không rò rỉ dữ liệu đánh giá năm 2024 (mọi scaler, biên lưới, hồi quy
-và hiệu chuẩn Conformal chỉ fit trên giai đoạn <= 2023 / OOF <= 2022):
+tái lập. Scaler, biên lưới, mô hình và phần dư hiệu chuẩn đều chỉ dùng dữ liệu
+đến năm 2023. Năm 2024 dùng để đánh giá ngoài mẫu và mô tả quỹ đạo:
 
 1. Độ nhạy dịch gốc lưới 2D (Grid-Shift Sensitivity, 16 pha (dx, dy) in {0, 0.25, 0.50, 0.75}^2):
    Kiểm tra xem việc chia lưới đều 16×16 có tạo ra "cụm giả" do ranh giới ô vô tình
@@ -63,6 +63,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.analysis.panel_inference import fit_fe_cluster_ols  # noqa: E402
+from scripts.analysis.stakeholder_summary import customer_display_frame  # noqa: E402
 from scripts.common.fig_style import (  # noqa: E402
     PALETTE,
     add_source,
@@ -305,7 +306,7 @@ def run_grid_shift_sensitivity(
         {
             "section": "grid_shift_summary",
             "subgroup": "15_shifted_origins",
-            "param_or_model": "dx,dy in {0.25,0.50,0.75} (excl. 0,0)",
+            "param_or_model": "dx,dy in {0.00,0.25,0.50,0.75}^2 excl. (0,0)",
             "n_eval": len(nonzero),
             "k_or_dense": int(round(float(np.median([r["k"] for r in nonzero])))),
             "metric_1_name": "ari_full_mean",
@@ -733,6 +734,8 @@ def run_trajectories_2d(
     scaler: StandardScaler,
     base_sting: STING,
     cfg: dict[str, Any],
+    *,
+    stakeholder_csv: Path = STAKEHOLDER_CSV,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Trụ cột 4: Quỹ đạo chuyển dịch 63 tỉnh giai đoạn 2011–2024 trên mặt phẳng (4.2, 6.1).
 
@@ -758,12 +761,12 @@ def run_trajectories_2d(
     df_valid["cell_y"] = idx[:, 1]
     df_valid["cluster"] = base_sting.predict(coords_z)
 
-    # Nối thêm phân nhóm bàn giao 4 nhóm từ stakeholder_province_summary_2024.csv nếu có
+    # Ghép nhãn mô tả 2024 theo mã tỉnh, kể cả các tỉnh thiếu điểm năm đó.
     group_map: dict[int, str] = {}
-    if STAKEHOLDER_CSV.is_file():
-        st_df = pd.read_csv(STAKEHOLDER_CSV, encoding="utf-8-sig")
-        if {"province_code", "group_vi"}.issubset(st_df.columns):
-            group_map = dict(zip(st_df["province_code"].astype(int), st_df["group_vi"].astype(str)))
+    if stakeholder_csv.is_file():
+        st_df = pd.read_csv(stakeholder_csv, encoding="utf-8-sig", usecols=["province_code", "action_group"])
+        display = customer_display_frame(st_df)
+        group_map = display.set_index("province_code", verify_integrity=True)["action_group"].to_dict()
 
     traj_rows: list[dict[str, Any]] = []
     for pcode in sorted(panel["province_code"].unique()):
@@ -948,7 +951,7 @@ def _plot_deep_2d_figure(
         ax_b.scatter(
             X_ho_raw[~in_ho, 0], X_ho_raw[~in_ho, 1],
             s=52, c=PALETTE["orange"], marker="^", edgecolors="#1B263B", linewidths=0.6,
-            label=f"2024 ô thưa −1 ({(~in_ho).sum()}/61)", zorder=5,
+            label=f"2024 ngoài vùng dày −1 ({(~in_ho).sum()}/{len(in_ho)})", zorder=5,
         )
         # Tóm tắt đối chứng kề 4 vs 8 hướng trong góc dưới trái
         mc5_c2 = conn_df.loc[(conn_df["subgroup"] == "mc=5") & conn_df["param_or_model"].str.contains("conn=2")].iloc[0]
@@ -1113,13 +1116,13 @@ def _write_summary_markdown(
     lines = [
         "# Phân tích chuyên sâu không gian 2 chiều STING (4.2 × 6.1 · PAPI 2011–2024)",
         "",
-        "**Tệp tái lập:** `scripts/analysis/sting_2d_deep_dive.py` · **Hình minh họa:** `results/figs/sting_2d_deep_dive.png` · **Kỷ luật thời gian:** scaler, biên lưới, hồi quy và Conformal chỉ học trên `<= 2023` (OOF `<= 2022`).",
+        "Tái lập bằng `scripts/analysis/sting_2d_deep_dive.py`. Xem hình `results/figs/sting_2d_deep_dive.png`. Scaler, lưới và hồi quy chỉ dùng dữ liệu đến 2023. Phần dư ngoài fold dùng để hiệu chuẩn có năm gốc 2017–2022 và năm đích 2018–2023.",
         "",
         "## 1. Độ nhạy dịch pha gốc lưới 16×16 (`grid_shift_2d`)",
         "",
         f"- **Pha gốc `(0.00, 0.00)`:** tái lập tuyệt đối cấu hình đóng băng (`k = {int(gs_base['k_or_dense'])}`, nhiễu train `{gs_base['metric_3']:.1%}`, ARI = `{gs_base['metric_1']:.4f}`, phủ holdout 2024 = `{gs_base['metric_2']:.1%}`).",
-        f"- **15 pha dịch `(dx, dy) ∈ {{0.25, 0.50, 0.75}}`:** ARI trung bình = **`{gs_sum['metric_1']:.4f}`** (nhỏ nhất `{gs_sum['metric_5']:.4f}`), độ phủ 2024 trung bình = **`{gs_sum['metric_2']:.1%}`**, đồng thuận nhị phân trong/ngoài vùng dày năm 2024 nhỏ nhất = **`{gs_sum['metric_4']:.1%}`**. Ghi chú chi tiết: `{gs_sum['note']}`.",
-        "- *Ý nghĩa thực tế:* Cấu trúc \"một vùng lõi lớn + dải ô thưa\" không phải sản phẩm ngẫu nhiên do đặt vạch chia lưới cố định; khi dịch lưới theo bước 1/4 ô, lõi chính vẫn ổn định cao, chỉ các tỉnh nằm sát rìa ô thưa thay đổi nhẹ.",
+        f"- **15 pha dịch.** Mỗi trục dịch 0, 1/4, 1/2 hoặc 3/4 bề rộng ô, tạo 16 tổ hợp tính cả pha gốc. Trên 15 pha dịch, ARI trung bình là **`{gs_sum['metric_1']:.4f}`** (nhỏ nhất `{gs_sum['metric_5']:.4f}`), độ phủ 2024 trung bình là **`{gs_sum['metric_2']:.1%}`** và đồng thuận trong/ngoài vùng dày năm 2024 thấp nhất là **`{gs_sum['metric_4']:.1%}`**. Phạm vi `{gs_sum['note']}`.",
+        "- Cấu trúc một vùng lõi lớn và các ô thưa vẫn xuất hiện trong các pha đã thử. Số cụm và nhãn cụ thể thay đổi theo vị trí vạch chia.",
         "",
         "## 2. Liên thông 4 hướng vs 8 hướng trên `min_count ∈ {3..8}`",
         "",
@@ -1148,6 +1151,8 @@ def _write_summary_markdown(
         "",
         "## 4. Quỹ đạo 63 tỉnh giai đoạn 2011–2024 trên mặt phẳng 2D (`results/sting_2d_trajectories_63.csv`)",
         "",
+        "Cột `group_2024` ghép theo mã tỉnh từ bảng thống kê năm 2024 và dùng tên nhóm mô tả như trong báo cáo. Góc phần tư dựa trên hiệu điểm trung bình cuối kỳ trừ đầu kỳ.",
+        "",
         "| Góc phần tư dịch chuyển (2011–13 → 2022–24) | Số tỉnh | Ngoài vùng 2024 | TB Δ4.2 | TB Δ6.1 | TB quãng đường 2D | Tỉnh tiêu biểu |",
         "|---|---:|---:|---:|---:|---:|---|",
     ])
@@ -1162,9 +1167,11 @@ def _sync_excel_sheet(summary_df: pd.DataFrame, *, xlsx_path: Path = EXCEL_XLSX)
     """Ghi sheet tổng hợp `Phân tích sâu 2D (4.2×6.1)` vào KetQua_STING_PAPI.xlsx."""
     wb = openpyxl.load_workbook(xlsx_path)
     sheet_name = "Phân tích sâu 2D (4.2×6.1)"
+    sheet_index = None
     if sheet_name in wb.sheetnames:
+        sheet_index = wb.sheetnames.index(sheet_name)
         del wb[sheet_name]
-    ws = wb.create_sheet(title=sheet_name)
+    ws = wb.create_sheet(title=sheet_name, index=sheet_index)
     ws.views.sheetView[0].showGridLines = False
 
     white_fill = PatternFill("solid", fgColor="FFFFFF")
@@ -1274,6 +1281,7 @@ def _sync_excel_sheet(summary_df: pd.DataFrame, *, xlsx_path: Path = EXCEL_XLSX)
 def run_all(root: Path = ROOT, *, write_outputs: bool = True) -> dict[str, Any]:
     """Chạy toàn bộ 4 trụ cột phân tích chuyên sâu không gian 2D (sd_4_2 × sd_6_1)."""
     root = Path(root)
+    res_dir = root / "results"
     panel = pd.read_csv(root / "data" / "processed" / "papi_panel_63_2011_2024.csv")
     cfg = _unwrap_cfg(json.loads((root / "models" / "predict_config.json").read_text(encoding="utf-8")))
 
@@ -1283,13 +1291,12 @@ def run_all(root: Path = ROOT, *, write_outputs: bool = True) -> dict[str, Any]:
     )
     df_reg_conf, conf_ctx = run_joint_2d_regression_and_conformal(panel, grid_ctx["base_ho"])
     traj_df, df_traj_sum = run_trajectories_2d(
-        panel, grid_ctx["scaler"], grid_ctx["base_sting"], cfg
+        panel, grid_ctx["scaler"], grid_ctx["base_sting"], cfg, stakeholder_csv=res_dir / STAKEHOLDER_CSV.name
     )
 
     summary_df = pd.concat([df_shift, df_conn, df_reg_conf, df_traj_sum], ignore_index=True)
 
     if write_outputs:
-        res_dir = root / "results"
         res_dir.mkdir(parents=True, exist_ok=True)
         summary_df.to_csv(res_dir / "sting_2d_deep_dive.csv", index=False, encoding="utf-8-sig", lineterminator="\n")
         traj_df.to_csv(res_dir / "sting_2d_trajectories_63.csv", index=False, encoding="utf-8-sig", lineterminator="\n")

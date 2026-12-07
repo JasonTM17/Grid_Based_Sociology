@@ -34,12 +34,17 @@ Nguyên tắc:
 
 from __future__ import annotations
 
+import io
 import sys
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from scripts.common.csv_checks import validate_csv  # noqa: E402
+
 OUT = ROOT / "data" / "processed"
 RES = ROOT / "results"
 
@@ -61,6 +66,7 @@ VALUE_COLS = {
     "waste": ["kg_pc", "kg_urb"],
 }
 KEYS = ["province_code", "year"]
+JOIN_KEY_DTYPES = dict.fromkeys([*KEYS, "papi_province_code"], "string")
 
 
 
@@ -82,12 +88,34 @@ def _check_keys_consistent(name: str, df: pd.DataFrame) -> None:
         raise SystemExit(f"LỖI: {name} có khóa (province_code, year) trùng: {dup}")
 
 
+def _read_keyed_csv(path: Path, name: str) -> pd.DataFrame:
+    data = path.read_bytes()
+    try:
+        validate_csv(f"{name} ({path.name})", data)
+    except ValueError as error:
+        raise SystemExit(f"LỖI: {error}") from error
+    df = pd.read_csv(io.BytesIO(data), dtype=JOIN_KEY_DTYPES, encoding="utf-8-sig")
+    for key in JOIN_KEY_DTYPES:
+        if key not in df:
+            if key in KEYS:
+                raise SystemExit(f"LỖI: {name} thiếu cột khóa {key}")
+            continue
+        values = df[key].str.strip()
+        invalid = ~values.str.fullmatch(r"[+-]?[0-9]+(?:\.0+)?", na=False)
+        if invalid.any():
+            examples = df.loc[invalid, key].head(3).tolist()
+            raise SystemExit(f"LỖI: {name} có khóa {key} thiếu hoặc không phải số nguyên: {examples}")
+        try:
+            df[key] = values.str.replace(r"\.0+$", "", regex=True).astype("int64")
+        except (ValueError, OverflowError) as error:
+            raise SystemExit(f"LỖI: {name} có khóa {key} vượt phạm vi số nguyên") from error
+    _check_keys_consistent(name, df)
+    return df
+
+
 def load_source(name: str, extra_cols: tuple[str, ...] = ()) -> pd.DataFrame:
     """Đọc một nguồn external, giữ khóa + cột giá trị + cột source (nếu có)."""
-    df = pd.read_csv(SOURCES[name])
-    df["year"] = df["year"].astype(int)
-    df["province_code"] = df["province_code"].astype(int)
-    _check_keys_consistent(name, df)
+    df = _read_keyed_csv(SOURCES[name], name)
     keep = KEYS + VALUE_COLS[name]
     if "source" in df.columns:
         keep = keep + ["source"]
@@ -99,7 +127,6 @@ def attach_waste_papi_code(waste: pd.DataFrame, panel: pd.DataFrame) -> pd.DataF
     w = waste.copy()
     if "papi_province_code" in w.columns:
         return w
-    w["province_code"] = w["province_code"].astype(int)
     if w.duplicated(["province_ascii", "year"]).any():
         raise SystemExit("LỖI: waste có khóa (province_ascii, year) trùng")
     pmap = panel[["province_ascii", "province_code"]].drop_duplicates()
@@ -133,11 +160,7 @@ def main() -> int:
         if hasattr(s, "reconfigure"):
             s.reconfigure(encoding="utf-8", errors="replace")
 
-    panel = pd.read_csv(PANEL)
-    panel["year"] = panel["year"].astype(int)
-    panel["province_code"] = panel["province_code"].astype(int)
-    if panel.duplicated(KEYS).any():
-        raise SystemExit("LỖI: panel có khóa (province_code, year) trùng")
+    panel = _read_keyed_csv(PANEL, "panel")
     n0 = len(panel)
     print(f"Panel chính: {n0} dòng ({panel.year.min()}–{panel.year.max()}), "
           f"{panel.province_code.nunique()} tỉnh")
@@ -183,7 +206,7 @@ def main() -> int:
     master = master[head + panel_cols + ext_cols + mask_cols + src_cols]
 
     out_csv = OUT / "external_master_63_2011_2024.csv"
-    master.to_csv(out_csv, index=False, encoding="utf-8-sig")
+    master.to_csv(out_csv, index=False, encoding="utf-8-sig", lineterminator="\n")
     print(f"Đã ghi {out_csv}: {len(master)} dòng × {len(master.columns)} cột")
 
 

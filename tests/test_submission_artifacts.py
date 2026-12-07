@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import ast
 import copy
 from base64 import b64decode
+from collections import Counter
 import hashlib
 import json
 import posixpath
@@ -15,6 +17,7 @@ import sys
 import zipfile
 from xml.etree import ElementTree as ET
 
+import numpy as np
 import pandas as pd
 import pytest
 from docx import Document
@@ -60,22 +63,13 @@ def test_report_embeds_current_canonical_figures():
         "00_synthetic_sting.png",
         "sting_first_real.png",
         "sting_2d_deep_dive.png",
+        "evolution.png",
+        "map_2024.png",
         "high_dim_sting_analysis.png",
         "papi_forecast_values.png",
         "papi_forecast_grid.png",
         "regression_diagnostics_deep.png",
-        "rigor_inference_conformal_and_sting.png",
-        "course_confusion_matrix.png",
-        "supervised_confusion.png",
         "rigor_calibration_and_nested_cv.png",
-        "evolution.png",
-        "map_2024.png",
-        "stakeholder_quadrants_2024.png",
-        "external_pci_by_cluster.png",
-        "external_health_density_2020.png",
-        "external_grdp_by_cluster.png",
-        "external_wdi_panel.png",
-        "external_poverty_by_cluster.png",
         "panel_inference_diagnostics.png",
     )
     report = Document(REPORT_DOCX)
@@ -114,7 +108,21 @@ def test_report_uses_the_user_final_template_geometry():
     omml_nodes = report.element.body.findall(
         ".//{http://schemas.openxmlformats.org/officeDocument/2006/math}oMath"
     )
-    assert len(omml_nodes) >= 18, f"Thiếu công thức toán OMML trong báo cáo ({len(omml_nodes)})"
+    assert len(omml_nodes) == 20, f"Báo cáo cần 20 công thức OMML trọng tâm, thực tế {len(omml_nodes)}."
+    assert len(report.tables) == 26  # 24 numbered tables, the roster and the abbreviations table.
+    body_xml_text = "".join(t.text or "" for t in report.element.body.findall(f".//{qn('w:t')}"))
+    assert "Wei Wang, Jiong Yang" in body_xml_text and "Muntz" in body_xml_text
+    assert "https://www.vldb.org/conf/1997/P186.PDF" in body_xml_text
+    project_url = "https://github.com/JasonTM17/Grid_Based_Sociology"
+    assert project_url not in body_xml_text
+    assert all(project_url not in rel.target_ref for rel in report.part.rels.values() if rel.is_external)
+    assert all(tok in body_xml_text for tok in ("_accumulate", "expm1", "child_map", "significance_z", "QuantileWarper"))
+    report_text = "\n".join(
+        [p.text for p in report.paragraphs]
+        + [cell.text for tbl in report.tables for row in tbl.rows for cell in row.cells]
+        + [p.text for sec in report.sections for hf in (sec.header, sec.footer) for p in hf.paragraphs]
+    )
+    assert "khách hàng" not in report_text.lower()
 
 
 def check_pptx_submission(prs: Presentation) -> list[str]:
@@ -179,6 +187,35 @@ def notebook_markdown_text(nb: dict) -> str:
     return "\n".join(
         _cell_source_text(cell) for cell in nb.get("cells", []) if cell.get("cell_type") == "markdown"
     )
+
+
+def test_report_and_notebook_explain_the_complete_grid_shift_design():
+    report = Document(REPORT_DOCX)
+    report_text = "\n".join(p.text for p in report.paragraphs)
+    notebook_text = notebook_markdown_text(json.loads(SUBMISSION_NB.read_text(encoding="utf-8")))
+    for document in (report_text, notebook_text):
+        assert "0, 1/4, 1/2 hoặc 3/4 bề rộng ô" in document
+        assert "16 tổ hợp" in document and "15 pha dịch" in document
+
+
+def test_forecast_slide_and_script_agree_on_zero_outside_recall():
+    slide = Presentation(SUBMISSION_PPTX).slides[7]
+    text = "\n".join(shape.text for shape in slide.shapes if shape.has_text_frame)
+    script = (ROOT / "reports/on-tap/presentation_script.md").read_text(encoding="utf-8")
+    assert "0 / 11" in text
+    assert "tỉnh ngoài vùng dày được nhận diện" in text
+    assert "Bỏ sót 11/11" in text
+    assert "nhận diện 0/11 tỉnh ngoài vùng dày" in script
+
+
+def test_pci_slide_separates_pairwise_cr1_from_four_group_wald():
+    slide = Presentation(SUBMISSION_PPTX).slides[10]
+    table = next(shape.table for shape in slide.shapes if shape.has_table)
+    assert "Cụm 2 so với −1" in table.cell(0, 3).text
+    assert table.cell(1, 3).text.strip() == "0,7007"
+    text = "\n".join(shape.text for shape in slide.shapes if shape.has_text_frame)
+    assert "Wald bốn nhóm" in text
+    assert "F = 0,1586, p = 0,9237" in text
 
 
 def notebook_executed_text(nb: dict) -> str:
@@ -281,7 +318,7 @@ def test_unified_pptx_exists_notes_and_content():
         "0 / 11",
         "AUC 0,816",
         "Hồi cứu thăm dò",
-        "Wang, Yang & Muntz (VLDB 1997)",
+        "Wei Wang, Jiong Yang & Richard R. Muntz (VLDB 1997)",
     ):
         assert required in full_text, f"Thiếu nội dung slide: {required}"
     assert "Nhiễu¹" not in full_text
@@ -297,8 +334,16 @@ def test_unified_pptx_exists_notes_and_content():
     assert all(term in visible[10] for term in ("Year-FE CR1", "0,7007"))
     assert all(term in visible[11] for term in ("0,0156", "0,047", "0,094", "117 BH-FDR", "0,7930"))
     assert all(
+        term in visible[2]
+        for term in ("Wang, Yang & Muntz", "https://www.vldb.org/conf/1997/P186.PDF", "expm1", "bounds_max_", "QuantileSTING")
+    )
+    assert all(
+        term in visible[4]
+        for term in ("Agglomerative Ward", "GMM full", "0,874", "0,707", "869/869")
+    )
+    assert all(
         term in visible[13]
-        for term in ("317 kiểm thử", "20 hình, 25 bảng, 18 công thức OMML", "Streamlit 6 Tab", "30 sheet", "25 & 9 code cell", "16 hồ sơ")
+        for term in ("Điểm y tế công lập theo nhóm tỉnh", "61/63 tỉnh", "1,8791", "7/48 tỉnh (14,6%)", "5/13 tỉnh (38,5%)")
     )
     assert "khách hàng" not in full_text.lower()
     assert THANK_YOU in visible[-1]
@@ -367,6 +412,27 @@ def test_unified_notebook_root_skips_incomplete_loose_folder(submission_notebook
 def test_submission_notebook_cells(submission_notebook: dict):
     violations = check_notebook_cells(submission_notebook)
     assert not violations, "\n".join(violations)
+
+    preproc_nb = json.loads((ROOT / "notebooks" / "Nhom15_TienXuLy_PAPI.ipynb").read_text(encoding="utf-8"))
+    for nb_label, nb_doc in (("Nhom15_STING_PAPI.ipynb", submission_notebook), ("Nhom15_TienXuLy_PAPI.ipynb", preproc_nb)):
+        cells = nb_doc.get("cells", [])
+        consecutive_code = [
+            idx
+            for idx, (prev_c, curr_c) in enumerate(zip(cells, cells[1:]), start=1)
+            if prev_c.get("cell_type") == "code" and curr_c.get("cell_type") == "code"
+        ]
+        assert not consecutive_code, f"{nb_label} còn code cell liền kề tại vị trí {consecutive_code}"
+        md_text = notebook_markdown_text(nb_doc)
+        for token in ("Wang, Yang & Muntz", "https://www.vldb.org/conf/1997/P186.PDF", "$$"):
+            assert token in md_text, f"{nb_label} thiếu {token}"
+        codes = [c for c in cells if c.get("cell_type") == "code"]
+        late_imports = [
+            (idx, ast.unparse(node))
+            for idx, cell in enumerate(codes[1:], 2)
+            for node in ast.walk(ast.parse(_cell_source_text(cell)))
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+        ]
+        assert not late_imports, f"{nb_label} còn import nằm ngoài Cell #01: {late_imports}"
 
 
 def test_submission_notebook_no_absolute_host_paths(submission_notebook: dict):
@@ -516,7 +582,7 @@ def test_gate_detects_missing_output_in_memory(submission_notebook: dict):
     assert any("không có output" in message for message in violations)
 
 
-def test_excel_workbook_has_29_sheets_and_rigor_toc():
+def test_excel_workbook_has_30_sheets_and_rigor_toc():
     import openpyxl
 
     wb = openpyxl.load_workbook(ROOT / "results/KetQua_STING_PAPI.xlsx")
@@ -531,10 +597,59 @@ def test_excel_workbook_has_29_sheets_and_rigor_toc():
         assert len(toc_csvs) == 29
         ws_rig = wb["Kiểm toán chuẩn mực Exp A-E"]
         assert "PapiAcademicRigor" in ws_rig.tables
+        sweep_labels = [
+            row[2] for row in ws_rig.values if row[0] == "Exp E · sig_z Sweep"
+        ]
+        assert sweep_labels == [f"significance_z={value}" for value in ("disabled", "1.0", "1.5", "2.0", "2.5", "3.0")]
         ws_2d = wb["Phân tích sâu 2D (4.2×6.1)"]
         assert "PapiSting2DDeep" in ws_2d.tables
     finally:
         wb.close()
+
+
+def test_excel_all_sheets_freeze_at_row_6_and_have_valid_toc_links():
+    import openpyxl
+
+    excel_errors = ("#REF!", "#NAME?", "#VALUE!", "#DIV/0!", "#NUM!", "#NULL!")
+    wb = openpyxl.load_workbook(ROOT / "results/KetQua_STING_PAPI.xlsx")
+    try:
+        sheet_set = set(wb.sheetnames)
+        for name in wb.sheetnames:
+            ws = wb[name]
+            assert ws.freeze_panes == "A6", f"{name}: freeze_panes={ws.freeze_panes}"
+            pane = ws.sheet_view.pane
+            assert pane is not None and pane.ySplit == 5 and pane.topLeftCell == "A6", (
+                f"{name}: pane={pane}"
+            )
+            for row in ws.iter_rows(values_only=True):
+                for val in row:
+                    if isinstance(val, str) and any(tok in val for tok in excel_errors):
+                        raise AssertionError(f"Lỗi công thức Excel ở {name}: {val}")
+        ws_toc = wb["Mục lục"]
+        for row in range(6, ws_toc.max_row + 1):
+            formula = ws_toc.cell(row, 2).value
+            if isinstance(formula, str) and formula.startswith("=HYPERLINK("):
+                match = re.search(r"#([^!\"']+)!", formula) or re.search(r"#'([^']+)'!", formula)
+                assert match and match.group(1) in sheet_set, f"TOC link hỏng dòng {row}: {formula}"
+    finally:
+        wb.close()
+
+
+def test_excel_fixed_grid_sheet_preserves_the_csv_scores_and_labels():
+    import openpyxl
+
+    results = ROOT / "results"
+    saved = pd.read_csv(results / "predict_all_years.csv")
+    with (results / "KetQua_STING_PAPI.xlsx").open("rb") as workbook:
+        wb = openpyxl.load_workbook(workbook, read_only=True)
+        try:
+            rows = wb["Nhãn trên lưới cố định"].iter_rows(min_row=6, values_only=True)
+            for row, source in zip(rows, saved.itertuples(index=False), strict=True):
+                assert row[:3] == (source.year, source.province_code, source.province_vi)
+                assert row[3:5] == pytest.approx((source.sd_4_2, source.sd_6_1), rel=0, abs=1e-14)
+                assert row[5:] == (source.pred_cluster, source.split)
+        finally:
+            wb.close()
 
 
 def test_report_cites_all_figures_and_tables_in_prose():
@@ -574,10 +689,211 @@ def test_report_cites_all_figures_and_tables_in_prose():
             if len(nums) >= 2 and nums[0] >= nums[1]:
                 continue
             cited_refs.update(nums)
-    assert fig_caps == 20
-    assert tbl_caps == 25
-    assert set(range(1, 21)) <= prose_figs, f"Hình chưa dẫn trong thân bài: {sorted(set(range(1, 21)) - prose_figs)}"
-    assert set(range(1, 26)) <= prose_tbls, f"Bảng chưa dẫn trong thân bài: {sorted(set(range(1, 26)) - prose_tbls)}"
-    assert ref_nums == set(range(1, 20)), f"Tài liệu tham khảo thiếu hoặc lệch: {sorted(ref_nums)}"
+    assert fig_caps == 11
+    assert tbl_caps == 24
+    assert prose_figs == set(range(1, fig_caps + 1)), f"Tham chiếu hình lệch: {sorted(prose_figs)}"
+    assert prose_tbls == set(range(1, tbl_caps + 1)), f"Tham chiếu bảng lệch: {sorted(prose_tbls)}"
+    assert ref_nums == set(range(1, 44)), f"Tài liệu tham khảo thiếu hoặc lệch: {sorted(ref_nums)}"
     assert ref_nums <= cited_refs, f"Tài liệu tham khảo chưa được trích dẫn: {sorted(ref_nums - cited_refs)}"
     assert cited_refs <= ref_nums, f"Trích dẫn [N] không tồn tại trong Tài liệu tham khảo: {sorted(cited_refs - ref_nums)}"
+    # Verify every reference entry renders visible HTTPS DOI/URL links via w:hyperlink.
+    ref_paras = [p for p in doc.paragraphs if re.match(r"^\[\d+\]\s+", p.text.strip())]
+    assert len(ref_paras) == 43
+    for rp in ref_paras:
+        links = rp._p.findall(qn("w:hyperlink"))
+        assert links, f"Tài liệu tham khảo thiếu w:hyperlink: {rp.text[:60]}"
+        for link in links:
+            rel_id = link.get(qn("r:id"))
+            assert rel_id in doc.part.rels
+            assert doc.part.rels[rel_id].target_ref.startswith("https://")
+            link_text = "".join(t.text or "" for t in link.findall(f".//{qn('w:t')}"))
+            assert link_text.startswith("https://"), f"Liên kết không hiển thị URL rõ ràng: {link_text}"
+
+
+def test_report_preserves_grid_status_and_detailed_model_results():
+    report = Document(REPORT_DOCX)
+    results = ROOT / "results"
+    tables = dict(enumerate(report.tables[2:], start=1))
+    observed = pd.read_csv(results / "papi_observed_grid_2024.csv")
+    outside = observed.loc[observed["grid_status"].eq("sparse_cell")]
+    sparse = outside.loc[outside["reference_count"].between(1, 4)]
+    empty = outside.loc[outside["reference_count"].eq(0)]
+    assert (len(outside), len(sparse), len(empty)) == (13, 12, 1)
+    assert empty["province_vi"].tolist() == ["Quảng Ninh"]
+    report_text = "\n".join(p.text for p in report.paragraphs)
+    assert "12 ở ô thưa và 1 ở ô rỗng" in report_text
+    assert "Tách theo reference_count" in report_text
+    assert "13 tỉnh ở ô thưa" not in report_text
+
+    baselines = pd.read_csv(results / "rigor_unsupervised_baselines.csv")
+    common = baselines.loc[baselines["section"].eq("common_sample_silhouette")]
+    for number, dataset, column, expected_n in ((6, "2011-2023 (n=808)", 3, 631), (14, "2011-2024 (n=869)", 4, 680)):
+        expected = common.loc[common["dataset"].eq(dataset)]
+        assert len(expected) == 8 and expected["n_common"].eq(expected_n).all()
+        rows = tables[number].rows[1:]
+        values = [float(row.cells[column].text.replace(",", ".")) for row in rows]
+        np.testing.assert_allclose(values, expected["silhouette_common"], rtol=0, atol=5.1e-9)
+
+    conformal = next(row for row in tables[11].rows if "Conformal" in row.cells[0].text)
+    scores = pd.read_csv(results / "regression_conformal_2024.csv")
+    assert f"{scores['covered_conformal_90'].sum()}/{len(scores)}" in conformal.cells[3].text
+    assert "4/28" in conformal.cells[4].text
+
+    experiment = pd.read_csv(results / "sting_2d_deep_dive.csv")
+    regression = experiment.loc[experiment["section"].eq("sd_4_2_regression_deep")]
+    assert len(regression) == 13
+    for row, evidence in zip(tables[16].rows[1:], regression.itertuples(), strict=True):
+        assert row.cells[0].text == evidence.param_or_model
+        assert float(row.cells[2].text.replace(",", ".")) == pytest.approx(evidence.metric_5, abs=5.1e-7)
+        tail = row.cells[-1].text.replace(",", ".").replace("−", "-")
+        if pd.isna(evidence.p_value):
+            assert tail == "—"
+        else:
+            delta, p_value = tail.split(" / ")
+            assert delta == evidence.note.rsplit("=", 1)[1]
+            assert float(p_value) == pytest.approx(evidence.p_value, abs=5.1e-9)
+
+
+def test_report_explains_lang_son_using_verified_scores_and_sources():
+    report = Document(REPORT_DOCX)
+    paragraphs = [p.text for p in report.paragraphs if p.style.name == "Body Text"]
+    axes = ["sd_4_2", "sd_6_1"]
+    panel = pd.read_csv(
+        ROOT / "data/processed/papi_panel_v1_LOCKED.csv",
+        dtype={column: "string" for column in axes},
+    )
+    lang_son = panel.loc[panel.province_code.eq(20)].set_index("year")
+    history = panel.loc[panel.year.le(2023), axes].dropna().astype(float)
+    lower = history.min()
+    width = (history.max() - lower) / 16
+    for year, cell, count in ((2023, "(13, 9)", 2), (2024, "(12, 10)", 12)):
+        original_scores = lang_son.loc[year, axes]
+        pair = " và ".join(score.replace(".", ",") for score in original_scores)
+        positions = (original_scores.astype(float) - lower) / width
+        quotients = " và ".join(f"{position:.8f}".replace(".", ",") for position in positions)
+        assert any(
+            pair in p and quotients in p and cell in p and f"có {count} quan sát" in p
+            for p in paragraphs
+        )
+    source_notes = [p.text for p in report.paragraphs if p.text.startswith("Nguồn dự án · ")]
+    evidence = re.findall(r"(?:data|models|reports|results|scripts|src)/[\w./-]+\.(?:py|csv|json|md)", "\n".join(source_notes))
+    assert "data/processed/papi_panel_v1_LOCKED.csv" in evidence
+    assert "results/papi_observed_grid_2024.csv" in evidence
+    assert "results/panel_inference.csv" in evidence
+    assert all((ROOT / path).is_file() for path in evidence)
+    text = [p.text for p in report.paragraphs]
+    review_note, = [i for i, line in enumerate(text) if "16 hồ sơ" in line]
+    assert "hiện chưa chấm" in text[review_note]
+    section = next(p for p in reversed(report.paragraphs[:review_note]) if p.style.name == "Heading 2")
+    assert section.text.startswith("7.2. Đề xuất đối chiếu hồ sơ")
+
+
+def test_report_technical_tables_match_the_models_on_locked_panel():
+    from sklearn.linear_model import Ridge
+    from sklearn.preprocessing import StandardScaler
+
+    from high_dim import QuantileWarper, SubspaceCLIQUE
+    from scripts.common.papi_forecast import FEATURES, TARGETS, _training_pairs
+    from sting import STING
+
+    report = Document(REPORT_DOCX)
+    if not any(p.text == "6.7. Truy vết kỹ thuật từ dữ liệu đến kết quả" for p in report.paragraphs):
+        pytest.fail("Thiếu mục truy vết kỹ thuật 6.7.")
+
+    def rows(table):
+        return [[cell.text for cell in row.cells] for row in table.rows[1:]]
+
+    def parse_number(s):
+        return float(s.replace(",", ".").replace("−", "-"))
+
+    technical_tables = {}
+    for table in report.tables:
+        caption = table._tbl.getnext()
+        if caption is None or caption.tag != qn("w:p"):
+            continue
+        text = "".join(node.text or "" for node in caption.iter(qn("w:t")))
+        match = re.match(r"Bảng (2[0-4])\.", text)
+        if match:
+            technical_tables[int(match.group(1))] = table
+    levels, ranks, candidates, ridge, outcomes = (rows(technical_tables[i]) for i in range(20, 25))
+    panel = pd.read_csv(ROOT / "data/processed/papi_panel_v1_LOCKED.csv")
+    history = panel.loc[panel.year.le(2023)]
+    h2 = history[list(TARGETS)].dropna()
+    sc2 = StandardScaler().fit(h2)
+    grid = STING(n_levels=3, factor=4, min_count=5).fit(sc2.transform(h2))
+    grid.cluster(level=2)
+    expected = []
+    for level in range(3):
+        counts = [cell.count for cell in grid.cell_stats(level)]
+        r = 4 ** level
+        expected.append([str(level), f"{r} × {r}", str(r * r), str(len(counts)),
+                         str(sum(n >= 5 for n in counts)), str(sum(counts))])
+    assert levels == expected
+
+    h8 = history[FEATURES].dropna()
+    sc8 = StandardScaler().fit(h8)
+    x8 = sc8.transform(h8)
+    lang_son = sc8.transform(panel.loc[panel.province_code.eq(20) & panel.year.eq(2024), FEATURES])
+    warper = QuantileWarper.fit(x8)
+    mapped, in_support = warper.transform(lang_son)
+    assert in_support[0] and len(ranks) == len(FEATURES)
+    for j, row in enumerate(ranks):
+        ordered = warper.sorted_columns[j]
+        left = np.searchsorted(ordered, lang_son[0, j], side="left")
+        right = np.searchsorted(ordered, lang_son[0, j], side="right")
+        assert (int(row[2]), int(row[3]), int(row[5])) == (left, right, min(int(2 * mapped[0, j]), 1))
+        assert parse_number(row[4]) == pytest.approx(mapped[0, j], abs=1e-12, rel=0)
+
+    model = SubspaceCLIQUE(n_bins=4, tau=0.05, adaptive=True).fit(x8)
+    dims = tuple(FEATURES.index(f) for f in ("sd_4_1", "sd_4_2", "sd_4_3", "sd_6_3"))
+    bins = model.train_bins_[:, dims]
+    full = Counter(map(tuple, bins))
+    projections = [Counter(map(tuple, np.delete(bins, k, axis=1))) for k in range(4)]
+    assert len(candidates) == 3 and model.min_points_ == 41
+    for row, coord in zip(candidates, ((0, 0, 0, 0), (3, 3, 3, 3), (3, 3, 3, 2)), strict=True):
+        assert row[0] == str(coord)
+        assert [int(s) for s in row[1:5]] == [p[coord[:k] + coord[k + 1 :]] for k, p in enumerate(projections)]
+        assert int(row[5]) == full[coord]
+        assert (row[6] == "Giữ") == (coord in model.dense_by_dims_[dims])
+
+    pairs = _training_pairs(history)
+    std = StandardScaler().fit(pairs[FEATURES])
+    point = history.loc[history.province_code.eq(1) & history.year.eq(2023), FEATURES]
+    hanoi_z = std.transform(point)[0]
+    fitted = [Ridge(alpha=1.0).fit(std.transform(pairs[FEATURES]), pairs[f"{t}_next"]) for t in TARGETS]
+    actual_products = [[parse_number(s) for s in row[2:5]] for row in ridge]
+    want_products = np.column_stack([hanoi_z, *(f.coef_ * hanoi_z for f in fitted)])
+    np.testing.assert_allclose(actual_products, want_products, atol=1e-12, rtol=0)
+
+    hanoi = pd.read_csv(ROOT / "results/papi_forecast_provinces_2024.csv").set_index("province_code").loc[1]
+    frame_hanoi = panel.loc[panel.province_code.eq(1)].set_index("year")
+    forecast = [f.intercept_ + f.coef_ @ hanoi_z for f in fitted]
+    values = (forecast, frame_hanoi.loc[2023, list(TARGETS)], frame_hanoi.loc[2024, list(TARGETS)])
+    for row, expected_pair in zip(outcomes, values, strict=True):
+        pair = pd.DataFrame([list(expected_pair)], columns=list(TARGETS))
+        position = sc2.transform(pair)
+        cell = tuple(int(x) for x in grid._assign(position, res=16)[0][0])
+        np.testing.assert_allclose([parse_number(s) for s in row[1:3]], pair.to_numpy()[0], atol=1e-12, rtol=0)
+        assert row[3] == str(cell) and int(row[4]) == grid.cells_[2][cell].count
+        assert int(parse_number(row[5])) == grid.predict(position)[0]
+    assert round(364 * hanoi.outside_scenario_share) == 148
+
+
+def test_report_distinguishes_the_two_conformal_alert_outcomes():
+    labels = pd.read_csv(ROOT / "results/predict_all_years.csv")
+    core = labels.loc[labels.split.eq("train") & labels.pred_cluster.eq(2), "sd_6_1"]
+    q1, q3 = core.quantile([0.25, 0.75])
+    fence = q1 - 0.5 * (q3 - q1)
+    scored = pd.read_csv(ROOT / "results/regression_conformal_2024.csv")
+    history_low = scored.actual_2024.lt(fence)
+    published_low = scored.actual_low61_2024
+    for outcome in (history_low, published_low):
+        assert outcome.sum() == (outcome & scored.alert_lo90_below_train_fence).sum() == 4
+    overlap = int((history_low & published_low).sum())
+    assert overlap == 2 and scored.alert_lo90_below_train_fence.sum() == 28
+
+    paragraph = next(p.text for p in Document(REPORT_DOCX).paragraphs if p.text.startswith("Hai định nghĩa quan sát 6.1 thấp."))
+    assert f"Hai danh sách chung {overlap} tỉnh" in paragraph
+    assert ", ".join(scored.loc[history_low, "province_vi"]) in paragraph
+    assert ", ".join(scored.loc[published_low, "province_vi"]) in paragraph
+    assert paragraph.count("4/28") == paragraph.count("4/4") == 2

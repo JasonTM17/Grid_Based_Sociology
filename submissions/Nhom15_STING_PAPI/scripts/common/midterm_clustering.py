@@ -42,6 +42,59 @@ def reference_grid_assignments(panel: pd.DataFrame, reference_year: int) -> tupl
     return describe_grid_assignment(recent, FEATURES, scaler, grid), len(scores)
 
 
+def reference_grid_trace_figure(
+    grid: STING, scaler: StandardScaler, trace: pd.DataFrame, features: list[str], indices: np.ndarray,
+):
+    """Vẽ hai năm liên tiếp trên các biên ô tham chiếu quy về thang điểm PAPI gốc."""
+    side = grid.factor ** grid.cluster_level_
+    x_edges, y_edges = scaler.inverse_transform(np.linspace(grid.bounds_min_, grid.bounds_max_, side + 1)).T
+    i_start, j_start = np.maximum(indices.min(axis=0) - 1, 0)
+    i_stop, j_stop = np.minimum(indices.max(axis=0) + 2, side)
+    points = trace[features].to_numpy()
+
+    with style_context():
+        fig, ax = plt.subplots(figsize=(7.7, 4.7), dpi=160, layout="constrained")
+        for (i, j), label in grid.label_of_.items():
+            if i_start <= i < i_stop and j_start <= j < j_stop:
+                ax.add_patch(Rectangle(
+                    (x_edges[i], y_edges[j]), x_edges[i + 1] - x_edges[i], y_edges[j + 1] - y_edges[j],
+                    facecolor=CLUSTER_COLORS.get(label, PALETTE["blue"]), edgecolor="none", alpha=0.16,
+                ))
+
+        ax.add_patch(FancyArrowPatch(
+            points[0], points[1], arrowstyle="-|>", mutation_scale=17, color="#32465A",
+            linewidth=2, shrinkA=9, shrinkB=9, zorder=4,
+        ))
+        for (i, j), point, row, marker in zip(indices, points, trace.itertuples(), ("o", "D"), strict=True):
+            color = CLUSTER_COLORS.get(row.cluster, PALETTE["blue"])
+            label = "nhãn −1" if row.cluster == -1 else f"Cụm {row.cluster}"
+            ax.add_patch(Rectangle(
+                (x_edges[i], y_edges[j]), x_edges[i + 1] - x_edges[i], y_edges[j + 1] - y_edges[j],
+                facecolor="none", edgecolor=color, linewidth=2.2, zorder=3,
+            ))
+            ax.scatter(
+                *point, s=88, marker=marker, color=color, edgecolors="#24364B", linewidths=0.9, zorder=5,
+                label=f"{row.year} · Ô {row.grid_cell} · {row.reference_count} điểm · {label}",
+            )
+
+        ax.set_xlim(x_edges[i_start], x_edges[i_stop])
+        ax.set_ylim(y_edges[j_start], y_edges[j_stop])
+        ax.set_xticks(x_edges[i_start:i_stop + 1])
+        ax.set_yticks(y_edges[j_start:j_stop + 1])
+        ax.xaxis.set_major_formatter("{x:.3f}")
+        ax.yaxis.set_major_formatter("{x:.3f}")
+        ax.set_xlabel(FEATURE_LABELS[features[0]])
+        ax.set_ylabel(FEATURE_LABELS[features[1]])
+        ax.grid(True, color="#BAC8D4", linewidth=0.85)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncols=2, frameon=False, fontsize=10)
+        ax.set_title(
+            f"Dựng đến hết {trace.year.iat[0]} · Phóng một phần lưới {side} × {side} · Ngưỡng {grid.min_count_} điểm/ô",
+            fontsize=10.5, pad=7,
+        )
+        fig.suptitle(f"{trace.province_vi.iat[0]} trên lưới tham chiếu STING", fontsize=15, fontweight="bold")
+    return fig
+
+
 def clustered_silhouette(points: np.ndarray, labels: np.ndarray) -> float:
     """Tính silhouette trên các điểm thuộc cụm, theo khoảng cách Euclid."""
     assigned = labels >= 0

@@ -2538,7 +2538,7 @@ def run_exp_e_regime_and_sting_bench(
             {
                 "section": "significance_z_sweep",
                 "regime_or_box": "2011-2023 (n=808)",
-                "window_or_param": "None" if sz is None else f"{sz:.1f}",
+                "window_or_param": "disabled" if sz is None else f"{sz:.1f}",
                 "method": "STING (3/4/5/2)",
                 "n_train": int(len(ref_df)),
                 "n_eval": int(len(ho24_df)),
@@ -2783,7 +2783,7 @@ def _plot_fig1_calibration_and_nested_cv(
         ax.legend(loc="lower right", fontsize=7.5)
         ax.grid(alpha=0.25)
 
-        # (C) ROC & Minority PR-AUC curves on OOF & 2024 Holdout
+        # (C) ROC for class 1 and average precision for class 0
         ax = axes[1, 0]
         for mk, lbl, col, ls in [
             ("RF_bal", "RF_bal OOF", PALETTE["blue"], "-"),
@@ -2804,7 +2804,7 @@ def _plot_fig1_calibration_and_nested_cv(
         ax.plot([0, 1], [0, 1], "k:", lw=1.0)
         ax.set_xlabel("False Positive Rate (1 − Specificity)")
         ax.set_ylabel("True Positive Rate (Recall lớp 1)")
-        ax.set_title("(C) ROC & PR-AUC lớp thiểu số (lớp 0 ngoại vi)")
+        ax.set_title("(C) ROC lớp 1 và Average Precision (AP) lớp 0")
         ax.legend(loc="lower right", fontsize=7.4)
         ax.grid(alpha=0.25)
 
@@ -2832,17 +2832,17 @@ def _plot_fig1_calibration_and_nested_cv(
                 for y, t in zip(yrs_list, taus[:-1], strict=True)
             ] + [float(f1_score(y_ho, (p_h >= taus[-1]).astype(int), average="macro", labels=[0, 1], zero_division=0))]
             ax.plot(x_yrs, f1_05, "s-", color=col, lw=1.4, label=f"{lbl} F1 (τ=0.50)")
-            ax.plot(x_yrs, f1_tau, "^--", color=col, lw=1.4, label=f"{lbl} F1 (τ* nhân quả)")
+            ax.plot(x_yrs, f1_tau, "^--", color=col, lw=1.4, label=f"{lbl} F1 (τ* từ lịch sử)")
         ax.set_xticks(x_yrs, [str(y) if y < 2023 else "2023\n(HO)" for y in x_yrs], fontsize=8.5)
         ax.set_ylim(0.25, 1.08)
         ax.set_xlabel("Năm gốc (origin year)")
         ax.set_ylabel("Prevalence / Macro-F1")
-        ax.set_title("(D) Trôi tỷ lệ lớp theo năm & tác động ngưỡng τ* nhân quả")
+        ax.set_title("(D) Tỷ lệ lớp và Macro-F1 theo ngưỡng từ lịch sử")
         ax.legend(loc="upper left", fontsize=7.2, ncol=2)
         ax.grid(alpha=0.25)
 
         fig.suptitle(
-            "Thí nghiệm Bổ sung A & B: Nested Temporal CV, Hiệu chỉnh Xác suất & Ngưỡng Nhân quả",
+            "Thí nghiệm A và B · Nested Temporal CV, hiệu chỉnh xác suất và ngưỡng từ lịch sử",
             fontsize=12.5,
             fontweight="bold",
             y=0.99,
@@ -2936,7 +2936,8 @@ def _plot_fig2_inference_conformal_and_sting(
         ax.plot(x_sz, sz_df["noise_or_pruned"] * 100.0, "o-", color=PALETTE["orange"], lw=1.6, label="Nhiễu (%)")
         ax.plot(x_sz, sz_df["coverage"] * 100.0, "s--", color=PALETTE["blue"], lw=1.6, label="Phủ 2024 (%)")
         ax_k.plot(x_sz, sz_df["k_or_dense"], "^:", color=PALETTE["green"], lw=1.6, label="Số cụm k")
-        ax.set_xticks(x_sz, [f"z={w}" for w in sz_df["window_or_param"]], fontsize=8.2)
+        tick_labels = ["z=None" if w == "disabled" else f"z={w}" for w in sz_df["window_or_param"]]
+        ax.set_xticks(x_sz, tick_labels, fontsize=8.2)
         ax.set_ylim(0.0, 100.0)
         ax_k.set_ylim(0, max(7, int(sz_df["k_or_dense"].max()) + 1))
         ax.set_ylabel("Tỷ lệ (%)")

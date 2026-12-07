@@ -1,5 +1,10 @@
 """Pipeline tiền xử lý dữ liệu PAPI 2011–2024 cho phân cụm STING và học có giám sát.
 
+Nguồn thuật toán & dữ liệu:
+  - STING (Wang, Yang & Muntz, VLDB '97): https://www.vldb.org/conf/1997/P186.PDF
+  - CECODES–UNDP PAPI: https://papi.org.vn/du-lieu-papi/
+  - Mendeley Data (CC BY 4.0): https://doi.org/10.17632/wbk42j9wc8.1
+
 Thiết kế theo quy trình ba giai đoạn:
   1. Làm sạch (Cleaning — đúng thứ tự):
      - Khử trùng lặp toàn dòng và khóa (province_code, year) đầu tiên
@@ -359,7 +364,7 @@ def analyze_missingness(
             "Tỷ lệ thiếu (%)": (100.0 * missing_after / max(1, len(df))).round(2),
         }
     )
-    per_column.loc["Toàn bộ 37 cột chỉ tiêu"] = {
+    per_column.loc[f"Toàn bộ {len(target_cols)} cột chỉ tiêu"] = {
         "Ô bằng 0 trước xử lý": int(zeros_ser.sum()),
         "Ô thiếu trước xử lý": int(before_ser.sum()),
         "Ô thiếu sau xử lý": int(missing_after.sum()),
@@ -703,8 +708,8 @@ def run_preprocessing_pipeline(
 
     raw_df, diagnostics_df = load_raw_papi(raw_dir)
     ascii_to_code, code_to_province = load_crosswalk(crosswalk_path)
-    crosswalk_df = pd.read_csv(crosswalk_path)
-    crosswalk_codes = crosswalk_df["province_code"].astype(int).unique()
+    # Tận dụng code2info đã đọc trong load_crosswalk thay vì đọc lại CSV lần hai
+    crosswalk_codes = np.fromiter(code_to_province.keys(), dtype=int, count=len(code_to_province))
     metadata = pd.read_csv(metadata_path) if metadata_path.is_file() else None
     s_cols = score_columns(raw_df)
 
@@ -862,15 +867,38 @@ def check_external_integration(
         for c in panel.columns
         if c in master.columns and c not in keys and panel[c].dtype.kind in "fi"
     ]
-    if shared_numeric:
+    if shared_numeric and panel_unique and master_unique:
+        # So khớp theo liên hợp khóa để không dựa vào align im lặng của pandas
         p_vals = panel.set_index(keys)[shared_numeric].sort_index()
         m_vals = master.set_index(keys)[shared_numeric].sort_index()
-        diff = (p_vals - m_vals).abs()
-        max_diff = float(diff.max().max())
-        over_tol = int((diff > tolerance).sum().sum())
+        union_index = p_vals.index.union(m_vals.index)
+        p_re = p_vals.reindex(union_index)
+        m_re = m_vals.reindex(union_index)
+        diff = (p_re - m_re).abs()
+        both_present = p_re.notna() & m_re.notna()
+        one_side_missing = p_re.isna() ^ m_re.isna()
+        comparable = diff.to_numpy()[both_present.to_numpy()]
+        max_diff = float(comparable.max()) if comparable.size else 0.0
+        over_tol = int(((diff > tolerance) & both_present).to_numpy().sum())
+        cells_one_side_missing = int(one_side_missing.to_numpy().sum())
+        keys_only_panel = len(p_vals.index.difference(m_vals.index))
+        keys_only_master = len(m_vals.index.difference(p_vals.index))
+        value_comparison = "aligned"
+    elif shared_numeric:
+        # Khóa trùng lặp ở một trong hai bảng: không thể ghép ô 1-1 một cách tin cậy
+        max_diff = float("nan")
+        over_tol = 0
+        cells_one_side_missing = 0
+        keys_only_panel = 0
+        keys_only_master = 0
+        value_comparison = "skipped_duplicate_keys"
     else:
         max_diff = 0.0
         over_tol = 0
+        cells_one_side_missing = 0
+        keys_only_panel = 0
+        keys_only_master = 0
+        value_comparison = "no_shared_numeric"
     mask_cols = [c for c in master.columns if c.endswith("_present")]
     masks = pd.DataFrame(
         [
@@ -891,5 +919,9 @@ def check_external_integration(
         ),
         "max_shared_diff": max_diff,
         "cells_over_tolerance": over_tol,
+        "cells_one_side_missing": cells_one_side_missing,
+        "keys_only_panel": keys_only_panel,
+        "keys_only_master": keys_only_master,
+        "value_comparison": value_comparison,
         "masks": masks,
     }

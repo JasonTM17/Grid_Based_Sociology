@@ -27,18 +27,18 @@ Các kết quả chính cần phân biệt xuyên suốt bài nói:
 |---|---|---|
 | 1 | 0:00–0:40 | Giới thiệu nhóm, đề tài và mạch phân cụm → hồi quy/đa chiều → suy luận → bàn giao. |
 | 2 | 0:40–1:40 | Hai chỉ tiêu 4.2/6.1 trên panel 882 × 41; tiền xử lý 6 bước `Test → Decide` (0/882 trùng, 109 ô 0→NaN, giữ 7/808 `|z|>3`, `|Δ CV| ≤ 0,015 < cv_std(A)`). Phân tách thời gian fit đến 2023 và giữ nguyên khi gán 2024. |
-| 3 | 1:40–3:10 | Cơ chế `fit → cluster → predict` trên ví dụ 3 × 3 và lưới PAPI 16 × 16, ngưỡng 5; giả lập 240 điểm đạt ARI 0,950. |
+| 3 | 1:40–3:10 | Cơ chế `fit → cluster → predict`, 5 công thức STING cốt lõi & 4 điểm custom (`bounds_max_`, `expm1/log1p`, `child_map + combinations`, `QuantileSTING 8D`) trên ví dụ 3 × 3 và lưới PAPI 16 × 16, ngưỡng 5; giả lập 240 điểm đạt ARI 0,950. |
 | 4 | 3:10–3:50 | Lưới 808 dòng: 629/650 điểm vào cụm thuộc Cụm 2 (96,8%) và 158 nhãn `−1`; nêu rõ hạn chế một cụm chi phối. |
-| 5 | 3:50–4:35 | Đối chứng STING/K-means/DBSCAN trên 631 điểm giao (0,366 / 0,457 / 0,258) và bất biến z-score 869/869 ô. |
+| 5 | 3:50–4:35 | Đối chứng 5 thuật toán (STING/K-Means/Ward/GMM/DBSCAN) trên 631 điểm giao (`0,366 / 0,457 / 0,372 / 0,340 / 0,258`), Bootstrap 200 tỉnh (`0,874` vs Ward `0,707`) và bất biến z-score 869/869 ô. |
 | 6 | 4:35–5:55 | Biểu đồ & bảng 63 tỉnh năm 2024: 48 Cụm 2, 8 rìa điểm cao, 5 rìa 6.1 thấp (`< 1,8791`), 2 thiếu dữ liệu. |
 | 7 | 5:55–7:15 | Dịch chuyển 59 tỉnh (7 rời, 5 vào) và truy vết phép chia ô cho Lạng Sơn năm 2023 `(13, 9)` → 2024 `(12, 10)` với 12 ≥ 5. |
-| 8 | 7:15–8:20 | Dự báo Ridge 2 đầu ra (bỏ sót 0/11 ca ngoài vùng, `6.1 MAE 0,0641` α=1,0 vs đơn đích `0,0640` α=0,1, AUC 0,816) + phân loại cân bằng `C3 RF` (`CV 0,524`, `Acc 71,2%/F1 0,569`) và `C1 LR` (`74,6%/0,595`), kèm **Exp A–B** (`Nested CV GNB 0,556 > RF_bal 0,480`, `Platt HO ROC-AUC 0,705`). |
+| 8 | 7:15–8:20 | Ridge hai đích giảm MAE trên 59 tỉnh. Khi đặt dự báo lên lưới, mô hình nhận diện 0/11 tỉnh ngoài vùng dày và bỏ sót cả 11. AUC 0,816 thuộc phân tích kịch bản sai số. Nếu thầy hỏi về phân loại, nêu macro-F1 CV 0,524 của C3 và 0,486 của C1, rồi giải thích giới hạn của nhãn STING. |
 | 9 | 8:20–9:30 | Hồi quy 17 cấu hình `6.1`: cơ chế AR(1) (0,2679), sai phân `Δ6.1` Ridge (CV `0,2732`), `VIF = 3,76–5,00`, `Wilcoxon p = 0,01939` & `CR1 63 tỉnh p = 0,00191` (`lag-1 r₁ = −0,153, p = 0,0108`), `Conformal 90%` phủ `94,9%` (giả định hoán đổi, precision `4/28`, `Rolling W2` thu hẹp `0,2437`), `W7 EN 0,0589` & `E3` thắng 4/6 năm. |
 | 10 | 9:30–10:40 | Điểm nghẽn lưới đều (`PCA k=1`, `8D 60,5%`, `16^d` `24,1%→100%`, `0/28` cặp `≤90%`); `QuantileSTING` hạ nhiễu 8D còn `44,7%` (`Silh +0,161`, tách riêng `mc=5` time-split phủ `42,6%`), `8D sàng lọc mc=7` tách `k=4` phủ `60,7%` 2024, `CLIQUE 5D/4D` (`59% / 87,4%`), `Exp E query_top_down` (cắt `79,6–82,8%` lá) và lý do giữ `2D 3/4/5/2`. |
-| 11 | 10:40–11:25 | Đối chiếu PCI/GRDP/ODM/Nghèo: tách rõ `n (KW / CR1)` (`747/726`, `430/429`, `805/793`) và chứng minh bằng cột `Year-FE CR1 (63 tỉnh)` rằng PCI gộp trên 2D (`5,84e-7`) tan biến thành `p = 0,7007`. |
+| 11 | 10:40–11:25 | PCI có 747 dòng trong kiểm định Kruskal–Wallis bốn nhóm và 726 dòng trong so sánh Cụm 2 với nhãn `−1` (Year-FE CR1, `p = 0,7007`). Wald đồng thời bốn nhóm sau hiệu chỉnh năm cho `F = 0,1586`, `p = 0,9237`. Hai kết quả đã hiệu chỉnh đều chưa đủ bằng chứng khác biệt PCI ở mức 5%. |
 | 12 | 11:25–12:35 | Suy luận bảng `FWL + CR1 + WCR Bootstrap (B=1.999) + TWFE`: `8D Quantile mc=7` đạt CR1 trên PCI (`β=+1,561, p=0,0156, WCR=0,0185`), Holm nội họ `0,0468`, Holm 6 phép `0,0937` (chưa đạt 5%), TWFE `p=0,3420` chưa bác bỏ 0; GRDP (`p=0,075`) & Nghèo (`p=0,104`); thăm dò `117/383 BH-FDR`; `residual_ridge` chưa phát hiện tự tương quan 5% (`I = −0,0431, p = 0,7930`). |
 | 13 | 12:35–13:30 | Thống kê & nhận xét 63 tỉnh (76,2%, 12,7%, 7,9%, 3,2%), đối chiếu `2,235` vs `2,032` và `1,787` vs `1,963`, cùng `7` tỉnh trong Cụm 2 dưới mốc `6.1`. |
-| 14 | 13:30–14:20 | Trình diễn hệ thống tích hợp: Dashboard Streamlit 6 tab (fail-closed), Excel 30 sheet, DOCX 7 chương (`20` hình, `25` bảng, `18` OMML), 2 notebook (`25` & `9` code cell), khung mù đôi 16 hồ sơ & CI 3 HĐH (`317` kiểm thử pytest, `269` tham chiếu Q&A). |
+| 14 | 13:30–14:20 | So sánh điểm y tế công lập trên 61 tỉnh đủ dữ liệu. Trung vị 6.1 ở Cụm 2 là 1,963, ở nhóm ngoài vùng dày là 1,889. Dưới mốc nội bộ 1,8791 có 7/48 tỉnh ở Cụm 2 và 5/13 tỉnh ngoài vùng dày. Trong 12 tỉnh dưới mốc, 7 tỉnh thuộc Cụm 2. |
 | 15 | 14:20–15:00 | Tổng kết 4 trụ cột (`STING 2D + Exp D/E`, `17 cấu hình + Exp A–C`, `QuantileSTING/CLIQUE`, `CR1/TWFE/FDR`), giới hạn phương pháp luận và 2 bước tiếp theo (chấm mù đôi 16 ca + kiểm định tiền cứu PAPI 2025). |
 
 ## Chuẩn bị demo
@@ -72,9 +72,9 @@ và các ma trận nhầm lẫn, với cùng dữ liệu đầu vào và các fo
   chuyên gia xác nhận. Hai fold cuối trùng một phần các năm đã dùng để chọn
   cấu hình STING, nên kết quả CV phân loại chưa độc lập hoàn toàn với lựa chọn nhãn.
 
-Chi tiết classifier không thay thế thí nghiệm dự báo hai chỉ tiêu bằng Ridge.
-Nhánh Ridge trên slide 8 chọn theo MAE với sáu lượt kiểm định có đích 2018–2023;
-không trộn số liệu của nhánh này với bảng hồi quy một mục tiêu ở phụ lục báo cáo.
+Nhánh Ridge trên slide 8 chọn theo MAE qua sáu lượt kiểm định có đích
+2018–2023. Mục 6.1 báo cáo trình bày đúng thí nghiệm hai chỉ tiêu. Kết quả
+hồi quy một chỉ tiêu xem trong `results/regression_deep_analysis.md`.
 
 ## Các câu hỏi dễ nhầm và cách trả lời
 
@@ -104,7 +104,7 @@ Chưa có cơ sở kết luận tổng quát. K-means k = 2 có silhouette cao h
 
 **Kiểm định nguồn ngoài có chứng minh quan hệ nhân quả không?**
 
-Không. Các nguồn ngoài hỗ trợ đối chiếu mô tả. Nhiều quan sát thuộc cùng tỉnh qua các năm nên giả định độc lập bị hạn chế — bổ sung suy luận bảng [`panel_inference.md`](../../results/panel_inference.md) (Year-FE + sai số gộp 63 tỉnh **CR1** và Wild Cluster Bootstrap `B=1.999`) xác nhận tín hiệu PCI của STING 2D (`p thô = 8,14e-7`) biến mất hoàn toàn sau kiểm soát năm (`p CR1 = 0,7007`), trong khi **8D Quantile mc=7** có tín hiệu Year-FE CR1 (`β = +1,561`, Holm nội họ 8D `0,0468`, Holm 6 phép chính `0,0937`); TWFE `p = 0,3420` chưa bác bỏ 0 và không chứng minh nhân quả nội tỉnh.
+Các nguồn ngoài hỗ trợ đối chiếu mô tả. Nhiều quan sát thuộc cùng tỉnh qua các năm nên nhóm kiểm soát năm và dùng sai số gộp theo tỉnh. So sánh PCI giữa Cụm 2 và nhãn `−1` cho `p CR1 = 0,7007`. Kiểm định Wald đồng thời bốn nhóm cho `p = 0,9237`. Với **8D Quantile mc=7**, Holm nội họ là `0,0468`, còn Holm của 6 phép chính (`0,0937`) và TWFE (`0,3420`) chưa đạt ngưỡng 5%. [Kết quả suy luận bảng](../../results/panel_inference.md)
 
 **8D Quantile tách được 4 cụm và kiểm định FDR đa chiều kết luận gì thêm?**
 

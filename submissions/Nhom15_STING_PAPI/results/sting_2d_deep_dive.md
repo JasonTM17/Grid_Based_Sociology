@@ -1,12 +1,12 @@
 # Phân tích chuyên sâu không gian 2 chiều STING (4.2 × 6.1 · PAPI 2011–2024)
 
-**Tệp tái lập:** `scripts/analysis/sting_2d_deep_dive.py` · **Hình minh họa:** `results/figs/sting_2d_deep_dive.png` · **Kỷ luật thời gian:** scaler, biên lưới, hồi quy và Conformal chỉ học trên `<= 2023` (OOF `<= 2022`).
+Tái lập bằng `scripts/analysis/sting_2d_deep_dive.py`. Xem hình `results/figs/sting_2d_deep_dive.png`. Scaler, lưới và hồi quy chỉ dùng dữ liệu đến 2023. Phần dư ngoài fold dùng để hiệu chuẩn có năm gốc 2017–2022 và năm đích 2018–2023.
 
 ## 1. Độ nhạy dịch pha gốc lưới 16×16 (`grid_shift_2d`)
 
 - **Pha gốc `(0.00, 0.00)`:** tái lập tuyệt đối cấu hình đóng băng (`k = 3`, nhiễu train `19.6%`, ARI = `1.0000`, phủ holdout 2024 = `78.7%`).
-- **15 pha dịch `(dx, dy) ∈ {0.25, 0.50, 0.75}`:** ARI trung bình = **`0.6565`** (nhỏ nhất `0.6010`), độ phủ 2024 trung bình = **`75.2%`**, đồng thuận nhị phân trong/ngoài vùng dày năm 2024 nhỏ nhất = **`88.5%`**. Ghi chú chi tiết: `ARI=[0.6010, 0.7663]; k=[2..4]; cov24=[0.672, 0.803]; noise=[0.171, 0.214]`.
-- *Ý nghĩa thực tế:* Cấu trúc "một vùng lõi lớn + dải ô thưa" không phải sản phẩm ngẫu nhiên do đặt vạch chia lưới cố định; khi dịch lưới theo bước 1/4 ô, lõi chính vẫn ổn định cao, chỉ các tỉnh nằm sát rìa ô thưa thay đổi nhẹ.
+- **15 pha dịch.** Mỗi trục dịch 0, 1/4, 1/2 hoặc 3/4 bề rộng ô, tạo 16 tổ hợp tính cả pha gốc. Trên 15 pha dịch, ARI trung bình là **`0.6565`** (nhỏ nhất `0.6010`), độ phủ 2024 trung bình là **`75.2%`** và đồng thuận trong/ngoài vùng dày năm 2024 thấp nhất là **`88.5%`**. Phạm vi `ARI=[0.6010, 0.7663]; k=[2..4]; cov24=[0.672, 0.803]; noise=[0.171, 0.214]`.
+- Cấu trúc một vùng lõi lớn và các ô thưa vẫn xuất hiện trong các pha đã thử. Số cụm và nhãn cụ thể thay đổi theo vị trí vạch chia.
 
 ## 2. Liên thông 4 hướng vs 8 hướng trên `min_count ∈ {3..8}`
 
@@ -38,6 +38,8 @@
 | Mahalanobis Ellipse 90% (khai thác tương quan 2D) | 98.3% | 0.1178 | 0.765× | (±0.2428, ±0.1760) |
 
 ## 4. Quỹ đạo 63 tỉnh giai đoạn 2011–2024 trên mặt phẳng 2D (`results/sting_2d_trajectories_63.csv`)
+
+Cột `group_2024` ghép theo mã tỉnh từ bảng thống kê năm 2024 và dùng tên nhóm mô tả như trong báo cáo. Góc phần tư dựa trên hiệu điểm trung bình cuối kỳ trừ đầu kỳ.
 
 | Góc phần tư dịch chuyển (2011–13 → 2022–24) | Số tỉnh | Ngoài vùng 2024 | TB Δ4.2 | TB Δ6.1 | TB quãng đường 2D | Tỉnh tiêu biểu |
 |---|---:|---:|---:|---:|---:|---|

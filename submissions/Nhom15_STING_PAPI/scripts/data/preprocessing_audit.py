@@ -678,7 +678,7 @@ def main() -> int:
 
     audit = pd.DataFrame(rows)
     CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
-    audit.to_csv(CSV_PATH, index=False, encoding="utf-8-sig")
+    audit.to_csv(CSV_PATH, index=False, encoding="utf-8-sig", lineterminator="\n")
 
     stage_headers = {
         "1. Cleaning": [

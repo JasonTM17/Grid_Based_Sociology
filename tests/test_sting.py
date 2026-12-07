@@ -682,3 +682,70 @@ def test_query_top_down_probabilistic_pruning_and_3d_neighbors():
     m3 = STING(n_levels=2, factor=2, min_count=1).fit(pts_3d)
     lab3 = m3.cluster(level=1, connectivity=2)
     assert sorted(set(lab3.tolist())) == [0, 1]
+
+
+def test_query_rect_and_top_down_whole_grid_no_ulp_boundary_loss():
+    """Sửa lỗi làm tròn ULP ở biên phải _accumulate: truy vấn toàn lưới phải giữ đủ mọi điểm."""
+    for seed in range(25):
+        X = np.random.default_rng(seed).uniform(-10.0, 10.0, size=(40, 3))
+        for factor in (2, 3, 4):
+            model = STING(n_levels=3, factor=factor, min_count=2).fit(X)
+            whole_rect = list(zip(model.bounds_min_, model.bounds_max_, strict=True))
+            qr = model.query_rect(whole_rect, level=2)
+            td = model.query_top_down(whole_rect, confidence=0.95, level=2)
+            assert qr["count"] == len(X)
+            assert td["count"] == len(X)
+
+
+def test_query_top_down_p_any_no_underflow_and_8d_non_exponential(monkeypatch):
+    """Khử triệt tiêu 1-(1-p)^n khi p_one=1e-18 và không duyệt factor^d / 3^d trong 8D."""
+    import time
+
+    X = np.random.default_rng(7).normal(size=(180, 8))
+    m8 = STING(n_levels=2, factor=4, min_count=2).fit(X)
+    t0 = time.perf_counter()
+    labels_c2 = m8.cluster(level=1, connectivity=2)
+    assert len(labels_c2) == len(X)
+    # 8D query_top_down trên hộp [lo, hi] phải khớp tuyệt đối query_rect và kết thúc nhanh
+    rect8 = [(-0.8, 0.8)] * 8
+    qr = m8.query_rect(rect8, level=1)
+    td = m8.query_top_down(rect8, confidence=0.95, level=1)
+    elapsed = time.perf_counter() - t0
+    assert td["count"] == qr["count"]
+    if qr["count"] > 0:
+        np.testing.assert_allclose(td["mean"], qr["mean"], atol=1e-12)
+    assert elapsed < 1.0
+
+    # Nếu p_one = 1e-18 nhưng count rất lớn (1e18), p_any = 1 - exp(-1) ~ 0.632 >= 0.05 -> không bị tỉa nhầm
+    small = STING(n_levels=2, factor=2, min_count=1).fit(np.array([[0.1, 0.1], [0.9, 0.9]]))
+    root_cell = small.cell_stats(0)[0]
+    root_cell.count = 10**18
+    monkeypatch.setattr(STING, "_cell_rect_prob", staticmethod(lambda _c, _lo, _hi: 1e-18))
+    res = small.query_top_down([(0.05, 0.95), (0.05, 0.95)], confidence=0.95, level=1)
+    assert res["count"] == 2
+
+
+def test_fit_on_bounds_validation_guards():
+    """_fit_on_bounds phải chặn X rỗng/sai chiều, NaN/inf và bounds bất hợp lệ."""
+    valid_bounds_min = np.array([0.0, 0.0])
+    valid_bounds_max = np.array([1.0, 1.0])
+    kw = {"n_levels": 2, "factor": 2, "min_count": 1}
+    with pytest.raises(ValueError, match="2 chiều"):
+        STING._fit_on_bounds(np.empty((0, 2)), valid_bounds_min, valid_bounds_max, **kw)
+    with pytest.raises(ValueError, match="NaN/inf"):
+        STING._fit_on_bounds(np.array([[0.2, np.nan]]), valid_bounds_min, valid_bounds_max, **kw)
+    with pytest.raises(ValueError, match="shape"):
+        STING._fit_on_bounds(np.array([[0.2, 0.3]]), np.array([0.0]), np.array([1.0]), **kw)
+    with pytest.raises(ValueError, match="hữu hạn"):
+        STING._fit_on_bounds(np.array([[0.2, 0.3]]), np.array([-np.inf, 0.0]), valid_bounds_max, **kw)
+    with pytest.raises(ValueError, match="bounds_max"):
+        STING._fit_on_bounds(np.array([[0.2, 0.3]]), np.array([1.0, 0.0]), np.array([1.0, 1.0]), **kw)
+
+
+def test_query_top_down_prunes_zero_probability_branch():
+    """Nhánh p_one <= 0.0 (erf bão hòa dưới Gaussian) kích hoạt tỉa p_any = 0.0 an toàn."""
+    X = np.vstack([np.zeros((10_000, 2)), np.array([[0.95, 0.95], [1.0, 1.0]])])
+    model = STING(n_levels=3, factor=2, min_count=1).fit(X)
+    res = model.query_top_down([(0.90, 1.0), (0.90, 1.0)], confidence=0.95, level=2)
+    assert res["count"] == 0
+    assert res["pruned_cells"] >= 1
