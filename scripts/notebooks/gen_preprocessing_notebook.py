@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import nbformat as nbf
 
@@ -192,7 +193,7 @@ print(f"[2d. Ngoại lai (cuối cùng)] Toàn panel 37 chỉ tiêu: {out_st['pa
 
     md(nbf.v4.new_markdown_cell("""### 2.2 Trực quan hóa phân tách ô thiếu & bước nhảy thang đo theo năm
 
-Biểu đồ hai khung bên dưới kiểm chứng trực quan hai quyết định làm sạch: (i) **`4.284` ô thiếu ngoài giai đoạn thu thập** (chủ yếu Chiều 7 & Chiều 8 chỉ khảo sát từ 2018) được giữ nguyên `NaN` thay vì nội suy, và (ii) các chỉ tiêu biến động thang đo (`sd_5_4` đổi thang năm 2021, `sd_2_1` nhảy `+1,355` năm 2018) được tách khỏi cặp chỉ tiêu ổn định `sd_4_2` & `sd_6_1`."""))
+Biểu đồ giữ riêng **4.284 ô thiếu ngoài kỳ thu thập**, chủ yếu ở Chiều 7 và Chiều 8 bắt đầu từ 2018. Khung phải cho thấy `sd_5_4` tăng 0,576 điểm năm 2021 và `sd_2_1` giảm 1,355 điểm năm 2018. Hai cờ này là căn cứ kiểm tra thang đo trước khi chọn `sd_4_2` và `sd_6_1` cho phân tích xuyên năm."""))
 
     cd(nbf.v4.new_code_cell("""# [Bước 3/9 — Mục 2.2] Biểu đồ phân tách ô thiếu cấu trúc & bước nhảy thang đo theo năm
 by_year = miss["by_year"]
@@ -219,7 +220,7 @@ with style_context():
     ax_s.plot(yearly_means.index, yearly_means["sd_5_4"], "o-", color="#D55E00", lw=1.8,
               label="sd_5_4 (đổi thang 2021: +0.576)")
     ax_s.plot(yearly_means.index, yearly_means["sd_2_1"], "s--", color=PALETTE["purple"], lw=1.6,
-              label="sd_2_1 (nhảy 2018: +1.355)")
+              label="sd_2_1 (2018: −1.355)")
     ax_s.plot(yearly_means.index, yearly_means["sd_4_2"], "o-", color=PALETTE["blue"], lw=2.0,
               label="sd_4_2 (chọn — ổn định 0.25–2.5)")
     ax_s.plot(yearly_means.index, yearly_means["sd_6_1"], "^-", color=PALETTE["green"], lw=2.0,
@@ -478,6 +479,8 @@ display(pd.DataFrame(state["log"], columns=["Bước trong pipeline", "Kết qu�
 
 
 def _execute_and_check(path: Path) -> int:
+    from scripts.common.notebook_checks import notebook_issues
+
     env = {
         **os.environ,
         "STING_REPO_ROOT": str(ROOT),
@@ -496,18 +499,13 @@ def _execute_and_check(path: Path) -> int:
         return 1
 
     executed = path.read_text(encoding="utf-8")
-    path.write_text(executed, encoding="utf-8", newline="\n")
     check = json.loads(executed)
-    code_cells = [c for c in check["cells"] if c["cell_type"] == "code"]
-    n_code = len(code_cells)
-    n_err = sum(
-        1 for c in code_cells for o in c.get("outputs", [])
-        if o.get("output_type") == "error"
-    )
-    n_noout = sum(1 for c in code_cells if not c.get("outputs"))
-    if n_err or n_noout:
-        print(f"FAIL ({path.name}): {n_err} lỗi, {n_noout} ô code thiếu output (trong {n_code} ô)")
+    issues = notebook_issues(check)
+    n_code = sum(cell["cell_type"] == "code" for cell in check["cells"])
+    if issues or n_code != 9:
+        print(f"FAIL ({path.name}): {n_code} ô mã, {', '.join(issues)}")
         return 1
+    path.write_text(executed, encoding="utf-8", newline="\n")
     print(f"notebook OK ({path.name}): {n_code} code cells, 0 error outputs, mọi ô có output")
     return 0
 
@@ -520,10 +518,16 @@ def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
+    sys.path.insert(0, str(ROOT))
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    nbf.write(_build_notebook(), str(OUT))
+    with TemporaryDirectory(prefix=".sting-papi-prep-", dir=OUT.parent) as directory:
+        staged = Path(directory) / OUT.name
+        nbf.write(_build_notebook(), staged)
+        if result := _execute_and_check(staged):
+            return result
+        staged.replace(OUT)
     print("written:", OUT)
-    return _execute_and_check(OUT)
+    return 0
 
 
 if __name__ == "__main__":

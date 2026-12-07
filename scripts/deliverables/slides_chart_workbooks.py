@@ -89,7 +89,8 @@ def _validate(parts: dict[str, bytes]) -> list[dict]:
         matches = [r for r in rels if r.get("Id") == rid]
         if len(matches) != 1 or matches[0].get("Type") != R + "/package" or matches[0].get("TargetMode") == "External":
             raise ValueError(f"Invalid embedded workbook relationship: {chart}")
-        workbook = posixpath.normpath(posixpath.join(posixpath.dirname(chart), matches[0].attrib["Target"]))
+        target = matches[0].attrib["Target"]
+        workbook = posixpath.normpath(posixpath.join(posixpath.dirname(chart), target)).lstrip("/")
         wb = load_workbook(BytesIO(parts[workbook]), data_only=False)
         points = numeric_cells = 0
         try:

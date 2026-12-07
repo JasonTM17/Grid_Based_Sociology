@@ -76,6 +76,16 @@ def load_dashboard_assets(root: Path = ROOT, include_models: bool = True) -> dic
             "Feature trong predict_config.json không có trong panel PAPI. "
             "Tạo lại panel bằng `python scripts/data/build_panel.py`."
         )
+    keys = ["province_code", "year"]
+    scored_keys = pd.MultiIndex.from_frame(assignments[keys])
+    matched = panel.set_index(keys).reindex(scored_keys)
+    current_scores = matched[config_features].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
+    saved_scores = assignments[config_features].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
+    if not np.isfinite(current_scores).all() or not np.allclose(current_scores, saved_scores, atol=1e-12, rtol=0.0):
+        raise DashboardDataError(
+            "Điểm trong results/predict_all_years.csv lệch panel PAPI. "
+            "Tạo lại assignment bằng `python scripts/analysis/predict_demo.py`."
+        )
     if not {"task", "model", "value_cv"} <= set(metrics.columns):
         raise DashboardDataError("results/supervised_metrics.csv thiếu các cột task/model/value_cv.")
     assets = {

@@ -757,7 +757,7 @@ show_md("Nền tô màu biểu thị ô thuộc cụm. Mũi tên nối hai quan 
 
 # 4. Bản đồ hành chính và tiến trình dịch chuyển không gian PAPI qua các mốc năm
 fig_captions_p4 = (
-    ("map_2020.png", "**Hình 4.2.** Bản đồ 63 tỉnh theo nhãn cụm STING đơn năm 2020 (`results/figs/map_2020.png`)."),
+    ("map_2020.png", "**Hình 4.2.** Bản đồ nhãn STING năm 2020 của 63 tỉnh trên lưới tham chiếu 2011–2023 (`results/figs/map_2020.png`)."),
     ("map_2024.png", "**Hình 4.3.** Tâm địa lý của 61 tỉnh đủ điểm PAPI năm 2024, tô theo nhãn STING (`results/figs/map_2024.png`)."),
     ("evolution.png", "**Hình 4.4.** Nhãn STING của 63 tỉnh từ `2011–2024` trên lưới tham chiếu 2011–2023. Xám là ngoài vùng dày, trắng là thiếu điểm (`results/figs/evolution.png`)."),
     ("predict_2024.png", "**Hình 4.5.** Phân bố 61 tỉnh đủ điểm năm 2024 trên lưới tham chiếu `16×16` (`results/figs/predict_2024.png`)."),
@@ -900,8 +900,8 @@ show_md(ext_val[["section", "group", "n", "median", "mean", "note"]].fillna("").
 ext_figs = (
     ("external_pci_by_cluster.png", "**Hình 6.3.** Phân bố điểm năng lực cạnh tranh cấp tỉnh `PCI` theo nhóm STING (`2011–2022`)."),
     ("external_health_density_2020.png", "**Hình 6.4.** Mật độ cơ sở y tế từ nguồn mở `ODM 2020` theo nhóm STING."),
-    ("external_grdp_by_cluster.png", "**Hình 6.5.** Phân bố `GRDP/người` theo nhóm STING (`2024`)."),
-    ("external_wdi_panel.png", "**Hình 6.6.** Bối cảnh vĩ mô `World Bank WDI` cho Việt Nam giai đoạn `2011–2024`."),
+    ("external_grdp_by_cluster.png", "**Hình 6.5.** Trung vị `GRDP/người` theo nhóm STING qua từng năm trong giai đoạn `2018–2024`."),
+    ("external_wdi_panel.png", "**Hình 6.6.** Bối cảnh vĩ mô `World Bank WDI` cho Việt Nam, cửa sổ `2010–2024` với phạm vi từng chuỗi ghi trên hình."),
 )
 for fig_name, cap in ext_figs:
     show_md(cap)
@@ -1087,7 +1087,7 @@ display(Image(filename=str(ROOT / "results/figs/external_poverty_by_cluster.png"
 
     md(nbf.v4.new_markdown_cell(r"""## Phụ lục D. Thực nghiệm mở rộng tích hợp (E2–E4 & Hướng 5)
 
-Tổng hợp các nhánh mở rộng định lượng đã được tích hợp từ `scripts/analysis/future_work.py`: (i) phân cụm quỹ đạo tuyến tính OLS 63 tỉnh 2011–2024 (`E2`); (ii) backtest cuốn chiếu 6 mốc `2018→2023` (`E3`); và (iii) tự tương quan không gian theo ma trận láng giềng `Queen` trên `63` tỉnh năm 2024 (`E4`, [Moran, 1950](https://doi.org/10.1093/biomet/37.1-2.17)):
+Tích hợp các kết quả từ `scripts/analysis/future_work.py`. E2 phân cụm quỹ đạo tuyến tính OLS của 63 tỉnh giai đoạn 2011–2024. E3 hồi kiểm cuốn chiếu theo sáu năm gốc 2018–2023. E4 dùng ma trận kề Queen tham chiếu 63 tỉnh, tính Moran’s I trên 61 tỉnh có đủ điểm năm 2024 ([Moran, 1950](https://doi.org/10.1093/biomet/37.1-2.17)). Chỉ báo trong vùng dày của E4 lấy từ lưới mô tả gộp 2011–2024.
 
 $$I = \frac{n}{S_0}\,\frac{\sum_{i=1}^n \sum_{j=1}^n w_{ij}(x_i - \bar{x})(x_j - \bar{x})}{\sum_{i=1}^n (x_i - \bar{x})^2}, \qquad S_0 = \sum_{i=1}^n \sum_{j=1}^n w_{ij}$$
 
@@ -1099,12 +1099,12 @@ fw_sp = pd.read_csv(ROOT / "results/future_work_spatial.csv")
 fw_tr = pd.read_csv(ROOT / "results/future_work_trajectory.csv")
 show_md("**Bảng D.1.** Backtest cuốn chiếu 6 mốc `2018 → 2023` trên hai chỉ tiêu (`E3`).")
 show_md(fw_bt[["origin_year", "target_year", "target", "selected_method", "mae_forecast", "mae_carry", "mae_gain", "out_recall_forecast", "out_recall_carry"]].round(4).to_markdown(index=False))
-show_md("**Bảng D.2.** Tự tương quan không gian `Moran's I` theo ma trận kề Queen năm `2024` (`E4`).")
+show_md("**Bảng D.2.** Tự tương quan không gian `Moran's I` trên 61 tỉnh đủ điểm năm `2024` theo ma trận kề Queen (`E4`).")
 show_md(fw_sp.round(4).to_markdown(index=False))
 top_bot = pd.concat([fw_tr.nlargest(3, "slope_6_1"), fw_tr.nsmallest(3, "slope_6_1")])
 show_md("**Bảng D.3.** Top 3 tỉnh tăng nhanh nhất và Top 3 tỉnh giảm mạnh nhất theo độ dốc OLS `6.1` (`E2`).")
 show_md(top_bot[["province_vi", "n_years", "slope_4_2", "slope_6_1", "sting_label", "kmeans_label"]].round(4).to_markdown(index=False))
-show_md("**Hình D.1.** Tổng quan 3 nhánh thực nghiệm mở rộng `E2–E4` (`results/figs/future_work_overview.png`).")
+show_md("**Hình D.1.** Tổng quan bốn nhánh thực nghiệm `E1–E4` (`results/figs/future_work_overview.png`).")
 display(Image(filename=str(ROOT / "results/figs/future_work_overview.png")))"""))
 
     md(nbf.v4.new_markdown_cell(r"""## Phụ lục E. Phân tích hồi quy chuyên sâu (17 cấu hình, AR(1) vs Δ6.1, VIF & Conformal 90%)

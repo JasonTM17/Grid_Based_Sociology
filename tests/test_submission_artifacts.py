@@ -291,6 +291,11 @@ def test_unified_pptx_exists_notes_and_content():
     presentation = Presentation(str(SUBMISSION_PPTX))
     violations = check_pptx_submission(presentation)
     assert not violations, "\n".join(violations)
+    assert all(
+        shape.name not in {"page", "source"}
+        for slide in presentation.slides
+        for shape in slide.shapes
+    )
 
     def slide_text(slide):
         parts = []
@@ -341,8 +346,9 @@ def test_unified_pptx_exists_notes_and_content():
     assert all(term in visible[11] for term in ("0,0156", "0,047", "0,094", "117 BH-FDR", "0,7930"))
     assert all(
         term in visible[2]
-        for term in ("Wang, Yang & Muntz", "https://www.vldb.org/conf/1997/P186.PDF", "expm1", "bounds_max_", "QuantileSTING")
+        for term in ("Wang, Yang & Muntz", "expm1", "bounds_max_", "QuantileSTING")
     )
+    assert "https://www.vldb.org/conf/1997/P186.PDF" in presentation.slides[2].notes_slide.notes_text_frame.text
     assert all(
         term in visible[4]
         for term in ("Agglomerative Ward", "GMM full", "0,874", "0,707", "869/869")

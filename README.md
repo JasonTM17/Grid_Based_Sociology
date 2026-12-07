@@ -66,7 +66,7 @@ Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ li
 | Panel đầy đủ | 882 dòng, 41 cột | 63 tỉnh × 14 năm; giữ cả dòng thiếu dữ liệu. |
 | Đủ hai chỉ tiêu trong 2011–2024 | 869 | Dùng cho các minh họa mô tả trên toàn giai đoạn, không phải tập huấn luyện dự báo. |
 | Lưới tham chiếu 2011–2023 | 808 | Fit scaler và STING trước khi gán quan sát 2024. |
-| Quan sát 2024 đủ hai chỉ tiêu | 61 | 48 tỉnh vào vùng dày, 13 tỉnh vào ô thưa; hai tỉnh thiếu vẫn nằm trong bảng bàn giao 63 tỉnh. |
+| Quan sát 2024 đủ hai chỉ tiêu | 61 | 48 tỉnh vào vùng dày, 12 tỉnh ở ô thưa và Quảng Ninh ở ô rỗng. Bảng bàn giao 63 tỉnh ghi riêng hai tỉnh thiếu điểm. |
 | Ghép được 2023 với 2024 | 59 | Mẫu đối chiếu dịch chuyển và sai số dự báo; không dùng mẫu số 61 hoặc 63 cho các metric này. |
 
 Nguồn: [panel đã kiểm tra](data/processed/papi_panel_63_2011_2024.csv), [gán lưới quan sát 2024](results/papi_observed_grid_2024.csv), [kết quả dự báo](results/papi_forecast_2024.json). Nhãn do STING sinh là nhãn tham chiếu của mô hình, chưa phải nhãn xã hội do chuyên gia xác nhận. Các phân tích bổ sung trên năm 2024 mang tính hồi cứu; một năm đánh giá không đủ kết luận khả năng tổng quát hóa.

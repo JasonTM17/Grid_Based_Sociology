@@ -452,34 +452,46 @@ Nhóm 15
 def verify_report_fields(data: bytes) -> None:
     """Reject a draft DOCX whose Word TOC/caption catalogs are empty or out of sync.
 
-    Thay vì hardcode số Hình/Bảng (dễ lệch mỗi lần báo cáo được dựng lại), cổng
-    này đếm caption thực tế trong thân bài (style ``Caption``, văn bản ``Hình N.``/
-    ``Bảng N.`` đã cache số SEQ) và yêu cầu danh mục khớp đúng số đó, đồng thời
-    MỤC LỤC phải đủ 7 chương. Bản nhúng chưa chạy update_report_fields.py sẽ có
-    catalog rỗng hoặc caption chưa có số -> bị loại.
+    Compare the numbered titles to the cached Word fields in document order.
+    Word places the page reference after the first tab in each catalog entry.
     """
     word = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    namespace = f"{{{word['w']}}}"
+
+    def title(paragraph, stop_at_tab):
+        parts = []
+        for run in paragraph.findall(".//w:r", word):
+            for item in run:
+                if stop_at_tab and item.tag == namespace + "tab":
+                    return " ".join("".join(parts).split())
+                if item.tag == namespace + "t":
+                    parts.append(item.text or "")
+        return " ".join("".join(parts).split())
+
     with zipfile.ZipFile(io.BytesIO(data)) as docx:
         document = ElementTree.fromstring(docx.read("word/document.xml"))
-    entries = {"TOC1": [], "TableofFigures": []}
-    captions = {"Hình": 0, "Bảng": 0}
+    toc_chapters = []
+    body_chapters = []
+    catalog_titles = []
+    body_titles = []
     for paragraph in document.findall(".//w:p", word):
         style = paragraph.find("w:pPr/w:pStyle", word)
-        name = style.get(f"{{{word['w']}}}val") if style is not None else None
-        content = "".join(t.text or "" for t in paragraph.findall(".//w:t", word))
-        if name in entries:
-            entries[name].append(content)
-        elif name == "Caption":
-            for label in captions:
-                if re.match(rf"{label} \d+\.", content):
-                    captions[label] += 1
-    chapters = {m.group(1) for line in entries["TOC1"] if (m := re.match(r"CHƯƠNG (\d+)\.", line))}
+        name = style.get(namespace + "val") if style is not None else None
+        if name in {"TOC1", "Heading1"}:
+            content = title(paragraph, stop_at_tab=name == "TOC1")
+            if re.match(r"CHƯƠNG \d+\.", content):
+                (toc_chapters if name == "TOC1" else body_chapters).append(content)
+        elif name in {"TableofFigures", "Caption"}:
+            content = title(paragraph, stop_at_tab=name == "TableofFigures")
+            if re.match(r"(?:Hình|Bảng) \d+\.", content):
+                (catalog_titles if name == "TableofFigures" else body_titles).append(content)
     if (
-        chapters != set("1234567")
-        or any(count == 0 for count in captions.values())
+        len(body_chapters) != 7
+        or toc_chapters != body_chapters
         or any(
-            sum(line.startswith(label + " ") for line in entries["TableofFigures"]) != count
-            for label, count in captions.items()
+            not (titles := [line for line in body_titles if line.startswith(label)])
+            or titles != [line for line in catalog_titles if line.startswith(label)]
+            for label in ("Hình ", "Bảng ")
         )
     ):
         raise ValueError("Mục lục hoặc danh mục Word chưa đầy đủ/không khớp thân bài; chạy update_report_fields.py để cập nhật trường và số trang.")
@@ -549,12 +561,16 @@ def build_package(
 
     output.mkdir(parents=True, exist_ok=True)
     archive = output / f"{PACKAGE_NAME}.zip"
-    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zipped:
-        for path, data in sorted(payload.items(), key=lambda item: ("/" not in item[0], item[0])):
-            info = zipfile.ZipInfo(f"{PACKAGE_NAME}/{path}", date_time=mtimes.get(path, now_dt))
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o100644 << 16
-            zipped.writestr(info, data)
+    with tempfile.TemporaryDirectory(prefix=".sting-papi-zip-", dir=output) as directory:
+        staged = Path(directory) / archive.name
+        with zipfile.ZipFile(staged, "w", compression=zipfile.ZIP_DEFLATED) as zipped:
+            for path, data in sorted(payload.items(), key=lambda item: ("/" not in item[0], item[0])):
+                info = zipfile.ZipInfo(f"{PACKAGE_NAME}/{path}", date_time=mtimes.get(path, now_dt))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o100644 << 16
+                zipped.writestr(info, data)
+        verify_package(staged, milestone)
+        staged.replace(archive)
     return archive
 
 
@@ -753,11 +769,26 @@ print("Isolation guard enabled")
 
 def sync_loose_deliverable(archive: Path, output: Path) -> Path:
     """Keep submissions/Nhom15_STING_PAPI/ an exact unpacked mirror of the verified ZIP."""
+    output = output.resolve()
     target_dir = output / PACKAGE_NAME
-    if target_dir.exists():
-        shutil.rmtree(target_dir)
-    with zipfile.ZipFile(archive) as zipped:
-        zipped.extractall(output)
+    if target_dir.is_symlink() or target_dir.resolve() != target_dir:
+        raise ValueError("Thư mục gói giải nén phải nằm trực tiếp trong thư mục đầu ra.")
+    with tempfile.TemporaryDirectory(prefix=".sting-papi-mirror-", dir=output) as directory:
+        staging = Path(directory)
+        with zipfile.ZipFile(archive) as zipped:
+            zipped.extractall(staging)
+        staged = staging / PACKAGE_NAME
+        backup = output / f"{staging.name}-previous"
+        if target_dir.exists():
+            target_dir.replace(backup)
+        try:
+            staged.replace(target_dir)
+        except OSError:
+            if backup.exists():
+                backup.replace(target_dir)
+            raise
+        if backup.exists() and backup.resolve().parent == output:
+            shutil.rmtree(backup)
     return target_dir
 
 

@@ -27,6 +27,18 @@ def test_complete_run_passes():
     assert not notebook_issues(executed_notebook())
 
 
+def test_failed_preprocessing_execution_keeps_published_notebook(tmp_path, monkeypatch):
+    from scripts.notebooks import gen_preprocessing_notebook as prep
+
+    previous = tmp_path / "preprocessing.ipynb"
+    previous.write_text("previous publication", encoding="utf-8")
+    monkeypatch.setattr(prep, "OUT", previous)
+    monkeypatch.setattr(prep, "_execute_and_check", lambda path: 1)
+
+    assert prep.main() == 1
+    assert previous.read_text(encoding="utf-8") == "previous publication"
+
+
 @pytest.mark.parametrize("count", [None, 0, 7])
 def test_outputs_without_a_complete_run_are_rejected(count):
     notebook = executed_notebook()

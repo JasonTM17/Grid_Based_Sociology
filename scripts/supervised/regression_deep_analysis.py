@@ -110,7 +110,7 @@ def _short_params(params: dict[str, Any]) -> str:
 
 
 def conformal_quantile(abs_residuals: np.ndarray, alpha: float) -> float:
-    """Finite-sample split conformal quantile ceil((n+1)*(1-alpha))/n (Vovk et al.)."""
+    """Split conformal quantile with a +∞ score for the test observation."""
     vals = np.sort(np.asarray(abs_residuals, dtype=float))
     vals = vals[np.isfinite(vals)]
     n = vals.size
@@ -118,8 +118,8 @@ def conformal_quantile(abs_residuals: np.ndarray, alpha: float) -> float:
         raise ValueError("Cần ít nhất 1 phần dư hợp lệ để hiệu chỉnh Conformal.")
     if not (0.0 < alpha < 1.0):
         raise ValueError(f"alpha phải nằm trong (0, 1), nhận {alpha}.")
-    rank = min(n, max(1, math.ceil((n + 1) * (1.0 - alpha))))
-    return float(vals[rank - 1])
+    rank = math.ceil((n + 1) * (1.0 - alpha))
+    return math.inf if rank > n else float(vals[rank - 1])
 
 
 def paired_mae_comparison(

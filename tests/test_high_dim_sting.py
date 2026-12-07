@@ -19,6 +19,20 @@ from src.high_dim import (
 pytestmark = pytest.mark.slow
 
 
+def test_quantile_sting_refit_clears_previous_cluster_state():
+    data = np.arange(12, dtype=float).reshape(6, 2)
+    model = QuantileSTING(min_count=1).fit(data)
+    model.cluster(level=1)
+    assert model.cluster_level_ == 1
+
+    model.fit(data + 10)
+    assert not hasattr(model, "n_clusters_")
+    assert not hasattr(model, "cluster_level_")
+    with pytest.raises(RuntimeError, match="cluster"):
+        model.predict(data + 10)
+    np.testing.assert_array_equal(model.cluster(), model.predict(data + 10))
+
+
 def test_quantile_warper_and_quantile_sting_support_and_validation():
     rng = np.random.default_rng(12)
     c0 = rng.normal(loc=-2.0, scale=0.35, size=(60, 3))

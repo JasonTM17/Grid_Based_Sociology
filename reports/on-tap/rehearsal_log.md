@@ -23,7 +23,7 @@ Kiểm tra toàn bộ tệp nộp, slide, báo cáo và notebook hiện tại ch
 
 - Nhóm giải thích mạch lạc Grid-based clustering, STING (`3×3` & `240` điểm giả lập), tiền xử lý 6 bước PAPI (`882×41`) và ý nghĩa nhãn nhiễu `−1` (slide 2–6).
 - Nối công thức chỉ số ô ở slide 3 với cách tính cho Lạng Sơn ở slide 7. Dùng bảng slide 6 và 13 để nói tỉ lệ từng nhóm cùng kết quả đối chiếu trung vị.
-- Giải thích được dự báo bổ trợ + phân loại C3/C1 (slide 8), hồi quy 17 cấu hình/Conformal 90%/E3 (slide 9), STING đa chiều QuantileSTING/CLIQUE (slide 10), đối chiếu nguồn ngoài + suy luận bảng CR1/TWFE/FDR/Moran's I (slide 11–12) và hệ thống tích hợp 6 tab/phiếu 63 tỉnh (slide 14).
+- Giải thích dự báo và phân loại C3/C1 ở slide 8, Conformal ở slide 9, STING đa chiều ở slide 10, suy luận với nguồn ngoài ở slide 11–12. Dùng slide 14 để nói trung vị 6.1 và số tỉnh dưới mốc ở cả hai nhóm.
 - Thời lượng bài nói 15 slide nằm trong 15 phút, dành 5 phút cho hỏi đáp.
 - Mỗi thành viên trả lời được bộ câu hỏi bảo vệ cuối kỳ trong [qa_final.md](qa_final.md), [qa_course_concepts.md](qa_course_concepts.md) và [qa_midterm.md](qa_midterm.md).
 

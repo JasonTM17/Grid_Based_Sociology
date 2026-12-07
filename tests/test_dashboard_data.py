@@ -309,6 +309,22 @@ def test_classifier_artifact_missing_reports_rebuild_command(tmp_path):
         load_classifier_model(tmp_path)
 
 
+@pytest.mark.parametrize("current", ["1.4", ""])
+def test_dashboard_rejects_assignments_for_a_different_panel(tmp_path, current):
+    files = {
+        "data/processed/papi_panel_63_2011_2024.csv": f"province_code,year,sd_4_2,sd_6_1\n1,2024,{current},1.5\n",
+        "models/predict_config.json": '{"features": ["sd_4_2", "sd_6_1"]}',
+        "results/predict_all_years.csv": "province_code,year,sd_4_2,sd_6_1,pred_cluster\n1,2024,1.3,1.5,-1\n",
+        "results/supervised_metrics.csv": "task,model,value_cv\nregression,ridge,0.2\n",
+    }
+    for relative, text in files.items():
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    with pytest.raises(DashboardDataError, match="lệch panel PAPI"):
+        load_dashboard_assets(tmp_path, include_models=False)
+
+
 def test_missing_artifact_errors_contain_rebuild_commands(tmp_path):
 
     with pytest.raises(DashboardDataError, match=r"python scripts/data/build_panel\.py"):

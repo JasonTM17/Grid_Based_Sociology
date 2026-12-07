@@ -8,7 +8,7 @@ So sánh ba quy tắc trên **cùng 61 tỉnh đủ hai chỉ tiêu quan sát n�
 
 | Quy tắc sàng lọc | Kết quả trên 61 tỉnh | Quyết định phù hợp |
 |---|---|---|
-| Chỉ lấy ô thưa `−1` | 13 tỉnh: 8 ca biên 4.2 và 5 ca ưu tiên y tế | Phát hiện ca nằm ngoài vùng dày, nhưng không phân biệt nên học kinh nghiệm hay rà soát y tế. |
+| Chỉ lấy tỉnh có nhãn `−1` | 13 tỉnh: 8 ca biên 4.2 và 5 ca ưu tiên y tế | Phát hiện ca nằm ngoài vùng dày, nhưng không phân biệt nên học kinh nghiệm hay rà soát y tế. |
 | Chỉ lấy 6.1 dưới mốc | 12 tỉnh: 5 ngoài vùng dày và 7 trong vùng lõi | Không bỏ qua tỉnh 6.1 thấp chỉ vì vẫn nằm trong vùng dày. Dùng cho danh sách theo dõi rộng. |
 | Kết hợp cả hai tín hiệu | 5 tỉnh vừa ở ô thưa vừa dưới mốc 6.1 | Danh sách rà soát trước khi nguồn lực có hạn; vẫn giữ 7 tỉnh vùng lõi trong luồng theo dõi riêng. |
 

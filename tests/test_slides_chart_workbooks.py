@@ -105,6 +105,24 @@ def test_already_packaged_canonical_deck_is_byte_identical(tmp_path):
     assert path.read_bytes() == original
 
 
+def test_workbook_relationship_accepts_package_absolute_target(tmp_path):
+    path = tmp_path / "slides.pptx"
+    reports = PACK.validate_chart_workbooks(DECK)
+    parts = _read(DECK)
+    for report in reports:
+        chart = report["chart"]
+        relation_id = ET.fromstring(parts[chart]).find(f"{{{C}}}externalData").get(f"{{{PACK.R}}}id")
+        relpath = PACK._rels_path(chart)
+        rels = ET.fromstring(parts[relpath])
+        relation = next(rel for rel in rels if rel.get("Id") == relation_id)
+        relation.set("Target", "/" + report["workbook"])
+        parts[relpath] = ET.tostring(rels)
+    _write(path, parts)
+    original = path.read_bytes()
+    assert PACK.embed_chart_workbooks(path) == reports
+    assert path.read_bytes() == original
+
+
 def test_tampered_workbook_is_rejected_without_rewriting(tmp_path):
     path = tmp_path / "slides.pptx"
     shutil.copyfile(DECK, path)

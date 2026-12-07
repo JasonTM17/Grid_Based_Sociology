@@ -426,6 +426,57 @@ def test_reject_report_with_empty_caption_catalogs(tmp_path):
         build_package(ROOT, tmp_path / "output", "final", report_source=draft)
 
 
+def test_report_verification_requires_matching_caption_titles(tmp_path):
+    from xml.etree import ElementTree
+
+    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+    source = ROOT / "reports" / REPORT_NAME
+    altered = tmp_path / "stale-catalog.docx"
+
+    def stale_caption(name, data):
+        if name != "word/document.xml":
+            return data
+        document = ElementTree.fromstring(data)
+        for paragraph in document.findall(".//w:p", ns):
+            style = paragraph.find("w:pPr/w:pStyle", ns)
+            if style is None or style.get(f"{{{ns['w']}}}val") != "TableofFigures":
+                continue
+            runs = paragraph.findall(".//w:t", ns)
+            next(run for run in runs if (run.text or "").strip()).text += " Sai tiêu đề "
+            return ElementTree.tostring(document, encoding="utf-8")
+        pytest.fail("The reference report has no figure catalog.")
+
+    packaging.verify_report_fields(source.read_bytes())
+    _rewrite(source, altered, stale_caption)
+    with pytest.raises(ValueError, match="danh mục Word chưa đầy đủ"):
+        packaging.verify_report_fields(altered.read_bytes())
+
+
+def test_failed_archive_write_keeps_previous_package(tmp_path, monkeypatch):
+    target = tmp_path / f"{PACKAGE_NAME}.zip"
+    target.write_bytes(b"previous package")
+
+    def fail(*args, **kwargs):
+        raise OSError("write interrupted")
+
+    monkeypatch.setattr(zipfile.ZipFile, "writestr", fail)
+    with pytest.raises(OSError, match="write interrupted"):
+        build_package(ROOT, tmp_path)
+    assert target.read_bytes() == b"previous package"
+
+
+def test_failed_unpack_keeps_previous_mirror(tmp_path):
+    mirror = tmp_path / PACKAGE_NAME
+    mirror.mkdir()
+    prior = mirror / "HUONG_DAN.txt"
+    prior.write_text("previous mirror", encoding="utf-8")
+    broken = tmp_path / "broken.zip"
+    broken.write_bytes(b"not an archive")
+    with pytest.raises(zipfile.BadZipFile):
+        packaging.sync_loose_deliverable(broken, tmp_path)
+    assert prior.read_text(encoding="utf-8") == "previous mirror"
+
+
 def test_preprocessing_rebuilds_master_and_audit_from_extracted_package(unified_package, tmp_path):
     with zipfile.ZipFile(unified_package) as archive:
         archive.extractall(tmp_path)

@@ -275,7 +275,7 @@ def main() -> int:
     )
     lines.append(
         f"- {dist.get(-1, 0)}/{len(pte)} tỉnh {TEST_YEAR} nằm ngoài vùng dày của lưới tham chiếu. "
-        "Nhãn −1 gồm các điểm thuộc ô thưa và các điểm nằm ngoài biên lưới."
+        "Nhãn −1 có thể ứng với ô thưa, ô rỗng hoặc vị trí ngoài biên lưới."
     )
     lines.append(
         "\n## Lưu ý phương pháp\n"

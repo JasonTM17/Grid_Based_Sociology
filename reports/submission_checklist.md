@@ -8,7 +8,7 @@ _Cập nhật ngày 02/12/2026 · Nhóm 15._
 - [x] **Notebook phân tích chính** — `notebooks/Nhom15_STING_PAPI.ipynb` có 15 ô mã cho Phần 1–7, từ cơ chế STING đến thống kê 63 tỉnh, dự báo thăm dò và kết luận. [Kết quả chạy lại](../submissions/verification.json)
 - [x] **Notebook phụ lục** — `notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb` có 11 ô mã gồm khởi tạo và các thực nghiệm A–I. [Kết quả chạy lại](../submissions/verification.json)
 - [x] **Notebook tiền xử lý PAPI** — `notebooks/Nhom15_TienXuLy_PAPI.ipynb` chạy sạch 9 code cell trực tiếp từ 14 workbook PAPI gốc qua `PREPROCESSING_PIPELINE` 6 bước.
-- [x] **Slide trình bày thống nhất (15 trang)** — `slides/Nhom15_STING_PAPI.pptx` có bảng chỉnh sửa được và hai biểu đồ với workbook dữ liệu nhúng. Slide 6–7 trình bày quan sát 2024 và dịch chuyển, 8–12 trình bày thực nghiệm bổ sung, 13 thống kê 63 tỉnh, 14 minh họa cách đọc phiếu Hà Nội, 15 tổng kết. Dựng bằng `python scripts/deliverables/slides_author.py` và `build_slides.py`.
+- [x] **Slide trình bày thống nhất (15 trang).** `slides/Nhom15_STING_PAPI.pptx` có bảng chỉnh sửa được và hai biểu đồ kèm workbook nhúng. Slide 6–7 trình bày quan sát 2024 và dịch chuyển, 8–12 trình bày thực nghiệm bổ sung, 13 thống kê 63 tỉnh, 14 đối chiếu điểm y tế 6.1 theo nhóm và 15 tổng kết. Mã dựng nằm ở `scripts/deliverables/slides_author.py` và `build_slides.py`.
 - [x] **Dataset thật ≥ 500 × ≥ 10** — panel 882×41 (`data/processed/papi_panel_63_2011_2024.csv`); check: `python scripts/data/check_data.py` → PASS.
 - [x] **Gỡ bỏ phân mảnh & thư mục `study/`** — bỏ các bản tách giữa kỳ/cuối kỳ rời, thư mục `study/` và `notebooks/exploratory/` để giữ 1 cấu trúc đồ án hoàn thiện duy nhất.
 

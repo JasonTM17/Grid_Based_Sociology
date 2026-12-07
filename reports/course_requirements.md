@@ -33,7 +33,7 @@ Các **hạng mục** (tên category) đọc được từ text trích PDF bài 
 
 Trang 10 của tài liệu `data/raw/course/bai-giang-nhap-mon-hoc-may.pdf` ghi điểm tiền xử lý **1.5**, học model **1**, đánh giá & thảo luận **2**, quy ước code + cảnh báo **1**, báo cáo **2.5** (nhóm, tổng 8); thi vấn đáp **2** (cá nhân). Chia theo Group/Individual nên phần Q&A mỗi thành viên phải tự trả lời được.
 
-Bộ trình bày gồm 15 slide, kết hợp cơ chế STING, dữ liệu và tiền xử lý 6 bước, kết quả thực nghiệm, hồi quy 17 cấu hình & Conformal 90%, STING đa chiều (`QuantileSTING`/`CLIQUE`), suy luận bảng `CR1/TWFE/FDR/Moran's I`, thống kê 63 tỉnh, hệ thống tích hợp 6 tab/phiếu A4 và giới hạn. Slide cuối tổng kết 4 trụ cột, cảm ơn và hỏi đáp.
+Bộ trình bày gồm 15 slide về cơ chế STING, tiền xử lý PAPI, thực nghiệm phân cụm và dự báo, mở rộng đa chiều và đối chiếu thống kê với nguồn ngoài. Slide 13 tổng hợp 63 tỉnh. Slide 14 so phân bố điểm y tế công lập 6.1 theo nhóm trên 61 tỉnh đủ dữ liệu. Slide 15 tổng kết, nêu giới hạn và chuyển sang hỏi đáp.
 
 ### Bài thực hành tiền xử lý dữ liệu
 
@@ -62,7 +62,7 @@ Thân báo cáo có bảy chương. Các Mục 6.3–6.6 phân tích kết quả
 ## Thông tin đã chốt và mục cần xác nhận
 
 - [x] **Định dạng `.docx`** theo mẫu đã chọn (`reports/report_format_notes.md`). Báo cáo gồm **7 chương**, với thống kê và nhận xét 63 tỉnh ở mục 5.3–5.4 và đề xuất kiểm chứng ở Chương 7.
-- [x] **Số slide.** 15 slide thống nhất (`slides/Nhom15_STING_PAPI.pptx`), gồm cơ chế giữa kỳ (3×3, 240 điểm, z-score), quan sát 2024, **thống kê 63 tỉnh và dịch chuyển**, dự báo & cân bằng lớp `C3/C1`, hồi quy 17 cấu hình & Conformal 90%, STING đa chiều, suy luận bảng `CR1/TWFE/FDR/Moran's I`, hệ thống tích hợp 6 tab/DOCX/phiếu A4 và kết luận.
+- [x] **Số slide.** 15 slide thống nhất (`slides/Nhom15_STING_PAPI.pptx`). Slide 13 trình bày cơ cấu 63 tỉnh và slide 14 diễn giải điểm 6.1 của 61 tỉnh đủ dữ liệu.
 - [x] **Nhóm: 2 người** — Nguyễn Tiến Sơn (24110054), Trần Thị Ngọc Quyên (24110051).
 - [x] **Phản hồi giữa kỳ đã xử lý** — đã trình bày giữa kỳ và bổ sung thống kê, nhận xét từ kết quả phân cụm (`scripts/analysis/stakeholder_summary.py`).
 - [x] **Trọng số cuối kỳ** — bài giảng nhập môn học máy, trang 10 ghi 8 điểm nhóm và 2 điểm vấn đáp cá nhân.

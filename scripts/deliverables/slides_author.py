@@ -4,7 +4,7 @@ Preserves the two existing native Excel-backed editable charts (Slide 4 bar char
 and Slide 6 scatter chart) and Slides 1, 3, 4, 5, 6, 7, 13 (updating page footers
 to `NN / 15`), while upgrading Slides 2, 8, 10, 11, 15 and authoring dedicated
 visual slides 09 (Hồi quy 17 cấu hình & Conformal 90%), 12 (Suy luận bảng CR1/TWFE,
-FDR 383 không gian con & Moran's I), and 14 (Điểm y tế công lập theo nhóm tỉnh).
+FDR 383 phép thử PCI & Moran's I), and 14 (Điểm y tế công lập theo nhóm tỉnh).
 
 Usage:
     python scripts/deliverables/slides_author.py
@@ -114,18 +114,6 @@ def _strip_unreferenced_media(pptx_path: Path) -> None:
     tmp_path.replace(pptx_path)
 
 
-def _set_page_footer(slide, page_num: int, total: int = 15) -> None:
-    label = f"{page_num:02d} / {total:02d}"
-    for sh in slide.shapes:
-        if sh.name == "page" and sh.has_text_frame:
-            para = sh.text_frame.paragraphs[0]
-            if para.runs:
-                para.runs[0].text = label
-            else:
-                para.text = label
-            return
-
-
 def _set_notes(slide, prose: str, files: list[str] | None = None, links: list[str] | None = None) -> None:
     refs = [REPO_URL + f for f in (files or [])] + (links or [])
     body = prose if not refs else f"{prose}\n\nNguồn kiểm chứng:\n" + "\n".join(refs)
@@ -169,26 +157,12 @@ def _add_text(
     return box
 
 
-def _add_chrome(slide, title_txt: str, source_txt: str, page_num: int, total: int = 15) -> None:
+def _add_chrome(slide, title_txt: str) -> None:
     bg = slide.background
     fill = bg.fill
     fill.solid()
     fill.fore_color.rgb = COLORS["white"]
     _add_text(slide, "title", title_txt, 60, 44, 1160, 90, size_px=44, color=COLORS["navy"], bold=True)
-    _add_text(slide, "source", source_txt, 60, 674, 1090, 27, size_px=16.8, color=COLORS["gray"], bold=False)
-    _add_text(
-        slide,
-        "page",
-        f"{page_num:02d} / {total:02d}",
-        1150,
-        674,
-        70,
-        26,
-        size_px=17,
-        color=COLORS["gray"],
-        bold=False,
-        align=PP_ALIGN.RIGHT,
-    )
 
 
 def _add_card_rect(
@@ -343,10 +317,10 @@ def build_detailed_deck(
     # Double-check indices match expected roles cleanly
     assert _find_idx_by_title("lưới STING", 2) in (0, 2)
 
-    # 1. Update page footers on template slides preserved structurally (1, 4, 6, 7, 13),
-    #    credit VLDB 1997 cleanly on Slide 1 & Slide 7, and author upgraded Slides 3 & 5.
-    for pos in (1, 4, 6, 7, 13):
-        _set_page_footer(prs.slides[pos - 1], pos, 15)
+    for slide in prs.slides:
+        for shape in tuple(slide.shapes):
+            if shape.has_text_frame and shape.name in {"page", "source"}:
+                shape.element.getparent().remove(shape.element)
     for sh in prs.slides[0].shapes:
         if sh.name == "goals" and sh.has_text_frame:
             paras = sh.text_frame.paragraphs
@@ -359,28 +333,12 @@ def build_detailed_deck(
                 r = p.runs[0] if p.runs else p.add_run()
                 r.text = txt
                 r.font.size = Pt(16)
-    for pos, src_txt in (
-        (4, "Nguồn: nhãn lưới cố định 2011–2023, n = 808 · STING (Wang et al., VLDB '97) · PAPI"),
-        (6, "Nguồn: 63 tỉnh PAPI 2024; stakeholder_province_summary_2024.csv · STING (Wang et al., VLDB '97)"),
-        (7, "Nguồn: 59 tỉnh đủ hai năm (Wang et al., VLDB '97; PAPI 2011–2024); bảng chuyển tiếp 2023→2024"),
-        (13, "Nguồn: 63 tỉnh PAPI 2024 trên lưới STING 2011–2023 (Wang et al., VLDB '97; Mendeley 10.17632/wbk42j9wc8.1)"),
-    ):
-        for sh in prs.slides[pos - 1].shapes:
-            if sh.name == "source" and sh.has_text_frame and sh.text_frame.paragraphs[0].runs:
-                sh.text_frame.paragraphs[0].runs[0].text = src_txt
-
     # ------------------------------------------------------------------
     # SLIDE 03 / 15 (UPGRADED): STING Mechanism, 5 Core Formulas & Custom Fixes
     # ------------------------------------------------------------------
     s3 = prs.slides[2]
     _clear_slide_shapes(s3)
-    _add_chrome(
-        s3,
-        "Cơ chế, công thức và cải tiến thuật toán STING",
-        "Nguồn: Wei Wang, Jiong Yang & Richard R. Muntz (VLDB 1997) · https://www.vldb.org/conf/1997/P186.PDF · src/sting.py",
-        3,
-        15,
-    )
+    _add_chrome(s3, "Cơ chế, công thức và cải tiến thuật toán STING")
     _add_text(s3, "steps-title", "Biến thể STING (Wang, Yang & Muntz, 1997)", 55, 130, 695, 32, size_px=22, color=COLORS["teal"], bold=True)
     _add_text(
         s3,
@@ -511,13 +469,7 @@ def build_detailed_deck(
 
     s5 = prs.slides[4]
     _clear_slide_shapes(s5)
-    _add_chrome(
-        s5,
-        "Đối chứng 5 thuật toán & Bootstrap 200",
-        "Nguồn: metrics.csv; rigor_unsupervised_baselines.csv · Rousseeuw (1987); Hubert & Arabie (1985); Wang et al. (1997)",
-        5,
-        15,
-    )
+    _add_chrome(s5, "Đối chứng 5 thuật toán & Bootstrap 200")
     _add_table(
         s5,
         "comparison",
@@ -595,7 +547,7 @@ def build_detailed_deck(
     _add_text(
         s5,
         "affine",
-        f"Thí nghiệm toàn kỳ: {evidence['same_cells']}/869 điểm giữ nguyên ô STING sau z-score · Truy vấn top-down cắt 79,6%–82,8% lá.",
+        f"Thí nghiệm toàn kỳ: {evidence['same_cells']}/869 điểm giữ nguyên ô STING sau z-score · Truy vấn top-down giảm 79,6%–82,8% số ô thăm.",
         55,
         614,
         1170,
@@ -622,13 +574,7 @@ def build_detailed_deck(
     # ------------------------------------------------------------------
     s2 = prs.slides[1]
     _clear_slide_shapes(s2)
-    _add_chrome(
-        s2,
-        "Dữ liệu PAPI, tiền xử lý 6 bước & kiểm chứng độ nhạy",
-        "Nguồn: CECODES–UNDP PAPI (882×41) · Mendeley DOI 10.17632/wbk42j9wc8.1 · preprocessing_{audit,sensitivity}.csv",
-        2,
-        15,
-    )
+    _add_chrome(s2, "Dữ liệu PAPI, tiền xử lý 6 bước & kiểm chứng độ nhạy")
     _add_text(
         s2,
         "sample",
@@ -725,13 +671,7 @@ def build_detailed_deck(
     # ------------------------------------------------------------------
     s8 = prs.slides[7]
     _clear_slide_shapes(s8)
-    _add_chrome(
-        s8,
-        "Dự báo điểm cải thiện MAE nhưng bỏ sót vùng rìa",
-        "Nguồn: papi_forecast_2024.json; supervised_metrics.csv · Hoerl & Kennard (1970); Breiman (2001); Platt (2000)",
-        8,
-        15,
-    )
+    _add_chrome(s8, "Dự báo điểm cải thiện MAE nhưng bỏ sót vùng rìa")
     f_scores = evidence["forecast"]["scores"]
     def _sc(tgt: str, mth: str):
         return next(r for r in f_scores if r["target"] == tgt and r["method"] == mth)
@@ -822,13 +762,7 @@ def build_detailed_deck(
     # ------------------------------------------------------------------
     s9 = prs.slides[8]
     _clear_slide_shapes(s9)
-    _add_chrome(
-        s9,
-        "Hồi quy 17 cấu hình 6.1, Conformal 90% & Backtest E3",
-        "Nguồn: regression_deep_analysis.{csv,md}; conformal_2024.csv · Hoerl & Kennard (1970); Zou & Hastie (2005); Vovk et al. (2005)",
-        9,
-        15,
-    )
+    _add_chrome(s9, "Hồi quy 17 cấu hình 6.1, Conformal 90% & Backtest E3")
     reg = evidence["regression_deep"]
     _add_text(s9, "reg-head", "17 cấu hình, 740 cặp huấn luyện (Ridge 8 biến α=0,1)", 55, 136, 580, 32, size_px=21, color=COLORS["teal"], bold=True)
     _add_table(
@@ -855,7 +789,7 @@ def build_detailed_deck(
         "reg-findings",
         f"Phát hiện cơ chế, suy luận cặp, Conformal & W7:\n"
         f"• VIF 4.1–4.3 = 3,76–5,00 (κ = 5,09); Ridge vượt carry trên OOF (n=366, Wilcoxon p = {_dec(reg['wilcoxon_oof_p'], 4)}, CR1 63 tỉnh p = {_dec(rg['cr1_rc_p'], 4)}, WCR = {_dec(rg['wcr_rc_p'], 4)}); lag-1 r₁ = {_dec(rg['lag1_r'], 3)} (p = {_dec(rg['lag1_p'], 4)}).\n"
-        f"• Conformal 90% (±{_dec(reg['conf90_rad'], 4)}): phủ {_pct(reg['conf90_cov'])} trên 59 tỉnh. Cận dưới <1,7848: 4/28 tỉnh được báo thuộc nhóm 6.1 thấp ngoài vùng dày. W2 rộng {_dec(rg['rw2_w'], 4)} (phủ {_pct(rg['rw2_cov'])}).\n"
+        f"• Conformal 90% (±{_dec(reg['conf90_rad'], 4)}) phủ 56/59 (94,9%). Theo cận dưới <1,7848, 4/28 tỉnh được gắn cờ thuộc nhóm ngoài vùng dày có 6.1 thực <1,8791. W2 rộng {_dec(rg['rw2_w'], 4)}, phủ {_pct(rg['rw2_cov'])}.\n"
         f"• Cửa sổ W7 (Exp E): MAE Ridge {_dec(rg['w7_ridge_mae'], 4)} (R² {_dec(rg['w7_ridge_r2'], 3)}) / EN {_dec(rg['w7_en_mae'], 4)} ({_dec(rg['w7_en_r2'], 3)}); E3 thắng 4/6 năm; Moran's I = {_dec(evidence['spatial']['resid_i'], 4)} (p = {_dec(evidence['spatial']['resid_p'], 4)}).",
         70,
         465,
@@ -884,13 +818,7 @@ def build_detailed_deck(
     # ------------------------------------------------------------------
     s10 = prs.slides[9]
     _clear_slide_shapes(s10)
-    _add_chrome(
-        s10,
-        "Độ bền số chiều: Từ loãng lưới đến STING đa chiều",
-        "Nguồn: robustness.csv; src/high_dim.py; high_dim_sting.csv · Agrawal et al. (SIGMOD '98 · doi:10.1145/276305.276314)",
-        10,
-        15,
-    )
+    _add_chrome(s10, "Độ bền số chiều: Từ loãng lưới đến STING đa chiều")
     hd = evidence["high_dim"]
     _add_text(s10, "hd-head", "Điểm nghẽn lưới đều & Giải pháp Quantile / CLIQUE", 55, 136, 575, 32, size_px=21.5, color=COLORS["teal"], bold=True)
     _add_table(
@@ -916,8 +844,8 @@ def build_detailed_deck(
         s10,
         "hd-takeaway",
         f"Vì sao lưới đều 8D thất bại, hiệu năng Top-Down & giữ chuẩn 2D:\n"
-        f"• Thang thưa 16ᵈ (f=4 lv=2 mc=5): nhiễu nhảy {_pct(hd['d2_f4_noise'])} (d=2) → {_pct(hd['d3_f4_noise'])} (d=3) → 100% (d=4, 65.536 ô); 0/28 cặp ≤ 90%.\n"
-        f"• Truy vấn top-down (Exp E): cắt {_pct(rg['td_prune_lo'])}–{_pct(rg['td_prune_hi'])} lá (nhanh {_dec(rg['td_spd_lo'], 2)}–{_dec(rg['td_spd_hi'], 2)}×, lưới 16²–64²); significance_z tắt mặc định.\n"
+        f"• Thang thưa 16ᵈ (f=4 lv=2 mc=5): ngoài vùng dày {_pct(hd['d2_f4_noise'])} ở 2D, {_pct(hd['d3_f4_noise'])} ở 3D và 100% ở 4D. Cụm lớn nhất vượt 90% số điểm đã vào cụm ở cả 28 cặp.\n"
+        f"• Truy vấn top-down (Exp E): giảm {_pct(rg['td_prune_lo'])}–{_pct(rg['td_prune_hi'])} số ô thăm ở hai hộp nhỏ, nhanh {_dec(rg['td_spd_lo'], 2)}–{_dec(rg['td_spd_hi'], 2)}×. significance_z tắt mặc định.\n"
         f"• Giữ bản chính 2D (3/4/5/2): Quantile trên 2D 16×16 cắt nát vùng lõi lên {_pct(hd['q2d_noise'])} nhiễu (Silh. {_dec(hd['q2d_sil'], 3)}).",
         70,
         480,
@@ -931,7 +859,7 @@ def build_detailed_deck(
     _set_notes(
         s10,
         "Slide 10 đặt cạnh nhau bảng robustness gốc (PCA k=1, 8D 60,5% nhiễu, mc=2 sil −0,089) với toàn bộ nghiên cứu STING đa chiều không rò rỉ 2024 (src/high_dim.py): "
-        "(1) Thang thưa 16^d lý giải curse of dimensionality; (2) Rà vét cạn 28 cặp/56 bộ ba khẳng định PAPI mang 1 lõi chi phối; (3) Subspace CLIQUE Apriori khai phá đến 5D đều (59% nhiễu, phủ 34%) / 4D Quantile (87,4% nhiễu, phủ 21%); (4) QuantileSTING hiệu chuẩn n/res^d hạ nhiễu d1–d8 xuống 44,7% (Silh +0,161) ở mc=4 toàn kỳ, mc=5 time-split phủ 42,6%, và tách 8D sàng lọc mc=7 thành k=4 phủ 60,7% năm 2024; (5) Exp E kiểm chứng query_top_down (cắt nhánh theo confidence Gaussian CDF) cắt 79,6–82,8% ô lá và tăng tốc 1,50–1,92×, đồng thời xác nhận bật significance_z chỉ làm tăng nhiễu nên giữ tắt mặc định (None). Nhưng trên 2D 16×16 thì Quantile phá vỡ lõi (49,0% nhiễu), khẳng định giữ STING 2D lưới đều 3/4/5/2 làm chuẩn.",
+        "Rà 28 cặp và 56 bộ ba cho thấy một cụm thường chi phối số điểm được gán. Subspace CLIQUE ở 5D đều phủ 34% năm 2024, còn 4D phân vị phủ 21%. QuantileSTING 8D sàng lọc ở ngưỡng 7 cho bốn cụm và phủ 60,7% năm 2024. Exp E giảm 79,6–82,8% số ô thăm ở hai hộp nhỏ. Trên 2D 16 × 16, chia phân vị có 49,0% điểm ngoài vùng dày nên nhóm giữ cấu hình lưới đều 3/4/5/2.",
         ["results/robustness.csv", "src/high_dim.py", "scripts/analysis/high_dim_sting.py", "results/high_dim_sting.csv", "results/rigor_regime_and_sting_bench.csv"],
     )
 
@@ -940,13 +868,7 @@ def build_detailed_deck(
     # ------------------------------------------------------------------
     s11 = prs.slides[10]
     _clear_slide_shapes(s11)
-    _add_chrome(
-        s11,
-        "Đối chiếu nguồn ngoài PAPI & Giới hạn gộp",
-        "Nguồn: external_validation.csv; panel_inference.csv · Kruskal & Wallis (1952); Liang & Zeger (1986)",
-        11,
-        15,
-    )
+    _add_chrome(s11, "Đối chiếu nguồn ngoài PAPI & Giới hạn gộp")
     ext = evidence["external_checks"]
     pi = evidence["panel_inf"]
     _add_table(
@@ -991,13 +913,7 @@ def build_detailed_deck(
     # ------------------------------------------------------------------
     s12 = prs.slides[11]
     _clear_slide_shapes(s12)
-    _add_chrome(
-        s12,
-        "Suy luận bảng CR1 / TWFE, FDR & Moran's I",
-        "Nguồn: panel_inference.{csv,md} · FWL (1933); Liang & Zeger CR1 (1986); Holm (1979); Moran (1950)",
-        12,
-        15,
-    )
+    _add_chrome(s12, "Suy luận bảng CR1 / TWFE, FDR & Moran's I")
     _add_text(s12, "inf-head", "Year-FE CR1 vs Two-Way FE & Kiểm soát đa kiểm định", 55, 136, 575, 32, size_px=21, color=COLORS["teal"], bold=True)
     _add_table(
         s12,
@@ -1028,7 +944,7 @@ def build_detailed_deck(
         f"Đối chiếu PCI và chẩn đoán không gian 2024\n"
         f"• 383 phép Kruskal–Wallis trên 223 bộ đặc trưng PCI: {pi['sub_naive']} p thô <0,05 · {pi['sub_bh']} BH-FDR 5% · {pi['sub_by']} BY · {pi['sub_holm']} Holm.\n"
         f"• PCI 8D mc=7 là đối chiếu thăm dò. p CR1 = {_p_str(pi['hd_pci_cr1'])}, WCR = {_dec(pi['hd_pci_wcr'], 4)}, Holm nhánh 8D = {_dec(pi['hd_pci_holm'], 4)}, Holm 6 phép = {_dec(pi['hd_pci_holm_g'], 4)} và p TWFE = {_dec(pi['hd_pci_tw'], 4)}.\n"
-        f"• Không gian (Queen 63 tỉnh): điểm 6.1 I = +{_dec(sp['obs61_i'], 4)} (p={_p_str(sp['obs61_p'])}); dự báo Ridge I = +{_dec(sp['pred_i'], 4)} (p={_p_str(sp['pred_p'])}); phần dư Ridge chưa có tự tương quan 5% (I = {_dec(sp['resid_i'], 4)}, p = {_p_str(sp['resid_p'])}).",
+        f"• Moran I theo kề Queen: 6.1 quan sát (61 tỉnh) I = +{_dec(sp['obs61_i'], 4)} (p = {_p_str(sp['obs61_p'])}). Trên 59 tỉnh, dự báo Ridge I = +{_dec(sp['pred_i'], 4)} (p = {_p_str(sp['pred_p'])}) và phần dư I = {_dec(sp['resid_i'], 4)} (p = {_p_str(sp['resid_p'])}).",
         70,
         456,
         552,
@@ -1050,13 +966,7 @@ def build_detailed_deck(
     # ------------------------------------------------------------------
     s14 = prs.slides[13]
     _clear_slide_shapes(s14)
-    _add_chrome(
-        s14,
-        "Điểm y tế công lập theo nhóm tỉnh",
-        "Nguồn: Bảng 7 của báo cáo và stakeholder_province_summary_2024.csv",
-        14,
-        15,
-    )
+    _add_chrome(s14, "Điểm y tế công lập theo nhóm tỉnh")
     zones = evidence["health_by_zone"]
     eligible = sum(group["n"] for group in zones)
     below = sum(group["below"] for group in zones)
@@ -1104,19 +1014,13 @@ def build_detailed_deck(
     # ------------------------------------------------------------------
     s15 = prs.slides[14]
     _clear_slide_shapes(s15)
-    _add_chrome(
-        s15,
-        "Kết luận, giới hạn và hướng phát triển",
-        "Tài liệu: Wang et al. (VLDB '97); Agrawal et al. (SIGMOD '98); PAPI; Mendeley · github.com/JasonTM17/Grid_Based_Sociology",
-        15,
-        15,
-    )
+    _add_chrome(s15, "Kết luận, giới hạn và hướng phát triển")
     _add_text(s15, "contribution-title", "1. Kết luận cốt lõi từ toàn bộ nghiên cứu", 60, 136, 1160, 34, size_px=24, color=COLORS["teal"], bold=True)
     _add_text(
         s15,
         "contribution-body",
-        "• STING 2D (3/4/5/2) minh bạch, truy vết từng ô (ARI = 0,950 giả lập; bất biến 869/869 z-score; 48 Cụm 2 / 13 ô thưa / 2 thiếu 2024; Exp E cắt 79,6–82,8% lá).\n"
-        "• Hồi quy 17 cấu hình làm rõ động lực AR(1)/Δ6.1 (CV R² 0,2732; W7 EN 0,0589), Conformal 90% phủ 94,9% (4/28 đúng nhóm 6.1 thấp ngoài vùng dày), C3 nâng F1 CV 0,524 (Nested CV 0,480) và phần dư Ridge chưa phát hiện tự tương quan 5% (p = 0,7930).\n"
+        "• STING 2D (3/4/5/2) truy vết được từng ô. ARI giả lập là 0,950, z-score giữ 869/869 nhãn. Năm 2024 có 48 tỉnh Cụm 2, 12 ở ô thưa, 1 ở ô rỗng và 2 thiếu điểm. Exp E giảm 79,6–82,8% số ô thăm.\n"
+        "• Hồi quy 17 cấu hình đối chiếu AR(1) và Δ6.1. Sai phân đạt R² CV 0,2732. W7 ElasticNet có MAE 0,0589. Conformal 90% phủ 56/59. C3 đạt F1 CV 0,524 và F1 CV lồng 0,480. Phần dư Ridge có p Moran 0,7930.\n"
         "• QuantileSTING 8D với ngưỡng 10 cho 4 cụm và phủ 33/61 tỉnh. Lưới đều cùng ngưỡng cho 1 cụm và phủ 47/61. Đối chiếu PCI ở ngưỡng 7 mang tính thăm dò (Holm 6 phép = 0,0937).",
         60,
         174,
@@ -1140,8 +1044,8 @@ def build_detailed_deck(
     _add_text(
         s15,
         "future-body",
-        "• Tổ chức 2 chuyên viên chấm mù đôi độc lập 16 phiếu địa phương (cases.csv + external_dossier.csv) trước khi dùng nhãn tham chiếu.\n"
-        "• Kiểm định tiền cứu ngoài mẫu trên dữ liệu PAPI 2025 khi được công bố và hiệu chỉnh xác suất cảnh báo vận hành.",
+        "• Chuẩn bị lượt thẩm định 16 hồ sơ. Hai chuyên viên chấm độc lập khi đã ẩn nhãn STING.\n"
+        "• Đối chiếu địa giới 63 và 34 tỉnh cùng thang đo trước khi kiểm chứng trên kỳ PAPI tiếp theo.",
         60,
         522,
         1160,
@@ -1162,7 +1066,7 @@ def build_detailed_deck(
     )
     _set_notes(
         s15,
-        "Slide 15 kết luận cô đọng toàn bộ 4 trụ cột của đồ án: (1) STING 2D truy vết chuẩn hóa & bàn giao 63 tỉnh + benchmark top-down Exp E; (2) Phân tích hồi quy 17 cấu hình + Conformal 90% + W7 Exp C + cân bằng lớp C3/C1 kèm kiểm toán Nested CV / Platt Exp A–B; (3) Mở rộng STING đa chiều QuantileSTING & Subspace CLIQUE kèm bằng chứng giữ chuẩn 2D lưới đều; (4) Lớp suy luận bảng FWL Year-FE CR1 / TWFE, Holm-BH-BY FDR trên 383 không gian con và Moran's I phần dư. Mọi mở rộng đóng vai trò thăm dò học thuật bổ trợ, không tự ý thay cấu hình chốt trước khi có kiểm chứng tiền cứu PAPI 2025.",
+        "Tóm tắt kết quả STING 2D, hồi quy, lưới đa chiều và suy luận bảng. Nhánh PCI có 383 phép thử trên 223 bộ đặc trưng. Phần mở rộng mang tính thăm dò trên dữ liệu hiện có. Trước khi chấm ngoài mẫu kỳ sau, đối chiếu địa giới 63 và 34 tỉnh cùng tính tương đương của hai chỉ tiêu PAPI.",
         [
             "results/future_work.md",
             "results/high_dim_sting.md",

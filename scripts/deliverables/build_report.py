@@ -1544,15 +1544,11 @@ equation(
         _mrp("ŷ"),
         "(x) + q],    q = ",
         _msub("e", "(k)"),
-        ",    k = ",
-        _mrp("min"),
-        "(",
+        ",    k = ⌈(",
         _msub("n", "cal", True),
-        ", ⌈(",
-        _msub("n", "cal", True),
-        " + 1)(1 − α)⌉)",
+        " + 1)(1 − α)⌉",
     ],
-    note=f"Công thức (16). e_{{(k)}} là sai số tuyệt đối nhỏ thứ k trong 366 phần dư ngoài fold (năm gốc 2017–2022, đích 2018–2023). Với α = 0,10, k = 331 và q ≈ {vi(_conf90_radius, 15)}. Quy tắc lấy hạng tham khảo split conformal [20, 43]. Nhóm dùng phần dư từ nhiều lần khớp cuốn chiếu rồi khớp lại Ridge đến hết 2023, nên báo độ phủ thực nghiệm và độ nhạy W2/W7.",
+    note=f"Công thức (16). e_{{(k)}} là sai số tuyệt đối nhỏ thứ k, quy ước q = +∞ nếu k vượt số phần dư hiệu chuẩn [20, 43]. Từ 366 phần dư ngoài fold (năm gốc 2017–2022, đích 2018–2023), α = 0,10 cho k = 331 và q ≈ {vi(_conf90_radius, 15)}. Nhóm lấy phần dư qua nhiều lần khớp cuốn chiếu rồi khớp lại Ridge đến hết 2023, nên báo độ phủ thực nghiệm và độ nhạy W2/W7.",
     compact=True,
 )
 body(

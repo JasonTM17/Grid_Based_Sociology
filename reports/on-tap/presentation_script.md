@@ -13,7 +13,7 @@ Các kết quả chính cần phân biệt xuyên suốt bài nói:
 | Panel gốc | 882 tỉnh–năm | 63 tỉnh × 14 năm, giữ cả dòng thiếu |
 | Mẫu đủ hai đặc trưng toàn kỳ | 869 | Thí nghiệm mô tả 2011–2024 và kiểm tra bất biến z-score |
 | Lưới tham chiếu | 808 | Fit trên các năm 2011–2023 |
-| Quan sát đủ hai đặc trưng năm 2024 | 61 | Gán điểm đã quan sát lên lưới cố định, 48 trong vùng dày và 13 ô thưa |
+| Quan sát đủ hai đặc trưng năm 2024 | 61 | Gán điểm đã quan sát lên lưới cố định, 48 trong vùng dày, 12 ở ô thưa và 1 ở ô rỗng |
 | Mẫu giao 2023–2024 / đánh giá dự báo | 59 | Có dữ liệu đối chiếu, gồm 11 tỉnh ngoài vùng dày |
 | Bảng mô tả bàn giao | 63 | Bao gồm cả 2 tỉnh thiếu dữ liệu, không gán thiếu thành nhiễu |
 
@@ -39,7 +39,7 @@ Các kết quả chính cần phân biệt xuyên suốt bài nói:
 | 12 | 11:25–12:35 | Suy luận bảng `FWL + CR1 + WCR Bootstrap (B=1.999) + TWFE`: `8D Quantile mc=7` đạt CR1 trên PCI (`β=+1,561, p=0,0156, WCR=0,0185`), Holm nội họ `0,0468`, Holm 6 phép `0,0937` (chưa đạt 5%), TWFE `p=0,3420` chưa bác bỏ 0; GRDP (`p=0,075`) & Nghèo (`p=0,104`); thăm dò `117/383 BH-FDR`; `residual_ridge` chưa phát hiện tự tương quan 5% (`I = −0,0431, p = 0,7930`). |
 | 13 | 12:35–13:30 | Thống kê & nhận xét 63 tỉnh (76,2%, 12,7%, 7,9%, 3,2%), đối chiếu `2,235` vs `2,032` và `1,787` vs `1,963`, cùng `7` tỉnh trong Cụm 2 dưới mốc `6.1`. |
 | 14 | 13:30–14:20 | So sánh điểm y tế công lập trên 61 tỉnh đủ dữ liệu. Trung vị 6.1 ở Cụm 2 là 1,963, ở nhóm ngoài vùng dày là 1,889. Dưới mốc nội bộ 1,8791 có 7/48 tỉnh ở Cụm 2 và 5/13 tỉnh ngoài vùng dày. Trong 12 tỉnh dưới mốc, 7 tỉnh thuộc Cụm 2. |
-| 15 | 14:20–15:00 | Tổng kết 4 trụ cột (`STING 2D + Exp D/E`, `17 cấu hình + Exp A–C`, `QuantileSTING/CLIQUE`, `CR1/TWFE/FDR`), giới hạn phương pháp luận và 2 bước tiếp theo (chấm mù đôi 16 ca + kiểm định tiền cứu PAPI 2025). |
+| 15 | 14:20–15:00 | Tổng kết STING 2D, dự báo, lưới đa chiều và suy luận bảng. Nêu kế hoạch chấm độc lập 16 hồ sơ đã chuẩn bị và đối chiếu địa giới, thang đo trước khi kiểm chứng trên kỳ PAPI tiếp theo. |
 
 ## Chuẩn bị demo
 
@@ -88,7 +88,7 @@ Ba nhãn kỹ thuật có kích thước 5, 16 và 629 trên 808 quan sát lịc
 
 **Nhãn −1 có phải lỗi dữ liệu hoặc tỉnh yếu kém?**
 
-Nhãn −1 là kết quả của quy tắc mật độ và biên lưới. Nó khác cờ cực trị |z| > 3 và khác giá trị thiếu. Trong năm 2024, cả 13 điểm −1 đều thuộc ô thưa trong biên lưới; một số ở phía điểm PAPI cao. Cần đọc tọa độ và nguồn dữ liệu trước khi diễn giải.
+Nhãn −1 là kết quả của quy tắc mật độ và biên lưới. Nó khác cờ cực trị |z| > 3 và khác giá trị thiếu. Trong năm 2024, cả 13 điểm −1 đều nằm trong biên lưới. Có 12 điểm ở ô thưa và Quảng Ninh ở ô rỗng (14, 9). Tám tỉnh trong nhóm −1 thuộc phía điểm cao. Cần đọc tọa độ và nguồn dữ liệu trước khi diễn giải.
 
 **Vì sao giữ các điểm cực trị?**
 

@@ -88,9 +88,9 @@ def main(argv: list[str]) -> int:
 
     flags = scale_audit(df)
     if flags:
-        print("CẢNH BÁO biến động trung bình năm > 0.25 điểm (heuristic; không tự kết luận gãy thang đo):")
+        print("CẢNH BÁO |chênh lệch trung bình năm| > 0,25 điểm, cần kiểm tra thang đo:")
         for c, j, y in flags[:15]:
-            print(f"  {c}: +{j} tại {y}")
+            print(f"  {c}: |Δ| = {j} tại {y}")
         print(f"  Tổng {len(flags)}/{len([c for c in df.columns if c.startswith(('d','sd_'))])} cột chỉ tiêu bị đánh dấu.")
         print("  Đối chiếu workbook/codebook trước khi kết luận nguyên nhân hoặc chọn feature xuyên năm.")
     else:

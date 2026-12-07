@@ -139,6 +139,8 @@ class QuantileSTING:
             factor=self.factor,
             min_count=effective_mc,
         )
+        self.__dict__.pop("n_clusters_", None)
+        self.__dict__.pop("cluster_level_", None)
         return self
 
     def cluster(self, level: int | None = None, connectivity: int = 1) -> np.ndarray:

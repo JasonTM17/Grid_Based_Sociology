@@ -15,8 +15,17 @@ if str(ROOT) not in sys.path:
 
 from scripts.analysis import dashboard_data as dd  # noqa: E402
 from scripts.analysis import sting_2d_deep_dive as s2d  # noqa: E402
+from scripts.analysis.academic_rigor_experiments import weighted_conformal_quantile  # noqa: E402
+from scripts.supervised.regression_deep_analysis import conformal_quantile  # noqa: E402
 
 pytestmark = pytest.mark.slow
+
+
+def test_conformal_includes_test_mass_at_infinity_for_too_few_scores():
+    scores = np.array([1.0, 2.0, 3.0])
+    assert conformal_quantile(scores, 0.10) == np.inf
+    assert s2d._conformal_quantile(scores, 0.10) == np.inf
+    assert weighted_conformal_quantile(scores, np.ones_like(scores), 0.10) == np.inf
 
 
 def _load_panel_and_cfg():

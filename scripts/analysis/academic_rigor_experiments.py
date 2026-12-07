@@ -422,6 +422,8 @@ def weighted_conformal_quantile(
     abs_residuals: np.ndarray, weights: np.ndarray, alpha: float
 ) -> float:
     """NexCP-style weighted conformal quantile over |e_i| with weight w_i and +inf weight 1."""
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha must lie in (0, 1).")
     r = np.asarray(abs_residuals, dtype=float)
     w = np.asarray(weights, dtype=float)
     mask = np.isfinite(r) & np.isfinite(w) & (w >= 0.0)
@@ -436,10 +438,7 @@ def weighted_conformal_quantile(
     cum_p = np.cumsum(p_sorted)
     target = 1.0 - alpha
     idx = int(np.searchsorted(cum_p, target, side="left"))
-    if idx >= r_sorted.size:
-        # Fallback to largest finite residual if +inf mass is reached (conservative cap)
-        return float(r_sorted[-1])
-    return float(r_sorted[idx])
+    return float("inf") if idx == r_sorted.size else float(r_sorted[idx])
 
 
 def normalized_conformal_bounds(
@@ -450,7 +449,7 @@ def normalized_conformal_bounds(
     yhat_test: np.ndarray,
     alpha: float,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Heteroskedastic/normalized split conformal using causal leave-one-year-out scale model."""
+    """Normalized split conformal with leave-one-year-out scales on historical calibration data."""
     log_e = np.log(np.asarray(abs_res_cal, dtype=float) + 1e-4)
     uniq_yrs = sorted(int(y) for y in np.unique(cal_years))
     sigma_cal = np.empty(len(X_cal), dtype=float)

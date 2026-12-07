@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "DEMO.md",
-      "bytes": 15867,
-      "sha256": "ce869c032321d8ff72495d7f0990b37c2f6ae599f5a94835de29c32ef0ca5ccd",
+      "bytes": 15937,
+      "sha256": "d44f1cc37d2081930794c85baa9883bb1f7b9edc3884520905b053b3bee08a05",
       "role": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt"
     },
     {
@@ -17,32 +17,32 @@
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 5118289,
-      "sha256": "38728a32a0edbc2e7891ecbbaff24ec52d162d5ec71f46c80cdde4f68731a8b2",
+      "bytes": 5116676,
+      "sha256": "bd546f49d650fce90b9175183dc45e46d7d3a2449c61d582b5738334d3f21c64",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 6106180,
-      "sha256": "d9aa80d6a120b7593173512119f2e7513ad7727bff7b741bbd9ee780e0627108",
+      "bytes": 6106407,
+      "sha256": "afda1d69f68c35a2eca34ae7dda6b784d17736831721a08472fdf0a98389a346",
       "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
       "path": "Nhom15_STING_PAPI.pptx",
-      "bytes": 1641350,
-      "sha256": "ec059c2d0d34aae3c213fa26eb73f35d07bd9813931d4cb00e0bd65af4ae3617",
+      "bytes": 1638840,
+      "sha256": "e2c247dc1cfbe25d17ffca5ef13df432bc13c5c4fbdcadbb3cfe3acff169eb5c",
       "role": "Slide trình bày thống nhất (15 trang 16:9 kèm ghi chú)"
     },
     {
       "path": "Nhom15_STING_PAPI_PhuLuc.ipynb",
-      "bytes": 7014938,
-      "sha256": "6ec0163833f77e87f642b54930953fe8225a88a56e2cb1da1a0efb72d13d83b1",
+      "bytes": 7015036,
+      "sha256": "b8e2edaefc8b6a449a5de96e1717a9f208bbcb503964c8823b9997ad55632a08",
       "role": "Notebook phụ lục A–I về các phân tích mở rộng STING × PAPI"
     },
     {
       "path": "Nhom15_TienXuLy_PAPI.ipynb",
-      "bytes": 850226,
-      "sha256": "1cdf6171b418f2c5a2cb8ed777db5ebdc1b23b5978b1e30dec88b2da769b706c",
+      "bytes": 849601,
+      "sha256": "ee15aac3eb06e785ad5a8bc68834a782629973f0840640c22865badb5a35e099",
       "role": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả"
     },
     {
@@ -768,7 +768,7 @@
     {
       "path": "results/predict_summary.md",
       "bytes": 4180,
-      "sha256": "2d9e7e88739c4398f49ece31f481fda8317244b43b024bafa9b67d216d6060f1",
+      "sha256": "3626bd6c325dc4cf03d3341372f432341ad6bc8c72457776349689b780bd61ad",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -917,8 +917,8 @@
     },
     {
       "path": "scripts/analysis/academic_rigor_experiments.py",
-      "bytes": 153090,
-      "sha256": "f0bbc630b42fb549238ac2a3393b08ac88a781da2219e1496baa8a1d2a1cc3a5",
+      "bytes": 153065,
+      "sha256": "55d89687d781e23cedab6cc7adff55115ebd331ed5b813ebe55f3ab2d60f2784",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -935,8 +935,8 @@
     },
     {
       "path": "scripts/analysis/dashboard_data.py",
-      "bytes": 44649,
-      "sha256": "093a5a86d676872a294c95a4194a1614e5e037adc8ea6a6f37f7cbc5482a11c0",
+      "bytes": 45345,
+      "sha256": "8ef300c12e30c17b404002f58ee3ed71e1d83bc176b2c01724031456f9c026ca",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -978,7 +978,7 @@
     {
       "path": "scripts/analysis/predict_demo.py",
       "bytes": 16204,
-      "sha256": "3d2184cda2dda3f228b7f335e4421585d68a51ff524604115b38f9408de5e6f3",
+      "sha256": "25613c9e1a59f7c64a38e4909af4f65bb5f394ca9df6ae56eaaf6b0e5da738d7",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1007,8 +1007,8 @@
     },
     {
       "path": "scripts/analysis/sting_2d_deep_dive.py",
-      "bytes": 64317,
-      "sha256": "1e947aba7afb1afc1e3b5bdcd8083f69ee2ddda50f6f0fca68d374d57dbc0402",
+      "bytes": 64417,
+      "sha256": "4e7f804895ccbedd874029802206a2c7a2a11e92ee4662cb64a4cf8b6e73ad88",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1067,8 +1067,8 @@
     },
     {
       "path": "scripts/data/check_data.py",
-      "bytes": 4547,
-      "sha256": "1e13e878bf360ff47a8a8f20ba25eb57e62282fe0838207673b335be30d1c7f0",
+      "bytes": 4529,
+      "sha256": "eb6e5373e69a9646d8c92e32a979ddae8e1a1499969364410b756c59f7b38e5b",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1127,8 +1127,8 @@
     },
     {
       "path": "scripts/supervised/regression_deep_analysis.py",
-      "bytes": 57572,
-      "sha256": "0311599edcef43fe45ee9fd9fbb699ecb0fdae0e326d8c1da3c90bf123084d13",
+      "bytes": 57573,
+      "sha256": "b2b6c5474632a5db16d6e2d9067b19b88268ece7170377630cd35b5c2bfc6da3",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1139,8 +1139,8 @@
     },
     {
       "path": "src/high_dim.py",
-      "bytes": 23760,
-      "sha256": "27280b9f368f0e0e65cecd7df551c224427d2e424c00378d4f6d79f4b9270c98",
+      "bytes": 23857,
+      "sha256": "bec35b2033e015d32843311d9256abfd1ff754e4370f0c52bc8ce0997802fd87",
       "role": "Mã nguồn mở rộng STING đa chiều: QuantileSTING, SubspaceCLIQUE và thang thưa lưới"
     },
     {

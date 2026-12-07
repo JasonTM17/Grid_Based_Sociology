@@ -1,7 +1,7 @@
 {
   "package": "Nhom15_STING_PAPI",
   "status": "PASS",
-  "sha256": "ff401bbcf0439417355e15c39b3e5591f6be7730f06dd323e555609458d8c7f9",
+  "sha256": "8c05840f2054114c470ca1a422928974ffa4d3d69d28e73361c08fcba83e1f9a",
   "code_cells": 15,
   "appendix_code_cells": 11,
   "preprocessing_code_cells": 9,
@@ -14,6 +14,6 @@
   "fresh_subprocess_per_notebook": true,
   "input_outputs_cleared": true,
   "manifest_files": 192,
-  "archive_bytes": 36621014,
-  "checked_at": "2026-12-07T06:45:30.613374+00:00"
+  "archive_bytes": 36616919,
+  "checked_at": "2026-12-07T12:03:16.543717+00:00"
 }

@@ -99,16 +99,17 @@ SHIFT_FRACTIONS = (0.0, 0.25, 0.50, 0.75)
 def _conformal_quantile(scores: np.ndarray, alpha: float) -> float:
     """Tính phân vị hiệu chuẩn mẫu hữu hạn chuẩn Conformal Prediction.
 
-    Với n điểm hiệu chuẩn, chọn phân vị thứ ceil((n + 1) * (1 - alpha)) / n
-    để bảo đảm cận xác suất phủ ngoài mẫu >= (1 - alpha) dưới tính hoán đổi.
+    Dưới tính hoán đổi, lấy hạng ceil((n + 1) * (1 - alpha)) trong n điểm
+    hiệu chuẩn và một điểm +∞ dành cho quan sát kiểm tra.
     """
     arr = np.sort(np.asarray(scores, dtype=float))
     n = len(arr)
-    if n == 0:
-        raise ValueError("Tập hiệu chuẩn rỗng.")
-    idx = int(np.ceil((n + 1) * (1.0 - alpha))) - 1
-    idx = min(max(idx, 0), n - 1)
-    return float(arr[idx])
+    if n == 0 or not np.isfinite(arr).all():
+        raise ValueError("Cần điểm hiệu chuẩn hữu hạn.")
+    if not 0.0 < alpha < 1.0:
+        raise ValueError("alpha phải nằm trong (0, 1).")
+    rank = int(np.ceil((n + 1) * (1.0 - alpha)))
+    return float("inf") if rank > n else float(arr[rank - 1])
 
 
 def _dfs_grid_components(
