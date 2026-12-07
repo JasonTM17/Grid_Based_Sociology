@@ -19,30 +19,31 @@ mở rộng `QuantileSTING` & `CLIQUE Apriori`) được đối chiếu chi ti�
 [Báo cáo Word (`11 hình, 24 bảng phân tích, 20 công thức OMML, 43 tài liệu có DOI/URL`)](reports/Nhom15_BaoCao_STING_PAPI.docx).
 Tham khảo: [STING — Wang, Yang & Muntz (VLDB 1997)](https://www.vldb.org/conf/1997/P186.PDF) · [CLIQUE — Agrawal et al. (SIGMOD 1998)](https://doi.org/10.1145/276304.276314).
 
-## Hồ sơ nộp & Thống kê bàn giao khách hàng
+## Hồ sơ nộp và thống kê kết quả phân cụm
 
-Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 15 slide, hai notebook và các tệp dữ liệu, mã nguồn cần để chạy lại. Các notebook đã lưu kết quả để mở xem và đối chiếu với báo cáo.
+Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 15 slide, ba notebook và các tệp dữ liệu, mã nguồn cần để chạy lại. Các notebook đã lưu kết quả để mở xem và đối chiếu với báo cáo.
 
 | Thành phần | Tệp chuẩn trong repo | Bản đồng bộ đóng gói & chạy lại |
 |---|---|---|
 | Báo cáo Word (DOCX) | [`reports/Nhom15_BaoCao_STING_PAPI.docx`](reports/Nhom15_BaoCao_STING_PAPI.docx) | [`submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx`](submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx) |
 | Slide trình bày (15 trang) | [`slides/Nhom15_STING_PAPI.pptx`](slides/Nhom15_STING_PAPI.pptx) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx) |
 | Notebook phân tích chính | [`notebooks/Nhom15_STING_PAPI.ipynb`](notebooks/Nhom15_STING_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb) |
+| Notebook phụ lục A–I | [`notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb`](notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_PhuLuc.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_PhuLuc.ipynb) |
 | Notebook tiền xử lý PAPI | [`notebooks/Nhom15_TienXuLy_PAPI.ipynb`](notebooks/Nhom15_TienXuLy_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_TienXuLy_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_TienXuLy_PAPI.ipynb) |
 | Gói ZIP tự chứa toàn đồ án | [`submissions/Nhom15_STING_PAPI.zip`](submissions/Nhom15_STING_PAPI.zip) | [`HUONG-DAN.txt`](submissions/HUONG-DAN.txt) · [`SHA256SUMS.txt`](submissions/SHA256SUMS.txt) |
 
 Gói nộp kèm bằng chứng cho phần mở rộng được dẫn trong Word/slide: bốn bảng
 `future_work_*.csv`, bản diễn giải, hình tổng hợp và mã tái lập. Đây vẫn là
 thực nghiệm thăm dò; các mốc sớm chưa đánh giá độc lập toàn bộ quá trình chọn
-đặc trưng và cấu hình. `HUONG_DAN.txt` đối chiếu đường dẫn repo với bốn tài liệu
-được đưa lên cấp đầu ZIP và phân biệt lệnh chạy phân tích với lệnh dựng lại
+đặc trưng và cấu hình. `HUONG_DAN.txt` đối chiếu đường dẫn repo với tài liệu
+ở cấp đầu ZIP và phân biệt lệnh chạy phân tích với lệnh dựng lại
 Word/PowerPoint từ repo đầy đủ.
 
 Sau khi giải nén và cài thư viện, có thể chạy
 `python scripts/deliverables/demo_smoke.py` ngay trong gói. Lệnh kiểm tra tệp,
 outputs đã lưu và checksum; dùng `nbconvert --execute` để thực thi lại notebook.
 
-**Thống kê bàn giao (63 tỉnh theo địa giới của dữ liệu năm 2024):** `scripts/analysis/stakeholder_summary.py` kết hợp nhãn lưới với mức điểm để tạo 4 nhóm mô tả và gợi ý rà soát ([bảng CSV 63 tỉnh](results/stakeholder_province_summary_2024.csv), [báo cáo tổng hợp](results/stakeholder_summary.md), sheet `Thống kê khách hàng 2024` trong [Excel](results/KetQua_STING_PAPI.xlsx) và tab **Thống kê khách hàng** trên Streamlit):
+`scripts/analysis/stakeholder_summary.py` kết hợp nhãn lưới với mức điểm để tạo 4 nhóm mô tả và gợi ý rà soát trên 63 tỉnh theo địa giới của dữ liệu năm 2024. Kết quả có trong phần thống kê 63 tỉnh trên Streamlit. [Bảng CSV](results/stakeholder_province_summary_2024.csv) · [Báo cáo tổng hợp](results/stakeholder_summary.md) · [Excel](results/KetQua_STING_PAPI.xlsx)
 
 - **Ngoài vùng dày phía điểm cao (8 tỉnh):** Hà Tĩnh, Quảng Ninh, Bình Thuận, Bà Rịa – Vũng Tàu, Sóc Trăng, Tây Ninh, Cà Mau, An Giang (trung vị `4.2 = 2.235`, `6.1 = 1.963`, GRDP `87.38` tr.đ/người). Đây là các ca để đối sánh sâu hơn, chưa có căn cứ gọi là vượt một chuẩn quốc gia hay khẳng định tăng trưởng theo thời gian.
 - **Trong vùng dày — Cụm 2 (48 tỉnh):** Có **5 tỉnh được gán Cụm 2 ở 14/14 năm** trên cùng lưới tham chiếu (Phú Thọ, Đà Nẵng, Bình Định, Ninh Thuận, Vĩnh Long) và 7 tỉnh có `6.1` dưới mốc rà soát nội bộ. Giữ nhãn cụm không có nghĩa điểm số hay chất lượng dịch vụ ổn định.
@@ -50,7 +51,7 @@ outputs đã lưu và checksum; dùng `nbconvert --execute` để thực thi l�
 - **Thiếu dữ liệu 2024 (2 tỉnh):** Vĩnh Phúc, Tiền Giang (cần kiểm toán thu thập dữ liệu, không nội suy).
 - **Phân tách 7 tỉnh rời Cụm 2 (2023→2024):** 5 tỉnh chuyển tới nhóm ngoài vùng dày phía điểm cao và 2 tỉnh (Gia Lai, Long An) tới nhóm rà soát `6.1`. Rời cụm không mặc nhiên là suy giảm. Xếp hạng từ kịch bản sai số đạt AUC thăm dò `0.816` trong hồi kiểm 2024; chưa xác nhận khả năng cảnh báo vận hành.
 
-CSV nguồn giữ các tên nhóm lịch sử để tái lập. Sheet Excel **Thống kê khách hàng 2024**, dashboard và phiếu dùng cùng tên mô tả ở trên. Mốc `6.1 = 1.8791` phục vụ rà soát hồi cứu và được tính từ 48 tỉnh trong vùng dày năm 2024.
+CSV nguồn giữ các tên nhóm lịch sử để tái lập. Bảng Excel tổng hợp 63 tỉnh, dashboard và phiếu dùng cùng tên mô tả ở trên. Mốc `6.1 = 1.8791` phục vụ rà soát hồi cứu và được tính từ 48 tỉnh trong vùng dày năm 2024.
 
 Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ liệu và tiền xử lý 6 bước cùng kiểm tra độ nhạy (2), cơ chế STING và kiểm chứng giả lập (3), kết quả lịch sử (4), đối chứng thuật toán và z-score (5), quan sát 2024 (6), dịch chuyển và phép tính ô cho Lạng Sơn (7), dự báo và phân loại cân bằng `C3/C1` (8), hồi quy 17 cấu hình với `Conformal 90%` và `E3` (9), STING đa chiều `QuantileSTING` và `CLIQUE` (10), đối chiếu nguồn ngoài với cột `Year-FE CR1` (11), suy luận bảng `CR1/TWFE/FDR` và `Moran's I` (12), thống kê và nhận xét 63 tỉnh (13), phân bố điểm y tế công lập 6.1 theo nhóm tỉnh (14), kết luận và hỏi đáp (15). Kịch bản dự kiến 15 phút trình bày, thêm 5 phút hỏi đáp.
 
@@ -76,17 +77,17 @@ Tài liệu ôn tập hỏi đáp, kịch bản thuyết trình và ghi nhận p
 
 ```text
 Grid_Based_Sociology/
-├── app.py                     # Dashboard Streamlit (gồm tab Thống kê khách hàng & Kiểm chứng ngoại lai)
+├── app.py                     # Dashboard Streamlit (thống kê 63 tỉnh và kiểm chứng ngoại lai)
 ├── src/                       # Cài đặt lõi STING (sting.py) & tiền xử lý PAPI (preprocessing.py)
 ├── scripts/                   # Mã tái lập pipeline (chi tiết trong scripts/README.md)
 │   ├── data/                  #   Dựng panel, đối chiếu Mendeley, kiểm tra tiền xử lý
-│   ├── analysis/              #   Sweep cấu hình, gán cụm, thống kê khách hàng 63 tỉnh, PCI/GRDP/nghèo
+│   ├── analysis/              #   Sweep cấu hình, gán cụm, thống kê 63 tỉnh, PCI/GRDP/nghèo
 │   ├── supervised/            #   Hồi quy & phân loại đối chứng theo nội dung môn học
 │   ├── figures/               #   Sinh hình phân tích & sơ đồ lưới
-│   ├── notebooks/             #   Sinh bộ đôi notebook thống nhất
+│   ├── notebooks/             #   Sinh notebook phân tích, phụ lục và tiền xử lý
 │   ├── deliverables/          #   Sinh báo cáo Word, slide PPTX 15 trang, ZIP thống nhất & smoke test
 │   └── common/                #   Hàm dùng chung (fig_style, midterm_clustering, ...)
-├── notebooks/                 # Hai notebook thống nhất (Nhom15_STING_PAPI & Nhom15_TienXuLy_PAPI)
+├── notebooks/                 # Notebook phân tích chính, phụ lục và tiền xử lý
 ├── slides/                    # Slide PowerPoint thống nhất (Nhom15_STING_PAPI.pptx — 15 trang)
 ├── reports/                   # Báo cáo Word thống nhất (Nhom15_BaoCao_STING_PAPI.docx) & hồ sơ kỹ thuật
 │   └── on-tap/                #   Hỏi đáp, phản hồi giữa kỳ và kịch bản thuyết trình
@@ -106,10 +107,10 @@ Grid_Based_Sociology/
 |---|---|
 | Gửi bài hoặc chạy lại toàn đồ án | `submissions/Nhom15_STING_PAPI/` hoặc gói tự chứa `submissions/Nhom15_STING_PAPI.zip`. |
 | Xem thuật toán và cách chạy | `src/` chứa STING tự cài đặt. [`scripts/`](scripts/README.md) chia theo chức năng; chạy từ thư mục gốc, ví dụ `python scripts/data/check_data.py`. |
-| Xem thống kê bàn giao 63 tỉnh | `python scripts/analysis/stakeholder_summary.py`, bảng `results/stakeholder_province_summary_2024.csv` hoặc chạy `app.py` ở tab **Thống kê khách hàng** (kèm bản đồ Choropleth 63 tỉnh & xuất Phiếu rà soát tỉnh từ `scripts/analysis/client_product.py`). |
+| Xem thống kê 63 tỉnh | `python scripts/analysis/stakeholder_summary.py`, bảng `results/stakeholder_province_summary_2024.csv` hoặc phần thống kê trên `app.py` (kèm bản đồ Choropleth 63 tỉnh và Phiếu rà soát tỉnh từ `scripts/analysis/client_product.py`). |
 | Tìm dữ liệu | [`data/`](data/README.md): `data/raw/` chứa workbook và nguồn tham chiếu; `data/processed/` chứa panel PAPI và dữ liệu đã xử lý. |
 | Xem kết quả đã lưu | `models/` chứa model và cấu hình. [`results/`](results/README.md) chứa bảng CSV/MD/JSON, Excel và hình `figs/`. |
-| Tái tạo bài nộp & ôn tập | [`notebooks/`](notebooks/README.md), `slides/` và [`reports/`](reports/README.md) chứa bộ đôi notebook, slide, báo cáo nguồn và tài liệu ôn tập. |
+| Tái tạo bài nộp & ôn tập | [`notebooks/`](notebooks/README.md), `slides/` và [`reports/`](reports/README.md) chứa ba notebook, slide, báo cáo nguồn và tài liệu ôn tập. |
 | Kiểm tra hoặc chỉnh tài liệu | `tests/` có bộ kiểm thử. `assets/` chứa ảnh bìa repo và mẫu bìa báo cáo. |
 
 Tư liệu bài giảng của giảng viên được lưu cục bộ trong `data/raw/course/` để nhóm ôn tập.
@@ -165,9 +166,9 @@ Bảng liên kết các nội dung học máy với mã nguồn, kết quả và
 | SVM tuyến tính + kernel RBF | Trong run `course_supervised_baselines` (cùng bảng CSV/MD và hình confusion gộp) |
 | Decision Tree, Random Forest | Cùng `scripts/supervised/course_supervised_baselines.py`; RF hồi quy thử trong `scripts/supervised/predict_supervised.py` (chọn model theo CV, không theo holdout) |
 | Tiền xử lý PAPI (làm sạch, tích hợp và chuẩn hóa) | Mô-đun `src/preprocessing.py` (`PREPROCESSING_PIPELINE` 6 bước, đọc trực tiếp 14 workbook PAPI + thử nghiệm Cleaning/Transformation) được nhập trực tiếp vào `notebooks/Nhom15_TienXuLy_PAPI.ipynb` và `notebooks/Nhom15_STING_PAPI.ipynb` (§2). `scripts/data/preprocessing_audit.py` và `scripts/data/preprocessing_sensitivity.py` tạo bảng kiểm tra và đối chiếu độ nhạy. |
-| Hồi quy, phân loại có giám sát & Nested CV / Calibration | Phụ lục B & E của `notebooks/Nhom15_STING_PAPI.ipynb` (Ridge `6.1`, Logistic BCE & balanced `C3/C1`), `scripts/supervised/regression_deep_analysis.py` (17 cấu hình, `AR(1)` vs `Δ6.1`, Conformal `90%`) và `scripts/analysis/academic_rigor_experiments.py` (`Exp A–C`: Nested CV, hiệu chỉnh Platt/Isotonic, CR1 OOF & Conformal thích nghi) |
-| K-Means, TRAP, Phân cụm phân cấp (HC/Linkage) & GMM vs STING | Mục 1–3 của `notebooks/Nhom15_STING_PAPI.ipynb` (lưới `3×3`, phản biện nhãn `−1`, đối chứng K-Means/DBSCAN; Phụ lục C đối chiếu nghèo GSO `V14.47`), `scripts/analysis/academic_rigor_experiments.py` (`Exp D`: Agglomerative Ward/Average/Complete/Single, GMM BIC/AIC & `200` bootstrap cụm tỉnh) cùng `hc_linkage_and_dendrogram_figure()` (`scripts/common/midterm_clustering.py`) |
-| Thống kê bàn giao khách hàng (63 tỉnh) | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.3–5.4 báo cáo Word và Slide 6–7, 13 |
+| Hồi quy, phân loại có giám sát & Nested CV / Calibration | Phụ lục B & E của `notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb` (Ridge `6.1`, Logistic BCE & balanced `C3/C1`), `scripts/supervised/regression_deep_analysis.py` (17 cấu hình, `AR(1)` vs `Δ6.1`, Conformal `90%`) và `scripts/analysis/academic_rigor_experiments.py` (`Exp A–C`: Nested CV, hiệu chỉnh Platt/Isotonic, CR1 OOF & Conformal thích nghi) |
+| K-Means, TRAP, Phân cụm phân cấp (HC/Linkage) & GMM vs STING | Mục 1–3 của `notebooks/Nhom15_STING_PAPI.ipynb` (lưới `3×3`, phản biện nhãn `−1`, đối chứng K-Means/DBSCAN), `scripts/analysis/academic_rigor_experiments.py` (`Exp D`: Agglomerative Ward/Average/Complete/Single, GMM BIC/AIC & `200` bootstrap cụm tỉnh) và `hc_linkage_and_dendrogram_figure()` (`scripts/common/midterm_clustering.py`). Đối chiếu nghèo GSO `V14.47` nằm ở Phụ lục C của `notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb`. |
+| Thống kê trên 63 tỉnh năm 2024 | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.3–5.4 báo cáo Word và Slide 6–7, 13 |
 | Q&A thi / vấn đáp theo slide | `reports/on-tap/qa_course_concepts.md`, `reports/on-tap/qa_midterm.md`, `reports/on-tap/qa_final.md` |
 
 Tái tạo audit, bảng classifier và thí nghiệm bổ sung chuẩn mực (`Exp A–E`):
@@ -187,7 +188,7 @@ LibreOffice trên Linux/macOS; xem [hướng dẫn dựng báo cáo](reports/rep
 Các tệp Word và slide đã có sẵn trong repo để mở trực tiếp.
 
 ```powershell
-# Tiền xử lý, phân tích khách hàng & dự báo lưới
+# Tiền xử lý, thống kê kết quả phân cụm và dự báo lưới
 python scripts/notebooks/gen_preprocessing_notebook.py
 python scripts/analysis/stakeholder_summary.py --with-excel
 python scripts/figures/forecast_papi_grid.py
@@ -198,7 +199,7 @@ python scripts/deliverables/build_report.py
 python scripts/deliverables/update_report_fields.py
 python scripts/deliverables/build_slides.py
 
-# Đóng gói gói ZIP duy nhất & chạy thử cả hai notebook từ bản giải nén
+# Đóng gói ZIP và chạy thử cả ba notebook từ bản giải nén
 python scripts/deliverables/build_submission_packages.py
 python scripts/deliverables/build_submission_packages.py --verify
 ```
@@ -208,14 +209,14 @@ Lệnh dựng slide mặc định tái tạo bản đã duyệt sau khi kiểm t
 ZIP lấy các bản gốc trong `notebooks/`, `slides/` và `reports/`, đồng thời đồng bộ 1-1 ra thư mục `submissions/Nhom15_STING_PAPI/`.
 Slide 6–7, 13 và mục 4–5 của `Nhom15_STING_PAPI.ipynb` cùng đọc kết quả quan sát 2024, ví dụ Lạng Sơn và thống kê 63 tỉnh; slide 15 gộp kết luận, giới hạn và hướng phát triển. Khi cập nhật panel, chạy `python scripts/analysis/predict_demo.py` và `python scripts/analysis/stakeholder_summary.py --with-excel` trước khi tạo lại notebook, báo cáo và slide.
 
-Gói mặc định có đủ Word, slide, hai notebook, mã nguồn, 14 workbook PAPI và dữ liệu để chạy lại. ZIP Mendeley được kèm nếu có sẵn. [PDF báo cáo PAPI gốc](data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf) vẫn được giữ trong repo; để giảm dung lượng nộp bài, tài liệu tham khảo này chỉ được đưa vào ZIP khi chọn:
+Gói mặc định có đủ Word, slide, ba notebook, mã nguồn, 14 workbook PAPI và dữ liệu để chạy lại. ZIP Mendeley được kèm nếu có sẵn. [PDF báo cáo PAPI gốc](data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf) vẫn được giữ trong repo; để giảm dung lượng nộp bài, tài liệu tham khảo này chỉ được đưa vào ZIP khi chọn:
 
 ```powershell
 python scripts/deliverables/build_submission_packages.py --include-reference-pdf
 python scripts/deliverables/build_submission_packages.py --verify
 ```
 
-`HUONG_DAN.txt` trong gói liệt kê đúng các tài liệu tham khảo thực sự được kèm theo. PDF nguồn không phải đầu vào thực thi của hai notebook.
+`HUONG_DAN.txt` trong gói liệt kê các tài liệu tham khảo đi kèm. Notebook chạy với dữ liệu có sẵn trong gói.
 
 ## Dự báo hai chỉ tiêu và đối chiếu trên lưới STING
 

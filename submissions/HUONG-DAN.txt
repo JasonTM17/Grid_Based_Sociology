@@ -1,10 +1,10 @@
 HƯỚNG DẪN BÀI NỘP THỐNG NHẤT — NHÓM 15 (STING × PAPI 2011–2024)
 
 Thư mục này chứa 1 gói hoàn thiện duy nhất (gộp đầy đủ phần giữa kỳ, cuối kỳ,
-tiền xử lý 6 bước từ Excel gốc và thống kê bàn giao 63 tỉnh cho khách hàng):
+tiền xử lý 6 bước từ Excel gốc và thống kê trên 63 tỉnh năm 2024):
 
 1. Nhom15_STING_PAPI.zip
-   - Gói nén tự chạy độc lập toàn bộ đồ án (báo cáo Word, slide, 2 notebook,
+   - Gói nén tự chạy độc lập toàn bộ đồ án (báo cáo Word, slide, 3 notebook,
      dashboard app.py, mã nguồn, 14 workbook PAPI gốc, model & kết quả).
    - Xác thực toàn vẹn qua SHA256SUMS.txt và verification.json.
 
@@ -12,14 +12,15 @@ tiền xử lý 6 bước từ Excel gốc và thống kê bàn giao 63 tỉnh c
    - Bản giải nén đồng nhất 1-1 với Nhom15_STING_PAPI.zip để xem hoặc mở trực tiếp:
      + Nhom15_BaoCao_STING_PAPI.docx  (Báo cáo Word đầy đủ có mục lục & danh mục)
      + Nhom15_STING_PAPI.pptx           (Bộ slide bảo vệ 15 trang 16:9)
-     + Nhom15_STING_PAPI.ipynb          (Notebook đồ án hoàn chỉnh)
+     + Nhom15_STING_PAPI.ipynb          (Notebook phân tích chính)
+     + Nhom15_STING_PAPI_PhuLuc.ipynb   (Notebook phụ lục A–I)
      + Nhom15_TienXuLy_PAPI.ipynb    (Notebook tiền xử lý PAPI 6 bước)
      + app.py                          (Dashboard tương tác Streamlit)
      + reports/customer_guide.md       (Hướng dẫn người nhận sử dụng và xuất kết quả)
 
 3. PDF THAM KHẢO PAPI 2024
    - Gói mặc định không kèm PDF báo cáo PAPI 2024 để giảm dung lượng.
-   - PDF là tài liệu tham khảo, không phải dependency để chạy hai notebook.
+   - PDF là tài liệu tham khảo, không cần khi chạy notebook.
    - Bản nguồn được giữ tại:
      https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf
    - Trong repo đầy đủ, dùng --include-reference-pdf khi chạy script đóng gói để kèm thêm PDF.

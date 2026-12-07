@@ -57,7 +57,7 @@ Thân báo cáo có bảy chương. Các Mục 6.3–6.6 phân tích kết quả
 
 | Mốc | Yêu cầu đề | Tệp bàn giao | Trạng thái |
 |---|---|---|---|
-| Đồ án thống nhất (giữa kỳ, cuối kỳ và báo cáo kết quả) | Báo cáo DOCX tiếng Việt, slide PPTX, notebook thực thi sạch (Jupyter), dataset vượt mốc 500 dòng và 10 cột, kiểm chứng và thống kê trên 63 tỉnh | `reports/Nhom15_BaoCao_STING_PAPI.docx` + `slides/Nhom15_STING_PAPI.pptx` (15 slide) + `notebooks/Nhom15_STING_PAPI.ipynb` + `notebooks/Nhom15_TienXuLy_PAPI.ipynb` trong [gói thống nhất](../submissions/Nhom15_STING_PAPI.zip) | Hoàn thiện, đồng bộ 1-1 (`submissions/Nhom15_STING_PAPI/`). [Kết quả chạy lại](../submissions/verification.json) |
+| Đồ án thống nhất (giữa kỳ, cuối kỳ và báo cáo kết quả) | Báo cáo DOCX tiếng Việt, slide PPTX, notebook thực thi sạch (Jupyter), dataset vượt mốc 500 dòng và 10 cột, kiểm chứng và thống kê trên 63 tỉnh | Báo cáo Word, 15 slide và ba notebook phân tích chính, phụ lục A–I, tiền xử lý trong [gói thống nhất](../submissions/Nhom15_STING_PAPI.zip) | Hoàn thiện, đồng bộ 1-1 (`submissions/Nhom15_STING_PAPI/`). [Kết quả chạy lại](../submissions/verification.json) |
 
 ## Thông tin đã chốt và mục cần xác nhận
 
@@ -75,7 +75,7 @@ Trong kho dự án, gói nộp duy nhất được sinh bằng
 `python scripts/deliverables/build_submission_packages.py`
 vào `submissions/Nhom15_STING_PAPI.zip` (kèm thư mục giải nén sẵn `submissions/Nhom15_STING_PAPI/`) và kiểm tra bằng `python scripts/deliverables/build_submission_packages.py --verify`.
 
-- Thành phần trọng tâm: `reports/Nhom15_BaoCao_STING_PAPI.docx`, `slides/Nhom15_STING_PAPI.pptx`, `notebooks/Nhom15_STING_PAPI.ipynb` và `notebooks/Nhom15_TienXuLy_PAPI.ipynb`.
+- Thành phần trọng tâm gồm báo cáo Word, slide và [ba notebook](../notebooks/README.md) cho phân tích chính, phụ lục và tiền xử lý.
 - Mã nguồn, dữ liệu, model và kết quả đi kèm: `src/`, `data/`, `scripts/`, `models/`, `results/`, `reports/`.
 
 `submissions/Nhom15_STING_PAPI/HUONG_DAN.txt` chỉ cách chạy lại các notebook và phân tích. `submissions/Nhom15_STING_PAPI/results/MANIFEST.json` (bên trong gói ZIP) liệt kê tệp kèm theo và mã SHA-256. [Kịch bản thuyết trình 15 slide](on-tap/presentation_script.md)
