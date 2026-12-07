@@ -1,4 +1,4 @@
-"""Kiểm thử thống kê bàn giao cho khách hàng (scripts/analysis/stakeholder_summary.py)."""
+"""Kiểm thử thống kê kết quả phân cụm (scripts/analysis/stakeholder_summary.py)."""
 
 from __future__ import annotations
 
@@ -36,6 +36,14 @@ def test_stakeholder_summary_covers_all_63_provinces_and_counts_match():
     assert counts_by_group["Ưu tiên cải thiện Y tế 6.1"] == 5
     assert counts_by_group["Thiếu dữ liệu 2024"] == 2
     assert len(benchmarks_14y) == 5
+    assert data["n_forecast_matched"] == 59
+
+    density = data["density_stats"]
+    assert density["n_provinces"].to_dict() == {"in_cluster": 48, "sparse_cell": 13}
+    assert density["n_below_61"].to_dict() == {"in_cluster": 7, "sparse_cell": 5}
+    assert list(density["median_sd_4_2"]) == pytest.approx([2.0316814184188843, 2.1767821311950684])
+    assert list(density["median_sd_6_1"]) == pytest.approx([1.9628691673278809, 1.8891291618347168])
+    assert list(density["share_below_61_pct"]) == pytest.approx([100 * 7 / 48, 100 * 5 / 13])
 
 
 @pytest.mark.parametrize("year", [2011, 2023])
@@ -82,17 +90,18 @@ def test_stakeholder_published_artifacts_match_current_data():
 
     md_text = OUT_MD.read_text(encoding="utf-8")
     for required in (
-        "Biên bứt phá vượt chuẩn",
-        "Ưu tiên cải thiện Y tế 6.1",
-        "Vùng lõi ổn định (Cụm 2)",
+        "Ngoài vùng dày phía điểm cao",
+        "Ngoài vùng dày, 6.1 thấp",
+        "Trong vùng dày (Cụm 2)",
         "Phú Thọ",
         "Hà Nội",
         "Hà Tĩnh",
         "| Vĩnh Phúc | — | — |",
         "| Tiền Giang | — | — |",
-        "rủi ro biến động",
+        "7/48",
+        "5/13",
         "Kịch bản ngoài vùng năm 2024",
-        "không phải xác suất đã hiệu chỉnh hay dự báo cho năm sau 2024",
+        "chưa có hiệu chỉnh xác suất hay kiểm chứng tiền cứu",
     ):
         assert required in md_text
     assert "NaN" not in md_text
@@ -112,8 +121,8 @@ def test_stakeholder_excel_sheet_and_toc_table_are_consistent():
 
     xlsx_path = ROOT / "results" / "KetQua_STING_PAPI.xlsx"
     wb = openpyxl.load_workbook(xlsx_path)
-    assert "Thống kê khách hàng 2024" in wb.sheetnames
-    ws = wb["Thống kê khách hàng 2024"]
+    assert "Thống kê 63 tỉnh 2024" in wb.sheetnames
+    ws = wb["Thống kê 63 tỉnh 2024"]
     assert ws.views.sheetView[0].showGridLines is False
     assert "PapiStakeholder2024" in ws.tables
     assert ws.tables["PapiStakeholder2024"].ref == "A5:P68"
@@ -127,5 +136,6 @@ def test_stakeholder_excel_sheet_and_toc_table_are_consistent():
 
     ws_toc = wb["Mục lục"]
     assert ws_toc.cell(6, 6).value == "stakeholder_province_summary_2024.csv"
+    assert ws_toc["B6"].value == '=HYPERLINK("#\'Thống kê 63 tỉnh 2024\'!A2","Thống kê 63 tỉnh 2024")'
     assert "PapiDanhMuc" in ws_toc.tables
     assert ws_toc.tables["PapiDanhMuc"].ref == f"A5:F{ws_toc.max_row}"

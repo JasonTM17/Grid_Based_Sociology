@@ -123,8 +123,8 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         "results/figs/panel_inference_diagnostics.png",
         "results/figs/future_work_overview.png",
         "reports/external_data_expansion.md",
-        "reports/customer_guide.md",
-        "reports/ban-giao-khach-hang-2024.md",
+        "reports/huong-dan-dashboard-papi.md",
+        "reports/thong-ke-63-tinh-2024.md",
         "data/processed/papi_panel_v1_LOCKED.csv",
         "results/figs/stakeholder_quadrants_2024.png",
         "results/figs/00_synthetic_sting.png",
@@ -171,7 +171,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         assert "khách hàng" not in guide.casefold()
         assert "Kính gửi Thầy Lê Minh Tân" in guide
         assert "streamlit run app.py" in guide
-        assert "reports/customer_guide.md" in guide
+        assert "reports/huong-dan-dashboard-papi.md" in guide
         assert archive.read(f"{PACKAGE_NAME}/{REPORT_NAME}") == (ROOT / "reports" / REPORT_NAME).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{SLIDES_NAME}") == (ROOT / "slides" / SLIDES_NAME).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{ANALYSIS_NOTEBOOK}") == (ROOT / "notebooks" / ANALYSIS_NOTEBOOK).read_bytes()

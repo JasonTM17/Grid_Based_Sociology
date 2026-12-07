@@ -16,7 +16,7 @@ tiền xử lý 6 bước từ Excel gốc và thống kê trên 63 tỉnh năm 
      + Nhom15_STING_PAPI_PhuLuc.ipynb   (Notebook phụ lục A–I)
      + Nhom15_TienXuLy_PAPI.ipynb    (Notebook tiền xử lý PAPI 6 bước)
      + app.py                          (Dashboard tương tác Streamlit)
-     + reports/customer_guide.md       (Hướng dẫn người nhận sử dụng và xuất kết quả)
+     + reports/huong-dan-dashboard-papi.md       (Hướng dẫn người nhận sử dụng và xuất kết quả)
 
 3. PDF THAM KHẢO PAPI 2024
    - Gói mặc định không kèm PDF báo cáo PAPI 2024 để giảm dung lượng.

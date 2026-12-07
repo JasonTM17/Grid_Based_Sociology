@@ -2,7 +2,7 @@
 
 Tài liệu dành cho người nhận bộ phân tích, cần mở dữ liệu, chọn tỉnh để rà soát và xuất kết quả. Phạm vi là 63 đơn vị cấp tỉnh trong dữ liệu PAPI 2011–2024. Các nhóm do mô hình tạo hỗ trợ mô tả hai chỉ tiêu; chưa phải xếp hạng chất lượng chính quyền hay y tế.
 
-Kết quả và các trường hợp cần đối chiếu được trình bày trong [Bàn giao phân tích năm 2024](ban-giao-khach-hang-2024.md). Hướng dẫn này tập trung vào thao tác sử dụng.
+Kết quả và các trường hợp cần đối chiếu được trình bày trong [Bàn giao phân tích năm 2024](thong-ke-63-tinh-2024.md). Hướng dẫn này tập trung vào thao tác sử dụng.
 
 ## 1. Chọn cách mở phù hợp
 

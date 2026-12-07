@@ -144,7 +144,7 @@ from preprocessing import (
     run_sting_preprocessing_experiments,
     scale_audit,
 )
-from scripts.analysis.stakeholder_summary import build_stakeholder_tables
+from scripts.analysis.stakeholder_summary import build_stakeholder_tables, customer_display_frame
 from scripts.common.fig_style import CLUSTER_COLORS, PALETTE, apply_style, style_context
 from scripts.common.midterm_clustering import (
     CELL_Z_EXAMPLE,
@@ -787,7 +787,9 @@ $$\tau_{6.1} = Q_{0{,}25}^{(C2)} - 0{,}5 \cdot \mathrm{IQR}^{(C2)} \approx 1{,}8
 | **4. Danh sách theo dõi trong lõi Cụm 2** | `7/48` tỉnh vùng dày có `6.1 < 1,8791` (TP.HCM, Đồng Nai, Lâm Đồng, Bình Phước, Hải Phòng, Điện Biên, Trà Vinh) | Nhận diện các tỉnh có điểm 6.1 thấp trong vùng dày năm 2024 |
 | **5. Quỹ đạo 2D dài hạn 2011–2024** | `53/63` (`84,1%`) có trung bình hai điểm cùng tăng `(+,+)`, `8` `(+,−)`, `1` `(−,−)` (Long An), `1` `(−,+)` (Tiền Giang) | So trung bình 2022–2024 với 2011–2013. Xem [Phụ lục I](Nhom15_STING_PAPI_PhuLuc.ipynb). |
 
-Các khóa nhóm cũ được giữ trong CSV để tương thích mã nguồn; bảng hiển thị dưới đây dùng tên mô tả thống nhất với Word và slide."""))
+**Đơn vị và mẫu số.** Mỗi tỉnh đóng góp một cặp điểm quan sát năm 2024. Bảng 5.1 tính cơ cấu trên 63 tỉnh. Bảng 5.5 so sánh trung vị điểm gốc và tỷ lệ dưới mốc theo vị trí trên lưới ở 61 tỉnh đủ hai điểm. Trong 13 tỉnh ngoài vùng dày, 12 tỉnh rơi vào ô có từ 1 đến 3 quan sát tham chiếu và một tỉnh rơi vào ô trống. Bảng 5.3 giữ dòng thiếu dữ liệu để giải thích vì sao so sánh hai năm chỉ có 59 tỉnh. Bảng 5.6 dùng 59 tỉnh có thể đối chiếu dự báo với điểm quan sát năm 2024.
+
+**Diễn giải thống kê.** Nhãn cụm cho biết điểm PAPI nằm trong vùng dày của lưới tham chiếu dựng đến hết 2023. Các trung vị và tỷ lệ ở Bảng 5.5 mô tả dữ liệu của từng nhóm. Tỷ lệ điểm 6.1 dưới mốc nội bộ cao hơn ở ngoài vùng dày, trong khi 7 trong tổng số 12 tỉnh dưới mốc vẫn thuộc Cụm 2. Có thể dùng kết quả để chọn tỉnh đối chiếu ở cả hai nhóm. Điểm 4.2 và 6.1 đồng thời là đầu vào tạo lưới, nên chênh lệch trên hai trục được diễn giải như đặc điểm của các nhóm trong mẫu. Mốc 1,8791 phục vụ mô tả nội bộ trên dữ liệu 2024."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 5 | Cell 13/15] Tổng hợp bảng mô tả 63 tỉnh năm 2024 & lưu ý đọc kết quả
 # 1. Tính các bảng thống kê mô tả 63 tỉnh và quy đổi nhãn thống nhất với Word/Slide
@@ -798,49 +800,56 @@ bench = stake["bench"]
 transitions_df = stake["transitions"]
 benchmarks_14y = stake["benchmarks_14y"]
 watchlist_df = stake["watchlist"]
+core_low_61 = stake["core_low_61"]
+density_stats = stake["density_stats"]
 
-DISPLAY_LABELS = {
-    "Vùng lõi ổn định (Cụm 2)": "Trong vùng dày (Cụm 2)",
-    "Biên bứt phá vượt chuẩn": "Ngoài vùng dày, phía điểm cao",
-    "Ưu tiên cải thiện Y tế 6.1": "Ngoài vùng dày, điểm 6.1 thấp",
-    "Giữ vững Cụm 2": "Giữ nhãn Cụm 2",
-    "Rời Cụm 2 lên biên bứt phá": "Rời vùng dày, phía điểm cao",
-    "Rời Cụm 2 xuống rìa Y tế 6.1": "Rời vùng dày, điểm 6.1 thấp",
-}
-
-
-def descriptive_table(frame):
-    view = frame.copy()
-    for column in ("action_group", "transition_2023_2024"):
-        if column in view:
-            view[column] = view[column].replace(DISPLAY_LABELS)
-    return view
-
-
-# 2. Xuất bảng tổng hợp 4 nhóm và danh sách 15 tỉnh ô thưa / thiếu dữ liệu năm 2024
+# 2. Mô tả cơ cấu 63 tỉnh và liệt kê các ca ngoài vùng dày hoặc thiếu điểm
 print(
     f"Tổng hợp 63 tỉnh năm 2024 | Trung vị Cụm 2: 4.2 = {bench['med_42']:.4f}, "
     f"6.1 = {bench['med_61']:.4f} | Ngưỡng tách dưới 6.1 = {bench['lower_61_fence']:.4f}."
 )
 show_md("**Bảng 5.1.** Thống kê 4 nhóm mô tả trên toàn bộ `63` tỉnh/thành năm `2024`.")
-show_md(descriptive_table(g_df[[
+show_md(customer_display_frame(g_df[[
     "action_group", "n_provinces", "share_63_pct", "median_sd_4_2", "median_sd_6_1",
     "median_years_c2", "median_risk_outside_pct", "median_grdp_2024_mil", "median_pci_2022",
 ]]).to_markdown(index=False))
 
 print("5 tỉnh giữ nhãn Cụm 2 ở 14/14 năm:", ", ".join(benchmarks_14y["province_vi"].tolist()))
-show_md("**Bảng 5.2.** Danh sách 15 tỉnh thuộc hai nhóm ô thưa (`8 + 5`) và thiếu dữ liệu (`2`) năm 2024.")
-display(descriptive_table(s_df.loc[
-    s_df["action_group"].isin(["Biên bứt phá vượt chuẩn", "Ưu tiên cải thiện Y tế 6.1", "Thiếu dữ liệu 2024"]),
-    ["province_vi", "action_group", "sd_4_2", "sd_6_1", "grid_cell", "grdp_2024_mil_vnd"],
+show_md("**Bảng 5.2.** Danh sách 13 tỉnh ngoài vùng dày và 2 tỉnh thiếu dữ liệu năm 2024.")
+display(customer_display_frame(s_df.loc[
+    s_df["grid_status"].isin(["sparse_cell", "missing_score"]),
+    ["province_vi", "action_group", "sd_4_2", "sd_6_1", "grid_cell", "reference_count", "grdp_2024_mil_vnd"],
 ]).round(4).reset_index(drop=True))
 
-# 3. Xuất bảng chuyển tiếp 2023->2024, danh sách 7 tỉnh lõi có 6.1 thấp và biểu đồ 4 góc phần tư
-show_md("**Bảng 5.3.** Phân tách xu hướng chuyển tiếp `2023 → 2024` trên 63 tỉnh.")
-show_md(descriptive_table(transitions_df).to_markdown(index=False))
-show_md("**Bảng 5.4.** Danh sách theo dõi nội bộ: `7/48` tỉnh trong Cụm 2 có điểm `6.1 < 1,8791`.")
-show_md(descriptive_table(watchlist_df).round(4).to_markdown(index=False))
-show_md("**Hình 5.1.** Phân bố `61` tỉnh năm 2024 theo 4 nhóm mô tả và ngưỡng nội bộ `τ_6.1 = 1,8791`.")
+# 3. So sánh điểm quan sát theo nhóm, rồi lập bảng xếp hạng hồi kiểm riêng
+show_md("**Bảng 5.3.** Chuyển tiếp `2023 → 2024` với 59 tỉnh đủ điểm cả hai năm và 4 tỉnh thiếu một năm.")
+show_md(customer_display_frame(transitions_df).to_markdown(index=False))
+show_md(
+    f"**Bảng 5.4.** `{len(core_low_61)}/{int(bench['n_core'])}` tỉnh trong Cụm 2 có điểm "
+    f"`6.1 < {bench['lower_61_fence']:.4f}` theo điểm quan sát năm 2024."
+)
+show_md(core_low_61.astype({"reference_count": int}).rename(columns={
+    "province_vi": "Tỉnh", "sd_4_2": "Điểm 4.2", "sd_6_1": "Điểm 6.1",
+    "grid_cell": "Ô lưới", "reference_count": "Số quan sát tham chiếu",
+}).to_markdown(index=False, floatfmt=".8f"))
+show_md("**Bảng 5.5.** Trung vị điểm gốc và tỷ lệ dưới mốc 6.1 trên 61 tỉnh đủ hai điểm.")
+show_md(density_stats.rename(
+    index={"in_cluster": "Trong vùng dày (Cụm 2)", "sparse_cell": "Ngoài vùng dày"},
+    columns={
+        "n_provinces": "Số tỉnh",
+        "median_sd_4_2": "Trung vị 4.2",
+        "median_sd_6_1": "Trung vị 6.1",
+        "n_below_61": "Số dưới mốc 6.1",
+        "share_below_61_pct": "Tỷ lệ dưới mốc (%)",
+    },
+).rename_axis("Nhóm trên lưới").to_markdown(floatfmt=".8f"))
+show_md(
+    f"**Bảng 5.6.** {len(watchlist_df)} tỉnh có tỷ lệ kịch bản ngoài vùng cao nhất trong "
+    f"{stake['n_forecast_matched']} tỉnh đối chiếu được khi hồi kiểm 2023 → 2024. "
+    "Tỷ lệ phản ánh thứ hạng thăm dò theo các kịch bản phần dư."
+)
+show_md(customer_display_frame(watchlist_df).to_markdown(index=False, floatfmt=".8f"))
+show_md("**Hình 5.1.** Phân bố `61` tỉnh đủ điểm năm 2024 theo 3 nhóm có điểm và mốc nội bộ `τ_6.1 = 1,8791`.")
 display(Image(filename=str(ROOT / "results/figs/stakeholder_quadrants_2024.png")))"""))
 
     md(nbf.v4.new_markdown_cell(r"""## Phần 6. Thí nghiệm dự báo 2024 (thăm dò) & Đối chiếu nguồn ngoài PAPI

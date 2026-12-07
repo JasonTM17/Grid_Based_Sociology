@@ -42,7 +42,7 @@ Tùy chọn --include-reference-pdf của script đóng gói trong repo tạo g�
 Giải nén toàn bộ ZIP và mở terminal tại thư mục Nhom15_STING_PAPI/.
 Dùng Python 3.14; kiểm tra bằng python --version. Tạo môi trường riêng với
 python -m venv .venv, kích hoạt môi trường hoặc dùng trực tiếp trình thông dịch
-trong .venv. Hướng dẫn theo Windows/Linux/macOS: reports/customer_guide.md.
+trong .venv. Hướng dẫn theo Windows/Linux/macOS: reports/huong-dan-dashboard-papi.md.
 Sau đó chạy:
 
 python -m pip install -r requirements.txt
@@ -56,8 +56,8 @@ Mỗi notebook có thể chạy từ kernel mới. Báo cáo đánh số từ ô
 từng tệp. Mã /15 thuộc notebook chính, /11 thuộc notebook phụ lục và /09
 thuộc notebook tiền xử lý.
 
-Hướng dẫn sử dụng dashboard: reports/customer_guide.md.
-Ý nghĩa các nhóm, mẫu số và giới hạn: reports/ban-giao-khach-hang-2024.md.
+Hướng dẫn sử dụng dashboard: reports/huong-dan-dashboard-papi.md.
+Ý nghĩa các nhóm, mẫu số và giới hạn: reports/thong-ke-63-tinh-2024.md.
 Hai tài liệu này đi kèm trong ZIP; có thể đọc trước khi mở ứng dụng.
 
 3. TÁI LẬP SỐ LIỆU VÀ THỐNG KÊ KẾT QUẢ PHÂN CỤM

@@ -359,7 +359,7 @@ def build_evidence() -> dict:
         "scripts/supervised/regression_deep_analysis.py", "scripts/analysis/high_dim_sting.py",
         "scripts/analysis/panel_inference.py", "scripts/analysis/academic_rigor_experiments.py",
         "scripts/analysis/sting_2d_deep_dive.py",
-        "app.py", "scripts/analysis/client_product.py", "reports/customer_guide.md",
+        "app.py", "scripts/analysis/client_product.py", "reports/huong-dan-dashboard-papi.md",
     ]
     def _source_digest(name: str) -> str:
         # .gitattributes chuẩn hóa xuống LF trong index; hash nội dung đã chuẩn

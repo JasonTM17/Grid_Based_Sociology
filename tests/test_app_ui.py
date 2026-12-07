@@ -54,12 +54,12 @@ TAB_LABELS = [
     "Hồi quy 2023 → 2024",
     "Kiểm chứng ngoại lai",
     "Audit dữ liệu",
-    "Thống kê khách hàng",
+    "Thống kê 63 tỉnh",
 ]
 TAB_REGRESSION = "Hồi quy 2023 → 2024"
 TAB_EXTERNAL = "Kiểm chứng ngoại lai"
 TAB_AUDIT = "Audit dữ liệu"
-TAB_CLIENT = "Thống kê khách hàng"
+TAB_CLIENT = "Thống kê 63 tỉnh"
 
 
 
@@ -69,7 +69,6 @@ APP_HOLDOUT_TABLE_MODELS = (
     "random forest",
 )
 NO_CV_SCORE_MESSAGE = "Không có CV score để chọn model."
-
 APP_PATH = ROOT / "app.py"
 RUN_TIMEOUT_S = 120
 _DASHBOARD_PANEL_CSV = "data/processed/papi_panel_63_2011_2024.csv"
@@ -789,7 +788,7 @@ def test_risk11_grdp_rows_without_year_render_silently(external_assets, tmp_path
     assert len(plotly_charts) == 2
 
 
-def test_tab6_khach_hang_renders_action_groups_and_is_lazy():
+def test_tab6_province_statistics_renders_action_groups_and_is_lazy():
     expected = dd.load_stakeholder_summary()
     expected_groups = dict(
         zip(expected["group_stats"]["action_group"].map(CUSTOMER_GROUP_LABELS), expected["group_stats"]["n_provinces"])
@@ -805,7 +804,8 @@ def test_tab6_khach_hang_renders_action_groups_and_is_lazy():
     assert not at_open.exception
     assert not at_open.error
     client = at_open.tabs[5]
-    assert client.subheader[0].value == "Thống kê bàn giao cho khách hàng · 63 tỉnh (năm 2024)"
+    assert client.subheader[0].value == "Thống kê kết quả phân cụm trên 63 tỉnh năm 2024"
+    assert any("7/48" in caption.value and "5/13" in caption.value for caption in client.caption)
     values = metric_values(client)
     assert values["Trong vùng dày (Cụm 2)"] == (
         f"{expected_groups.get('Trong vùng dày (Cụm 2)', 0)} / {total_provinces}"
@@ -835,7 +835,7 @@ def test_tab6_khach_hang_renders_action_groups_and_is_lazy():
     assert (missing_rows["sd_6_1"] == "—").all()
 
 
-def test_tab6_khach_hang_view_modes_filter_and_missing_formatting(monkeypatch):
+def test_tab6_province_statistics_view_modes_filter_and_missing_formatting(monkeypatch):
     expected = dd.load_stakeholder_summary()
     expected_groups = dict(
         zip(expected["group_stats"]["action_group"].map(CUSTOMER_GROUP_LABELS), expected["group_stats"]["n_provinces"])

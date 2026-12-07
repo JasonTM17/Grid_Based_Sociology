@@ -489,11 +489,20 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict,
         "Nhiễu: 171/869 quan sát (19.7%).",
         "STING: 869/869 điểm cùng chỉ số ô, 869/869 nhãn trùng.",
         "K-means k=2: 68/869 điểm đổi nhóm sau ghép tên cụm.",
-        "Ngoài vùng dày, phía điểm cao",
-        "Ngoài vùng dày, điểm 6.1 thấp",
+        "Ngoài vùng dày phía điểm cao",
+        "Ngoài vùng dày, 6.1 thấp",
         "Phú Thọ, Đà Nẵng, Bình Định, Ninh Thuận, Vĩnh Long",
     ):
         assert expected in output
+
+    stats_markdown = "\n".join(
+        "".join(item.get("data", {}).get("text/markdown", "")) for item in code_cells[12]["outputs"]
+    )
+    core_table = stats_markdown.split("**Bảng 5.4.**", 1)[1].split("**Bảng 5.5.**", 1)[0]
+    rows = [line.split("|")[1].strip() for line in core_table.splitlines() if line.startswith("|")][2:]
+    assert rows == ["TP. Hồ Chí Minh", "Đồng Nai", "Lâm Đồng", "Bình Phước", "Hải Phòng", "Điện Biên", "Trà Vinh"]
+    density_table = stats_markdown.split("**Bảng 5.5.**", 1)[1].split("**Bảng 5.6.**", 1)[0]
+    assert "14.58333333" in density_table and "38.46153846" in density_table
 
 
 def test_report_notebook_references_match_split_files(submission_notebook, appendix_notebook):

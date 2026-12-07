@@ -41,13 +41,13 @@ _Cập nhật ngày 02/12/2026 · Nhóm 15._
 - Bìa theo mẫu giảng viên cung cấp ngày 27/11/2026. Các bảng Word dùng nền trắng, chữ và đường viền đen. Mục lục, danh mục 11 hình và 24 bảng có số trang và liên kết nội bộ.
 - Báo cáo giải thích ARI, MAE, RMSE và AUC tại chỗ. Phụ lục ghi công cụ hỗ trợ và cách chạy lại. Đề xuất thẩm định ghi rõ 16 hồ sơ mới ở bước chuẩn bị.
 - Bộ slide gồm 15 trang với ghi chú, số liệu có nguồn và giới hạn đi cùng kết quả; trang cuối gộp kết luận và hỏi đáp. Kịch bản thuyết trình và tài liệu ôn tập dùng cùng số thứ tự slide.
-- Người nhận có [hướng dẫn sử dụng dashboard](customer_guide.md) và [giải thích bảng bàn giao 2024](ban-giao-khach-hang-2024.md), cùng nằm trong ZIP. Nhóm mô tả và chỉ số thăm dò không được trình bày như xếp hạng chất lượng chính thức.
+- Người nhận có [hướng dẫn sử dụng dashboard](huong-dan-dashboard-papi.md) và [giải thích thống kê năm 2024](thong-ke-63-tinh-2024.md), cùng nằm trong ZIP. Nhóm mô tả và chỉ số thăm dò không được trình bày như xếp hạng chất lượng chính thức.
 - Word, PowerPoint, notebook và các bản sao trong gói được đối chiếu từng byte. `results/MANIFEST.json` trong ZIP liệt kê tệp, vai trò và mã kiểm tra; [verification.json](../submissions/verification.json) gắn kết quả chạy lại với SHA-256 của đúng ZIP.
 - [GitHub Actions](https://github.com/JasonTM17/Grid_Based_Sociology/actions/workflows/ci.yml) cấu hình bộ kiểm thử, Ruff, kiểm tra dữ liệu và chạy lại ba notebook bằng kernel Jupyter trên Ubuntu, Windows và macOS.
 
 ## Các bước nhóm cần thực hiện trước khi nộp bài
 
-- [x] Báo cáo xong giữa kỳ + ghi nhận phản hồi thầy tại `reports/on-tap/midterm_feedback.md` (*"em phân cụm vậy nhưng cuối cùng thống kê với khách hàng cái gì á"*) → đã bổ sung đầy đủ trước khi chốt bản thống nhất.
+- [x] Báo cáo xong giữa kỳ + ghi nhận phản hồi thầy tại `reports/on-tap/midterm_feedback.md`. Bản hiện tại có bảng thống kê điểm PAPI theo nhóm tỉnh và ghi rõ mẫu số.
 - [x] Điền họ tên và MSSV ở trang Nhóm thực hiện (Nguyễn Tiến Sơn — 24110054 · Trần Thị Ngọc Quyên — 24110051).
 - [ ] Luyện trình bày cuối kỳ ≤ 15' + Q&A 5' (`reports/on-tap/rehearsal_log.md`)
 - [ ] Tập hỏi đáp bảo vệ cuối kỳ (`reports/on-tap/mock_defense_log.md`)

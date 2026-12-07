@@ -1,19 +1,9 @@
-"""Thống kê bàn giao cho khách hàng từ kết quả phân cụm STING trên 63 tỉnh PAPI.
+"""Thống kê mô tả kết quả phân cụm STING trên 63 tỉnh trong dữ liệu PAPI.
 
-Script KHÔNG thay đổi hay refit bất kỳ model / nhãn STING đã công bố nào
-(predict_all_years.csv, papi_observed_grid_2024.csv, papi_forecast_provinces_2024.csv).
-Nhiệm vụ của module là biến đầu ra kỹ thuật (cụm -1, 0, 1, 2 và ô lưới) thành
-4 nhóm hành động vận hành và bộ chỉ tiêu bàn giao cho cơ quan quản lý / khách hàng:
-
-  1. Bảng phân nhóm hành động đầy đủ 63 tỉnh năm 2024:
-     - Vùng lõi ổn định (Cụm 2, kèm nhận diện 5 tỉnh chuẩn 14/14 năm & nhóm rìa dưới 6.1)
-     - Biên bứt phá vượt chuẩn (ô thưa phía trên/phải: vượt chuẩn kép hoặc dẫn đầu 4.2)
-     - Ưu tiên cải thiện Y tế công lập 6.1 (ô thưa dưới ngưỡng Q25 − 0.5×IQR của Cụm 2)
-     - Thiếu dữ liệu kiểm toán 2024 (chỉ định thu thập bổ sung)
-  2. Quỹ đạo dài hạn 2011–2024 & phân tách hướng dịch chuyển 2023 → 2024.
-  3. Danh sách xếp hạng kịch bản ngoài vùng trong hồi kiểm 2023→2024
-  4. Hồ sơ đối chiếu kinh tế–xã hội độc lập theo nhóm hành động (GRDP/người 2024,
-     tỷ lệ nghèo GSO 2024, PCI mới nhất 2022, dân số GSO 2024) — chỉ mô tả tương quan.
+Module dùng nhãn lưới tham chiếu đã công bố để tổng hợp điểm quan sát 4.2 và
+6.1 năm 2024, tỷ lệ dưới mốc nội bộ 6.1 và dịch chuyển nhãn 2023 → 2024.
+Chỉ số từ kịch bản sai số thuộc hồi kiểm dự báo. GRDP, nghèo, PCI và dân số
+bổ sung bối cảnh khi đối chiếu các nhóm mô tả.
 
 Đầu ra:
   - results/stakeholder_province_summary_2024.csv (63 dòng = 63 tỉnh)
@@ -82,8 +72,7 @@ ACTION_GROUP_COLORS = {
 
 
 # Saved result files retain their historical labels for reproducibility.
-# Customer views describe the measured position without claiming a validated
-# quality rating, temporal stability or an effective policy intervention.
+# Display labels describe positions in the reference grid and score ranges.
 CUSTOMER_GROUP_LABELS = {
     "Biên bứt phá vượt chuẩn": "Ngoài vùng dày phía điểm cao",
     "Vùng lõi ổn định (Cụm 2)": "Trong vùng dày (Cụm 2)",
@@ -127,7 +116,7 @@ _CUSTOMER_TEXT = {
 
 
 def customer_display_frame(frame: pd.DataFrame) -> pd.DataFrame:
-    """Return descriptive customer text without changing source rows or numbers."""
+    """Apply the descriptive labels used in the report, app and workbook."""
     display = frame.copy()
     for column, mapping in _CUSTOMER_TEXT.items():
         if column in display:
@@ -254,7 +243,7 @@ def _transition_2023_2024_label(c2023: float, c2024: float, action_group: str) -
 
 
 def build_stakeholder_tables(root: Path = ROOT) -> dict[str, object]:
-    """Tổng hợp đầy đủ 63 tỉnh và các bảng thống kê bàn giao từ artifact gốc."""
+    """Tổng hợp đầy đủ 63 tỉnh và thống kê các nhóm từ kết quả đã công bố."""
     obs = pd.read_csv(root / "results" / "papi_observed_grid_2024.csv")
     all_years = pd.read_csv(root / "results" / "predict_all_years.csv")
     forecast = pd.read_csv(root / "results" / "papi_forecast_provinces_2024.csv")
@@ -411,6 +400,22 @@ def build_stakeholder_tables(root: Path = ROOT) -> dict[str, object]:
         )
     group_stats = pd.DataFrame(group_rows)
 
+    observed_scores = summary.loc[
+        summary["grid_status"].isin(["in_cluster", "sparse_cell"])
+    ].dropna(subset=["sd_4_2", "sd_6_1"])
+    observed_scores = observed_scores.assign(below_61=observed_scores["sd_6_1"].lt(bench["lower_61_fence"]))
+    density_stats = observed_scores.groupby("grid_status").agg(
+        n_provinces=("province_code", "size"),
+        median_sd_4_2=("sd_4_2", "median"),
+        median_sd_6_1=("sd_6_1", "median"),
+        n_below_61=("below_61", "sum"),
+    )
+    density_stats["share_below_61_pct"] = 100 * density_stats["n_below_61"] / density_stats["n_provinces"]
+    core_low_61 = observed_scores.loc[
+        observed_scores["grid_status"].eq("in_cluster") & observed_scores["below_61"],
+        ["province_vi", "sd_4_2", "sd_6_1", "grid_cell", "reference_count"],
+    ].reset_index(drop=True)
+
     transitions = (
         summary["transition_2023_2024"]
         .value_counts()
@@ -423,8 +428,9 @@ def build_stakeholder_tables(root: Path = ROOT) -> dict[str, object]:
         ["province_code", "province_vi", "sd_4_2", "sd_6_1", "grdp_2024_mil_vnd", "pci_2022"],
     ].sort_values("province_code")
 
+    forecast_matched = summary.dropna(subset=["risk_outside_scenario_share", "sd_4_2", "sd_6_1"])
     watchlist = (
-        summary.loc[summary["risk_outside_scenario_share"].notna()]
+        forecast_matched
         .sort_values(["risk_outside_scenario_share", "province_code"], ascending=[False, True])
         .head(10)[
             [
@@ -442,10 +448,13 @@ def build_stakeholder_tables(root: Path = ROOT) -> dict[str, object]:
     return {
         "summary": summary,
         "group_stats": group_stats,
+        "density_stats": density_stats,
+        "core_low_61": core_low_61,
         "bench": bench,
         "transitions": transitions,
         "benchmarks_14y": benchmarks_14y,
         "watchlist": watchlist,
+        "n_forecast_matched": len(forecast_matched),
     }
 
 
@@ -688,38 +697,59 @@ def make_stakeholder_figure(data: dict[str, object], out_path: Path = OUT_FIG) -
 
 
 def write_stakeholder_markdown(data: dict[str, object], out_path: Path = OUT_MD) -> None:
-    summary: pd.DataFrame = data["summary"]  # type: ignore[assignment]
-    group_stats: pd.DataFrame = data["group_stats"]  # type: ignore[assignment]
+    summary = customer_display_frame(data["summary"])
+    group_stats = customer_display_frame(data["group_stats"])
     bench: dict[str, float] = data["bench"]  # type: ignore[assignment]
-    transitions: pd.DataFrame = data["transitions"]  # type: ignore[assignment]
+    transitions = customer_display_frame(data["transitions"])
     benchmarks_14y: pd.DataFrame = data["benchmarks_14y"]  # type: ignore[assignment]
-    watchlist: pd.DataFrame = data["watchlist"]  # type: ignore[assignment]
+    watchlist = customer_display_frame(data["watchlist"])
+    density_stats: pd.DataFrame = data["density_stats"]  # type: ignore[assignment]
+    core_low_61: pd.DataFrame = data["core_low_61"]  # type: ignore[assignment]
 
     lines: list[str] = [
-        "# Thống kê bàn giao cho khách hàng từ kết quả phân cụm STING (63 tỉnh PAPI)",
+        "# Thống kê kết quả phân cụm STING trên 63 tỉnh năm 2024",
         "",
-        "Tài liệu này trả lời trực tiếp câu hỏi nghiệp vụ: **sau khi chạy phân cụm STING ra các nhãn kỹ thuật "
-        "(`-1, 0, 1, 2`) và chỉ số ô lưới `(i, j)`, cuối cùng thống kê được gì để bàn giao cho khách hàng "
-        "(cơ quan quản lý địa phương / đơn vị tư vấn cải cách hành chính công)?**",
+        "Sau khi gán nhãn trên lưới tham chiếu dựng đến hết năm 2023, nhóm thống kê điểm PAPI gốc, "
+        "tỷ lệ dưới mốc nội bộ 6.1 và sự thay đổi nhãn giữa hai năm. Mỗi tỉnh là một đơn vị quan sát.",
         "",
         "Mọi số liệu dưới đây được tính tất định từ bộ nhãn đóng băng "
         "(`results/papi_observed_grid_2024.csv`, `results/predict_all_years.csv`, `results/papi_forecast_provinces_2024.csv`) "
         "và dữ liệu độc lập (`PCI 2022`, `GRDP/người 2024`, `Nghèo GSO 2024`).",
         "",
-        "## 1. Phân loại hành động 63 tỉnh năm 2024 (không gộp chung nhãn nhiễu `-1`)",
+        "## 1. So sánh điểm quan sát theo vị trí trên lưới",
         "",
-        f"- **Mốc chuẩn thực nghiệm từ Cụm 2 (`n = {bench['n_core']}` tỉnh trong vùng dày năm 2024):** "
-        f"trung vị **4.2 = {bench['med_42']:.4f}** (IQR {bench['q25_42']:.4f}–{bench['q75_42']:.4f}); "
-        f"trung vị **6.1 = {bench['med_61']:.4f}** (IQR {bench['q25_61']:.4f}–{bench['q75_61']:.4f}).",
-        f"- **Ngưỡng tách hai cực bên trong 13 tỉnh ô thưa (`-1`):** `sd_6_1 < Q25 − 0.5 × IQR = {bench['lower_61_fence']:.4f}` "
-        "phân tách rạch ròi 5 tỉnh tụt sâu về y tế công lập (thực tế đều `≤ 1.808`) khỏi 8 tỉnh biên tăng trưởng vượt chuẩn (`4.2 > trung vị lõi`, `6.1 ≥ 1.888`).",
+        f"Trên {int(bench['n_core'])} tỉnh thuộc Cụm 2 năm 2024, trung vị 4.2 là {bench['med_42']:.8f} "
+        f"(Q25–Q75 từ {bench['q25_42']:.8f} đến {bench['q75_42']:.8f}). Trung vị 6.1 là {bench['med_61']:.8f} "
+        f"(Q25–Q75 từ {bench['q25_61']:.8f} đến {bench['q75_61']:.8f}). "
+        f"Mốc nội bộ 6.1 bằng `Q25 − 0.5 × (Q75 − Q25)` và xấp xỉ {bench['lower_61_fence']:.8f}. "
+        "Các phép đếm dùng điểm và mốc trước khi làm tròn.",
         "",
-        "| Nhóm hành động bàn giao | Số tỉnh | Tỉ lệ /63 | Trung vị 4.2 | Trung vị 6.1 | Trung vị số năm Cụm 2 | Trung vị kịch bản ngoài vùng 2024 (%) | Trung vị GRDP 2024 (tr.đ) | Trung vị PCI 2022 |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Vị trí trên lưới tham chiếu | Số tỉnh đủ hai điểm | Trung vị 4.2 | Trung vị 6.1 | Số dưới mốc | Tỷ lệ dưới mốc |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
+    for status, r in density_stats.iterrows():
+        label = {"in_cluster": "Trong vùng dày (Cụm 2)", "sparse_cell": "Ngoài vùng dày"}[status]
+        lines.append(
+            f"| {label} | {int(r['n_provinces'])} | {r['median_sd_4_2']:.8f} | {r['median_sd_6_1']:.8f} | "
+            f"{int(r['n_below_61'])}/{int(r['n_provinces'])} | {r['share_below_61_pct']:.8f}% |"
+        )
+    lines.extend([
+        "",
+        "Tỷ lệ dưới mốc 6.1 cao hơn ở nhóm ngoài vùng dày. Bảy trong 12 tỉnh dưới mốc vẫn thuộc Cụm 2, "
+        "nên cần đối chiếu điểm 6.1 ở cả hai nhóm. Chênh lệch trung vị mô tả các nhóm được hình thành "
+        "từ chính hai điểm 4.2 và 6.1. Mốc 6.1 được tính hồi cứu trên đặc trưng của Cụm 2 năm 2024.",
+        "",
+        "### Bốn nhóm mô tả trên 63 tỉnh",
+        "",
+        "Trong 13 tỉnh ngoài vùng dày, 12 tỉnh vào ô có 1–3 quan sát tham chiếu và một tỉnh vào ô trống. "
+        "Hai tỉnh thiếu điểm có dòng riêng trong bảng cơ cấu.",
+        "",
+        "| Nhóm mô tả | Số tỉnh | Tỉ lệ /63 | Trung vị 4.2 | Trung vị 6.1 | Trung vị số năm Cụm 2 | Trung vị kịch bản ngoài vùng 2024 (%) | Trung vị GRDP 2024 (tr.đ) | Trung vị PCI 2022 |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ])
     for _, r in group_stats.iterrows():
-        m42 = "—" if pd.isna(r["median_sd_4_2"]) else f"{r['median_sd_4_2']:.3f}"
-        m61 = "—" if pd.isna(r["median_sd_6_1"]) else f"{r['median_sd_6_1']:.3f}"
+        m42 = "—" if pd.isna(r["median_sd_4_2"]) else f"{r['median_sd_4_2']:.4f}"
+        m61 = "—" if pd.isna(r["median_sd_6_1"]) else f"{r['median_sd_6_1']:.4f}"
         rsk = "—" if pd.isna(r["median_risk_outside_pct"]) else f"{r['median_risk_outside_pct']:.1f}%"
         grd = "—" if pd.isna(r["median_grdp_2024_mil"]) else f"{r['median_grdp_2024_mil']:.2f}"
         pci = "—" if pd.isna(r["median_pci_2022"]) else f"{r['median_pci_2022']:.2f}"
@@ -728,14 +758,14 @@ def write_stakeholder_markdown(data: dict[str, object], out_path: Path = OUT_MD)
             f"{m42} | {m61} | {r['median_years_c2']:.1f} | {rsk} | {grd} | {pci} |"
         )
 
-    lines.extend(["", "### Danh sách chi tiết từng nhóm ngoài vùng lõi và nhóm chuẩn", ""])
-    for grp in ("Biên bứt phá vượt chuẩn", "Ưu tiên cải thiện Y tế 6.1", "Thiếu dữ liệu 2024"):
+    lines.extend(["", "### Các tỉnh ngoài vùng dày hoặc thiếu điểm", ""])
+    for grp in ("Ngoài vùng dày phía điểm cao", "Ngoài vùng dày, 6.1 thấp", "Thiếu dữ liệu 2024"):
         sub = summary.loc[summary["action_group"].eq(grp)]
         if sub.empty:
             continue
         lines.append(f"#### {grp} (`n = {len(sub)}`)")
         lines.append("")
-        lines.append("| Tỉnh | 4.2 | 6.1 | Ô lưới 2024 | Phân tầng cụ thể | Khuyến nghị hành động |")
+        lines.append("| Tỉnh | 4.2 | 6.1 | Ô lưới 2024 | Đặc điểm điểm số | Gợi ý đối chiếu |")
         lines.append("|---|---:|---:|:---:|---|---|")
         for _, r in sub.iterrows():
             s42 = "—" if pd.isna(r["sd_4_2"]) else f"{r['sd_4_2']:.3f}"
@@ -746,10 +776,8 @@ def write_stakeholder_markdown(data: dict[str, object], out_path: Path = OUT_MD)
             )
         lines.append("")
 
-    core_sub = summary.loc[summary["action_group"].eq("Vùng lõi ổn định (Cụm 2)")]
-    core_edge = core_sub.loc[core_sub["action_subtier"].eq("Trong cụm nhưng rìa dưới Y tế 6.1")]
     lines.extend([
-        f"#### 5 tỉnh chuẩn tham chiếu bền vững 14/14 năm trong Cụm 2 (`n = {len(benchmarks_14y)}`)",
+        f"#### {len(benchmarks_14y)} tỉnh giữ nhãn Cụm 2 ở 14/14 năm",
         "",
         ", ".join(
             f"**{r['province_vi']}** (`4.2={r['sd_4_2']:.3f}`, `6.1={r['sd_6_1']:.3f}`)"
@@ -757,15 +785,17 @@ def write_stakeholder_markdown(data: dict[str, object], out_path: Path = OUT_MD)
         )
         + ".",
         "",
-        f"#### Nhóm rìa dưới ngay trong Cụm 2 cần giữ nhịp Y tế 6.1 (`sd_6_1 < {bench['lower_61_fence']:.3f}`, `n = {len(core_edge)}`)",
+        f"#### {len(core_low_61)} tỉnh trong Cụm 2 có 6.1 dưới mốc {bench['lower_61_fence']:.4f}",
         "",
         ", ".join(
             f"**{r['province_vi']}** (`4.2={r['sd_4_2']:.3f}`, `6.1={r['sd_6_1']:.3f}`, ô `{r['grid_cell']}`)"
-            for _, r in core_edge.iterrows()
+            for _, r in core_low_61.iterrows()
         )
         + ".",
         "",
-        "## 2. Dịch chuyển trạng thái 2023 → 2024 (tách rõ hướng rời cụm)",
+        "## 2. Dịch chuyển trạng thái 2023 → 2024",
+        "",
+        "Có 59 tỉnh đủ điểm cả hai năm để so sánh nhãn. Bốn tỉnh thiếu điểm ở một năm được liệt kê để đối chiếu tổng 63 tỉnh.",
         "",
         "| Xu hướng dịch chuyển 2023 → 2024 | Số tỉnh | Danh sách tỉnh |",
         "|---|---:|---|",
@@ -781,7 +811,9 @@ def write_stakeholder_markdown(data: dict[str, object], out_path: Path = OUT_MD)
         "",
         "## 3. Kịch bản ngoài vùng năm 2024 (Top 10 `outside_scenario_share`)",
         "",
-        "Trong hồi kiểm 2023→2024, dự báo điểm phát hiện 0/11 tỉnh ngoài vùng dày trên 59 tỉnh đối chiếu được. Tỉ lệ kịch bản dùng phần dư lịch sử để xếp hạng rủi ro biến động (AUC thăm dò = `0.816` trên năm 2024). Đây không phải xác suất đã hiệu chỉnh hay dự báo cho năm sau 2024.",
+        f"Trong hồi kiểm 2023→2024, gán nhãn từ dự báo điểm phát hiện 0/11 tỉnh ngoài vùng dày trong {data['n_forecast_matched']} tỉnh đối chiếu được. "
+        "Tỉ lệ kịch bản dùng phần dư lịch sử xếp hạng thăm dò các trường hợp ngoài vùng dày (AUC năm 2024 bằng `0.816`). "
+        "Kết quả đi kèm kỳ hồi kiểm 2024 và chưa có hiệu chỉnh xác suất hay kiểm chứng tiền cứu.",
         "",
         "| Hạng | Tỉnh | Nhóm 2024 | 4.2 | 6.1 | Tỉ lệ kịch bản ngoài vùng (%) |",
         "|---:|---|---|---:|---:|---:|",
@@ -791,26 +823,29 @@ def write_stakeholder_markdown(data: dict[str, object], out_path: Path = OUT_MD)
             f"| {rank} | {r['province_vi']} | {r['action_group']} | {r['sd_4_2']:.3f} | {r['sd_6_1']:.3f} | {100.0 * r['risk_outside_scenario_share']:.1f}% |"
         )
 
+    stats_by_group = group_stats.set_index("action_group")
+    high = stats_by_group.loc["Ngoài vùng dày phía điểm cao"]
+    low = stats_by_group.loc["Ngoài vùng dày, 6.1 thấp"]
+    core = stats_by_group.loc["Trong vùng dày (Cụm 2)"]
     lines.extend([
         "",
-        "## 4. Ý nghĩa kinh tế–xã hội bàn giao cho khách hàng (chỉ mô tả, không suy nhân quả)",
+        "## 4. Đối chiếu bối cảnh kinh tế–xã hội",
         "",
-        "- **Tách được hai câu chuyện trái ngược trong mã kỹ thuật `-1`:** 8 tỉnh vùng biên bứt phá đạt trung vị GRDP 2024 là "
-        f"`{group_stats.loc[group_stats['action_group'].eq('Biên bứt phá vượt chuẩn'), 'median_grdp_2024_mil'].iloc[0]:.2f}` triệu/người và PAPI `4.2 = "
-        f"{group_stats.loc[group_stats['action_group'].eq('Biên bứt phá vượt chuẩn'), 'median_sd_4_2'].iloc[0]:.3f}` (cao hơn hẳn vùng lõi), trong khi 5 tỉnh ưu tiên Y tế `6.1` có trung vị GRDP 2024 tới "
-        f"`{group_stats.loc[group_stats['action_group'].eq('Ưu tiên cải thiện Y tế 6.1'), 'median_grdp_2024_mil'].iloc[0]:.2f}` triệu/người (cao hơn vùng lõi `"
-        f"{group_stats.loc[group_stats['action_group'].eq('Vùng lõi ổn định (Cụm 2)'), 'median_grdp_2024_mil'].iloc[0]:.2f}` triệu/người) nhưng `6.1 = "
-        f"{group_stats.loc[group_stats['action_group'].eq('Ưu tiên cải thiện Y tế 6.1'), 'median_sd_6_1'].iloc[0]:.3f}` — chênh lệch mô tả, không chứng minh quá tải hay quan hệ nhân quả.",
-        "- Toàn bộ bảng chi tiết 63 tỉnh nằm tại `results/stakeholder_province_summary_2024.csv` và hình minh họa tại `results/figs/stakeholder_quadrants_2024.png`.",
+        f"Nhóm {int(high['n_provinces'])} tỉnh phía điểm cao có trung vị 4.2 bằng {high['median_sd_4_2']:.4f} và "
+        f"trung vị GRDP/người 2024 bằng {high['median_grdp_2024_mil']:.2f} triệu đồng. Nhóm {int(low['n_provinces'])} tỉnh ngoài vùng dày có 6.1 thấp "
+        f"có trung vị 6.1 bằng {low['median_sd_6_1']:.4f} và trung vị GRDP/người bằng {low['median_grdp_2024_mil']:.2f} triệu đồng. "
+        f"Trung vị GRDP/người ở Cụm 2 bằng {core['median_grdp_2024_mil']:.2f} triệu đồng. Các so sánh này mô tả sự khác biệt giữa các nhóm trong mẫu năm 2024.",
+        "",
+        "Xem [CSV chi tiết 63 tỉnh](stakeholder_province_summary_2024.csv) và [hình phân bố điểm PAPI](figs/stakeholder_quadrants_2024.png).",
         "",
     ])
-    out_path.write_text("\n".join(lines), encoding="utf-8")
+    out_path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 def update_excel_workbook(
     summary: pd.DataFrame, xlsx_path: Path = ROOT / "results" / "KetQua_STING_PAPI.xlsx"
 ) -> None:
-    """Cập nhật sheet 'Thống kê khách hàng 2024' và 'Mục lục' trong KetQua_STING_PAPI.xlsx."""
+    """Cập nhật sheet thống kê 63 tỉnh và liên kết trong Mục lục Excel."""
     from copy import copy
 
     import openpyxl
@@ -818,9 +853,10 @@ def update_excel_workbook(
     from openpyxl.worksheet.table import Table, TableStyleInfo
 
     wb = openpyxl.load_workbook(xlsx_path)
-    sheet_name = "Thống kê khách hàng 2024"
-    if sheet_name in wb.sheetnames:
-        del wb[sheet_name]
+    sheet_name = "Thống kê 63 tỉnh 2024"
+    for existing in wb.worksheets:
+        if existing.title == sheet_name or "PapiStakeholder2024" in existing.tables:
+            wb.remove(existing)
 
     ws = wb.create_sheet(title=sheet_name, index=1)
     ws.views.sheetView[0].showGridLines = False
@@ -935,7 +971,7 @@ def update_excel_workbook(
         ws_toc.insert_rows(6)
         target_row = 6
     ws_toc.row_dimensions[target_row].height = 19.5
-    ws_toc.cell(target_row, 1, "Bàn giao khách hàng")
+    ws_toc.cell(target_row, 1, "Thống kê phân cụm")
     ws_toc.cell(target_row, 2, f"=HYPERLINK(\"#'{sheet_name}'!A2\",\"{sheet_name}\")")
     ws_toc.cell(target_row, 3, "Nhóm mô tả và gợi ý rà soát 63 tỉnh năm 2024")
     ws_toc.cell(target_row, 4, len(export_df))
@@ -953,7 +989,7 @@ def update_excel_workbook(
     n_tables = sum(
         1 for r in range(6, ws_toc.max_row + 1) if ws_toc.cell(r, csv_col).value
     )
-    ws_toc["A3"] = f"{n_tables} bảng kết quả theo tệp nguồn. Mở Thống kê khách hàng 2024 hoặc Quan sát 2024 để xem kết quả chính."
+    ws_toc["A3"] = f"{n_tables} bảng kết quả theo tệp nguồn. Mở {sheet_name} hoặc Quan sát 2024 để xem kết quả chính."
     if "PapiDanhMuc" in ws_toc.tables:
         toc_ref = f"A5:F{5 + n_tables}"
         toc_table = ws_toc.tables["PapiDanhMuc"]

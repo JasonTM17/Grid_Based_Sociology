@@ -1,4 +1,4 @@
-"""Kiểm thử mô-đun sản phẩm khách hàng: bản đồ Choropleth 63 tỉnh & Phiếu rà soát tỉnh định dạng in A4."""
+"""Kiểm thử bản đồ Choropleth 63 tỉnh và Phiếu rà soát tỉnh định dạng in A4."""
 
 from __future__ import annotations
 

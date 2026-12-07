@@ -859,7 +859,7 @@ def _sync_excel_sheet(
             dst_cell.number_format = src_cell.number_format
         n_tables = sum(1 for r in range(6, ws_toc.max_row + 1) if ws_toc.cell(r, csv_col).value)
         ws_toc["A3"] = (
-            f"{n_tables} bảng kết quả theo tệp nguồn. Mở Thống kê khách hàng 2024 hoặc Quan sát 2024 để xem kết quả chính."
+            f"{n_tables} bảng kết quả theo tệp nguồn. Mở Thống kê 63 tỉnh 2024 hoặc Quan sát 2024 để xem kết quả chính."
         )
         if "PapiDanhMuc" in ws_toc.tables:
             toc_ref = f"A5:F{5 + n_tables}"

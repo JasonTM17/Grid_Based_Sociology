@@ -256,8 +256,8 @@ PACKAGE_FILES_CATALOG = {
     **{f"results/{name}": "Bảng kết quả thực nghiệm và thống kê bàn giao" for name in PACKAGE_RESULTS},
     **{f"results/figs/{name}.png": "Hình minh họa trong báo cáo, slide và notebook" for name in PACKAGE_FIGURES},
     "reports/panel_lock.md": "Phiên bản và mã kiểm tra bảng PAPI",
-    "reports/customer_guide.md": "Hướng dẫn mở dashboard, đọc nhóm tỉnh và xuất kết quả",
-    "reports/ban-giao-khach-hang-2024.md": "Phạm vi, ý nghĩa và giới hạn của bảng bàn giao 63 tỉnh",
+    "reports/huong-dan-dashboard-papi.md": "Hướng dẫn mở dashboard, đọc nhóm tỉnh và xuất kết quả",
+    "reports/thong-ke-63-tinh-2024.md": "Thống kê điểm và cách diễn giải kết quả phân cụm 63 tỉnh",
     "reports/crosscheck_mendeley.md": "Kết quả đối chiếu PAPI với Mendeley",
     "reports/model_deep_dive.md": "Minh chứng các phép phân tích bổ sung trong báo cáo",
     "reports/external_data_expansion.md": "Phạm vi và nguồn dữ liệu đối chiếu được dẫn trong ghi chú slide",
@@ -369,7 +369,7 @@ Sinh viên thực hiện:
 Giải nén toàn bộ ZIP và mở terminal tại thư mục {PACKAGE_NAME}/.
 Dùng Python 3.14; kiểm tra bằng python --version. Tạo môi trường riêng với
 python -m venv .venv, kích hoạt môi trường hoặc dùng trực tiếp trình thông dịch
-trong .venv. Hướng dẫn theo Windows/Linux/macOS: reports/customer_guide.md.
+trong .venv. Hướng dẫn theo Windows/Linux/macOS: reports/huong-dan-dashboard-papi.md.
 Sau đó chạy:
 
 python -m pip install -r requirements.txt
@@ -383,8 +383,8 @@ Mỗi notebook có thể chạy từ kernel mới. Báo cáo đánh số từ ô
 từng tệp. Mã /15 thuộc notebook chính, /11 thuộc notebook phụ lục và /09
 thuộc notebook tiền xử lý.
 
-Hướng dẫn sử dụng dashboard: reports/customer_guide.md.
-Ý nghĩa các nhóm, mẫu số và giới hạn: reports/ban-giao-khach-hang-2024.md.
+Hướng dẫn sử dụng dashboard: reports/huong-dan-dashboard-papi.md.
+Ý nghĩa các nhóm, mẫu số và giới hạn: reports/thong-ke-63-tinh-2024.md.
 Hai tài liệu này đi kèm trong ZIP; có thể đọc trước khi mở ứng dụng.
 
 3. TÁI LẬP SỐ LIỆU VÀ THỐNG KÊ KẾT QUẢ PHÂN CỤM
@@ -785,7 +785,7 @@ tiền xử lý 6 bước từ Excel gốc và thống kê trên 63 tỉnh năm 
      + {APPENDIX_NOTEBOOK}   (Notebook phụ lục A–I)
      + {PREPROCESSING_NOTEBOOK}    (Notebook tiền xử lý PAPI 6 bước)
      + app.py                          (Dashboard tương tác Streamlit)
-     + reports/customer_guide.md       (Hướng dẫn người nhận sử dụng và xuất kết quả)
+     + reports/huong-dan-dashboard-papi.md       (Hướng dẫn người nhận sử dụng và xuất kết quả)
 
 3. PDF THAM KHẢO PAPI 2024
    - {reference_pdf_note}

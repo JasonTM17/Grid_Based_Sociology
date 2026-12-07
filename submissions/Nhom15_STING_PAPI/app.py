@@ -253,16 +253,16 @@ st.markdown('<div class="eyebrow">PAPI · 63 tỉnh · 2011–2024</div>', unsaf
 st.title("Khám phá kết quả STING và dự báo PAPI")
 st.caption(
     "Xem dữ liệu PAPI 2011–2024, lọc tỉnh và xuất bảng hoặc phiếu rà soát. "
-    "Để bắt đầu, mở tab Thống kê khách hàng; các kết quả phản ánh phạm vi dữ liệu lịch sử."
+    "Mở tab Thống kê 63 tỉnh để đối chiếu điểm và nhãn năm 2024."
 )
 with st.expander("Hướng dẫn đọc và nhận kết quả"):
     st.markdown(
-        "1. Mở **Thống kê khách hàng** để xem đủ 63 tỉnh năm 2024, gồm cả hai tỉnh thiếu dữ liệu.\n"
+        "1. Mở **Thống kê 63 tỉnh** để xem đủ 63 tỉnh năm 2024, gồm cả hai tỉnh thiếu dữ liệu.\n"
         "2. Chọn tỉnh ở thanh bên hoặc nhóm mô tả trong tab, rồi đọc điểm 4.2, 6.1 và gợi ý rà soát.\n"
         "3. Tải CSV của các tỉnh đang lọc hoặc phiếu HTML của một tỉnh; mở HTML và dùng chức năng in để lưu PDF.\n\n"
         "Nhãn cụm không phải xếp hạng chất lượng. Tỉ lệ kịch bản ngoài vùng là kết quả hồi kiểm 2024, "
         "chưa phải xác suất cảnh báo. Hướng dẫn cài đặt, ý nghĩa từng cột và tình huống thường gặp: "
-        "`reports/customer_guide.md`."
+        "`reports/huong-dan-dashboard-papi.md`."
     )
 
 try:
@@ -315,7 +315,7 @@ with st.sidebar:
     st.divider()
     st.caption(
         "Năm và cụm chỉ lọc phần Tổng quan/STING. Bộ lọc tỉnh cũng áp dụng cho "
-        "bảng khách hàng; tab khách hàng luôn dùng năm 2024. Hồi quy giữ kỳ đánh giá 2023→2024."
+        "bảng Thống kê 63 tỉnh năm 2024. Hồi quy giữ kỳ đánh giá 2023→2024."
     )
     st.caption(
         "Cơ sở khoa học: STING (Wang, Yang & Muntz, VLDB 1997) · "
@@ -345,7 +345,7 @@ overview_tab, sting_tab, regression_tab, external_tab, audit_tab, client_tab = s
         "Hồi quy 2023 → 2024",
         "Kiểm chứng ngoại lai",
         "Audit dữ liệu",
-        "Thống kê khách hàng",
+        "Thống kê 63 tỉnh",
     ],
     key="dashboard_tabs",
     on_change="rerun",
@@ -1767,7 +1767,7 @@ if audit_tab.open:
 
 with client_tab:
     if client_tab.open:
-        st.subheader("Thống kê bàn giao cho khách hàng · 63 tỉnh (năm 2024)")
+        st.subheader("Thống kê kết quả phân cụm trên 63 tỉnh năm 2024")
         st.caption(
             "Bốn nhóm mô tả vị trí của điểm PAPI 2024 trên lưới dựng từ dữ liệu đến 2023, "
             "kèm gợi ý đối chiếu tại địa phương. Tab này cố định ở năm 2024; bộ lọc năm và cụm "
@@ -1794,12 +1794,12 @@ with client_tab:
             c2.metric(
                 "Ngoài vùng dày phía điểm cao",
                 f"{counts_map.get('Ngoài vùng dày phía điểm cao', 0)}",
-                help="Ô thưa có 4.2 từ trung vị vùng dày trở lên và 6.1 từ mốc rà soát trở lên; không phải chuẩn quốc gia.",
+                help="Ngoài vùng dày, có 4.2 từ trung vị Cụm 2 trở lên và 6.1 từ mốc rà soát trở lên.",
             )
             c3.metric(
                 "Ngoài vùng dày, 6.1 thấp",
                 f"{counts_map.get('Ngoài vùng dày, 6.1 thấp', 0)}",
-                help=f"Ô thưa có 6.1 < Q25 − 0.5×IQR ({bench['lower_61_fence']:.3f}).",
+                help=f"Ngoài vùng dày, có 6.1 < Q25 − 0.5×IQR ({bench['lower_61_fence']:.4f}).",
             )
             c4.metric(
                 "Thiếu dữ liệu 2024",
@@ -1813,6 +1813,14 @@ with client_tab:
                 "tỉnh trong vùng dày năm 2024, chưa được kiểm chứng độc lập. "
                 "Tỉ lệ kịch bản ngoài vùng dùng để đọc thứ hạng thăm dò, không phải xác suất dự báo."
             )
+            density_stats = stakeholder["density_stats"]
+            density_labels = {"in_cluster": "trong vùng dày", "sparse_cell": "ngoài vùng dày"}
+            below_fence = " và ".join(
+                f"{row.n_below_61}/{row.n_provinces} tỉnh {density_labels[row.Index]} "
+                f"({row.share_below_61_pct:.1f}%)"
+                for row in density_stats.itertuples()
+            )
+            st.caption(f"Trong {density_stats['n_provinces'].sum()} tỉnh đủ hai điểm, có {below_fence} dưới mốc 6.1.")
             st.markdown("#### Tổng hợp 4 nhóm mô tả trên 63 tỉnh năm 2024")
             g_display = g_df[
                 [

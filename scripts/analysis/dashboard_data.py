@@ -921,7 +921,7 @@ def poverty_noise_vs_c2(view: pd.DataFrame, value_col: str = "poverty_rate_pct")
 
 
 def load_stakeholder_summary(root: Path = ROOT) -> dict:
-    """Tổng hợp thống kê bàn giao 63 tỉnh năm 2024 cho khách hàng (chỉ đọc artifact)."""
+    """Tổng hợp thống kê phân cụm 63 tỉnh năm 2024 từ các tệp kết quả."""
     from scripts.analysis.stakeholder_summary import build_stakeholder_tables
 
     root = Path(root)
@@ -942,7 +942,7 @@ def load_stakeholder_summary(root: Path = ROOT) -> dict:
     try:
         return build_stakeholder_tables(root)
     except Exception as exc:
-        raise DashboardDataError(f"Không thể tổng hợp bảng thống kê khách hàng: {exc}") from exc
+        raise DashboardDataError(f"Không thể tổng hợp thống kê 63 tỉnh: {exc}") from exc
 
 
 def load_regression_deep_assets(root: Path = ROOT) -> dict[str, pd.DataFrame] | None:

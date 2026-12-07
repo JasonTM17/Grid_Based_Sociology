@@ -43,7 +43,7 @@ Tài liệu tổng hợp 4 thử nghiệm mở rộng định lượng (`E1–E4
 ## Hướng 4 (`E4`): Tự tương quan không gian (Moran's I) & Cân bằng lớp (`class_weight`)
 
 - **Thiết lập không gian:** Ma trận kề Queen 63 tỉnh từ `data/raw/boundaries/diaphantinh.geojson` (chuẩn hóa tên khớp 63/63 tỉnh; trung bình **4.29** láng giềng/tỉnh; Hà Nội có **8** láng giềng; đảo/rời trong mẫu 2024 = `[]`).
-- **Bản đồ Choropleth & Phiếu tỉnh:** Đã hiện hữu sẵn tại `scripts/analysis/client_product.py` và tab **Thống kê khách hàng** trên `app.py` (không làm trùng).
+- **Bản đồ Choropleth & Phiếu tỉnh:** Đã hiện hữu sẵn tại `scripts/analysis/client_product.py` và tab **Thống kê 63 tỉnh** trên `app.py` (không làm trùng).
 
 | Biến phân tích (2024) | Số tỉnh (`n`) | Moran's I | Kỳ vọng `E[I]` | `p_perm` (999 hoán vị) | Số đảo loại trừ |
 |---|---:|---:|---:|---:|---:|

@@ -605,7 +605,7 @@ def render_markdown(
             "## Hướng 4 (`E4`): Tự tương quan không gian (Moran's I) & Cân bằng lớp (`class_weight`)",
             "",
             f"- **Thiết lập không gian:** Ma trận kề Queen 63 tỉnh từ `data/raw/boundaries/diaphantinh.geojson` (chuẩn hóa tên khớp 63/63 tỉnh; trung bình **{e4_sum['mean_neighbors_63']:.2f}** láng giềng/tỉnh; Hà Nội có **{e4_sum['hanoi_neighbors']}** láng giềng; đảo/rời trong mẫu 2024 = `{e4_sum['islands_excluded']}`).",
-            "- **Bản đồ Choropleth & Phiếu tỉnh:** Đã hiện hữu sẵn tại `scripts/analysis/client_product.py` và tab **Thống kê khách hàng** trên `app.py` (không làm trùng).",
+            "- **Bản đồ Choropleth & Phiếu tỉnh:** Đã hiện hữu sẵn tại `scripts/analysis/client_product.py` và tab **Thống kê 63 tỉnh** trên `app.py` (không làm trùng).",
             "",
             "| Biến phân tích (2024) | Số tỉnh (`n`) | Moran's I | Kỳ vọng `E[I]` | `p_perm` (999 hoán vị) | Số đảo loại trừ |",
             "|---|---:|---:|---:|---:|---:|",

@@ -94,7 +94,7 @@ Xem [kịch bản theo 15 slide](https://github.com/JasonTM17/Grid_Based_Sociolo
 Khi cần minh họa trực quan hoặc đối chiếu PCI/hồi quy/Exp A–E, mở dashboard bằng
 `python -m streamlit run app.py` rồi mở phần thống kê 63 tỉnh để xem bản đồ, lọc nhóm mô tả và tải **Phiếu rà soát tỉnh** dạng HTML. Mở HTML trong trình duyệt để in hoặc lưu PDF. Các tab **Kiểm chứng ngoại lai**, **STING theo năm** và **Hồi quy 2023 → 2024** trình bày các nguồn đối chiếu và thực nghiệm mở rộng.
 
-Người nhận có thể làm theo [hướng dẫn dashboard](reports/customer_guide.md) và [giải thích kết quả bàn giao](reports/ban-giao-khach-hang-2024.md); cả hai tài liệu nằm trong ZIP.
+Người nhận có thể làm theo [hướng dẫn dashboard](reports/huong-dan-dashboard-papi.md) và [giải thích kết quả bàn giao](reports/thong-ke-63-tinh-2024.md); cả hai tài liệu nằm trong ZIP.
 
 ## 3. Dự phòng sự cố
 

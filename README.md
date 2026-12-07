@@ -57,7 +57,7 @@ Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ li
 
 ### Hướng dẫn cho người nhận bàn giao
 
-Đọc [hướng dẫn sử dụng dashboard](reports/customer_guide.md) để cài môi trường, lọc tỉnh và xuất bảng hoặc phiếu rà soát. [Tài liệu bàn giao 2024](reports/ban-giao-khach-hang-2024.md) giải thích các nhóm, mẫu số và giới hạn diễn giải. Hai tài liệu đều có trong ZIP.
+Đọc [hướng dẫn sử dụng dashboard](reports/huong-dan-dashboard-papi.md) để cài môi trường, lọc tỉnh và xuất bảng hoặc phiếu rà soát. [Tài liệu bàn giao 2024](reports/thong-ke-63-tinh-2024.md) giải thích các nhóm, mẫu số và giới hạn diễn giải. Hai tài liệu đều có trong ZIP.
 
 ### Đọc đúng mẫu số và loại thực nghiệm
 
