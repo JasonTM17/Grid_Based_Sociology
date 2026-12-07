@@ -5,33 +5,39 @@
   "files": [
     {
       "path": "DEMO.md",
-      "bytes": 15642,
-      "sha256": "248fb24dbfa62cf7a1093575a07b8417766560a81c64369ee612382c85f988ab",
+      "bytes": 15860,
+      "sha256": "166163dcfe27fd58a326730bc8b893dda42446ca922aae75385b930f856b308f",
       "role": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt"
     },
     {
       "path": "HUONG_DAN.txt",
-      "bytes": 7741,
-      "sha256": "72a11f7422b4e5c349b4ea010c6166973d0bd34d2cdd756d73d4b3d5a466bcc9",
+      "bytes": 8204,
+      "sha256": "791586acc0c17acdab93ac9bd7f430f136f57c2bb218c7653de10b6a38561acc",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 5137221,
-      "sha256": "bd6488b1b1d157c931fe87b984407c7a68d61da2ee58874f9d1b58cbcebdd821",
+      "bytes": 5118289,
+      "sha256": "38728a32a0edbc2e7891ecbbaff24ec52d162d5ec71f46c80cdde4f68731a8b2",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 13171255,
-      "sha256": "3fc279599117e6603e292c45cdeb46e54c3257e9b3869c092408454e4f3a6260",
-      "role": "Notebook phân tích STING × PAPI & Thống kê khách hàng đã lưu kết quả"
+      "bytes": 6100862,
+      "sha256": "fd4f72fa866bf06a037e9ebf4bf9c987098519bec6f26ba6a4cc592a53669863",
+      "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
       "path": "Nhom15_STING_PAPI.pptx",
       "bytes": 1641350,
       "sha256": "ec059c2d0d34aae3c213fa26eb73f35d07bd9813931d4cb00e0bd65af4ae3617",
       "role": "Slide trình bày thống nhất (15 trang 16:9 kèm ghi chú)"
+    },
+    {
+      "path": "Nhom15_STING_PAPI_PhuLuc.ipynb",
+      "bytes": 7014938,
+      "sha256": "6ec0163833f77e87f642b54930953fe8225a88a56e2cb1da1a0efb72d13d83b1",
+      "role": "Notebook phụ lục A–I về các phân tích mở rộng STING × PAPI"
     },
     {
       "path": "Nhom15_TienXuLy_PAPI.ipynb",
@@ -43,7 +49,7 @@
       "path": "app.py",
       "bytes": 114215,
       "sha256": "ea506a5ab1be3a42b822fb00022268d7dd00d2081bf1638dbdf1bc21c9735ceb",
-      "role": "Ứng dụng dashboard Streamlit tương tác (6 tab, gồm Thống kê khách hàng)"
+      "role": "Dashboard Streamlit tương tác gồm 6 tab"
     },
     {
       "path": "data/processed/external_gso_grdp_63.csv",
@@ -341,9 +347,9 @@
     },
     {
       "path": "reports/customer_guide.md",
-      "bytes": 13108,
-      "sha256": "e79c1a3950f35b4a39bdc0e38426d6e8f0b74fdd4f6a68b2cc3908b5b7de7077",
-      "role": "Hướng dẫn khách hàng mở dashboard, đọc nhóm tỉnh và xuất kết quả"
+      "bytes": 13355,
+      "sha256": "6afa2a2bde519106ae86ded506f81c399d7db3ba750f2d7b4f0ee583a12897e7",
+      "role": "Hướng dẫn mở dashboard, đọc nhóm tỉnh và xuất kết quả"
     },
     {
       "path": "reports/external_data_expansion.md",
@@ -593,8 +599,8 @@
     },
     {
       "path": "results/figs/stakeholder_quadrants_2024.png",
-      "bytes": 312041,
-      "sha256": "d872830a1af6cc12f829d2637d2502e6a02f8493db56e1cb00210e737dc6c1e5",
+      "bytes": 267562,
+      "sha256": "58a5792db9243aa8c62c41ea76aa079f75d05ea008352403c46d8e2b2ae39a48",
       "role": "Hình minh họa trong báo cáo, slide và notebook"
     },
     {
@@ -995,8 +1001,8 @@
     },
     {
       "path": "scripts/analysis/stakeholder_summary.py",
-      "bytes": 47431,
-      "sha256": "7811031f328dbbba2dfc3b100cb0d1aa4cc22bb33f91a5de5d967088b676fb1c",
+      "bytes": 47409,
+      "sha256": "de668ca49737055a3657ef563b1ae7895a6db91a1d527ffff6deec4b6f33a77c",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1085,8 +1091,8 @@
     },
     {
       "path": "scripts/deliverables/demo_smoke.py",
-      "bytes": 7616,
-      "sha256": "a94a1837078b15812d7b0d9733208317bdaa8fad46ffb002b762d114393ad538",
+      "bytes": 7668,
+      "sha256": "72b15f7b6b4b02daf57a7b1702ae2f92906cbcd673407da342d99305f8bd50bb",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {

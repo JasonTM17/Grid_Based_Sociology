@@ -19,6 +19,7 @@ from scripts.common.notebook_checks import notebook_issues
 from scripts.deliverables import build_submission_packages as packaging
 from scripts.deliverables.build_submission_packages import (
     ANALYSIS_NOTEBOOK,
+    APPENDIX_NOTEBOOK,
     MANIFEST_REL,
     PACKAGE_FILES_CATALOG,
     PACKAGE_NAME,
@@ -82,6 +83,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         REPORT_NAME,
         SLIDES_NAME,
         ANALYSIS_NOTEBOOK,
+        APPENDIX_NOTEBOOK,
         PREPROCESSING_NOTEBOOK,
         "app.py",
         "HUONG_DAN.txt",
@@ -138,7 +140,10 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         "data/processed/external_master_63_2011_2024.csv",
     } <= files
 
-    visible = {REPORT_NAME, SLIDES_NAME, ANALYSIS_NOTEBOOK, PREPROCESSING_NOTEBOOK, "app.py", "DEMO.md", "HUONG_DAN.txt", "requirements.txt"}
+    visible = {
+        REPORT_NAME, SLIDES_NAME, ANALYSIS_NOTEBOOK, APPENDIX_NOTEBOOK, PREPROCESSING_NOTEBOOK,
+        "app.py", "DEMO.md", "HUONG_DAN.txt", "requirements.txt",
+    }
     assert {p for p in files if "/" not in p} == visible
     assert not any(
         p.startswith((".git", ".codex", ".agentkit", "plans/", "study/", "reports/on-tap/", "data/raw/course/", "tests/", "assets/", "results/candidates_"))
@@ -161,13 +166,16 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
             assert info.date_time[0] >= 2020, f"Timestamp lỗi 1980: {info.filename}"
         guide = archive.read(f"{PACKAGE_NAME}/HUONG_DAN.txt").decode("utf-8")
         assert f"--execute {ANALYSIS_NOTEBOOK}" in guide
+        assert f"--execute {APPENDIX_NOTEBOOK}" in guide
         assert f"--execute {PREPROCESSING_NOTEBOOK}" in guide
+        assert "khách hàng" not in guide.casefold()
         assert "Kính gửi Thầy Lê Minh Tân" in guide
         assert "streamlit run app.py" in guide
         assert "reports/customer_guide.md" in guide
         assert archive.read(f"{PACKAGE_NAME}/{REPORT_NAME}") == (ROOT / "reports" / REPORT_NAME).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{SLIDES_NAME}") == (ROOT / "slides" / SLIDES_NAME).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{ANALYSIS_NOTEBOOK}") == (ROOT / "notebooks" / ANALYSIS_NOTEBOOK).read_bytes()
+        assert archive.read(f"{PACKAGE_NAME}/{APPENDIX_NOTEBOOK}") == (ROOT / "notebooks" / APPENDIX_NOTEBOOK).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{PREPROCESSING_NOTEBOOK}") == (ROOT / PREPROCESSING_SOURCE).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/app.py") == (ROOT / "app.py").read_bytes()
         assert b"tabulate==" in archive.read(f"{PACKAGE_NAME}/requirements.txt")

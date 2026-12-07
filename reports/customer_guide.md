@@ -11,7 +11,7 @@ Kết quả và các trường hợp cần đối chiếu được trình bày t
 | Chỉ đọc kết quả | Mở báo cáo Word, PowerPoint hoặc `results/KetQua_STING_PAPI.xlsx`; không cần cài Python. |
 | Lọc tỉnh, xem bản đồ và tải phiếu | Chạy ứng dụng Streamlit theo mục 2. |
 | Kiểm tra tệp nhận được | Chạy `scripts/deliverables/demo_smoke.py`; trong gói giải nén, lệnh đối chiếu thêm mã kiểm tra của các tệp. |
-| Thực thi lại phân tích | Chạy hai notebook theo mục 6; cần môi trường Python đã cài đủ thư viện. |
+| Thực thi lại phân tích | Chạy các notebook theo mục 6 trong môi trường Python đã cài đủ thư viện. |
 
 Giữ nguyên cấu trúc thư mục sau khi giải nén `Nhom15_STING_PAPI.zip`. Không chỉ sao chép riêng `app.py`: ứng dụng cần các thư mục `data/`, `models/`, `results/`, `src/` và `scripts/` đi kèm.
 
@@ -21,6 +21,7 @@ Giữ nguyên cấu trúc thư mục sau khi giải nén `Nhom15_STING_PAPI.zip`
 | Trình chiếu | `slides/Nhom15_STING_PAPI.pptx` | `Nhom15_STING_PAPI.pptx` |
 | Notebook tiền xử lý | `notebooks/Nhom15_TienXuLy_PAPI.ipynb` | `Nhom15_TienXuLy_PAPI.ipynb` |
 | Notebook phân tích | `notebooks/Nhom15_STING_PAPI.ipynb` | `Nhom15_STING_PAPI.ipynb` |
+| Notebook phụ lục A–I | `notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb` | `Nhom15_STING_PAPI_PhuLuc.ipynb` |
 | Ứng dụng và dữ liệu | `app.py`, `data/`, `results/`, `models/` | Cùng đường dẫn tương đối |
 
 ## 2. Khởi động ứng dụng
@@ -50,7 +51,7 @@ Mở địa chỉ `Local URL` do Streamlit in trong terminal, thường là `htt
 
 ## 3. Đọc và xuất một trường hợp địa phương
 
-1. Mở tab **Thống kê khách hàng**. Bốn thẻ và bảng tổng hợp phản ánh toàn bộ 63 tỉnh năm 2024, gồm 48 tỉnh trong vùng dày, 8 tỉnh ngoài vùng dày phía điểm cao, 5 tỉnh ngoài vùng dày có 6.1 thấp và 2 tỉnh thiếu dữ liệu.
+1. Mở phần thống kê 63 tỉnh trên dashboard. Bốn thẻ và bảng tổng hợp phản ánh toàn bộ 63 tỉnh năm 2024, gồm 48 tỉnh trong vùng dày, 8 tỉnh ngoài vùng dày phía điểm cao, 5 tỉnh ngoài vùng dày có 6.1 thấp và 2 tỉnh thiếu dữ liệu.
 2. Chọn tỉnh ở thanh bên hoặc chọn **Lọc theo nhóm mô tả** trong tab. Để trống bộ lọc để xem tất cả. Bộ lọc tỉnh và nhóm được kết hợp: nếu không có tỉnh khớp, ứng dụng báo danh sách rỗng và không xuất phiếu của tỉnh khác.
 3. Xem bản đồ hoặc chuyển sang biểu đồ hai trục. Các đường phân vị là mốc đối sánh nội bộ. Các tỉnh thiếu điểm vẫn nằm trong danh sách và bản đồ hành chính; không đặt vào biểu đồ hai trục khi thiếu tọa độ.
 4. Chuyển bảng chi tiết giữa **Phân nhóm & chỉ số chính**, **Khuyến nghị & dịch chuyển** và **Đầy đủ 10 cột**. Đối chiếu gợi ý rà soát với thông tin địa phương trước khi đề xuất can thiệp.
@@ -59,7 +60,7 @@ Mở địa chỉ `Local URL` do Streamlit in trong terminal, thường là `htt
 
 Thẻ và bảng tổng hợp ở đầu tab luôn phản ánh 63 tỉnh. Bản đồ giữ đủ ranh giới để nhìn bối cảnh, làm mờ các tỉnh ngoài bộ lọc. Bảng chi tiết, CSV và danh sách chọn phiếu đi theo bộ lọc.
 
-**Phạm vi bộ lọc:** năm và cụm ở thanh bên áp dụng cho **Tổng quan** và **STING theo năm**. Tab khách hàng luôn là năm 2024; chỉ nhận bộ lọc tỉnh từ thanh bên. Hồi quy giữ kỳ đối chiếu 2023→2024. Các bảng nguồn ngoài dùng cửa sổ thời gian ghi ngay tại từng phần.
+**Phạm vi bộ lọc.** Năm và cụm ở thanh bên áp dụng cho **Tổng quan** và **STING theo năm**. Phần thống kê 63 tỉnh dùng dữ liệu năm 2024 và chỉ nhận bộ lọc tỉnh từ thanh bên. Hồi quy giữ kỳ đối chiếu 2023→2024. Các bảng nguồn ngoài dùng cửa sổ thời gian ghi ngay tại từng phần.
 
 ## 4. Hiểu đúng nhóm và chỉ số
 
@@ -82,7 +83,7 @@ Thẻ và bảng tổng hợp ở đầu tab luôn phản ánh 63 tỉnh. Bản 
 
 Mốc rà soát `6.1 = 1,8791` tính từ `Q25 − 0,5×IQR` của 48 tỉnh trong vùng dày năm 2024. Mốc này được chọn hồi cứu, không phải chuẩn chất lượng quốc gia hay ngưỡng đã được kiểm chứng trước năm 2024. Năm tỉnh giữ nhãn Cụm 2 cả 14 năm là các ca tham chiếu để nghiên cứu thêm.
 
-Giao diện, CSV tải từ giao diện, phiếu và sheet Excel **Thống kê khách hàng 2024** dùng tên mô tả. CSV nguồn giữ tên lịch sử để đối chiếu với mã nguồn.
+Giao diện, CSV tải từ giao diện, phiếu và bảng Excel tổng hợp 63 tỉnh dùng tên mô tả. CSV nguồn giữ tên lịch sử để đối chiếu với mã nguồn.
 
 | Tên trong tệp nguồn | Tên hiển thị cho người nhận |
 |---|---|
@@ -108,6 +109,7 @@ Từ thư mục gốc của gói ZIP giải nén:
 ```sh
 python -m nbconvert --to notebook --execute Nhom15_TienXuLy_PAPI.ipynb --output TienXuLy_chay_lai
 python -m nbconvert --to notebook --execute Nhom15_STING_PAPI.ipynb --output STING_PAPI_chay_lai
+python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_PhuLuc.ipynb --output STING_PAPI_PhuLuc_chay_lai
 ```
 
 Trong kho mã nguồn đầy đủ, thêm `notebooks/` trước tên notebook đầu vào. Trong Jupyter hoặc VS Code, chọn kernel của cùng môi trường và dùng **Restart Kernel → Run All**. Tệp nguồn gồm 14 workbook PAPI gốc; dữ liệu thiếu không được điền bằng dự báo.

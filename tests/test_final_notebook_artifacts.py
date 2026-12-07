@@ -109,7 +109,7 @@ def test_final_notebook_has_code_cells(final_notebook: dict):
     code_cells = [
         cell for cell in final_notebook.get("cells", []) if cell.get("cell_type") == "code"
     ]
-    assert len(code_cells) >= 15, f"chỉ có {len(code_cells)} ô code"
+    assert len(code_cells) == 15
 
 
 def test_final_notebook_skips_incomplete_loose_folder(final_notebook, tmp_path, monkeypatch):
@@ -164,7 +164,7 @@ def test_notebook_explanation_matches_result_tables(final_notebook: dict):
     displayed_median = f"{median(low_health):.4f}".replace(".", ",")
     assert f"`{min(counts)}–{max(counts)}` điểm/năm" in markdown
     assert f"Med 6.1≈{displayed_median}" in markdown
-    assert "đọc bảng và hình kết quả đã tính sẵn" in markdown
+    assert "Phần 6.2 đọc bảng và hình đã tính từ `results/`." in markdown
 
 
 def test_reference_grid_trace_matches_published_assignment(final_notebook: dict):

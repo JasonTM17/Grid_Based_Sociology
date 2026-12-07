@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "slide_count": 15,
-  "evidence_sha256": "ec868de950f06a76e8b9f4f2528ad8908a73936f72f60213d31e8ca3ba87adda",
+  "evidence_sha256": "a3ea53e2ab3f662bf3b3f67cddefa22c17071a456dd8ff594d0003041a507f2d",
   "template_sha256": "ec059c2d0d34aae3c213fa26eb73f35d07bd9813931d4cb00e0bd65af4ae3617",
   "authoring_source_sha256": "3a961daeaec9d69934f6a9ea19acac46aa1c47e896e517f6d09f6513cb1fd8db",
   "evidence": {
@@ -246,7 +246,7 @@
       "scripts/analysis/sting_2d_deep_dive.py": "81c6ff2f6d8dbcddc9bd0854da1079682f208883ebed681489cae9154cf5e6aa",
       "app.py": "ea506a5ab1be3a42b822fb00022268d7dd00d2081bf1638dbdf1bc21c9735ceb",
       "scripts/analysis/client_product.py": "37a237cec502b4fad13acfe9a6695f289c194dd8e6fc82771f75bc9a12436c52",
-      "reports/customer_guide.md": "e79c1a3950f35b4a39bdc0e38426d6e8f0b74fdd4f6a68b2cc3908b5b7de7077"
+      "reports/customer_guide.md": "6afa2a2bde519106ae86ded506f81c399d7db3ba750f2d7b4f0ee583a12897e7"
     },
     "panel_rows": 882,
     "panel_columns": 41,

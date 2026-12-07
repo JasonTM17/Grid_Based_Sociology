@@ -676,7 +676,7 @@ def make_stakeholder_figure(data: dict[str, object], out_path: Path = OUT_FIG) -
         ax_bot.set_title("(c) Trung vị GRDP/người 2024 theo nhóm", fontsize=10.2, fontweight="bold")
 
         fig.suptitle(
-            "Thống kê bàn giao cho khách hàng từ phân cụm STING trên 63 tỉnh (năm 2024)",
+            "Thống kê kết quả phân cụm STING trên 63 tỉnh năm 2024",
             fontsize=11.8,
             fontweight="bold",
             y=0.985,

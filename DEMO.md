@@ -2,7 +2,7 @@
 
 Hướng dẫn trình bày kết quả đã lưu và chạy dashboard sau khi cài đủ thư viện.
 Các đường dẫn trong Mục 1 dùng cấu trúc repo đầy đủ. Khi dùng ZIP giải nén,
-Word, PowerPoint và hai notebook nằm ngay ở thư mục gốc; xem bảng đối chiếu
+Word, PowerPoint và ba notebook nằm ngay ở thư mục gốc. Xem bảng đối chiếu
 trong `HUONG_DAN.txt`. Tài liệu ôn tập và các ứng viên mô hình vẫn nằm trên repo.
 
 ## 0. Một lệnh kiểm tra sẵn sàng (làm trước giờ thi 15′)
@@ -27,8 +27,8 @@ python -m pip install -r requirements.txt
 # Bật UTF-8 trong terminal Windows
 chcp 65001
 
-# đối chiếu môn học & thống kê khách hàng — mở sẵn trước Q&A (không cần mạng)
-results\stakeholder_summary.md               # thống kê bàn giao 63 tỉnh (4 nhóm hành động)
+# Đối chiếu nội dung môn học và thống kê kết quả phân cụm trước phần hỏi đáp
+results\stakeholder_summary.md               # thống kê 63 tỉnh theo 4 nhóm mô tả
 results\stakeholder_province_summary_2024.csv
 results\preprocessing_audit.md              # bảng kiểm tra tiền xử lý PAPI
 results\preprocessing_sensitivity.md        # đối chiếu độ nhạy dropna vs SimpleImputer vs Winsorizer
@@ -44,7 +44,7 @@ results\figs\course_confusion_matrix.png    # 6 panel confusion (học phần)
 results\figs\rigor_calibration_and_nested_cv.png      # tổng hợp Exp A & Exp B
 results\figs\rigor_inference_conformal_and_sting.png  # tổng hợp Exp C, D & E
 reports\on-tap\qa_course_concepts.md        # hỏi đáp về học máy và nhãn nhiễu STING
-reports\on-tap\qa_final.md                  # hỏi đáp tổng hợp & câu 45 bàn giao khách hàng
+reports\on-tap\qa_final.md                  # hỏi đáp tổng hợp và thống kê trên 63 tỉnh
 ```
 
 Mở tài liệu theo đường dẫn của bộ đang dùng. Notebook đã lưu bảng, số liệu và biểu đồ để trình chiếu ngay.
@@ -54,11 +54,12 @@ Mở tài liệu theo đường dẫn của bộ đang dùng. Notebook đã lưu
 | Slide | `slides/Nhom15_STING_PAPI.pptx` | `Nhom15_STING_PAPI.pptx` |
 | Báo cáo Word | `reports/Nhom15_BaoCao_STING_PAPI.docx` | `Nhom15_BaoCao_STING_PAPI.docx` |
 | Notebook phân tích | `notebooks/Nhom15_STING_PAPI.ipynb` | `Nhom15_STING_PAPI.ipynb` |
+| Notebook phụ lục A–I | `notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb` | `Nhom15_STING_PAPI_PhuLuc.ipynb` |
 | Notebook tiền xử lý | `notebooks/Nhom15_TienXuLy_PAPI.ipynb` | `Nhom15_TienXuLy_PAPI.ipynb` |
 
 ### Chạy gói nộp thống nhất trên Windows, Linux và macOS
 
-Giải nén toàn bộ `submissions/Nhom15_STING_PAPI.zip`. Mở terminal trong thư mục giải nén chứa hai notebook,
+Giải nén toàn bộ `submissions/Nhom15_STING_PAPI.zip`. Mở terminal trong thư mục giải nén chứa ba notebook,
 `requirements.txt`, `src/` và `data/`. Tạo môi trường bằng
 `python -m venv .venv` với Python 3.14. Dùng trình thông dịch trong môi trường
 này để cài thư viện và chạy notebook.
@@ -68,6 +69,7 @@ python -m pip install -r requirements.txt
 python scripts/deliverables/demo_smoke.py
 python -m nbconvert --to notebook --execute Nhom15_TienXuLy_PAPI.ipynb --output TienXuLy_chay_lai
 python -m nbconvert --to notebook --execute Nhom15_STING_PAPI.ipynb --output STING_PAPI_chay_lai
+python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_PhuLuc.ipynb --output STING_PAPI_PhuLuc_chay_lai
 ```
 
 Sau khi kích hoạt môi trường, chạy các lệnh trên với `python`. Có thể dùng
@@ -90,7 +92,7 @@ Xem [kịch bản theo 15 slide](https://github.com/JasonTM17/Grid_Based_Sociolo
 - Slide 13–15: thống kê và nhận xét 63 tỉnh (Slide 13), so sánh phân vị và tỷ lệ tỉnh dưới mốc điểm y tế công lập 6.1 giữa Cụm 2 và nhóm ngoài vùng dày trên 61 tỉnh đủ dữ liệu (Slide 14), kết luận và hỏi đáp (Slide 15).
 
 Khi cần minh họa trực quan hoặc đối chiếu PCI/hồi quy/Exp A–E, mở dashboard bằng
-`python -m streamlit run app.py` rồi chọn tab **Thống kê khách hàng** để xem bản đồ 63 tỉnh, lọc nhóm mô tả và tải **Phiếu rà soát tỉnh** dạng HTML; mở HTML trong trình duyệt để in hoặc lưu PDF. Tab **Kiểm chứng ngoại lai**, **STING theo năm** và **Hồi quy 2023 → 2024** trình bày đầy đủ các nguồn đối chiếu và mở rộng chuẩn mực học thuật.
+`python -m streamlit run app.py` rồi mở phần thống kê 63 tỉnh để xem bản đồ, lọc nhóm mô tả và tải **Phiếu rà soát tỉnh** dạng HTML. Mở HTML trong trình duyệt để in hoặc lưu PDF. Các tab **Kiểm chứng ngoại lai**, **STING theo năm** và **Hồi quy 2023 → 2024** trình bày các nguồn đối chiếu và thực nghiệm mở rộng.
 
 Người nhận có thể làm theo [hướng dẫn dashboard](reports/customer_guide.md) và [giải thích kết quả bàn giao](reports/ban-giao-khach-hang-2024.md); cả hai tài liệu nằm trong ZIP.
 
@@ -129,7 +131,7 @@ Người nhận có thể làm theo [hướng dẫn dashboard](reports/customer_
 | Suy luận bảng CR1/TWFE/FDR & Moran's I | PCI trên STING 2D có `p CR1 = 0,7007` khi so Cụm 2 với nhãn `−1`. Kiểm định Wald bốn nhóm cho `F = 0,1586`, `p = 0,9237`. Với 8D Quantile mc=7, `β = +1,561`, `p CR1 = 0,0156` và Holm nội họ `0,0468`. Holm 6 phép (`0,0937`) và TWFE (`0,3420`) chưa đạt 5%. Sàng lọc thăm dò giữ `117/383` phép theo BH-FDR. Chưa phát hiện tự tương quan không gian trên phần dư Ridge ở mức 5% (`I = −0,0431`, `p = 0,7930`). (`results/panel_inference.md`) |
 | Kiểm toán chuẩn mực (Exp A–E) | Exp A Nested CV (`GNB 0,556 > RF_bal 0,480`, `Δ_opt = +0,0511`); Exp B Platt (`HO ROC-AUC 0,705`) & `RF 50..500` (`OOF AUC ~0,663`); Exp C `CR1` OOF `p = 0,00191`, `lag-1 r₁ = −0,153 (p=0,0108)`; Exp D Bootstrap 200 tỉnh (`STING 0,8742 > Ward 0,7071`); Exp E `query_top_down` cắt `79,6–82,8%` lá (`exact_match = 1,0`). (`results/academic_rigor_summary.md`) |
 | Đào sâu STING 2D (`4.2 × 6.1`) | Dịch pha lưới `16×16` (`ARI TB = 0,6565`, đồng thuận 2024 `>= 88,5%`); kề 4 vs 8 hướng (`mc=5`: `k=3→1`, `ARI = 0,9087`); 13 cấu hình hồi quy `4.2` (`Δ4.2 p_CR1 = 0,00015`, `HistGB HO 0,0697`); Joint 2D Conformal 90% (`Elip Mahalanobis` phủ `98,3%`, giảm `23,5%` diện tích vs Bonferroni) & `53/63` tỉnh cải thiện kép. (`results/sting_2d_deep_dive.md`) |
-| Bộ hồ sơ & kiểm chứng kỹ thuật | Word 7 chương, 24 bảng đánh số, 11 hình, 20 công thức OMML và 43 tài liệu tham khảo có DOI hoặc URL. Mục 2.3 đối chiếu STING gốc với phần nhóm cài đặt và mở rộng. PPTX 15 slide, Excel 30 sheet, hai notebook (`25` và `9` ô mã), dashboard Streamlit 6 tab. Xem `submissions/verification.json` để đối chiếu SHA-256 và kết quả chạy lại notebook cho ZIP. |
+| Bộ hồ sơ & kiểm chứng kỹ thuật | Word 7 chương, 24 bảng đánh số, 11 hình, 20 công thức OMML và 43 tài liệu tham khảo có DOI hoặc URL. Mục 2.3 đối chiếu STING gốc với phần nhóm cài đặt và mở rộng. PPTX 15 slide, Excel 30 sheet, ba notebook (phân tích 15 ô mã, phụ lục 11 ô, tiền xử lý 9 ô) và dashboard Streamlit 6 tab. Xem `submissions/verification.json` để đối chiếu SHA-256 và kết quả chạy lại notebook cho ZIP. |
 
 ## 5. Sau khi tập luyện & bảo vệ cuối kỳ
 

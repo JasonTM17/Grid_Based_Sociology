@@ -29,3 +29,8 @@ submissions/Nhom15_STING_PAPI/scripts/analysis/stakeholder_summary.py:generic-ap
 tests/test_notebook_checks.py:generic-api-key:122
 tests/test_submission_artifacts.py:generic-api-key:264
 tests/test_submission_packages.py:generic-api-key:159
+# Tên tệp notebook phụ lục và các tên tệp đứng cùng dòng là đường dẫn công khai.
+scripts/deliverables/demo_smoke.py:generic-api-key:29
+submissions/Nhom15_STING_PAPI/HUONG_DAN.txt:generic-api-key:96
+submissions/Nhom15_STING_PAPI/scripts/deliverables/demo_smoke.py:generic-api-key:29
+tests/test_notebook_checks.py:generic-api-key:130

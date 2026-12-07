@@ -26,6 +26,7 @@ RESULTS: list[tuple[str, bool, str]] = []
 PACKAGE_LAYOUT = (ROOT / "HUONG_DAN.txt").is_file() and (ROOT / "results/MANIFEST.json").is_file()
 DELIVERABLES = {
     "notebooks/Nhom15_STING_PAPI.ipynb": "Nhom15_STING_PAPI.ipynb",
+    "notebooks/Nhom15_STING_PAPI_PhuLuc.ipynb": "Nhom15_STING_PAPI_PhuLuc.ipynb",
     "notebooks/Nhom15_TienXuLy_PAPI.ipynb": "Nhom15_TienXuLy_PAPI.ipynb",
     "slides/Nhom15_STING_PAPI.pptx": "Nhom15_STING_PAPI.pptx",
     "reports/Nhom15_BaoCao_STING_PAPI.docx": "Nhom15_BaoCao_STING_PAPI.docx",
@@ -161,10 +162,7 @@ except Exception as e:
 
 import nbformat  # noqa: E402
 
-for nb in [
-    "notebooks/Nhom15_STING_PAPI.ipynb",
-    "notebooks/Nhom15_TienXuLy_PAPI.ipynb",
-]:
+for nb in (name for name in DELIVERABLES if name.endswith(".ipynb")):
     try:
         n = nbformat.read(artifact_path(nb), as_version=4)
         n_cells = len(n.cells)

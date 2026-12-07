@@ -1,9 +1,4 @@
-"""Sinh + execute notebooks/Nhom15_STING_PAPI.ipynb — notebook hoàn chỉnh duy nhất của đồ án.
-
-Hợp nhất đầy đủ phần demo cơ chế STING 3×3 / dữ liệu giả lập / z-score / so sánh 680 điểm
-(từ giai đoạn giữa kỳ) cùng toàn bộ pipeline tiền xử lý 6 bước, phân tích từng năm 2011–2024,
-thống kê bàn giao 63 tỉnh cho khách hàng, thí nghiệm dự báo thăm dò, kiểm chứng ngoại lai và
-các phụ lục có giám sát.
+"""Sinh và chạy notebook phân tích chính STING–PAPI cùng notebook phụ lục.
 
 Cách dùng:
     python scripts/notebooks/gen_final_analysis.py
@@ -12,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from base64 import b64decode
@@ -25,6 +21,36 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "notebooks" / "Nhom15_STING_PAPI.ipynb"
+APPENDIX_OUT = OUT.with_name("Nhom15_STING_PAPI_PhuLuc.ipynb")
+KERNELSPEC = {"display_name": "Python 3", "language": "python", "name": "python3"}
+
+PROJECT_ROOT_SETUP = """import sys
+from pathlib import Path
+
+_PROJECT_MARKERS = (
+    "src/sting.py",
+    "src/preprocessing.py",
+    "scripts/common/midterm_clustering.py",
+    "data/processed/papi_panel_63_2011_2024.csv",
+    "models/predict_config.json",
+)
+
+
+def _find_project_root() -> Path:
+    cwd = Path.cwd().resolve()
+    for candidate in (cwd, *cwd.parents):
+        if all((candidate / marker).is_file() for marker in _PROJECT_MARKERS):
+            return candidate
+    raise FileNotFoundError(
+        "Không tìm thấy thư mục chứa mã nguồn và dữ liệu PAPI. "
+        "Hãy mở notebook tại thư mục gốc đồ án hoặc thư mục gói đã giải nén."
+    )
+
+
+ROOT = _find_project_root()
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
+"""
 
 
 @contextmanager
@@ -48,7 +74,6 @@ def _publication_lock(target: Path) -> Iterator[None]:
 
 
 def build_notebook() -> nbf.NotebookNode:
-    nb = nbf.v4.new_notebook()
     cells: list = []
     md = cells.append
     cd = cells.append
@@ -61,7 +86,11 @@ def build_notebook() -> nbf.NotebookNode:
 Nguyễn Tiến Sơn (`24110054`) · Trần Thị Ngọc Quyên (`24110051`) · **GVHD:** ThS. Lê Minh Tân<br>
 **Tài liệu nền tảng & Nguồn dữ liệu:** [STING (Wang, Yang & Muntz, VLDB 1997)](https://www.vldb.org/conf/1997/P186.PDF) · [CLIQUE (Agrawal et al., SIGMOD 1998)](https://doi.org/10.1145/276304.276314) · [CECODES–UNDP PAPI](https://papi.org.vn/du-lieu-papi/) · [Mendeley Data (CC BY 4.0)](https://doi.org/10.17632/wbk42j9wc8.1) · [GitHub Repository](https://github.com/JasonTM17/Grid_Based_Sociology)
 
-**Hướng dẫn chạy lại.** Giải nén toàn bộ gói nộp, cài thư viện theo `HUONG_DAN.txt`, mở notebook ở thư mục chứa `src/`, `data/`, `scripts/`, `models/`, `results/` rồi chọn **Restart Kernel → Run All**. Notebook thực thi lại cả 25 ô mã. `Nhom15_TienXuLy_PAPI.ipynb` trình bày 6 bước tiền xử lý từ 14 Excel gốc. Các phần 1–5, 6.1 và Phụ lục B có bước tính trực tiếp từ mã và dữ liệu. Phần 6.2 và Phụ lục A, C–I đọc bảng và hình kết quả đã tính sẵn từ `results/`. Mục 6.7 của [báo cáo Word (11 hình, 25 bảng, 20 công thức OMML, 43 nguồn)](../reports/Nhom15_BaoCao_STING_PAPI.docx) trình bày từng bước tính ô, phép chiếu CLIQUE và dự báo Ridge.
+**Hướng dẫn chạy lại.** Giải nén toàn bộ gói nộp, cài thư viện theo `HUONG_DAN.txt` rồi chọn **Restart Kernel → Run All**. Notebook này có 15 ô mã. Các phần 1–5 và 6.1 có bước tính trực tiếp từ mã và dữ liệu. Phần 6.2 đọc bảng và hình đã tính từ `results/`.
+
+**Tài liệu đi kèm.** [Notebook tiền xử lý](Nhom15_TienXuLy_PAPI.ipynb) trình bày 6 bước từ 14 tệp Excel gốc. [Notebook phụ lục A–I](Nhom15_STING_PAPI_PhuLuc.ipynb) trình bày các phân tích mở rộng. Mục 6.7 của `Nhom15_BaoCao_STING_PAPI.docx` giải thích cách tính ô, phép chiếu CLIQUE và dự báo Ridge.
+
+**Đối chiếu số ô trong báo cáo.** Notebook chính dùng mã `01/15`–`15/15`, tính từ ô khởi tạo. Notebook phụ lục và notebook tiền xử lý có số ô riêng.
 
 ### Quy ước mẫu số và Mục lục điều hướng
 
@@ -72,7 +101,7 @@ Nguyễn Tiến Sơn (`24110054`) · Trần Thị Ngọc Quyên (`24110051`) · 
 - `738`: Cặp chuyển tiếp `(t → t+1)` lịch sử `<= 2023` đủ 8 đặc trưng năm `t` và cả hai đích `4.2, 6.1` năm `t+1`.
 - `61` tỉnh đủ hai điểm năm 2024 để gán lên lưới cố định. Có 48 vào Cụm 2, 12 vào ô thưa và 1 vào ô rỗng. Nhãn −1 áp dụng cho 13 tỉnh ở ô thưa hoặc ô rỗng. Hai tỉnh thiếu dữ liệu nằm ngoài mẫu 61 tỉnh.
 - `59`: Số tỉnh đủ bộ cặp đối chiếu `2023→2024` trong nhánh dự báo điểm và Joint 2D Conformal `90%`.
-- `63`: Toàn bộ 63 tỉnh/thành trong bảng bàn giao hành động và quỹ đạo vector `2011–2024`.
+- `63`: Toàn bộ 63 tỉnh, thành phố trong bảng tổng hợp và phân tích quỹ đạo `2011–2024`.
 
 | Mục | Nội dung phân tích & kiểm chứng | Code cell | Chế độ thực thi | Đối chiếu Word / Slide |
 |---|---|---|---|---|
@@ -81,46 +110,17 @@ Nguyễn Tiến Sơn (`24110054`) · Trần Thị Ngọc Quyên (`24110051`) · 
 | **Phần 2.1–2.2** | Tiền xử lý 6 bước từ 14 Excel gốc, `scale_audit`, độ nhạy CV & chuẩn hóa z-score Lạng Sơn | `#04–#06` | Trực tiếp (`src/`) | Chương 3 · Slide 2 |
 | **Phần 3.1–3.2** | Phân cụm STING `16×16`, cây 3 tầng, truy vấn top-down, K-Means/DBSCAN, bất biến z-score & độ nhạy | `#07–#11` | Trực tiếp (`src/`) | Chương 4–5 · Slide 4–5 |
 | **Phần 4** | STING đơn năm (`2011–2024`), chuyển tiếp `2023→2024` (`59` tỉnh) & truy vết Lạng Sơn | `#12` | Trực tiếp (`src/`) | Chương 5.4 · Slide 7 |
-| **Phần 5** | Thống kê bàn giao 4 nhóm hành động trên `63` tỉnh năm `2024` & nhóm `5` tỉnh giữ nhãn | `#13` | Trực tiếp (`scripts/`) | Mục 5.3 · Slide 6, 13 |
+| **Phần 5** | Thống kê 4 nhóm mô tả trên `63` tỉnh năm `2024` và `5` tỉnh giữ nhãn | `#13` | Trực tiếp (`scripts/`) | Mục 5.3 · Slide 6, 13 |
 | **Phần 6.1–6.2** | Dự báo `2024` bằng Ridge (`364` kịch bản sai số) & đối chiếu nguồn ngoài (`PCI`, `ODM`, `GRDP`, `WDI`) | `#14–#15` | `6.1` Trực tiếp / `6.2` `results/` | Mục 6.1–6.2 · Slide 8, 11 |
-| **Phần 7** | Kết luận tổng hợp, giới hạn diễn giải & danh mục tài liệu tham khảo (DOI/URL) | Tổng hợp | — | Chương 7 · Slide 15 |
-| **Phụ lục A–D** | `PCA`/`8D OFAT`, học phần giám sát (`C3/C1`, 6 baseline), nghèo GSO & mở rộng `E2–E4` | `#16–#19` | `B` Trực tiếp / `A,C,D` `results/` | Mục 5.5, 6.1, 6.2 · Slide 8 |
-| **Phụ lục E–I** | Hồi quy `17` cấu hình & `Conformal`, `CLIQUE`/`QuantileSTING`, `CR1`/`TWFE`/`FDR`, `Exp A–E`, STING 2D | `#20–#25` | Đọc & kiểm định `results/` | Mục 5.2–6.3 · Slide 9–12 |"""))
+| **Phần 7** | Kết luận tổng hợp, giới hạn diễn giải & danh mục tài liệu tham khảo (DOI/URL) | Tổng hợp | — | Chương 7 · Slide 15 |"""))
 
-    cd(nbf.v4.new_code_cell("""# [Khởi tạo | Cell 01/25] Thư viện chuẩn, tìm gốc dự án & tập trung toàn bộ import (late_imp = 0)
+    cd(nbf.v4.new_code_cell("""# [Khởi tạo | Cell 01/15] Thư viện chuẩn, tìm gốc dự án & tập trung toàn bộ import (late_imp = 0)
 import json
 import math
-import sys
 from collections import Counter
-from pathlib import Path
-
-_PROJECT_MARKERS = (
-    "src/sting.py",
-    "src/preprocessing.py",
-    "scripts/common/midterm_clustering.py",
-    "data/processed/papi_panel_63_2011_2024.csv",
-    "models/predict_config.json",
-)
-
-
-# 1. Tìm thư mục gốc dự án (chỉ dùng stdlib trước lời gọi _find_project_root)
-def _find_project_root() -> Path:
-    cwd = Path.cwd().resolve()
-    for candidate in (cwd, *cwd.parents):
-        if all((candidate / marker).is_file() for marker in _PROJECT_MARKERS):
-            return candidate
-    raise FileNotFoundError(
-        "Không tìm thấy thư mục chứa mã nguồn và dữ liệu PAPI. "
-        "Hãy mở notebook tại thư mục gốc đồ án hoặc thư mục gói đã giải nén."
-    )
-
-
-ROOT = _find_project_root()
-sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT))
+""" + PROJECT_ROOT_SETUP + """
 
 # 2. Nạp tập trung toàn bộ thư viện khoa học & module src/, scripts/ ngay tại Cell #01
-import joblib
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -128,19 +128,10 @@ from IPython.display import Image, Markdown, display
 from matplotlib.patches import FancyArrowPatch, Rectangle
 from sklearn.cluster import DBSCAN, KMeans
 from sklearn.datasets import make_blobs
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
-    accuracy_score,
     adjusted_rand_score,
-    f1_score,
-    log_loss,
-    mean_absolute_error,
-    r2_score,
-    recall_score,
     silhouette_score,
 )
-from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from preprocessing import (
@@ -153,7 +144,6 @@ from preprocessing import (
     run_sting_preprocessing_experiments,
     scale_audit,
 )
-from scripts.analysis.dashboard_data import select_classification_model
 from scripts.analysis.stakeholder_summary import build_stakeholder_tables
 from scripts.common.fig_style import CLUSTER_COLORS, PALETTE, apply_style, style_context
 from scripts.common.midterm_clustering import (
@@ -186,14 +176,8 @@ from scripts.common.papi_forecast import (
 )
 from scripts.common.papi_pred_common import (
     GRID_ASSIGNMENT_LABELS,
-    REGRESSION_FEATURES,
     describe_grid_assignment,
     load_panel,
-)
-from scripts.supervised.predict_supervised import (
-    build_classification_pairs,
-    build_regression_pairs,
-    expanding_year_splits,
 )
 from sting import STING
 
@@ -242,7 +226,7 @@ print(
 
 Ví dụ tối thiểu 15 điểm trên lưới `3 × 3` với ngưỡng `min_count = 3` minh họa cơ chế: các ô dày của hai nhóm `7` điểm chỉ kề góc nên tách thành **2 cụm riêng**, còn `1` điểm lẻ ở `(0, 1)` mang nhãn nhiễu `−1`."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 1.1 | Cell 02/25] Minh họa cơ chế gom cụm STING trên lưới tối giản 3 × 3 (min_count = 3)
+    cd(nbf.v4.new_code_cell("""# [Phần 1.1 | Cell 02/15] Minh họa cơ chế gom cụm STING trên lưới tối giản 3 × 3 (min_count = 3)
 # 1. Tạo lưới 3x3 gồm 15 điểm (hai cụm x 7 điểm chỉ kề góc và 1 điểm lẻ ở (0, 1))
 counts_3x3 = np.array([[4, 3, 0], [1, 0, 4], [0, 0, 3]])
 positions_3x3 = [(col, 2 - row) for row in range(3) for col in range(3)]
@@ -270,7 +254,7 @@ plt.show()"""))
 
 Nhóm sinh 240 điểm từ 2 cụm Gauss (`make_blobs`) để kiểm chứng: (i) bảo toàn tổng số điểm qua mọi tầng lưới, (ii) mức khớp **ARI** ([Hubert & Arabie, 1985](https://doi.org/10.1007/BF01908075)) với nhãn tham chiếu, (iii) bảo toàn đủ 240/240 điểm nằm sát biên trên `bounds_max_` khi truy vấn toàn miền (`_accumulate`), và (iv) ổn định số học của `-expm1(n * log1p(-P_1))` ở vùng xác suất nhỏ."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 1.2 | Cell 03/25] Kiểm chứng giả lập 240 điểm Gauss, biên ULP & ổn định expm1/log1p
+    cd(nbf.v4.new_code_cell("""# [Phần 1.2 | Cell 03/15] Kiểm chứng giả lập 240 điểm Gauss, biên ULP & ổn định expm1/log1p
 # 1. Sinh 240 điểm từ 2 cụm Gauss và phân cụm ở mức 2 (16x16)
 X_syn, y_syn_true = make_blobs(
     n_samples=240, centers=[(-6, -6), (6, 6)], cluster_std=0.6, random_state=42
@@ -342,7 +326,7 @@ with style_context():
 
 #### 2.1.1 Thực thi chuỗi tiền xử lý & kiểm định thang đo"""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 2.1a | Cell 04/25] Chạy lại PREPROCESSING_PIPELINE 6 bước & kiểm chứng scale_audit
+    cd(nbf.v4.new_code_cell("""# [Phần 2.1a | Cell 04/15] Chạy lại PREPROCESSING_PIPELINE 6 bước & kiểm chứng scale_audit
 # 1. Nạp cấu hình STING đã chốt và chạy lại trọn vẹn PREPROCESSING_PIPELINE từ 14 Excel gốc
 cfg = json.loads((ROOT / "models/predict_config.json").read_text(encoding="utf-8"))
 feats = list(FEATURES)
@@ -395,7 +379,7 @@ display(exp_df)"""))
 
 Ba biểu đồ sau tóm tắt kết quả kiểm chứng tiền xử lý: `(1)` phần lớn ô thiếu là thiếu cấu trúc ngoài cửa sổ thu thập (`4.284` ô), `(2)` các chỉ tiêu đổi thang như `sd_5_4` / `sd_2_1` bộc lộ bước nhảy rõ so với độ ổn định của `(sd_4_2, sd_6_1)`, và `(3)` phương án chọn **A (`dropna`)** không thua kém điền thiếu **B** hoặc cắt Winsorize **C** trên cross-validation `2017–2022`."""))
 
-    cd(nbf.v4.new_code_cell(r"""# [Phần 2.1b | Cell 05/25] Trực quan hóa phân tách ô thiếu, bước nhảy thang đo & độ nhạy CV
+    cd(nbf.v4.new_code_cell(r"""# [Phần 2.1b | Cell 05/15] Trực quan hóa phân tách ô thiếu, bước nhảy thang đo & độ nhạy CV
 sens = pd.read_csv(ROOT / "results/preprocessing_sensitivity.csv")
 by_year = prep_state["missing_summary"]["by_year"]
 yearly_means = panel.groupby("year")[["sd_5_4", "sd_2_1", "sd_4_2", "sd_6_1"]].mean()
@@ -457,7 +441,7 @@ $$z_j(x) = \frac{x_j - \mu_j}{\sigma_j} \implies \frac{z_j(x) - z_j(l_j)}{z_j(u_
 
 Nhờ triệt tiêu hoàn toàn hằng số tịnh tiến $\mu_j$ và hệ số co giãn $\sigma_j > 0$, STING chia lưới đều theo biên $[l_j, u_j]$ bảo toàn **100% chỉ số ô** trước/sau chuẩn hóa. Trên mẫu mô tả toàn kỳ, **Lạng Sơn năm 2024** đạt `z_4.2 = 0,9005` và `z_6.1 = 0,3737`. Phần 4 tính lại ví dụ với scaler và lưới tham chiếu fit đến hết năm 2023."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 2.2 | Cell 06/25] Kiểm chứng phép tính chuẩn hóa z-score trên Lạng Sơn 2024
+    cd(nbf.v4.new_code_cell("""# [Phần 2.2 | Cell 06/15] Kiểm chứng phép tính chuẩn hóa z-score trên Lạng Sơn 2024
 # 1. Fit StandardScaler toàn kỳ 869 quan sát đủ cặp (4.2, 6.1)
 complete = panel.dropna(subset=feats).copy()
 Xraw = complete[feats].to_numpy(dtype=float)
@@ -497,7 +481,7 @@ display(pd.DataFrame({
 
 #### 3.1.1 Phân cụm lưới 16×16 (869 điểm toàn kỳ) & tái lập lưới đóng băng (808 điểm)"""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 3.1a | Cell 07/25] Phân cụm STING 16×16 trên 869 điểm & kiểm tra tái lập artifact 2011–2023 (808 điểm)
+    cd(nbf.v4.new_code_cell("""# [Phần 3.1a | Cell 07/15] Phân cụm STING 16×16 trên 869 điểm & kiểm tra tái lập artifact 2011–2023 (808 điểm)
 # 1. Phân cụm STING 16x16 trên 869 quan sát toàn kỳ và phản biện việc cắt ngoại lai |z| > 3
 grid_model, lab = fit_grid(Xz)
 points_per_cluster = Counter(lab)
@@ -560,7 +544,7 @@ print(f"Gán lại từ chính hai cột điểm trong CSV: {len(saved)}/{len(sa
 
 Kiểm chứng trực quan cấu trúc 3 tầng `1×1 → 4×4 → 16×16` của STING, đối chiếu kết quả truy vấn hộp $[0;\, 2{,}5]^2$ giữa cắt tỉa từ trên xuống `query_top_down(confidence=0.95)` và quét đáy `query_rect()`, đồng thời minh họa `162/171` điểm nhãn `−1` thực chất là điểm hợp lệ nằm trong ô thưa chứ không phải ngoại lai `|z| > 3`."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 3.1b | Cell 08/25] Cây phân cấp 3 tầng STING & đối chứng truy vấn top-down vs query_rect
+    cd(nbf.v4.new_code_cell("""# [Phần 3.1b | Cell 08/15] Cây phân cấp 3 tầng STING & đối chứng truy vấn top-down vs query_rect
 # 1. Trực quan hóa cây phân cấp 3 tầng của STING
 fig_h = hierarchy_levels_figure(Xz)
 show_md("**Hình 3.1.** Cấu trúc cây phân cấp 3 tầng STING (`1×1 → 4×4 → 16×16`) trên `869` quan sát PAPI.")
@@ -591,7 +575,7 @@ plt.show()"""))
 
 #### 3.2.1 Đối chiếu K-Means (k=2..5) và DBSCAN trên cùng tập giao không nhiễu (680 điểm)"""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 3.2a | Cell 09/25] Đối chiếu K-Means (k=2..5) & DBSCAN trên tập giao không nhiễu
+    cd(nbf.v4.new_code_cell("""# [Phần 3.2a | Cell 09/15] Đối chiếu K-Means (k=2..5) & DBSCAN trên tập giao không nhiễu
 # 1. Quét K-Means k=2..5 và chọn k cực đại hóa Silhouette
 models_km = {}
 sil_by_k = {}
@@ -636,7 +620,7 @@ plt.show()"""))
 
 Đối chứng trực tiếp phân cụm trên **dữ liệu gốc chưa chuẩn hóa** (`Xraw`) và **dữ liệu đã chuẩn hóa z-score** (`Xz`): lưới STING bảo toàn **869/869 điểm giữ nguyên chỉ số ô và nhãn cụm**, trong khi K-Means (`k = 2`) đổi nhóm `68/869` điểm và DBSCAN (bán kính quy đổi $\\varepsilon_{\\text{raw}}$) làm `8/869` điểm đổi trạng thái nhiễu."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 3.2b | Cell 10/25] Chứng minh bất biến chuẩn hóa z-score STING vs K-Means & DBSCAN (869 điểm)
+    cd(nbf.v4.new_code_cell("""# [Phần 3.2b | Cell 10/15] Chứng minh bất biến chuẩn hóa z-score STING vs K-Means & DBSCAN (869 điểm)
 # 1. Đối chứng chỉ số ô & nhãn STING trên Xraw vs Xz
 raw_grid, raw_labels = fit_grid(Xraw)
 idx_raw = raw_grid.point_cell_index(grid_model.cluster_level_)
@@ -674,7 +658,7 @@ plt.show()""", metadata={"tags": ["papi-zscore-comparison"]}))
 
 Quét ngưỡng mật độ `min_count ∈ {3, 5, 8}`, độ phân giải tầng lưới (`1×1 → 4×4 → 16×16`), quy tắc liên thông 8 hướng (`connectivity = 2`) và bộ lọc `significance_z = 2.0`, sau đó đối chiếu bảng tổng hợp `results/metrics.csv` trên tập lịch sử `808` quan sát (`2011–2023`)."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 3.2c | Cell 11/25] Độ nhạy min_count, độ phân giải 1×1..16×16, kề 8 hướng & significance_z
+    cd(nbf.v4.new_code_cell("""# [Phần 3.2c | Cell 11/15] Độ nhạy min_count, độ phân giải 1×1..16×16, kề 8 hướng & significance_z
 # 1. Quét độ nhạy min_count, độ phân giải tầng, kề 8 hướng và bộ lọc significance_z
 for th in THRESHOLDS:
     t_m, t_l = fit_grid(Xz, min_count=th)
@@ -710,7 +694,7 @@ $$u_j = \frac{z_j - l_j}{(u_j^{\max} - l_j)/16}, \qquad c_j = \min\bigl(\max(\lf
 
 Bảng hiện số làm tròn để đọc, còn phép gán dùng độ chính xác dấu phẩy động đầy đủ; số đếm trên hình lấy từ `808` quan sát tham chiếu và có tính điểm lịch sử năm 2023."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 4 | Cell 12/25] Phân cụm đơn năm 2011–2024, dịch chuyển 59 tỉnh & truy vết Lạng Sơn
+    cd(nbf.v4.new_code_cell("""# [Phần 4 | Cell 12/15] Phân cụm đơn năm 2011–2024, dịch chuyển 59 tỉnh & truy vết Lạng Sơn
 # 1. Kết quả phân cụm độc lập từng năm (2011–2024) trên lưới 3x3
 per_year = pd.read_csv(ROOT / "results/per_year.csv")
 show_md("**Bảng 4.1.** Kết quả phân cụm STING độc lập từng năm giai đoạn `2011–2024` (`lưới 3×3`, `min_count = 3`).")
@@ -782,9 +766,9 @@ for fig_name, cap in fig_captions_p4:
     show_md(cap)
     display(Image(filename=str(ROOT / "results/figs" / fig_name)))""", metadata={"tags": ["papi-reference-grid-trace"]}))
 
-    md(nbf.v4.new_markdown_cell(r"""## Phần 5. Thống kê bàn giao cho khách hàng trên 63 tỉnh năm 2024
+    md(nbf.v4.new_markdown_cell(r"""## Phần 5. Thống kê trên 63 tỉnh năm 2024
 
-Trả lời trực tiếp yêu cầu thực tiễn từ phía giảng viên và bên sử dụng báo cáo: **sau khi chạy phân cụm ra các nhãn kỹ thuật (`-1, 0, 1, 2`) và ô lưới `(i, j)`, nhóm thống kê và bàn giao những giá trị gì cụ thể cho cơ quan quản lý địa phương?**
+Phần này kết hợp nhãn STING (`-1, 0, 1, 2`), vị trí ô lưới `(i, j)` và điểm PAPI để mô tả kết quả năm 2024 trên 63 tỉnh, thành phố. Nhóm thống kê vị trí so với vùng dày và theo dõi sự thay đổi nhãn giữa các năm.
 
 $$\tau_{6.1} = Q_{0{,}25}^{(C2)} - 0{,}5 \cdot \mathrm{IQR}^{(C2)} \approx 1{,}8791, \qquad m_{4.2} = \mathrm{Med}^{(C2)}(4.2) \approx 2{,}0317$$
 
@@ -793,19 +777,19 @@ $$\tau_{6.1} = Q_{0{,}25}^{(C2)} - 0{,}5 \cdot \mathrm{IQR}^{(C2)} \approx 1{,}8
 3. **Mô tả dịch chuyển 2023 → 2024:** trong 59 tỉnh đủ dữ liệu cả hai năm, 7 tỉnh rời vùng dày và 5 tỉnh đi vào. Trong 7 tỉnh rời vùng dày, 5 thuộc phía điểm cao và 2 có `6.1` thấp theo quy tắc 2024; nhãn không xác định nguyên nhân thay đổi.
 4. **Kịch bản ngoài vùng năm 2024** (`outside_scenario_share`) là chỉ số xếp hạng hồi kiểm 2023→2024, chưa phải xác suất hiệu chỉnh hoặc bằng chứng dự báo tiền cứu. Chênh lệch GRDP/người và điểm `6.1` chỉ mang tính mô tả.
 
-**Tóm tắt 5 đầu mục thống kê rút trực tiếp từ phân cụm STING để báo cáo / bàn giao:**
+**Năm nội dung thống kê từ kết quả phân cụm STING**
 
-| Đầu mục thống kê | Giá trị chính thức (năm 2024 / 2011–2024) | Ý nghĩa quản trị & lưu ý diễn giải |
+| Nội dung | Kết quả quan sát (2024 hoặc 2011–2024) | Ý nghĩa và cách đọc |
 |---|---|---|
 | **1. Phân bố 4 nhóm 63 tỉnh** | `48` trong vùng dày (`76,2%`) · `8` phía điểm cao (`12,7%`) · `5` `6.1` thấp (`7,9%`) · `2` thiếu (`3,2%`) | Toàn bộ 63 tỉnh đều có dòng, không bỏ sót Vĩnh Phúc & Tiền Giang |
 | **2. Hai nhóm mô tả trong nhãn `−1`** | `8` tỉnh phía điểm cao (`Med 4.2=2,235`, `6.1=1,963`) và `5` tỉnh rà soát `6.1` (`Med 6.1≈1,7875`, `GRDP=104,26` tr.đ) | Kết hợp nhãn lưới với điểm gốc khi đọc kết quả |
 | **3. Dịch chuyển & giữ nhãn 14 năm** | `5` tỉnh giữ Cụm 2 cả `14/14` năm · `7` tỉnh rời Cụm 2 (`5` tới phía điểm cao, `2` tới nhóm điểm `6.1` thấp) | Xem điểm hai trục để xác định hướng thay đổi |
 | **4. Danh sách theo dõi trong lõi Cụm 2** | `7/48` tỉnh vùng dày có `6.1 < 1,8791` (TP.HCM, Đồng Nai, Lâm Đồng, Bình Phước, Hải Phòng, Điện Biên, Trà Vinh) | Nhận diện các tỉnh có điểm 6.1 thấp trong vùng dày năm 2024 |
-| **5. Quỹ đạo 2D dài hạn 2011–2024** | `53/63` (`84,1%`) có trung bình hai điểm cùng tăng `(+,+)`, `8` `(+,−)`, `1` `(−,−)` (Long An), `1` `(−,+)` (Tiền Giang) | So trung bình 2022–2024 với 2011–2013 (chi tiết Phụ lục I) |
+| **5. Quỹ đạo 2D dài hạn 2011–2024** | `53/63` (`84,1%`) có trung bình hai điểm cùng tăng `(+,+)`, `8` `(+,−)`, `1` `(−,−)` (Long An), `1` `(−,+)` (Tiền Giang) | So trung bình 2022–2024 với 2011–2013. Xem [Phụ lục I](Nhom15_STING_PAPI_PhuLuc.ipynb). |
 
 Các khóa nhóm cũ được giữ trong CSV để tương thích mã nguồn; bảng hiển thị dưới đây dùng tên mô tả thống nhất với Word và slide."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 5 | Cell 13/25] Tổng hợp bảng mô tả 63 tỉnh năm 2024 & lưu ý đọc kết quả
+    cd(nbf.v4.new_code_cell("""# [Phần 5 | Cell 13/15] Tổng hợp bảng mô tả 63 tỉnh năm 2024 & lưu ý đọc kết quả
 # 1. Tính các bảng thống kê mô tả 63 tỉnh và quy đổi nhãn thống nhất với Word/Slide
 stake = build_stakeholder_tables(ROOT)
 s_df = stake["summary"]
@@ -870,7 +854,7 @@ $$\hat{\beta}_{\text{Ridge}} = \arg\min_{\beta}\Bigl(\lVert y - X\beta\rVert_2^2
 - Ridge giảm MAE nhẹ hơn giữ nguyên điểm 2023 trên 59 tỉnh (`4.2`: `0,0736` vs `0,0763`; `6.1`: `0,0641` vs `0,0683`), nhưng RMSE của `4.2` cao hơn (`0,0972` vs `0,0953`). Tất cả dự báo điểm vào vùng dày, nên chỉ nhận ra **`0/11` tỉnh ngoài vùng dày** trong mẫu đối chiếu.
 - Nhóm ghép `364` cặp phần dư CV lịch sử vào dự báo điểm để đo tỉ lệ kịch bản rời vùng (`outside_scenario_share`). `AUC = 0,816` là kết quả hồi cứu thăm dò, chưa phải xác suất hiệu chỉnh hay kiểm chứng tiền cứu; không dùng năm 2024 để chọn cấu hình trong mã nguồn không chứng minh rằng năm này chưa từng được xem trong quá trình làm đồ án."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 6.1 | Cell 14/25] Hồi kiểm dự báo hai chỉ tiêu 2024 bằng Ridge & AUC kịch bản sai số
+    cd(nbf.v4.new_code_cell("""# [Phần 6.1 | Cell 14/15] Hồi kiểm dự báo hai chỉ tiêu 2024 bằng Ridge & AUC kịch bản sai số
 # 1. Chạy lại dự báo 2024 thuần trên lịch sử <=2023 và kiểm tra khớp 100% file CSV công bố
 history = panel.loc[panel.year <= ORIGIN_YEAR].copy()
 run_fc = forecast_from_history(history, params)
@@ -899,7 +883,7 @@ display(Image(filename=str(ROOT / "results/figs/papi_forecast_grid.png")))"""))
 
 Đối chiếu nhãn STING đóng băng với nguồn thu thập bên ngoài PAPI ([VCCI–USAID PCI](https://pcivietnam.vn/), [Open Development Mekong](https://opendevelopmentmekong.net/), [GSO PX-Web](https://pxweb.gso.gov.vn/), [World Bank WDI](https://data.worldbank.org/)) để mô tả đặc trưng kinh tế–xã hội. Nguồn ngoài không cung cấp nhãn đúng cho các cụm. Quan sát lặp theo tỉnh, khác biệt năm và nhiều phép thử hạn chế ý nghĩa suy luận của p-value gộp. Số điểm cơ sở y tế ODM bằng 0 là nguồn không ghi nhận điểm, không chứng minh địa phương không có cơ sở y tế."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phần 6.2 | Cell 15/25] Đối chiếu nguồn ngoài PAPI (PCI, ODM, GRDP, WDI)
+    cd(nbf.v4.new_code_cell("""# [Phần 6.2 | Cell 15/15] Đối chiếu nguồn ngoài PAPI (PCI, ODM, GRDP, WDI)
 ext_val = pd.read_csv(ROOT / "results/external_validation.csv")
 show_md("**Bảng 6.3.** Tổng hợp thống kê mô tả các nguồn ngoài PAPI theo nhóm cụm STING (`results/external_validation.csv`).")
 show_md(ext_val[["section", "group", "n", "median", "mean", "note"]].fillna("").to_markdown(index=False))
@@ -917,7 +901,7 @@ for fig_name, cap in ext_figs:
     md(nbf.v4.new_markdown_cell("""## Phần 7. Kết luận tổng hợp và giới hạn diễn giải
 
 1. **Ý nghĩa thuật toán:** Biến thể STING (`16 × 16`, `min_count = 5`, kề 4 hướng) mô tả vùng dày chiếm ưu thế và các ô thưa. Khi dựng lại lưới đều trên cùng mẫu toàn kỳ, `869/869` điểm giữ nguyên chỉ số ô sau z-score; kết quả này không áp dụng cho mọi phép biến đổi hoặc mọi thuật toán.
-2. **Giá trị bàn giao:** Bảng mô tả 63 tỉnh gồm **48 trong vùng dày, 8 ngoài vùng dày về phía điểm cao, 5 ngoài vùng dày có điểm 6.1 thấp và 2 thiếu dữ liệu**. Bảng đi kèm dịch chuyển 2023→2024, chỉ số kịch bản hồi cứu và đối chiếu GRDP/PCI để gợi ý rà soát; chưa xếp hạng chất lượng hoặc xác định nguyên nhân.
+2. **Kết quả trên 63 tỉnh:** Bảng mô tả gồm **48 trong vùng dày, 8 ngoài vùng dày về phía điểm cao, 5 ngoài vùng dày có điểm 6.1 thấp và 2 thiếu dữ liệu**. Bảng đi kèm dịch chuyển 2023→2024, chỉ số kịch bản hồi cứu và đối chiếu GRDP/PCI để gợi ý rà soát; chưa xếp hạng chất lượng hoặc xác định nguyên nhân.
 3. **Giới hạn:** Trên 808 quan sát lịch sử, 629/650 điểm đã vào cụm thuộc Cụm 2; các cụm 0 (`n=5`) và 1 (`n=16`) nhỏ. Kết quả nhạy với tham số và biểu diễn, còn một giai đoạn đối chiếu `2023→2024` chưa xác lập khả năng dự báo dài hạn. Cần dữ liệu độc lập và đánh giá cuốn chiếu trước khi dùng để ra quyết định.
 4. **Mở rộng học thuật, kiểm toán chuẩn mực & đào sâu STING 2D (Phụ lục E–I)** gồm 17 cấu hình hồi quy `6.1`, Conformal 90% và Rolling W7 (`ElasticNet MAE 0,0589`), phân cụm đa chiều với cấu hình học từ lịch sử, suy luận Year-FE CR1/TWFE và FDR, kiểm tra Exp A–E cùng các phân tích 2D. Trên 15 pha dịch lưới, ARI trung bình là 0,6565. Có 53/63 tỉnh có trung bình cả hai điểm cao hơn khi so 2022–2024 với 2011–2013. Chi tiết số liệu và điều kiện của từng phép thử nằm trong các phụ lục.
 
@@ -932,7 +916,73 @@ for fig_name, cap in ext_figs:
 - PAPI (CECODES/VFF-CRT/RTA/UNDP): <https://papi.org.vn/du-lieu-papi/> · Mendeley Data (CC BY 4.0): <https://doi.org/10.17632/wbk42j9wc8.1> · Mã nguồn: <https://github.com/JasonTM17/Grid_Based_Sociology>
 
 ---
-*Các **Phụ lục A–I** dưới đây trình bày trọn vẹn phần kiểm toán mở rộng theo chuẩn học thuật (tái lập bảng & hình từ `results/` và kiểm định trực tiếp các nhánh có giám sát).*"""))
+[Mở notebook phụ lục A–I](Nhom15_STING_PAPI_PhuLuc.ipynb)."""))
+
+    return nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": KERNELSPEC})
+
+
+def build_appendix_notebook() -> nbf.NotebookNode:
+    cells: list = []
+    md = cells.append
+    cd = cells.append
+
+    md(nbf.v4.new_markdown_cell("""# Phụ lục A–I. Phân tích mở rộng STING–PAPI (2011–2024)
+
+**Nhóm 15 · Môn Học máy** · [Notebook phân tích chính](Nhom15_STING_PAPI.ipynb) · [Notebook tiền xử lý](Nhom15_TienXuLy_PAPI.ipynb)
+
+**Chạy lại.** Giải nén toàn bộ gói nộp, cài thư viện theo `HUONG_DAN.txt` rồi chọn **Restart Kernel → Run All**. Tệp này có 11 ô mã, gồm một ô khởi tạo và 10 ô phân tích. Có thể chạy độc lập từ kernel mới. Báo cáo dẫn theo mã `01/11`–`11/11` của notebook này, tính từ ô khởi tạo.
+
+| Phụ lục | Nội dung | Mã ô trong báo cáo |
+|---|---|---|
+| A | Kiểm tra STING trên không gian nhiều chiều bằng PCA và OFAT | 02/11 |
+| B | Hồi quy, phân loại có giám sát và cân bằng lớp. Tính trực tiếp từ mã, dữ liệu và model đã lưu | 03/11 |
+| C–D | Đối chiếu tỷ lệ hộ nghèo và thực nghiệm mở rộng E2–E4 | 04–05/11 |
+| E–F | Hồi quy chuyên sâu, Conformal, Subspace CLIQUE và QuantileSTING | 06–07/11 |
+| G–H | Suy luận bảng, đa kiểm định, chẩn đoán không gian và thí nghiệm A–E | 08–09/11 |
+| I | Độ nhạy lưới, hồi quy 4.2, Conformal hai chiều và quỹ đạo 63 tỉnh | 10–11/11 |
+
+Các phụ lục A và C–I trình bày và đối chiếu bảng, hình đã tính trong `results/`. [Bài báo STING của Wang, Yang & Muntz](https://www.vldb.org/conf/1997/P186.PDF)."""))
+
+    cd(nbf.v4.new_code_cell("""# [Khởi tạo | Cell 01/11] Nạp cấu hình và bảng dữ liệu PAPI
+import json
+""" + PROJECT_ROOT_SETUP + """
+import joblib
+import numpy as np
+import pandas as pd
+from IPython.display import Image, Markdown, display
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    log_loss,
+    mean_absolute_error,
+    r2_score,
+    recall_score,
+)
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+from scripts.analysis.dashboard_data import select_classification_model
+from scripts.common.papi_pred_common import REGRESSION_FEATURES, load_panel
+from scripts.supervised.predict_supervised import (
+    build_classification_pairs,
+    build_regression_pairs,
+    expanding_year_splits,
+)
+
+
+def show_md(text: str) -> None:
+    display(Markdown(text))
+
+
+panel = load_panel()
+assert panel.shape == (882, 41)
+assert not panel.duplicated(["province_code", "year"]).any()
+cfg = json.loads((ROOT / "models/predict_config.json").read_text(encoding="utf-8"))
+feats = cfg["features"]
+params = cfg["sting"]
+print(f"Đã nạp bảng PAPI với {len(panel)} quan sát và cấu hình lưới tham chiếu.")"""))
 
     rob = pd.read_csv(ROOT / "results/robustness.csv")
     pca_row = rob[rob["branch"].str.startswith("PCA")].iloc[0]
@@ -944,7 +994,7 @@ Kiểm tra khả năng mở rộng từ không gian `2D` (`4.2 × 6.1`) sang kh�
 - **Nhánh 8 chiều gốc (`d1–d8`, 2018–2024):** Tại cấu hình gốc thu được `{goc_row.k:.0f}` cụm với tỷ lệ nhiễu `{goc_row.noise_ratio:.1%}` do lời nguyền số chiều $16^8$ ô.
 - **Lưu ý nhãn `verdict`:** Quy tắc lọc theo số cụm và ngưỡng nhiễu chưa tự xác nhận chất lượng phân cụm; ví dụ giảm `min_count = 2` tuy hạ nhiễu nhưng làm Silhouette âm (`−0,089`), là động lực dẫn tới nhánh **Subspace CLIQUE** và **QuantileSTING** ở **Phụ lục F**."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phụ lục A | Cell 16/25] Kiểm chứng đa chiều PCA & 8D OFAT
+    cd(nbf.v4.new_code_cell("""# [Phụ lục A | Cell 02/11] Kiểm chứng đa chiều PCA & 8D OFAT
 rob_tbl = pd.read_csv(ROOT / "results/robustness.csv")
 show_md("**Bảng A.1.** Tổng hợp độ nhạy STING khi mở rộng lên PCA (`d1–d6`) và không gian 8 chiều `OFAT` (`d1–d8`).")
 show_md(rob_tbl.to_markdown(index=False))"""))
@@ -953,7 +1003,7 @@ show_md(rob_tbl.to_markdown(index=False))"""))
 
 Thí nghiệm đơn chỉ tiêu chọn mô hình hồi quy `6.1` theo CV R², bài toán phân loại đo mức khớp pseudo-label vùng dày STING (kèm `class_weight='balanced'` trên 6 fold expanding-origin 2017–2022) và đối chiếu 6 bộ phân loại chuẩn của học phần. Đây không phải nhãn chất lượng quản trị do chuyên gia cung cấp. Việc chọn tham số và báo cáo điểm trên cùng các fold có thể lạc quan; thông tin 2021–2022 từng dùng để chọn cấu hình STING còn chồng lấn các fold sau. Độ lớn thiên lệch lựa chọn (`+0,0511` ở RF balanced trên 2018–2022) và độ nhạy chọn lưới STING theo năm được định lượng trực tiếp tại **Phụ lục H (Exp A)**."""))
 
-    cd(nbf.v4.new_code_cell(r"""# [Phụ lục B | Cell 17/25] Hồi quy & phân loại có giám sát 6.1, cân bằng lớp C3/C1 & 6 baseline học phần
+    cd(nbf.v4.new_code_cell(r"""# [Phụ lục B | Cell 03/11] Hồi quy & phân loại có giám sát 6.1, cân bằng lớp C3/C1 & 6 baseline học phần
 # 1. Nạp bảng tổng hợp mô hình có giám sát đã lưu trên 6 fold CV (<=2022) và holdout 2024
 sup_tbl = pd.read_csv(ROOT / "results/supervised_metrics.csv")
 show_md("**Bảng B.1.** Tổng hợp kết quả hồi quy `6.1` và phân loại vùng dày STING (`results/supervised_metrics.csv`).")
@@ -1015,7 +1065,7 @@ display(Image(filename=str(ROOT / "results/figs/course_confusion_matrix.png")))"
 
 Đối chiếu thêm chỉ số tỷ lệ hộ nghèo cấp tỉnh từ [GSO PX-Web](https://pxweb.gso.gov.vn/) trên cả **dữ liệu gộp thô** (`poverty_pooled_raw`) lẫn **dữ liệu đã khử trung vị theo năm** (`poverty_pooled_demeaned`, nhằm loại dịch chuyển mặt bằng chung giữa các kỳ chuẩn nghèo đa chiều). Phép trừ trung vị năm không khử hoàn toàn phụ thuộc lặp theo tỉnh hoặc biến nhiễu vĩ mô; kiểm định `Mann–Whitney` giữa nhóm nhiễu `−1` và Cụm 2 chỉ mang tính mô tả thăm dò."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phụ lục C | Cell 18/25] Đối chiếu tỷ lệ hộ nghèo GSO (2012–2024)
+    cd(nbf.v4.new_code_cell("""# [Phụ lục C | Cell 04/11] Đối chiếu tỷ lệ hộ nghèo GSO (2012–2024)
 pov = pd.read_csv(ROOT / "results/poverty_validation.csv")
 pov_pool = pov[pov.section.isin(["poverty_pooled_raw", "poverty_pooled_demeaned", "test_mw_noise_vs_c2"])].copy()
 has_stats = pov_pool["mean"].notna() & pov_pool["mean"].astype(str).str.strip().ne("")
@@ -1034,7 +1084,7 @@ $$I = \frac{n}{S_0}\,\frac{\sum_{i=1}^n \sum_{j=1}^n w_{ij}(x_i - \bar{x})(x_j -
 
 Nhánh `E1` (chuẩn hóa hạng trong năm) được giữ làm đối chiếu tham khảo do phân mảnh thành `25` cụm với `54,1%` nhiễu."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phụ lục D | Cell 19/25] Tích hợp thực nghiệm mở rộng E2–E4 & quỹ đạo OLS
+    cd(nbf.v4.new_code_cell("""# [Phụ lục D | Cell 05/11] Tích hợp thực nghiệm mở rộng E2–E4 & quỹ đạo OLS
 fw_bt = pd.read_csv(ROOT / "results/future_work_backtest.csv")
 fw_sp = pd.read_csv(ROOT / "results/future_work_spatial.csv")
 fw_tr = pd.read_csv(ROOT / "results/future_work_trajectory.csv")
@@ -1056,7 +1106,7 @@ $$\mathcal{L}_{\mathrm{EN}}(\beta) = \lVert y - X\beta\rVert_2^2 + \lambda_1\lVe
 
 Quy tắc cảnh báo có **28/59** tỉnh với cận dưới thấp hơn mốc lịch sử `1,7848150730133057`. Trong `results/regression_conformal_2024.csv`, cột `actual_low61_2024` chỉ nhóm ngoài vùng dày có 6.1 thấp hơn mốc nội bộ 2024 `1,8791150897741313`. Bốn tỉnh thuộc nhóm này trên mẫu ghép là Hà Nội, Gia Lai, Long An và Cần Thơ. Bốn tỉnh có điểm quan sát thấp hơn mốc lịch sử là Hà Nội, Đồng Nai, TP. Hồ Chí Minh và Cần Thơ. Cả hai phép đối chiếu đều cho precision `4/28` và recall `4/4`, với hai tỉnh chung."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phụ lục E | Cell 20/25] Hồi quy 17 cấu hình, hệ số VIF, Wilcoxon/Bootstrap & Conformal 90%
+    cd(nbf.v4.new_code_cell("""# [Phụ lục E | Cell 06/11] Hồi quy 17 cấu hình, hệ số VIF, Wilcoxon/Bootstrap & Conformal 90%
 reg_deep = pd.read_csv(ROOT / "results/regression_deep_analysis.csv")
 reg_conf = pd.read_csv(ROOT / "results/regression_conformal_2024.csv")
 print("So sánh các cấu hình hồi quy (CV R2, CV MAE, Holdout MAE/RMSE/R2):")
@@ -1083,7 +1133,7 @@ $$\tau_{\mathrm{eff}} = \max\!\left(3,\; \Big\lceil \lambda\,\frac{n}{r^d} \Big\
 
 Công thức ngưỡng áp dụng khi có `density_multiplier=λ` và `min_count=None`. Giá trị `min_count` đặt trực tiếp luôn được ưu tiên. Nếu bỏ cả hai tham số, mã dùng `max(1, round(0.02*n))`. Với `n=808`, `r=2`, `d=8`, kỳ vọng là `3,15625` điểm mỗi ô. Nhánh `λ=2,2` dùng ngưỡng 7. Nhánh so sánh với lưới đều đặt trực tiếp ngưỡng 10. Cả hai nhánh khớp tới 2023 rồi gán 61 quan sát năm 2024. Bảng bên dưới cũng đối chiếu PCA và các thống kê mô tả PCI/GRDP."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phụ lục F | Cell 21/25] Mở rộng STING đa chiều: CLIQUE Apriori & QuantileSTING 8D
+    cd(nbf.v4.new_code_cell("""# [Phụ lục F | Cell 07/11] Mở rộng STING đa chiều: CLIQUE Apriori & QuantileSTING 8D
 hd_sum = pd.read_csv(ROOT / "results/high_dim_sting.csv")
 hd_sub = pd.read_csv(ROOT / "results/high_dim_sting_subspaces.csv")
 print("Tổng hợp mở rộng STING đa chiều (trích các nhánh chính):")
@@ -1123,7 +1173,7 @@ Với PCI ở STING 2D, phép so sánh Cụm 2 với nhãn `−1` cho `p CR1 = 0
 3. **Sàng lọc thăm dò PCI.** Trong 383 p-value Kruskal–Wallis trên 223 bộ đặc trưng, 161 p thô dưới 0,05. Có 117 p hiệu chỉnh dưới 0,05 theo [BH (Benjamini & Hochberg, 1995)](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x) và 68 theo BY. Các phép thử gộp dòng lặp theo tỉnh, kể cả sau khi trừ trung vị năm. Số đếm dùng để tìm ứng viên cho các phân tích tiếp theo.
 4. **[Moran's I (1950)](https://doi.org/10.1093/biomet/37.1-2.17) phần dư Holdout 2024 (hoán vị quanh `E[I]`):** `pred_ridge` còn cấu trúc không gian; `residual_ridge` **chưa phát hiện** tự tương quan ở ngưỡng 5% trên 59 tỉnh đối chiếu."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phụ lục G | Cell 22/25] Suy luận bảng Year-FE CR1/TWFE, Holm/BH-FDR & Moran's I
+    cd(nbf.v4.new_code_cell("""# [Phụ lục G | Cell 08/11] Suy luận bảng Year-FE CR1/TWFE, Holm/BH-FDR & Moran's I
 pi_df = pd.read_csv(ROOT / "results/panel_inference.csv")
 prim_pi = pi_df[pi_df["section"] == "primary_panel"][[
     "branch", "outcome", "n_obs", "g_provinces", "naive_mwu_raw_p", "beta_yrfe", "se_cr1_yrfe", "p_cr1_yrfe", "p_wcr_yrfe", "p_cr1_twfe", "holm_p_family", "holm_p_global"
@@ -1158,7 +1208,7 @@ $$\mathrm{ECE} = \sum_{b=1}^{B}\frac{|B_b|}{N}\bigl|\mathrm{acc}(B_b) - \mathrm{
 - **Exp D:** Đối chiếu `Silhouette` trên đúng tập giao (`n = 631` / `680`), `Agglomerative` 4 linkage, `GMM` ([Schwarz BIC, 1978](https://doi.org/10.1214/aos/1176344136)) và `200` bootstrap cụm theo tỉnh.
 - **Exp E:** Cửa sổ trượt `W = 3, 5, 7`, quét `STING.significance_z` và benchmark cắt tỉa `STING.query_top_down` vs `query_rect`."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phụ lục H | Cell 23/25] Kiểm toán chuẩn mực học thuật Exp A–E
+    cd(nbf.v4.new_code_cell("""# [Phụ lục H | Cell 09/11] Kiểm toán chuẩn mực học thuật Exp A–E
 r_a = pd.read_csv(ROOT / "results/rigor_nested_cv.csv", encoding="utf-8-sig")
 r_b = pd.read_csv(ROOT / "results/rigor_classification_calibration.csv", encoding="utf-8-sig")
 r_c = pd.read_csv(ROOT / "results/rigor_regression_inference_conformal.csv", encoding="utf-8-sig")
@@ -1208,7 +1258,7 @@ Phụ lục này giải quyết câu hỏi cốt lõi về hình học lưới 2
 1. **Dịch pha gốc lưới (`grid_shift_2d`).** Mỗi trục dịch 0, 1/4, 1/2 hoặc 3/4 bề rộng ô, tạo 16 tổ hợp trên lưới `16×16`. Phân tích so sánh 15 pha dịch với pha gốc `(0, 0)` để đo độ nhạy của kết quả với vị trí vạch chia.
 2. **Liên thông 4 hướng vs 8 hướng (`connectivity ∈ {1, 2}`):** Khảo sát xem việc nới điều kiện chung cạnh sang chung đỉnh trên `min_count ∈ {3..8}` thay đổi cấu trúc cụm hay chỉ hợp nhất các cụm rìa nhỏ vào vùng lõi."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phụ lục I.1 | Cell 24/25] Độ nhạy 16 pha dịch lưới 16×16 & liên thông 4 vs 8 hướng
+    cd(nbf.v4.new_code_cell("""# [Phụ lục I.1 | Cell 10/11] Độ nhạy 16 pha dịch lưới 16×16 & liên thông 4 vs 8 hướng
 deep2d = pd.read_csv(ROOT / "results/sting_2d_deep_dive.csv", encoding="utf-8-sig")
 
 # 1) Bảng độ nhạy 16 tổ hợp dịch lưới 16×16 (pha gốc và 15 pha dịch)
@@ -1275,7 +1325,7 @@ Mã lấy căn bậc hai của dạng toàn phương để tính khoảng cách 
 
 3. **Quỹ đạo 63 tỉnh (`results/sting_2d_trajectories_63.csv`):** Đối chiếu giai đoạn đầu `2011–2013` với giai đoạn cuối `2022–2024` để tính $(\Delta 4.2, \Delta 6.1)$ và quãng đường 2D. Cột `group_2024` lấy nhóm mô tả theo mã tỉnh từ bảng thống kê năm 2024."""))
 
-    cd(nbf.v4.new_code_cell("""# [Phụ lục I.2 | Cell 25/25] Hồi quy 13 cấu hình sd_4_2, Joint 2D Conformal & Quỹ đạo 63 tỉnh
+    cd(nbf.v4.new_code_cell("""# [Phụ lục I.2 | Cell 11/11] Hồi quy 13 cấu hình sd_4_2, Joint 2D Conformal & Quỹ đạo 63 tỉnh
 if "deep2d" not in globals():
     deep2d = pd.read_csv(ROOT / "results/sting_2d_deep_dive.csv", encoding="utf-8-sig")
 traj2d = pd.read_csv(ROOT / "results/sting_2d_trajectories_63.csv", encoding="utf-8-sig")
@@ -1346,9 +1396,7 @@ show_md(highlight_2d.to_markdown(index=False))
 show_md("**Hình I.1.** Tổng hợp trực quan 4 trụ cột phân tích chuyên sâu STING 2 chiều (`results/figs/sting_2d_deep_dive.png`).")
 display(Image(filename=str(ROOT / "results/figs/sting_2d_deep_dive.png")))""", metadata={"tags": ["sting-2d-deep-dive"]}))
 
-    nb["cells"] = cells
-    nb.metadata.kernelspec = {"display_name": "Python 3", "language": "python", "name": "python3"}
-    return nb
+    return nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": KERNELSPEC})
 
 
 def main() -> int:
@@ -1364,41 +1412,46 @@ def main() -> int:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     image = ROOT / "results/figs/papi_zscore_comparison.png"
-    nb = build_notebook()
+    notebooks = {OUT: build_notebook, APPENDIX_OUT: build_appendix_notebook}
 
-    with TemporaryDirectory(prefix=".unified-", dir=OUT.parent) as directory:
-        staged = Path(directory) / OUT.name
-        nbf.write(nb, str(staged))
-        env = {
-            **os.environ,
-            "STING_REPO_ROOT": str(ROOT),
-            "SUBMISSION_DEMO_NB_PATH": str(staged),
-        }
-        proc = subprocess.run(
-            [sys.executable, "-X", "utf8", "-m", "nbconvert", "--to", "notebook", "--execute", "--inplace", str(staged)],
-            cwd=ROOT,
-            env=env,
-            capture_output=True,
-            encoding="utf-8",
-            timeout=600,
-        )
-        if proc.returncode != 0:
-            print("nbconvert FAILED:\n" + proc.stdout[-4000:])
-            print("STDERR:\n" + proc.stderr[-4000:])
-            return 1
+    with TemporaryDirectory(prefix=".sting-papi-", dir=OUT.parent) as directory:
+        staging = Path(directory)
+        code_counts = {}
+        for target, build in notebooks.items():
+            staged = staging / target.name
+            nbf.write(build(), str(staged))
+            env = {
+                **os.environ,
+                "STING_REPO_ROOT": str(ROOT),
+                "SUBMISSION_DEMO_NB_PATH": str(staged),
+            }
+            proc = subprocess.run(
+                [sys.executable, "-X", "utf8", "-m", "nbconvert", "--to", "notebook", "--execute", "--inplace", str(staged)],
+                cwd=ROOT,
+                env=env,
+                capture_output=True,
+                encoding="utf-8",
+                timeout=600,
+            )
+            if proc.returncode != 0:
+                print(f"nbconvert FAILED ({target.name}):\n" + proc.stdout[-4000:])
+                print("STDERR:\n" + proc.stderr[-4000:])
+                return 1
 
-        executed = staged.read_text(encoding="utf-8")
-        checked = json.loads(executed)
-        issues = notebook_issues(checked)
-        if issues:
-            print("Notebook chưa đạt:", "; ".join(issues))
-            return 1
+            executed = staged.read_text(encoding="utf-8")
+            checked = json.loads(executed)
+            issues = notebook_issues(checked)
+            if issues:
+                print(f"{target.name} chưa đạt:", "; ".join(issues))
+                return 1
+            code_counts[target] = sum(cell["cell_type"] == "code" for cell in checked["cells"])
+            staged.write_text(executed, encoding="utf-8", newline="\n")
 
-        code_cells = [cell for cell in checked["cells"] if cell["cell_type"] == "code"]
+        main_cells = json.loads((staging / OUT.name).read_text(encoding="utf-8"))["cells"]
         png = next(
             (
                 output["data"]["image/png"]
-                for cell in code_cells
+                for cell in main_cells
                 if "papi-zscore-comparison" in cell["metadata"].get("tags", [])
                 for output in cell["outputs"]
                 if "image/png" in output.get("data", {})
@@ -1409,23 +1462,28 @@ def main() -> int:
             print("Notebook thiếu hình đối chiếu z-score.")
             return 1
 
-        staged.write_text(executed, encoding="utf-8", newline="\n")
-        staged_img = staged.with_name(image.name)
+        staged_img = staging / image.name
         staged_img.write_bytes(b64decode("".join(png), validate=True))
         with _publication_lock(OUT):
-            prior_image = image.read_bytes() if image.exists() else None
-            staged_img.replace(image)
+            replaced = []
             try:
-                staged.replace(OUT)
+                for target in (image, APPENDIX_OUT, OUT):
+                    backup = None
+                    if target.exists():
+                        backup = staging / f"{target.name}.previous"
+                        shutil.copy2(target, backup)
+                    (staging / target.name).replace(target)
+                    replaced.append((target, backup))
             except OSError:
-                if prior_image is None:
-                    image.unlink(missing_ok=True)
-                else:
-                    staged_img.write_bytes(prior_image)
-                    staged_img.replace(image)
+                for target, backup in reversed(replaced):
+                    if backup is None:
+                        target.unlink()
+                    else:
+                        backup.replace(target)
                 raise
 
-    print(f"notebook OK ({OUT.name}): {len(code_cells)} code cells, 0 error outputs, mọi ô có output")
+    for target, count in code_counts.items():
+        print(f"notebook OK ({target.name}): {count} code cells, 0 error outputs, mọi ô có output")
     return 0
 
 

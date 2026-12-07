@@ -63,7 +63,7 @@ def test_warning_suppression_is_rejected():
     assert notebook_issues(notebook)
 
 
-@pytest.mark.parametrize("failure", ["execution", "publication", "contention"])
+@pytest.mark.parametrize("failure", ["appendix-execution", "publication", "contention"])
 def test_unified_generator_preserves_published_notebook_on_failure(tmp_path, monkeypatch, failure):
     script = tmp_path / "scripts/notebooks/gen_final_analysis.py"
     script.parent.mkdir(parents=True)
@@ -75,13 +75,18 @@ def test_unified_generator_preserves_published_notebook_on_failure(tmp_path, mon
     destination.parent.mkdir()
     original = (ROOT / "notebooks/Nhom15_STING_PAPI.ipynb").read_bytes()
     destination.write_bytes(original)
+    appendix = destination.with_name("Nhom15_STING_PAPI_PhuLuc.ipynb")
+    executed_appendix = (ROOT / "notebooks" / appendix.name).read_bytes()
+    prior_appendix = b"previous-appendix"
+    appendix.write_bytes(prior_appendix)
     image = tmp_path / "results/figs/papi_zscore_comparison.png"
     image.write_bytes(b"previous-image")
 
     def execute(argv, **kwargs):
-        if failure == "execution":
+        target = Path(argv[-1])
+        if failure == "appendix-execution" and target.name == appendix.name:
             return subprocess.CompletedProcess(argv, 1, stdout="", stderr="kernel error")
-        Path(argv[-1]).write_bytes(original)
+        target.write_bytes(executed_appendix if target.name == appendix.name else original)
         return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
 
     monkeypatch.syspath_prepend(str(tmp_path))
@@ -105,10 +110,12 @@ def test_unified_generator_preserves_published_notebook_on_failure(tmp_path, mon
     else:
         assert namespace["main"]() == 1
     assert destination.read_bytes() == original
+    assert appendix.read_bytes() == prior_appendix
     assert image.read_bytes() == b"previous-image"
 
     if failure == "contention":
         assert namespace["main"]() == 0
+        assert appendix.read_bytes() == executed_appendix
         assert image.read_bytes() == (ROOT / "results/figs/papi_zscore_comparison.png").read_bytes()
 
 
@@ -119,7 +126,9 @@ def test_repo_notebooks_are_clean_and_portable():
         for p in sorted((ROOT / "notebooks").rglob("*.ipynb"))
         if ".ipynb_checkpoints" not in p.parts
     ]
-    assert {p.name for p in paths} == {"Nhom15_STING_PAPI.ipynb", "Nhom15_TienXuLy_PAPI.ipynb"}
+    assert {p.name for p in paths} == {
+        "Nhom15_STING_PAPI.ipynb", "Nhom15_STING_PAPI_PhuLuc.ipynb", "Nhom15_TienXuLy_PAPI.ipynb",
+    }
     assert not (ROOT / "study").exists()
     for path in paths:
         raw = path.read_text(encoding="utf-8")

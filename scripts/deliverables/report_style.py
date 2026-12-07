@@ -99,7 +99,7 @@ def _format_table(table):
             if margins is None:
                 margins = OxmlElement("w:tcMar")
                 props.append(margins)
-            for edge, value in {"top": 90, "bottom": 90, "left": 105, "right": 105}.items():
+            for edge, value in {"top": 55, "bottom": 55, "left": 105, "right": 105}.items():
                 item = margins.find(qn(f"w:{edge}"))
                 if item is None:
                     item = OxmlElement(f"w:{edge}")
@@ -115,8 +115,8 @@ def _format_table(table):
             props.insert_element_before(shade, "w:tcMar", "w:vAlign")
             for paragraph in cell.paragraphs:
                 fmt = paragraph.paragraph_format
-                fmt.space_before = fmt.space_after = Pt(2)
-                fmt.line_spacing = 1.15
+                fmt.space_before = fmt.space_after = Pt(1)
+                fmt.line_spacing = 1.1
                 fmt.first_line_indent = Twips(0)
                 fmt.widow_control = True
                 paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
@@ -234,12 +234,12 @@ def apply_reference_style(document):
         _set_page(section)
     formats = {
         "Normal": (13, False, 1.4, 0, 6),
-        "Body Text": (13, False, 1.5, 0, 6),
+        "Body Text": (13, False, 1.5, 0, 2),
         "Title": (20, True, 1.15, 0, 12),
-        "Heading 1": (16, True, 1.15, 18, 10),
+        "Heading 1": (16, True, 1.15, 16, 8),
         "Heading 2": (14, True, 1.15, 13, 6),
         "Heading 3": (12, True, 1.15, 10, 5),
-        "Caption": (12, True, 1.15, 6, 9),
+        "Caption": (12, True, 1.1, 4, 6),
     }
     for name, (size, bold, leading, before, after) in formats.items():
         style = document.styles[name]

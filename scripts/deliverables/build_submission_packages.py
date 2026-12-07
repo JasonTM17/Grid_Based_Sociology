@@ -1,4 +1,4 @@
-"""Build dependency-complete unified submission ZIP & folder, and replay both notebooks in isolation.
+"""Build the submission ZIP and folder, and replay all notebooks in isolation.
 
 Run from the project root:
     python scripts/deliverables/build_submission_packages.py
@@ -36,7 +36,9 @@ from scripts.data.build_panel import NEW_FILES, OLD_FILES  # noqa: E402
 OUTPUT = ROOT / "submissions"
 PACKAGE_NAME = "Nhom15_STING_PAPI"
 ANALYSIS_NOTEBOOK = "Nhom15_STING_PAPI.ipynb"
+APPENDIX_NOTEBOOK = "Nhom15_STING_PAPI_PhuLuc.ipynb"
 PREPROCESSING_NOTEBOOK = "Nhom15_TienXuLy_PAPI.ipynb"
+NOTEBOOKS = (PREPROCESSING_NOTEBOOK, ANALYSIS_NOTEBOOK, APPENDIX_NOTEBOOK)
 REPORT_NAME = "Nhom15_BaoCao_STING_PAPI.docx"
 SLIDES_NAME = "Nhom15_STING_PAPI.pptx"
 
@@ -48,8 +50,7 @@ MANIFEST_REL = "results/MANIFEST.json"
 
 VISIBLE = {
     "reports/Nhom15_BaoCao_STING_PAPI.docx": REPORT_NAME,
-    f"notebooks/{ANALYSIS_NOTEBOOK}": ANALYSIS_NOTEBOOK,
-    f"notebooks/{PREPROCESSING_NOTEBOOK}": PREPROCESSING_NOTEBOOK,
+    **{f"notebooks/{name}": name for name in NOTEBOOKS},
     "slides/Nhom15_STING_PAPI.pptx": SLIDES_NAME,
 }
 
@@ -191,10 +192,11 @@ PACKAGE_FIGURES = (
 
 PACKAGE_FILES_CATALOG = {
     "reports/Nhom15_BaoCao_STING_PAPI.docx": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)",
-    f"notebooks/{ANALYSIS_NOTEBOOK}": "Notebook phân tích STING × PAPI & Thống kê khách hàng đã lưu kết quả",
+    f"notebooks/{ANALYSIS_NOTEBOOK}": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024",
+    f"notebooks/{APPENDIX_NOTEBOOK}": "Notebook phụ lục A–I về các phân tích mở rộng STING × PAPI",
     f"notebooks/{PREPROCESSING_NOTEBOOK}": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả",
     "slides/Nhom15_STING_PAPI.pptx": "Slide trình bày thống nhất (15 trang 16:9 kèm ghi chú)",
-    "app.py": "Ứng dụng dashboard Streamlit tương tác (6 tab, gồm Thống kê khách hàng)",
+    "app.py": "Dashboard Streamlit tương tác gồm 6 tab",
     "DEMO.md": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt",
     "src/sting.py": "Mã nguồn thuật toán STING cài đặt từ đầu",
     "src/preprocessing.py": "Mã nguồn pipeline tiền xử lý dữ liệu PAPI 6 bước",
@@ -254,7 +256,7 @@ PACKAGE_FILES_CATALOG = {
     **{f"results/{name}": "Bảng kết quả thực nghiệm và thống kê bàn giao" for name in PACKAGE_RESULTS},
     **{f"results/figs/{name}.png": "Hình minh họa trong báo cáo, slide và notebook" for name in PACKAGE_FIGURES},
     "reports/panel_lock.md": "Phiên bản và mã kiểm tra bảng PAPI",
-    "reports/customer_guide.md": "Hướng dẫn khách hàng mở dashboard, đọc nhóm tỉnh và xuất kết quả",
+    "reports/customer_guide.md": "Hướng dẫn mở dashboard, đọc nhóm tỉnh và xuất kết quả",
     "reports/ban-giao-khach-hang-2024.md": "Phạm vi, ý nghĩa và giới hạn của bảng bàn giao 63 tỉnh",
     "reports/crosscheck_mendeley.md": "Kết quả đối chiếu PAPI với Mendeley",
     "reports/model_deep_dive.md": "Minh chứng các phép phân tích bổ sung trong báo cáo",
@@ -326,7 +328,7 @@ def instructions(*, source_references: tuple[str, ...] = ()) -> str:
     if PAPI_REFERENCE_PDF not in source_references:
         reference_pdf_note = (
             "\nGói mặc định không kèm PDF báo cáo PAPI 2024. Đây là tài liệu tham khảo, "
-            "không phải dependency để chạy hai notebook. Bản nguồn vẫn được giữ trong repo:\n"
+            "không cần khi chạy notebook. Bản nguồn vẫn được giữ trong repo:\n"
             f"https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/{PAPI_REFERENCE_PDF}\n"
             "Tùy chọn --include-reference-pdf của script đóng gói trong repo tạo gói kèm PDF này.\n"
         )
@@ -336,8 +338,8 @@ Nhóm 15 · Chủ đề 6 · Phân cụm dựa trên lưới (Grid-based Cluster
 
 Kính gửi Thầy Lê Minh Tân,
 Đây là gói bài nộp hoàn chỉnh của Nhóm 15, hợp nhất toàn bộ phần cơ chế STING,
-quy trình tiền xử lý 6 bước, phân tích PAPI 2011–2024, thống kê bàn giao 63 tỉnh
-cho khách hàng, kiểm chứng ngoại lai và dashboard tương tác.
+quy trình tiền xử lý 6 bước, phân tích PAPI 2011–2024, thống kê 63 tỉnh năm 2024,
+đối chiếu nguồn ngoài và dashboard tương tác.
 
 Sinh viên thực hiện:
   - Nguyễn Tiến Sơn     (MSSV: 24110054)
@@ -349,14 +351,15 @@ Sinh viên thực hiện:
 {PACKAGE_NAME}/
 ├── {REPORT_NAME}       Báo cáo đồ án (Word có mục lục và danh mục tự động)
 ├── {SLIDES_NAME}              Slide thuyết trình 15 trang 16:9 kèm ghi chú
-├── {ANALYSIS_NOTEBOOK}             Notebook phân tích STING × PAPI & Thống kê khách hàng
+├── {ANALYSIS_NOTEBOOK}             Notebook phân tích chính STING × PAPI (15 ô mã)
+├── {APPENDIX_NOTEBOOK}      Notebook phụ lục A–I (11 ô mã, gồm khởi tạo)
 ├── {PREPROCESSING_NOTEBOOK}          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
 ├── requirements.txt                    Danh mục thư viện Python cố định
 ├── HUONG_DAN.txt                       Tệp hướng dẫn này
 ├── src/                                Mã nguồn lõi STING, tiền xử lý & mở rộng đa chiều
-├── scripts/                            Script tái lập panel, phân tích, dự báo & khách hàng
-├── reports/                            Hướng dẫn khách hàng, nguồn dữ liệu và phân tích bổ sung
+├── scripts/                            Script tái lập panel, phân tích và dự báo
+├── reports/                            Hướng dẫn sử dụng, nguồn dữ liệu và phân tích bổ sung
 ├── data/                               14 workbook PAPI gốc, Mendeley & nguồn đối chiếu ngoài
 ├── models/                             Cấu hình, scaler & model đã khóa
 └── results/                            Bảng CSV/MD/Excel (KetQua_STING_PAPI.xlsx) & hình PNG
@@ -373,13 +376,18 @@ python -m pip install -r requirements.txt
 python scripts/deliverables/demo_smoke.py
 python -m nbconvert --to notebook --execute {PREPROCESSING_NOTEBOOK} --output {Path(PREPROCESSING_NOTEBOOK).stem}_chay_lai
 python -m nbconvert --to notebook --execute {ANALYSIS_NOTEBOOK} --output {Path(ANALYSIS_NOTEBOOK).stem}_chay_lai
+python -m nbconvert --to notebook --execute {APPENDIX_NOTEBOOK} --output {Path(APPENDIX_NOTEBOOK).stem}_chay_lai
 python -m streamlit run app.py
+
+Mỗi notebook có thể chạy từ kernel mới. Báo cáo đánh số từ ô khởi tạo của
+từng tệp. Mã /15 thuộc notebook chính, /11 thuộc notebook phụ lục và /09
+thuộc notebook tiền xử lý.
 
 Hướng dẫn sử dụng dashboard: reports/customer_guide.md.
 Ý nghĩa các nhóm, mẫu số và giới hạn: reports/ban-giao-khach-hang-2024.md.
 Hai tài liệu này đi kèm trong ZIP; có thể đọc trước khi mở ứng dụng.
 
-3. TÁI LẬP SỐ LIỆU & THỐNG KÊ KHÁCH HÀNG TỪ DỮ LIỆU GỐC
+3. TÁI LẬP SỐ LIỆU VÀ THỐNG KÊ KẾT QUẢ PHÂN CỤM
 --------------------------------------------------------------------------------
 python scripts/data/build_panel.py
 python scripts/data/build_scale_metadata.py
@@ -408,10 +416,11 @@ ghi cấu hình tắt bộ lọc.
 4. ĐỐI CHIẾU NGUỒN TRONG WORD VÀ GHI CHÚ SLIDE
 --------------------------------------------------------------------------------
 Đường dẫn trích dẫn trong báo cáo và slide dùng cấu trúc repo gốc. Trong ZIP,
-bốn tài liệu chính được chuyển lên cấp đầu để mở thuận tiện:
+Word, slide và ba notebook được chuyển lên cấp đầu để mở thuận tiện:
   reports/{REPORT_NAME} -> {REPORT_NAME}
   slides/{SLIDES_NAME} -> {SLIDES_NAME}
   notebooks/{ANALYSIS_NOTEBOOK} -> {ANALYSIS_NOTEBOOK}
+  notebooks/{APPENDIX_NOTEBOOK} -> {APPENDIX_NOTEBOOK}
   notebooks/{PREPROCESSING_NOTEBOOK} -> {PREPROCESSING_NOTEBOOK}
 
 results/future_work.md, bốn CSV future_work_*, kết quả hồi quy chuyên sâu
@@ -431,8 +440,8 @@ https://github.com/JasonTM17/Grid_Based_Sociology
 Repo chứa scripts/deliverables/build_report.py, build_slides.py, mẫu và công cụ
 định dạng; ZIP tập trung vào mở tài liệu đã hoàn thiện và chạy lại phân tích.
 Lệnh demo_smoke.py ở trên hỗ trợ cả cấu trúc repo và thư mục ZIP giải nén.
-Nó kiểm tra tài liệu đã lưu và checksum; để thực thi lại hai notebook, dùng
-hai lệnh nbconvert ở Mục 2. Nếu chủ động tái tạo dữ liệu trong bản giải nén,
+Lệnh này kiểm tra tài liệu đã lưu và checksum. Dùng các lệnh nbconvert ở Mục 2
+để chạy lại notebook. Nếu chủ động tái tạo dữ liệu trong bản giải nén,
 checksum sẽ đổi; giữ một bản giải nén mới để đối chiếu với gói đã bàn giao.
 
 Trân trọng,
@@ -499,7 +508,7 @@ def build_package(
         archive_path(p, milestone): time.localtime((root / p).stat().st_mtime)[:6]
         for p in sources
     }
-    for filename in (ANALYSIS_NOTEBOOK, PREPROCESSING_NOTEBOOK):
+    for filename in NOTEBOOKS:
         issues = notebook_issues(json.loads(payload[filename]))
         if issues:
             raise ValueError(f"{filename}: " + "; ".join(issues))
@@ -598,7 +607,7 @@ def verify_package(archive: Path, milestone: str = "final") -> dict:
             if len(data) != row["bytes"] or sha256(data) != row["sha256"]:
                 raise ValueError(f"Checksum sai: {row['path']}")
             verify_result_csv(row["path"], data)
-        for filename in (ANALYSIS_NOTEBOOK, PREPROCESSING_NOTEBOOK):
+        for filename in NOTEBOOKS:
             issues = notebook_issues(json.loads(zipped.read(f"{PACKAGE_NAME}/{filename}")))
             if issues:
                 raise ValueError(f"{filename} trong ZIP chưa hoàn tất: " + "; ".join(issues))
@@ -682,7 +691,7 @@ def replay_notebook(path: Path, guard: str, log: Path) -> tuple[int, bool]:
 
 
 def replay_package(archive: Path, output: Path) -> dict:
-    """Extract unified ZIP cleanly and replay both notebooks with audit isolation guard."""
+    """Extract the ZIP and replay all notebooks with the audit isolation guard."""
     manifest = verify_package(archive)
     scratch = Path(tempfile.gettempdir()).resolve()
     with tempfile.TemporaryDirectory(prefix="kiểm tra gói ", dir=scratch) as temporary:
@@ -718,16 +727,20 @@ print("Isolation guard enabled")
         code_cells, messages = replay_notebook(
             package / ANALYSIS_NOTEBOOK, guard, output / "replay-analysis.log"
         )
+        appendix_cells, appendix_messages = replay_notebook(
+            package / APPENDIX_NOTEBOOK, guard, output / "replay-appendix.log"
+        )
         return {
             "package": PACKAGE_NAME,
             "status": "PASS",
             "sha256": sha256(archive.read_bytes()),
             "code_cells": code_cells,
+            "appendix_code_cells": appendix_cells,
             "preprocessing_code_cells": preprocessing_cells,
             "isolation_guard": True,
             "python": sys.version.split()[0],
             "system": platform.system(),
-            "launcher_messages": messages or preprocessing_messages,
+            "launcher_messages": messages or appendix_messages or preprocessing_messages,
             "engine": "nbconvert.ExecutePreprocessor",
             "external_jupyter_kernel_replay": True,
             "fresh_subprocess_per_notebook": True,
@@ -757,10 +770,10 @@ def write_submissions_guide(output: Path, *, include_reference_pdf: bool = False
     guide = f"""HƯỚNG DẪN BÀI NỘP THỐNG NHẤT — NHÓM 15 (STING × PAPI 2011–2024)
 
 Thư mục này chứa 1 gói hoàn thiện duy nhất (gộp đầy đủ phần giữa kỳ, cuối kỳ,
-tiền xử lý 6 bước từ Excel gốc và thống kê bàn giao 63 tỉnh cho khách hàng):
+tiền xử lý 6 bước từ Excel gốc và thống kê trên 63 tỉnh năm 2024):
 
 1. {PACKAGE_NAME}.zip
-   - Gói nén tự chạy độc lập toàn bộ đồ án (báo cáo Word, slide, 2 notebook,
+   - Gói nén tự chạy độc lập toàn bộ đồ án (báo cáo Word, slide, 3 notebook,
      dashboard app.py, mã nguồn, 14 workbook PAPI gốc, model & kết quả).
    - Xác thực toàn vẹn qua SHA256SUMS.txt và verification.json.
 
@@ -768,14 +781,15 @@ tiền xử lý 6 bước từ Excel gốc và thống kê bàn giao 63 tỉnh c
    - Bản giải nén đồng nhất 1-1 với {PACKAGE_NAME}.zip để xem hoặc mở trực tiếp:
      + {REPORT_NAME}  (Báo cáo Word đầy đủ có mục lục & danh mục)
      + {SLIDES_NAME}           (Bộ slide bảo vệ 15 trang 16:9)
-     + {ANALYSIS_NOTEBOOK}          (Notebook đồ án hoàn chỉnh)
+     + {ANALYSIS_NOTEBOOK}          (Notebook phân tích chính)
+     + {APPENDIX_NOTEBOOK}   (Notebook phụ lục A–I)
      + {PREPROCESSING_NOTEBOOK}    (Notebook tiền xử lý PAPI 6 bước)
      + app.py                          (Dashboard tương tác Streamlit)
      + reports/customer_guide.md       (Hướng dẫn người nhận sử dụng và xuất kết quả)
 
 3. PDF THAM KHẢO PAPI 2024
    - {reference_pdf_note}
-   - PDF là tài liệu tham khảo, không phải dependency để chạy hai notebook.
+   - PDF là tài liệu tham khảo, không cần khi chạy notebook.
    - Bản nguồn được giữ tại:
      https://github.com/JasonTM17/Grid_Based_Sociology/blob/main/{PAPI_REFERENCE_PDF}
    - Trong repo đầy đủ, dùng --include-reference-pdf khi chạy script đóng gói để kèm thêm PDF.
@@ -797,7 +811,7 @@ def main() -> int:
         "--include-reference-pdf", action="store_true",
         help="Kèm PDF báo cáo PAPI 2024 tham khảo trong ZIP (mặc định giữ PDF ở repo)",
     )
-    parser.add_argument("--verify", action="store_true", help="Kiểm tra ZIP và chạy lại cả 2 notebook trong môi trường cách ly")
+    parser.add_argument("--verify", action="store_true", help="Kiểm tra ZIP và chạy lại cả ba notebook trong môi trường cách ly")
     args = parser.parse_args()
     args.output_dir = args.output_dir.resolve()
     archive = args.output_dir / f"{PACKAGE_NAME}.zip"
@@ -813,7 +827,8 @@ def main() -> int:
         )
         print(
             f"{PACKAGE_NAME}: PASS ({receipt['preprocessing_code_cells']} preprocessing, "
-            f"{receipt['code_cells']} analysis code cells, Python {receipt['python']}, {receipt['system']})"
+            f"{receipt['code_cells']} analysis, {receipt['appendix_code_cells']} appendix code cells, "
+            f"Python {receipt['python']}, {receipt['system']})"
         )
         return 0
 

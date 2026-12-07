@@ -206,8 +206,6 @@ def _paragraph_field(paragraph, instruction: str, placeholder: str, *, size=12, 
 
 def h1(text: str):
     para = doc.add_heading("", level=1)
-    if (text.startswith("CHƯƠNG ") and not text.startswith("CHƯƠNG 1.")) or text.startswith("TÀI LIỆU"):
-        para.paragraph_format.page_break_before = True
     para.paragraph_format.keep_with_next = True
     para.paragraph_format.widow_control = True
     r = para.add_run(text)
@@ -244,9 +242,11 @@ def body(text: str, italic: bool = False, align=WD_ALIGN_PARAGRAPH.JUSTIFY, keep
     return para
 
 
-def front_title(text: str):
+def front_title(text: str, *, new_page: bool = True):
     para = doc.add_paragraph(text, style="Title")
-    para.paragraph_format.page_break_before = True
+    para.paragraph_format.page_break_before = new_page
+    if not new_page:
+        para.paragraph_format.space_before = Pt(16)
     para.paragraph_format.keep_with_next = True
     para.paragraph_format.widow_control = True
     return para
@@ -512,7 +512,7 @@ def table(headers, rows, widths=None, caption=None, header_fill="FFFFFF", keep_t
     return t
 
 
-def report_table(headers, rows, widths, title, keep_together=True):
+def report_table(headers, rows, widths, title, keep_together=False):
     return table(headers, rows, widths=widths, caption=title, keep_together=keep_together)
 
 
@@ -598,8 +598,10 @@ mendeley_overlap = sum(
 )
 pre_nb = json.loads((ROOT / "notebooks" / "Nhom15_TienXuLy_PAPI.ipynb").read_text(encoding="utf-8"))
 ana_nb = json.loads((ROOT / "notebooks" / "Nhom15_STING_PAPI.ipynb").read_text(encoding="utf-8"))
+appendix_nb = json.loads((ROOT / "notebooks" / "Nhom15_STING_PAPI_PhuLuc.ipynb").read_text(encoding="utf-8"))
 pre_code_cells = sum(1 for c in pre_nb["cells"] if c.get("cell_type") == "code")
 ana_code_cells = sum(1 for c in ana_nb["cells"] if c.get("cell_type") == "code")
+appendix_code_cells = sum(1 for c in appendix_nb["cells"] if c.get("cell_type") == "code")
 
 historical = Counter(int(r["pred_cluster"]) for r in label_rows if r["split"] == "train")
 n_hist = sum(historical.values())
@@ -670,29 +672,17 @@ table(
     widths=[1.4, 5.2, 3.2, 6.7],
 )
 
-front_title("TÓM TẮT")
+front_title("TÓM TẮT", new_page=False)
 body(
-    f"Nhóm 15 cài đặt biến thể **STING** bằng NumPy từ cấu trúc lưới thống kê của Wang, Yang và Muntz [1]. Các đóng góp gồm xử lý biên và ổn định số học khi truy vấn, gán điểm ngoài mẫu trên lưới cố định, cùng hai mở rộng đa chiều QuantileSTING và Subspace CLIQUE [2]. Từ 14 bảng điểm PAPI 2011–2024 [35, 36], nhóm xây dựng bảng **882 dòng × 41 cột** (63 tỉnh × 14 năm). Đối chiếu với Mendeley Data [37] cho sai lệch tuyệt đối lớn nhất bằng 0 trên **{vi_int(mendeley_overlap)} cặp giá trị hợp lệ của tám chỉ số thành phần** trong giai đoạn giao 2011–2022."
+    f"Nhóm 15 cài đặt STING bằng NumPy từ lưới thống kê của Wang, Yang và Muntz [1]. Mục 2.3 kiểm chứng sáu điểm nhóm triển khai, gồm ổn định số học, gán ngoài mẫu và mở rộng đa chiều [2]. Từ 14 bảng điểm PAPI 2011–2024 [35, 36], nhóm dựng bảng **882 dòng × 41 cột** và đối chiếu **{vi_int(mendeley_overlap)}** giá trị với Mendeley, sai lệch tuyệt đối lớn nhất bằng 0 [37]."
 )
 body(
-    "Trên 240 điểm giả lập, STING đạt **ARI = 0,950** [13] và gán nhãn nhiễu cho 2,5% số điểm. Trên **808 quan sát lịch sử 2011–2023** đủ điểm 4.2 (kiểm soát tham nhũng trong cung ứng dịch vụ công) và 6.1 (y tế công lập), lưới **16 × 16**, ngưỡng 5 và liên thông chung cạnh tạo ba cụm (**629, 16 và 5 điểm**) cùng **158 điểm ngoài vùng dày (19,6%)**. Thử nghiệm mô tả trên **869/869** điểm giữ nguyên chỉ số ô và nhãn sau chuẩn hóa z-score. Khi dùng lưới lịch sử để gán **61 tỉnh đủ điểm năm 2024**, có **48 tỉnh (78,7%)** vào Cụm 2 và **13 tỉnh (21,3%)** ngoài vùng dày, gồm **12 ở ô thưa và 1 ở ô rỗng**. Theo mốc mô tả, 8 tỉnh ngoài vùng dày ở phía điểm 4.2 cao và 5 tỉnh có 6.1 dưới mốc rà soát. Hai tỉnh còn lại của danh sách 63 tỉnh thiếu dữ liệu."
+    "Trên lưới khớp với **808** quan sát 2011–2023, năm 2024 có **48** tỉnh thuộc Cụm 2, **13** tỉnh ngoài vùng dày và **2** tỉnh thiếu điểm. Trong Cụm 2 có **7/48** tỉnh dưới mốc y tế công lập 6.1, so với **5/13** ở nhóm ngoài vùng dày. Hai kết quả quan trọng là nhận diện các tỉnh cần đối chiếu hồ sơ ở cả hai nhóm và phân biệt mức điểm 4.2 với mức điểm 6.1."
 )
 body(
-    "Trên mẫu mô tả 8 chiều gộp 2018–2024, tỷ lệ ngoài vùng dày là **60,5%** ở cấu hình lưới đều và **44,7%** ở cấu hình QuantileSTING có ngưỡng khác. Ở thử nghiệm riêng chỉ khớp tới năm 2023, QuantileSTING trên tám tiểu chỉ tiêu tìm được bốn cụm và phủ 60,7% mẫu 2024. Trên **59 tỉnh ghép đủ hai năm**, Ridge [14] giảm MAE so với giữ điểm 2023, song nhận diện **0/11** ca quan sát ngoài vùng dày. AUC xếp hạng 0,816 là kết quả thăm dò từ các kịch bản sai số. Khoảng dự báo 6.1 ở mức danh nghĩa 90% phủ 94,9% trên mẫu hồi kiểm [20, 21]. Đối chiếu PCI ở nhánh 2D chưa đủ bằng chứng về chênh lệch sau khi kiểm soát năm và gộp sai số theo tỉnh (p CR1 = 0,7007) [23, 24, 25, 26]."
+    "Ridge giảm MAE so với giữ điểm 2023 trên 59 tỉnh, nhưng phát hiện **0/11** ca ngoài vùng dày. Khoảng dự báo 90% cho 6.1 phủ **56/59** ca [20, 21]. Kiểm chứng PCI sau hiệu ứng năm và gộp sai số theo tỉnh cho p CR1 = 0,7007 [23, 24, 25, 26]."
 )
 body("**Từ khóa:** STING, Wang–Yang–Muntz (1997), phân cụm dựa trên lưới, CLIQUE, PAPI 2011–2024, Conformal Prediction, suy luận bảng CR1.", italic=True, align=WD_ALIGN_PARAGRAPH.LEFT)
-
-
-front_title("LỜI MỞ ĐẦU")
-body(
-    "Phân cụm dựa trên lưới (Grid-based Clustering) là một nhánh quan trọng trong khai phá dữ liệu không gian nhờ khả năng tóm tắt mật độ theo cấu trúc ô phân cấp với độ phức tạp tỷ lệ theo số ô thay vì toàn bộ số điểm dữ liệu. Bài báo nền tảng *STING: A Statistical Information Grid Approach to Spatial Data Mining* của **Wei Wang, Jiong Yang và Richard R. Muntz** công bố tại Hội nghị Quốc tế VLDB năm 1997 [1] ([VLDB '97 PDF](https://www.vldb.org/conf/1997/P186.PDF)) đặt nền móng cho cách tiếp cận dùng thống kê đặc trưng từng ô (số lượng, trung bình, độ lệch chuẩn, cực trị và dạng phân phối) để trả lời truy vấn vùng và gom cụm hiệu quả."
-)
-body(
-    "Trong khuôn khổ môn **Học máy (MALE431984)**, Nhóm 15 tự cài đặt lõi STING bằng NumPy và thử hai hướng mở rộng cho dữ liệu nhiều chiều. **QuantileSTING** điều chỉnh cách chia ô theo phân vị. **Subspace CLIQUE** hiện thực ý tưởng tìm ô dày trong không gian con của Agrawal và cộng sự [2]. Nhóm áp dụng các phương pháp này lên dữ liệu **Chỉ số Hiệu quả Quản trị và Hành chính công cấp tỉnh ở Việt Nam (PAPI)** giai đoạn 2011–2024 [35, 36]. Hai notebook đi kèm ghi lại tiền xử lý, đối chứng phân cụm [3, 4, 5, 6, 7, 8], dự báo và suy luận bảng có hiệu ứng năm [23, 25]."
-)
-body(
-    "Nhóm cảm ơn **ThS. Lê Minh Tân** và Bộ môn Trí tuệ nhân tạo đã hướng dẫn trong học phần. Góp ý giữa kỳ về việc trình bày thống kê sau phân cụm được giải đáp ở Mục 5.3–5.4. Nhóm ghi nhận nguồn dữ liệu mở từ PAPI [35, 36], Mendeley Data [37], VCCI–USAID [38], NSO/GSO [39], Open Development Mekong [40] và Ngân hàng Thế giới [41]."
-)
 
 
 front_title("MỤC LỤC")
@@ -714,7 +704,7 @@ table(
     widths=[4.4, 12.1],
 )
 
-front_title("DANH MỤC HÌNH ẢNH")
+front_title("DANH MỤC HÌNH ẢNH", new_page=False)
 _catalog_field("Hình")
 
 front_title("DANH MỤC BẢNG")
@@ -730,26 +720,13 @@ h1("CHƯƠNG 1. ĐẶT VẤN ĐỀ VÀ TỔNG QUAN NGHIÊN CỨU")
 
 h2("1.1. Câu hỏi nghiên cứu và động lực bài toán")
 body(
-    "Thuật toán **STING** của **Wei Wang, Jiong Yang và Richard R. Muntz** (VLDB 1997 [1]) chia không gian thành các ô lưới nhiều tầng để tóm tắt dữ liệu và trả lời truy vấn vùng. Cài đặt của nhóm cho phép lần từ điểm quan sát tới chỉ số ô, số điểm trong ô và quy tắc nối ô để giải thích cách sinh nhãn. Nhóm kiểm chứng trên bộ **Chỉ số Hiệu quả Quản trị và Hành chính công cấp tỉnh (PAPI)** giai đoạn 2011–2024 [35, 36], trong đó mỗi dòng biểu diễn một tỉnh ở một năm."
-)
-body(
-    "Báo cáo tập trung giải quyết bốn câu hỏi nghiên cứu gắn chặt với lý thuyết Học máy và đánh giá thống kê hiện đại: "
-    "(1) Lưới thống kê phân cấp STING tạo vùng dày và cô lập điểm nhiễu như thế nào trên hai chỉ tiêu quản trị và y tế công lập của PAPI? "
-    "(2) Trạng thái phân cụm của 63 tỉnh thay đổi ra sao qua chuỗi 14 năm, và các điểm rời khỏi vùng lõi có thể truy vết tường minh tới từng tọa độ ô hay không? "
-    "(3) Khi mở rộng lên tám chiều, lưới đều thưa đi thế nào và hai phương pháp **QuantileSTING** cùng **Subspace CLIQUE** [2] đánh đổi giữa độ phủ và mức tách cụm ra sao? "
-    "(4) Khi dự báo hồi cứu năm 2024 từ dữ liệu đến năm 2023, hồi quy có điều chuẩn [14, 15], khoảng dự báo Conformal [20, 21] và phân loại cân bằng lớp [16, 17, 18, 19] đạt sai số và khả năng nhận diện vùng rìa ở mức nào? Đối chiếu với các chỉ số ngoài thay đổi ra sao khi đưa hiệu ứng năm và sai số gộp theo tỉnh vào phân tích [25, 26]?"
+    "Từ STING của Wang, Yang và Muntz [1], nhóm dựng lưới tham chiếu cho chỉ tiêu 4.2 về kiểm soát tham nhũng trong cung ứng dịch vụ công và 6.1 về y tế công lập của PAPI [35, 36]. Nhóm đặt ba câu hỏi. Cài đặt và kiểm chứng lưới thống kê ra sao? Sau phân cụm, các nhóm tỉnh khác nhau ở chỉ tiêu nào và bao nhiêu? Các kết quả thay đổi thế nào khi đổi cấu hình lưới, mở rộng số chiều, hồi kiểm năm sau hoặc đối chiếu nguồn ngoài?"
 )
 
-h2("1.2. Cấu trúc hệ thống sản phẩm và cách đọc kết quả")
+h2("1.2. Đơn vị phân tích và các mẫu đánh giá")
 body(
-    "**Đơn vị phân tích và mẫu số.** Mỗi dòng là một tỉnh ở một năm. Bảng đầy đủ có **882 dòng**. Trong đó, **869 dòng** đủ hai chỉ tiêu để mô tả toàn kỳ, gồm **808 quan sát 2011–2023** dùng để dựng lưới tham chiếu và **61 quan sát năm 2024** dùng để gán nhãn. Phân tích chuyển trạng thái và đánh giá dự báo cùng dùng **59 tỉnh** có đủ điểm ở cả hai năm 2023 và 2024. Bảng thống kê 2024 vẫn trình bày đủ 63 tỉnh, kể cả hai dòng thiếu điểm."
+    "Mỗi dòng là một tỉnh ở một năm. Bảng đầy đủ có **882 dòng**. Mẫu mô tả **869 dòng** đủ hai điểm gồm **808** dòng 2011–2023 để khớp lưới và **61** tỉnh năm 2024 để gán nhãn. Chuyển trạng thái và kiểm tra sai số dùng **59 tỉnh** đủ điểm cả 2023 và 2024. Bảng 7 báo đủ 63 tỉnh, gồm hai tỉnh thiếu điểm."
 ).paragraph_format.keep_together = True
-body(
-    "Bảng thực nghiệm vượt ngưỡng môn học là **500 quan sát và 10 thuộc tính số**. Hai notebook kèm theo chứa các bước chuẩn hóa và phân tích. Chương 6 chỉ rõ ô mã và bảng dữ liệu dùng để kiểm lại từng kết quả."
-)
-body(
-    "Nhãn **−1** trên lưới đã học biểu thị điểm nằm ngoài vùng dày. Với 13 quan sát mang nhãn này năm 2024, mỗi điểm rơi vào ô có dưới 5 quan sát lịch sử. Hai chỉ tiêu gốc 4.2 và 6.1 cho biết điểm nằm về phía nào của lưới. Hồ sơ địa phương cùng kỳ cung cấp căn cứ riêng để nhận định về chất lượng dịch vụ công [38, 39, 40]."
-)
 equation(
     [
         "D = {(i, t, ",
@@ -776,10 +753,9 @@ equation(
 
 h2("1.3. Đóng góp chính và giới hạn phạm vi")
 bullets([
-    ("Cài đặt và kiểm chứng lõi STING.", "Hiện thực cấu trúc lưới phân cấp bằng NumPy (`fit`, `cluster`, `predict`, `query_rect`, `query_top_down`, `save`/`load`). Nhóm xử lý làm tròn ở biên, ổn định cách tính xác suất cắt nhánh và giảm số ứng viên phải duyệt khi dữ liệu thưa hoặc khi chỉ xét láng giềng gần. Bảng 1 nối từng thay đổi với kiểm thử, số đo hoặc kết quả đối chứng."),
-    ("Tiền xử lý và bảo toàn thang đo PAPI.", "Chuẩn hóa quy trình 6 bước bảo toàn giá trị thiếu cấu trúc (109 ô mã `0.0` quy về `NaN`), đối chiếu chéo khớp 0,0 trên 5.118 giá trị giao với gói Mendeley [37], giữ nguyên ngoại lai có nghĩa khảo sát và phân tách chặt mốc thời gian ≤ 2023 cho huấn luyện."),
-    ("Mở rộng đa chiều, dự báo hồi cứu và suy luận bảng.", "Cài đặt `QuantileSTING` và `SubspaceCLIQUE` [2] cho không gian 8 chiều. Kiểm chứng 17 cấu hình hồi quy 6.1 kèm khoảng Conformal 90% hiệu chuẩn theo thời gian [20, 21], Nested Temporal CV [22] và hiệu chỉnh Platt [18, 19]. Thực hiện Year-FE CR1, TWFE, hiệu chỉnh đa kiểm định [25, 27, 28, 29] và Moran's I [33]."),
-    ("Phạm vi đánh giá.", "Lưới tham chiếu dùng dữ liệu đến hết năm 2023. Kết quả gán năm 2024 dùng điểm đã quan sát, còn kết quả dự báo dùng thông tin có tới năm 2023 và được hồi kiểm trên một mốc. Các biến ngoài (PCI [38], GRDP và nghèo GSO [39], cơ sở y tế ODM [40], WDI [41]) cung cấp đối chiếu thống kê sau phân cụm và bối cảnh diễn giải."),
+    ("Cài đặt STING.", "Bảng 1 đối chiếu sáu hạng mục với bài báo gốc và chứng cứ chạy lại. Nhóm kiểm tra xử lý biên, xác suất cắt nhánh, duyệt ô và gán nhãn trên lưới cố định."),
+    ("Phân tích PAPI.", "Các notebook ghi sáu bước tiền xử lý và kết quả phân tích. Mục 5.3–5.4 trình bày khác biệt điểm gốc theo nhóm, chuyển trạng thái và ví dụ Lạng Sơn."),
+    ("Mở rộng và kiểm chứng.", "Nhóm dùng QuantileSTING và Subspace CLIQUE [2], đối chiếu dự báo theo thời gian và kiểm tra nguồn ngoài sau phân cụm. Chương 6 chỉ rõ ô notebook, CSV và mẫu số."),
 ])
 project_source("src/sting.py · cài đặt STING. src/preprocessing.py · pipeline tiền xử lý 6 bước. src/high_dim.py · QuantileSTING và SubspaceCLIQUE.")
 
@@ -800,7 +776,7 @@ project_source("src/sting.py · fit(), _accumulate(), cluster(), _neighbors(), q
 
 h2("2.2. Hệ thống công thức toán học của STING: fit, truy vấn phân cấp và cluster")
 body(
-    "Ở bước dựng lưới `fit(X)`, trên từng chiều j ∈ {1, …, d}, cận tham chiếu [l_{j}, u_{j}] lấy từ cực tiểu và cực đại tập huấn luyện (đệm tối thiểu nếu chiều suy biến). Ở tầng ℓ ∈ {0, …, L − 1}, số khoảng chia mỗi trục tăng lũy thừa R_{ℓ} = f^{ℓ}, tạo ra tổng cộng K_{ℓ} = R_{ℓ}^{d} = f^{dℓ} ô siêu chữ nhật song song trục, với bề rộng ô Δ_{j} và miền bao của ô c = (c_{1}, …, c_{d}) theo Công thức (2):"
+    "`fit(X)` học cận [l_{j}, u_{j}] từ dữ liệu huấn luyện và thêm đệm nếu trục suy biến. Ở tầng ℓ, mỗi trục có f^{ℓ} khoảng, tạo f^{dℓ} ô song song trục. Công thức (2) cho bề rộng, cận ô và chỉ số của điểm."
 )
 equation(
     [
@@ -826,7 +802,7 @@ equation(
     note="Công thức (2). R = R_{ℓ} ở tầng đang xét. clip kẹp chỉ số ở cả hai đầu [0, R − 1]. Các khoảng gán mở ở đầu phải, riêng ô cuối gồm cực đại. Mã lưu đúng cận dữ liệu ở ô đầu và cuối để bảo toàn miền bao khi truy vấn.",
 )
 body(
-    "Bài báo gốc [1] gộp các thống kê từ ô con C(c) lên ô cha sau khi ánh xạ điểm ở tầng lá ℓ = L − 1. Trong cài đặt của nhóm, `fit()` gán lại N điểm ở từng tầng, sắp xếp chỉ số ô bằng `np.argsort(kind='stable')` rồi tính thống kê cho từng nhóm điểm. Vì vậy chi phí dựng cây gồm việc gán điểm theo d chiều, sắp xếp ở L tầng và tính thống kê trên các ô có dữ liệu. `_merge_cells()` dùng quan hệ tương đương Công thức (3) dưới dạng gộp mômen đã định tâm để giảm mất chính xác số khi truy vấn."
+    "STING gốc gộp thống kê từ lá lên cha [1]. Cài đặt nhóm gán lại N điểm ở từng tầng, sắp chỉ số ô bằng `np.argsort(kind='stable')` rồi tích lũy thống kê. Khi truy vấn, `_merge_cells()` dùng mômen đã định tâm, tương đương Công thức (3), để giảm sai số số học."
 )
 equation(
     [
@@ -852,7 +828,7 @@ equation(
     compact=True,
 )
 body(
-    "Bài báo gốc [1] dùng dạng phân phối của ô khi ước lượng tỷ lệ điểm thỏa truy vấn. Công thức (4) trình bày hai cách tính xác suất theo một trục của hộp Q = ∏_{j=1}^{d} [a_{j}, b_{j}]. Phân phối chuẩn dùng CDF Φ, còn phân phối đều dùng tỷ lệ độ dài giao trên [min_{j}, max_{j}]. Hàm `_cell_rect_prob()` của nhóm dùng mô hình chuẩn khi s_{j} > 0 hoặc kiểm tra μ_{j} có nằm trong [a_{j}, b_{j}] khi s_{j} = 0. Cài đặt nhân các xác suất theo trục để xấp xỉ P_{1} dưới giả định độc lập."
+    "Công thức (4) đối chiếu CDF chuẩn và tỷ lệ đoạn giao dưới phân phối đều trong STING gốc [1]. `_cell_rect_prob()` dùng chuẩn khi s_{j} > 0 và kiểm tra μ_{j} thuộc đoạn truy vấn khi s_{j} = 0. Nhóm nhân xác suất theo trục để xấp xỉ P_{1} với giả định độc lập."
 )
 equation(
     [
@@ -874,7 +850,7 @@ equation(
     compact=True,
 )
 body(
-    "Từ tầng gốc xuống tầng mục tiêu L_{c}, `query_top_down()` dùng xác suất xấp xỉ có ít nhất một điểm trong n điểm của ô rơi vào Q để quyết định mở rộng nhánh (Công thức 5). Nếu P_{1} rất nhỏ, phép trừ 1 − P_{1} có thể bị làm tròn thành 1 trong float64. Cách tính qua `log1p` và `expm1` giữ được phần chênh lệch nhỏ. Trong cùng mô hình xác suất, n̂_{rel} = n·P_{1} là kỳ vọng số điểm liên quan. Điều kiện giữ nhánh trong mã dùng p_{any}."
+    "`query_top_down()` giữ nhánh theo xác suất p_{any} có ít nhất một điểm trong hộp (Công thức 5). `log1p` và `expm1` tránh mất độ chính xác khi 1 − P_{1} làm tròn thành 1. Số điểm thỏa kỳ vọng là n̂_{rel} = n·P_{1}."
 )
 equation(
     [
@@ -899,7 +875,7 @@ equation(
     compact=True,
 )
 body(
-    "Ở bước phân cụm `cluster(level)` và dự báo `predict(X)`, một ô tại mức L_{c} được xem là **ô dày** khi có n(c) ≥ min_count, kèm tùy chọn lọc chênh lệch z_{sig}. Giá trị mặc định là `None` vì điểm trong ô con cũng thuộc ô cha. `connectivity = 1` cho phép tối đa 2d ô chung mặt. `connectivity = 2` cho phép cả ô chéo với tối đa k tọa độ khác nhau theo Công thức (6). Điểm ngoài cận, ở ô rỗng hoặc ở ô bị loại khỏi vùng dày nhận nhãn **−1**. Chỉ dòng PAPI đủ điểm được đưa vào `predict()`."
+    "`cluster()` lọc ô theo min_count, có thể thêm điều kiện z_{sig} ở Công thức (6). `connectivity = 1` cho tối đa 2d láng giềng chung mặt, còn `connectivity = 2` cho phép đổi tối đa hai tọa độ. `predict()` chỉ nhận dòng đủ điểm. Điểm ngoài cận, ở ô rỗng hoặc ngoài hợp ô dày nhận nhãn **−1**."
 )
 equation(
     [
@@ -927,7 +903,7 @@ project_source("src/sting.py · fit(), _accumulate(), _cell_rect_prob(), query_t
 
 h2("2.3. Đóng góp của Nhóm 15 so với STING gốc")
 body(
-    "Nhóm kế thừa từ Mục 3–5 của Wang, Yang và Muntz [1] cấu trúc lưới thống kê phân cấp, duyệt ô cha trước ô con và ghép các ô liên quan thành vùng. Truy vấn gốc xét mật độ, diện tích và cận tỷ lệ đối tượng thỏa điều kiện tại mức tin cậy đã chọn. Bài báo minh họa không gian hai chiều và đề cập khả năng tổng quát hóa. Nhóm hiện thực cấu trúc đó trong NumPy cho d chiều, sau đó xây dựng luồng phân cụm và gán tỉnh–năm. Bảng 1 nối từng lựa chọn cài đặt với phép kiểm có thể tính lại."
+    "Nhóm kế thừa lưới thống kê phân cấp, duyệt cha trước con và ghép ô thành vùng từ Mục 3–5 của Wang, Yang và Muntz [1]. Nhóm hiện thực lưới d chiều trong NumPy rồi bổ sung các bước dưới đây. Bảng 1 đối chiếu từng hạng mục với chứng cứ kiểm thử."
 )
 bullets([
     ("1. Bảo toàn điểm ở biên trên.", "Sai số làm tròn vài ULP (đơn vị ở chữ số cuối của biểu diễn dấu phẩy động) có thể làm cận ngoài của ô lệch khỏi cận dữ liệu. `_assign()` kẹp chỉ số vào 0…R − 1. `_accumulate()` dùng đúng `bounds_min_` ở ô đầu và `bounds_max_` ở ô cuối. Trong 75 tổ hợp hạt giống và hệ số chia, mỗi truy vấn toàn miền trả đủ 40 điểm, kể cả các điểm ở biên."),
@@ -967,12 +943,7 @@ report_table(
     "Ví dụ đếm điểm và gom cụm STING trên lưới 3 × 3 (min_count = 3, connectivity = 1)",
 )
 body(
-    "Để định vị ưu nhược điểm của STING trong hệ sinh thái Học máy [9], đồ án đối chứng trực tiếp trên cùng không gian chuẩn hóa với bốn họ thuật toán kinh điển và một thuật toán lưới không gian con (Bảng 3): "
-    "**K-Means** (MacQueen, 1967 [4]; Lloyd, 1982 [5]), "
-    "**DBSCAN** (Ester và cộng sự, 1996 [3]), "
-    "**Phân cụm phân cấp kết tụ Ward** (Ward, 1963 [6]), "
-    "**Mô hình hỗn hợp Gauss GMM–EM** chọn số thành phần theo **BIC** (Dempster, Laird & Rubin, 1977 [7]; Schwarz, 1978 [8]), "
-    "và thuật toán **CLIQUE** (Agrawal và cộng sự, 1998 [2]) làm cơ sở cho nhánh phân tích nhiều chiều."
+    "Bảng 3 đối chiếu nguyên lý, cách xử lý nhiễu và độ nhạy theo trục giữa STING và các họ thuật toán [2, 3, 4, 5, 6, 7, 8, 9]. Kết quả đánh giá trên cùng mẫu giao được trình bày ở Mục 5.2."
 )
 report_table(
     ["Thuật toán [Nguồn]", "Nguyên lý & độ phức tạp", "Hình dạng & nhiễu", "Bất biến trục & số chiều d"],
@@ -987,7 +958,7 @@ report_table(
     [3.8, 4.1, 4.1, 4.5],
     "Đối chiếu đặc tính lý thuyết của STING với các họ thuật toán phân cụm trong đồ án",
 )
-project_source("notebooks/Nhom15_STING_PAPI.ipynb · minh họa lưới 3 × 3. src/sting.py · đối chứng lý thuyết Chương 2.")
+project_source("notebooks/Nhom15_STING_PAPI.ipynb · ô 02/15 minh họa lưới 3 × 3. src/sting.py · đối chứng lý thuyết Chương 2.")
 
 
 # ---------------------------------------------------------------------------
@@ -997,10 +968,10 @@ h1("CHƯƠNG 3. DỮ LIỆU PAPI VÀ QUY TRÌNH TIỀN XỬ LÝ")
 
 h2("3.1. Nguồn dữ liệu và đối chiếu chéo Mendeley Data")
 body(
-    f"Bộ dữ liệu chính được hợp nhất từ 14 bảng điểm PAPI cấp tỉnh giai đoạn 2011–2024 do CECODES, VFF-CRT, RTA và UNDP công bố [35, 36] ([Cổng PAPI](https://papi.org.vn/du-lieu-papi/) · [Báo cáo UNDP 2024]({PAPI_2024_REPORT_URL})). Tệp 2011–2019 lưu tỉnh theo hàng và chuyển từ 6 yếu tố (2011–2017) sang 8 yếu tố (từ 2018). Từ 2020, bảng dùng dạng chuyển vị có tiêu đề hai tầng. Sau khi chuẩn hóa khóa về 63 mã hành chính, bảng đạt **882 dòng × 41 cột**, gồm 39 cột số với 8 yếu tố d1–d8 và 29 tiểu chỉ tiêu. Dựng lại từ 14 tệp gốc trong ZIP cho CSV panel và CSV thông tin thang đo trùng từng byte với bản đi kèm."
+    "Nhóm ghép 14 bảng điểm tỉnh PAPI [35, 36]. Các tệp 2011–2019 lưu tỉnh theo hàng, từ 6 yếu tố (2011–2017) lên 8 yếu tố từ 2018. Từ 2020, bảng chuyển vị và có tiêu đề hai tầng. Chuẩn hóa 63 mã tỉnh cho bảng **882 × 41**, gồm 39 cột số với 8 yếu tố và 29 tiểu chỉ tiêu. Chạy lại từ 14 tệp gốc trong ZIP cho hai CSV panel và thang đo trùng bản đi kèm từng byte."
 )
 body(
-    f"Nhóm ghép khóa tỉnh–năm giữa bảng tự dựng và gói tái lập công bố trên **Mendeley Data** (Le và cộng sự, 2026, CC BY 4.0) [37]. Hai bảng có **756 khóa giao** trong giai đoạn **2011–2022**. Trong tám chỉ số thành phần d1–d8, **{vi_int(mendeley_overlap)} cặp giá trị** có điểm ở cả hai bảng, với sai lệch tuyệt đối lớn nhất **0,0**. Kiểm chứng chéo này có phạm vi là các chỉ số thành phần và các năm giao nhau. Bảng 4 cũng trình bày PCI [38], dân số, GRDP và hộ nghèo [39], ranh giới và cơ sở y tế năm 2020 [40] cùng chỉ số WDI [41]. Các trường đối chiếu được tổng hợp vào bảng 882 × 59 có cờ đánh dấu thiếu."
+    f"Đối chiếu Mendeley Data [37] trên **756 khóa tỉnh–năm** giao nhau (2011–2022) cho **{vi_int(mendeley_overlap)}** cặp giá trị đủ điểm ở d1–d8, sai lệch tuyệt đối lớn nhất **0,0**. Bảng 4 ghi nguồn và thời đoạn của PCI, GRDP, hộ nghèo, y tế và WDI [38, 39, 40, 41]. Bảng ghép nguồn ngoài có **882 × 59** và cờ thiếu dữ liệu."
 )
 report_table(
     ["Nguồn dữ liệu / Cơ quan công bố", "Phạm vi sử dụng", "Vai trò trong đồ án", "Liên kết nguồn chính thức"],
@@ -1020,10 +991,10 @@ project_source("data/raw/papi/PROVENANCE.md · 14 workbook. reports/panel_lock.m
 
 h2("3.2. Kiểm định quy trình tiền xử lý 6 bước và thử nghiệm độ nhạy")
 body(
-    "Mô-đun tiền xử lý kiểm tra khóa tỉnh–năm, quy đổi mã `0.0` biểu thị thiếu thành `NaN`, đối chiếu đủ 63 dòng mỗi năm, rà soát thang đo giữa các năm, đánh dấu giá trị cực đoan theo z-score và chọn các dòng đủ biến cho từng mô hình. Nhóm quy đổi **109 ô mã 0.0** theo quy ước đối chiếu [37]. Trên 37 cột chỉ tiêu có **4.649/32.634 ô thiếu**. Với cặp chính 4.2 và 6.1, có **869 dòng đủ điểm**, gồm **808** đến hết 2023 và **61** trong năm 2024. Vĩnh Phúc và Tiền Giang là hai dòng thiếu điểm trong bảng năm 2024 [36]."
+    "Bảng 5 truy vết sáu bước từ kiểm khóa tỉnh–năm đến chọn dòng đủ biến. Nhóm đổi **109 ô mã 0.0** thành `NaN` [37], ghi **4.649/32.634 ô thiếu** trên 37 chỉ tiêu. Hai chỉ tiêu chính có 869 dòng đủ điểm. Vĩnh Phúc và Tiền Giang thiếu điểm năm 2024 [36]."
 )
 body(
-    "Rà soát toàn kỳ đánh dấu **23/37 cột chỉ tiêu** có mức thay đổi trung bình giữa hai năm liền kề vượt 0,25 điểm. Đây là tín hiệu để đối chiếu tài liệu thang đo. Workbook ghi nhận 5.1, 5.3 và 5.4 đổi mức tối đa từ 2,5 lên 3,33 vào năm 2021. Danh sách tám tiểu chỉ tiêu ứng viên được sàng lọc theo quy trình của Mục 4.1. Với quy tắc |z| > 3, có **122 ô** (0,4%) và **7/808 dòng** trên cặp 4.2 × 6.1 được đánh dấu. Các điểm vẫn nằm trong thang khảo sát. Thử nghiệm cắt 7 dòng cho hộp lưới hẹp hơn và tỷ lệ ngoài vùng dày tăng từ **19,6% lên 24,6%**, nên nhóm giữ các quan sát này. Bảng 5 đối chiếu loại dòng thiếu theo biến cần dùng (A), điền trung vị trong fold (B) và kẹp giá trị trong fold (C)."
+    "Mức nhảy trung bình trên 0,25 điểm đánh dấu **23/37 chỉ tiêu**. Workbook xác nhận 5.1, 5.3 và 5.4 đổi trần từ 2,5 lên 3,33 vào năm 2021. Quy tắc |z| > 3 đánh dấu **122 ô (0,4%)** và **7/808 dòng** trên hai trục chính. Bỏ 7 dòng làm tỷ lệ ngoài vùng dày tăng từ **19,6% lên 24,6%**. Nhóm giữ các điểm vì vẫn trong thang khảo sát. Bảng 5 so loại dòng thiếu (A), điền trung vị trong fold (B) và kẹp giá trị trong fold (C)."
 )
 _pre_rows = [
     [
@@ -1074,9 +1045,9 @@ equation(
         " = ",
         _mfrac([_msub("x", "j"), " − ", _msub("l", "j")], [_msub("u", "j"), " − ", _msub("l", "j")]),
     ],
-    note="Công thức (7). Tỷ số vị trí giữ nguyên với đổi thang affine dương, cận cùng biến đổi và mỗi trục có độ rộng dương. Ô 10 của notebook kiểm tra trên float64 và thu được 869/869 chỉ số ô trùng.",
+    note="Công thức (7). Tỷ số vị trí giữ nguyên với đổi thang affine dương, cận cùng biến đổi và mỗi trục có độ rộng dương. Ô 10/15 của notebook chính kiểm tra trên float64 và thu được 869/869 chỉ số ô trùng.",
 )
-project_source("models/sting_predict_scaler.json · mean, scale và trained_on. notebooks/Nhom15_STING_PAPI.ipynb · kiểm chứng bất biến z-score trên 869 điểm.")
+project_source("models/sting_predict_scaler.json · mean, scale và trained_on. notebooks/Nhom15_STING_PAPI.ipynb · ô 10/15 kiểm chứng bất biến z-score trên 869 điểm.")
 
 
 # ---------------------------------------------------------------------------
@@ -1214,10 +1185,10 @@ h1("CHƯƠNG 5. KẾT QUẢ PHÂN CỤM STING VÀ MỞ RỘNG ĐA CHIỀU")
 
 h2("5.1. Kiểm chứng thuật toán trên dữ liệu giả lập và mẫu đơn năm")
 body(
-    "Hình 1 trình bày kết quả thử nghiệm cài đặt STING trên 240 điểm sinh ngẫu nhiên từ hai cụm phân phối chuẩn tách biệt: thuật toán khôi phục đúng **2 cụm** dày, giữ lại **6/240 điểm nhiễu (2,5%)** ở rìa phân bố và đạt độ đồng thuận **ARI = 0,950** so với nhãn tham chiếu thực. Bên cạnh đó, phép kiểm thử bất biến chuẩn hóa và kiểm chứng đơn vị khẳng định không có sai số mất điểm tại biên trên của lưới khi truy vấn toàn miền. Khi đặt hai cấu hình khác nhau lên riêng mẫu PAPI năm 2023 (Hình 2), thay đổi đồng thời độ phân giải lưới và `min_count` làm thay đổi ranh giới các vùng liên thông và tỷ lệ điểm cô lập."
+    "Hình 1 khôi phục **2 cụm** trên dữ liệu giả lập, với **6/240 điểm** ngoài vùng dày và **ARI = 0,950**. Hình 2 dùng 61 tỉnh năm 2023. Lưới 3 × 3 ngưỡng 5 cho 1 cụm 55 điểm và 6 điểm ngoài. Lưới 9 × 9 ngưỡng 2 cho 3 cụm (34, 6, 2 điểm) và 19 điểm ngoài."
 )
-figure("00_synthetic_sting.png", "Kiểm chứng STING trên 240 điểm giả lập hai cụm Gauss (ARI = 0,950; nhiễu 2,5%)", 12.5)
-figure("sting_first_real.png", "Hai cấu hình trên cùng 61 điểm PAPI 2023. Lưới 3 × 3, ngưỡng 5 cho 1 cụm (55 điểm) và 6 điểm ngoài vùng dày. Lưới 9 × 9, ngưỡng 2 cho 3 cụm (34, 6, 2 điểm) và 19 điểm ngoài vùng dày", 15.0)
+figure("00_synthetic_sting.png", "Kiểm chứng STING trên 240 điểm giả lập (ARI = 0,950, ngoài vùng dày 2,5%)", 11.5)
+figure("sting_first_real.png", "Hai cấu hình lưới trên 61 điểm PAPI 2023", 14.5)
 body(
     f"Với lưới khớp trên **{n_hist} quan sát 2011–2023**, STING gán **{historical[2]} điểm** vào Cụm 2, **{historical[1]} điểm** vào Cụm 1, **{historical[0]} điểm** vào Cụm 0 và **{historical[-1]} điểm ({vi_pct(historical[-1] / n_hist)})** ra ngoài vùng dày. Cụm 2 chiếm **{historical[2]}/{n_hist_clustered} ({vi_pct(historical[2] / n_hist_clustered)})** trong số điểm đã vào cụm. Hai cụm nhỏ chỉ có điểm trong các năm 2011–2018."
 )
@@ -1281,13 +1252,13 @@ report_table(
 )
 body("Cột Bootstrap có dữ liệu cho năm cấu hình. Dấu — chỉ cấu hình chưa được chạy bootstrap. Mọi phần trăm ngoài cụm có thể kiểm tra trực tiếp từ cột số điểm trên 808.")
 body(
-    f"**Kiểm tra truy vấn phân cấp.** Với confidence = 0,95, hộp nhỏ trên lưới PAPI 16 × 16 thăm **31/152 ô có dữ liệu**. Hộp nhỏ trên lưới giả lập 64 × 64 (5.000 điểm) thăm **273/1.583 ô**. Tính theo toàn cây, tỷ lệ ô tránh thăm lần lượt là **{vi_pct(_td_p95['noise_or_pruned'])}** và **{vi_pct(_td_64['noise_or_pruned'])}**. Tỷ số thời gian `query_rect()` / `query_top_down()` là **{vi(_td_p95['speedup'], 2)}×** và **{vi(_td_64['speedup'], 2)}×** cho hộp nhỏ, giảm xuống **0,50×** và **0,45×** khi truy vấn toàn miền. Cả 24 cấu hình đo khớp về số điểm và trung bình theo dung sai của phép kiểm."
+    f"**Truy vấn phân cấp.** Với confidence = 0,95, hộp nhỏ thăm **31/152** ô PAPI và **273/1.583** ô giả lập (lưới 64 × 64, 5.000 điểm), tránh lần lượt **{vi_pct(_td_p95['noise_or_pruned'])}** và **{vi_pct(_td_64['noise_or_pruned'])}** số ô. Tỷ số thời gian hai hàm lần lượt là **{vi(_td_p95['speedup'], 2)}×** và **{vi(_td_64['speedup'], 2)}×** cho hộp nhỏ, **0,50×** và **0,45×** cho toàn miền. Cả 24 cấu hình khớp số đếm và trung bình trong dung sai kiểm thử."
 )
 body(
-    "**Phép kiểm bổ sung với vùng hiếm.** Dựng lưới ba tầng với f = 2 trên 100 điểm (0; 0), một điểm (0,95; 0,95) và một điểm (1; 1). Hộp [0,75; 1] × [0,75; 1] chứa trọn ô lá có hai điểm. `query_rect()` trả **2**. `query_top_down()` tại confidence = 0,95 trả **0** vì p_{any} ở ô gốc xấp xỉ 1,073×10^{−13}, thấp hơn ngưỡng 0,05. Đặt confidence = 1 thì hàm trả đủ **2**. Cả hai hàm tổng hợp theo ô nằm trọn trong hộp, còn cắt tỉa xác suất có thể bỏ sót cả một ô phù hợp."
+    "**Vùng hiếm.** Lưới ba tầng f = 2 có 100 điểm (0; 0), một điểm (0,95; 0,95) và một điểm (1; 1). Với hộp [0,75; 1] × [0,75; 1], `query_rect()` đếm **2**. `query_top_down()` ở confidence = 0,95 trả **0** vì p_{any} ≈ 1,073×10^{−13} < 0,05 ở ô gốc. Ở confidence = 1, hàm trả đủ **2**."
 )
 body(
-    f"**Kiểm tra cấu trúc lưới và kết quả hai chiều.** Hình 3 ghi nhận đồng thuận trong/ngoài vùng dày năm 2024 tối thiểu **{vi_pct(_s2d_gs['metric_4'])}** trên 15 pha dịch. Đổi từ kề 4 sang 8 hướng gộp 3 cụm thành 1 (ARI = {vi(_s2d_c2['metric_4'], 4)}) với cùng tỷ lệ ngoài vùng dày 19,6%. Từ 364 cặp phần dư ngoài fold, elip Mahalanobis mức danh nghĩa 90% (Công thức 13) phủ **58/59 tỉnh ({vi_pct(_s2d_mahal['metric_1'])})** năm 2024. Hộp Bonferroni phủ **57/59**. Diện tích elip bằng 0,1178084 so với 0,1539303 của hộp, giảm **23,5%** [20, 21]. So sánh 2011–2013 với 2022–2024 cho thấy **53/63 tỉnh** tăng điểm trung bình trên cả hai trục."
+    f"**Độ nhạy 2D.** Hình 3 ghi mức đồng thuận trong và ngoài vùng dày tối thiểu **{vi_pct(_s2d_gs['metric_4'])}**. Đổi kề 4 sang 8 hướng gộp 3 cụm thành 1 (ARI = {vi(_s2d_c2['metric_4'], 4)}), tỷ lệ ngoài vùng dày giữ 19,6%. Công thức (13) mô tả elip từ 364 cặp phần dư. Bảng 18 đối chiếu diện tích và độ phủ [20, 21]."
 )
 equation(
     [
@@ -1302,17 +1273,12 @@ equation(
     ],
     note=f"Công thức (13). r là véc-tơ thực tế trừ dự báo. q là phân vị của khoảng cách đã lấy căn, vì vậy dạng toàn phương so với q². Tâm, hiệp phương sai và q dùng 364 cặp phần dư ngoài fold. Tỷ số diện tích elip trên hộp Bonferroni xấp xỉ {vi(_s2d_mahal['metric_3'], 16)} [20, 21].",
 )
-figure("sting_2d_deep_dive.png", "Phân tích chuyên sâu 2D: dịch pha lưới 16 × 16, liên thông 4/8 hướng, Joint 2D Conformal 90% và quỹ đạo 63 tỉnh", 15.0)
+figure("sting_2d_deep_dive.png", "Độ nhạy lưới, vùng dự báo 2D và quỹ đạo 63 tỉnh", 14.8)
 project_source("results/rigor_unsupervised_baselines.csv · common_sample_silhouette & province_bootstrap_200. results/sting_2d_deep_dive.csv · results/rigor_regime_and_sting_bench.csv.")
 
-h2("5.3. Diễn biến chuỗi thời gian và thống kê 63 tỉnh năm 2024")
+h2("5.3. Thống kê điểm 4.2 và 6.1 theo nhóm tỉnh năm 2024")
 body(
-    "Hình 4 theo dõi 63 tỉnh trên lưới tham chiếu cố định qua 2011–2024. Hình 5 đặt 61 tỉnh đủ điểm năm 2024 tại tâm địa lý của tỉnh và tô màu theo nhãn STING. Các điểm ngoài vùng dày xuất hiện ở nhiều địa phương và mang cả hai kiểu điểm PAPI. Mục 6.2 trình bày kiểm định tự tương quan không gian riêng."
-)
-figure("evolution.png", "Diễn biến nhãn của 63 tỉnh trên lưới STING tham chiếu 2011–2023. Xám là nhãn −1 ngoài vùng dày, trắng là thiếu điểm", 14.5)
-figure("map_2024.png", "Vị trí địa lý của 61 tỉnh có nhãn STING năm 2024 (chú thích các tỉnh ngoài vùng dày)", 11.2)
-body(
-    f"Trên danh sách **63 tỉnh**, **61 tỉnh** đủ điểm và **2 tỉnh** thiếu dữ liệu (Vĩnh Phúc, Tiền Giang). Trong 61 tỉnh đủ điểm, **48** thuộc Cụm 2 (48/61, 78,7% và 48/63, 76,2%). CSV dùng `grid_status=sparse_cell` chung cho **13 tỉnh** nhãn −1. Tách theo `reference_count` cho **12** tỉnh ở ô có 1–4 điểm lịch sử và Quảng Ninh ở ô có 0 điểm. Từ 48 tỉnh Cụm 2, nhóm tính trung vị 4.2 (**{vi(MED_42_CORE, 16)}**) và mốc dưới 6.1 (**{vi(THRESH_61, 16)}**) theo Công thức (14). Bảng 7 tổng hợp bốn nhóm trên 63 tỉnh."
+    f"Trong **63 tỉnh**, **61** tỉnh đủ điểm và **2** tỉnh thiếu (Vĩnh Phúc, Tiền Giang). Có **48/61 tỉnh (78,7%)** thuộc Cụm 2. CSV dùng `grid_status=sparse_cell` cho 13 tỉnh nhãn −1, gồm **12 ở ô thưa và 1 ở ô rỗng**. Tách theo `reference_count` cho 12 tỉnh ở ô có 1–4 điểm và Quảng Ninh ở ô có 0 điểm. Bảng 7 dùng trung vị 4.2 (**{vi(MED_42_CORE, 16)}**) và mốc 6.1 (**{vi(THRESH_61, 16)}**) từ 48 tỉnh Cụm 2 theo Công thức (14)."
 )
 equation(
     [
@@ -1342,6 +1308,7 @@ report_table(
     _group_rows,
     [7.1, 1.5, 2.3, 2.8, 2.8],
     "Thống kê mô tả bốn nhóm trên toàn bộ 63 tỉnh năm 2024",
+    keep_together=True,
 )
 _high_24_42, _low_24_42 = (
     [float(r["sd_4_2"]) for r in stakeholders if r["action_group"] == key and r["sd_4_2"]]
@@ -1369,11 +1336,16 @@ body(
     "Nhóm 5 tỉnh 6.1 dưới mốc gồm Hà Nội, Cần Thơ, Gia Lai, Long An và Bình Dương, với điểm y tế công lập trong khoảng **1,686–1,808**. Trong Cụm 2, **7 tỉnh có 6.1 dưới mốc 1,8791** gồm TP. Hồ Chí Minh, Đồng Nai, Lâm Đồng, Bình Phước, Hải Phòng, Điện Biên và Trà Vinh. **5 tỉnh giữ nhãn Cụm 2 cả 14 năm** là Phú Thọ, Đà Nẵng, Bình Định, Ninh Thuận và Vĩnh Long. Tần suất giữ nhãn đo việc nằm trong cùng vùng lưới qua các năm."
 )
 body(
-    "**Ý nghĩa sau phân cụm.** Cụm 2 gồm các tỉnh có cặp điểm 4.2 và 6.1 nằm trong vùng dày của dữ liệu tham chiếu 2011–2023. "
-    "Hai nhóm ngoài vùng dày có đặc điểm khác nhau trên dữ liệu khảo sát PAPI 2024. Nhóm 8 tỉnh có trung vị 4.2 cao hơn Cụm 2, còn nhóm 5 tỉnh có 6.1 dưới mốc và trung vị 4.2 gần Cụm 2. "
-    "Quy tắc mô tả hai nhóm ngoài vùng dày sử dụng các mốc ở Công thức (14). Từ kết quả này, nhóm đề xuất đối chiếu thực hành kiểm soát tham nhũng trong dịch vụ công ở nhóm 4.2 cao và hồ sơ y tế công lập ở các tỉnh có 6.1 dưới mốc, kể cả trong Cụm 2."
+    "**Ý nghĩa sau phân cụm.** Nhóm 8 tỉnh có trung vị 4.2 cao hơn Cụm 2, trong khi trung vị 6.1 của hai nhóm lần lượt là 1,96305960 và 1,96286917. "
+    "Tỷ lệ 6.1 dưới mốc cao hơn ở ngoài vùng dày, còn số tỉnh dưới mốc nhiều hơn trong Cụm 2 do mẫu nhóm này lớn hơn. "
+    "Hai nhóm ngoài vùng dày được mô tả bằng chính điểm 4.2 và 6.1. Đối chiếu thực hành dịch vụ công và hồ sơ y tế cùng kỳ là bước kiểm chứng tiếp theo."
 )
 project_source("results/papi_observed_grid_2024.csv · results/stakeholder_province_summary_2024.csv · scripts/analysis/stakeholder_summary.py.")
+body(
+    "Hình 4 theo dõi 63 tỉnh qua 2011–2024 trên lưới cố định. Hình 5 đặt 61 tỉnh đủ điểm năm 2024 tại tâm địa lý của tỉnh và tô màu theo nhãn STING. Mục 6.2 kiểm tra tự tương quan không gian."
+)
+figure("evolution.png", "Diễn biến nhãn 63 tỉnh giai đoạn 2011–2024", 14.0)
+figure("map_2024.png", "Bản đồ 61 tỉnh có nhãn STING năm 2024", 10.8)
 
 h2("5.4. Chuyển trạng thái 2023 → 2024 và truy vết Lạng Sơn")
 _l23 = {r["province_code"]: int(r["pred_cluster"]) for r in label_rows if r["year"] == "2023"}
@@ -1404,7 +1376,7 @@ body(
 body(
     "Trên lưới mô tả gộp **869 quan sát 2011–2024** trong notebook, ô (12, 10) có **17 quan sát**, gồm 12 của giai đoạn 2011–2023 và 5 của năm 2024. Khi gán nhãn năm 2024, số đếm dùng trong quyết định vẫn là **12 trên lưới tham chiếu**. Đây là phép định vị từ hai điểm đã quan sát."
 )
-project_source("data/processed/papi_panel_v1_LOCKED.csv · province_code=20. results/predict_all_years.csv · results/papi_observed_grid_2024.csv. Notebook phân tích, Mục 4, ô mã 12/25.")
+project_source("data/processed/papi_panel_v1_LOCKED.csv · province_code=20. results/predict_all_years.csv · results/papi_observed_grid_2024.csv. Notebook chính, Mục 4, ô mã 12/15.")
 
 h2("5.5. Độ bền số chiều và kết quả QuantileSTING / Subspace CLIQUE")
 _hd_by = {r["method"]: r for r in high_dim_rows}
@@ -1469,7 +1441,7 @@ report_table(
     "Đối chiếu độ bền số chiều: lưới đều Uniform, QuantileSTING và Subspace CLIQUE",
     keep_together=False,
 )
-figure("high_dim_sting_analysis.png", "Mở rộng STING đa chiều: thang thưa lưới đều, Subspace CLIQUE, QuantileSTING và đối chiếu PCI khử năm", 15.0)
+figure("high_dim_sting_analysis.png", "Mở rộng đa chiều và đối chiếu PCI khử năm", 15.0)
 body(
     f"**Đánh đổi của không gian con.** Subspace CLIQUE chia theo phân vị ở 4D tách hai cụm [57, 45] với Silhouette **{vi(_hd_cq4['silhouette_orig'], 6)}**. Độ phủ là **102/808** trên mẫu lịch sử và **13/61** năm 2024. Chỉ số hình học cao mô tả mức phân tách trong phần mẫu thuộc hai cụm này [2, 9]."
 )
@@ -1486,10 +1458,10 @@ h1("CHƯƠNG 6. ĐÁNH GIÁ DỰ BÁO, SUY LUẬN BẢNG VÀ GIỚI HẠN")
 
 h2("6.1. Dự báo 2024, 17 cấu hình hồi quy, Conformal 90% và phân loại C3/C1")
 body(
-    "**Sai số điểm dự báo.** Trên **59 tỉnh** đối chiếu được, Ridge [14] giảm MAE của 4.2 từ **0,0763 xuống 0,0736** và của 6.1 từ **0,0683 xuống 0,0641** so với giữ điểm 2023. Mức giảm tính trước khi làm tròn lần lượt là 0,0026 và 0,0042 điểm. RMSE của 4.2 tăng từ **0,0953 lên 0,0972**, còn RMSE của 6.1 giảm từ **0,0875 xuống 0,0770**. Bảng 10 và Hình 7 trình bày cả sai số và độ lệch trung bình."
+    "**Sai số điểm dự báo.** Trên **59 tỉnh**, Bảng 10 và Hình 7 đối chiếu Ridge [14] với giữ điểm năm 2023. MAE giảm ở cả hai trục, trong khi RMSE tăng ở 4.2 và giảm ở 6.1."
 )
 body(
-    "**Nhận diện vùng trên lưới.** Khi chiếu cặp điểm Ridge vào lưới tham chiếu, cả 59 điểm dự báo đều thuộc Cụm 2. Hình 8 cho thấy dự báo nhận diện **0/11 tỉnh** có điểm quan sát ngoài vùng dày (balanced accuracy **0,500**), so với **4/11** khi giữ điểm 2023. Nhóm cũng cộng **364 cặp phần dư ngoài fold** vào dự báo điểm để xếp hạng theo tỷ lệ kịch bản rơi ngoài vùng dày. Điểm xếp hạng đạt **AUC 0,816** trong hồi kiểm 2024. Đây là chỉ số thăm dò theo một năm đánh giá."
+    "**Nhận diện vùng.** Hình 8 đối chiếu dự báo với điểm quan sát trên cùng lưới. Ridge gặp **0/11** tỉnh ngoài vùng dày (balanced accuracy 0,500), giữ điểm 2023 gặp **4/11**. Mục 6.5.2 phân tích thêm xếp hạng dựa trên 364 cặp phần dư lịch sử."
 )
 equation(
     [
@@ -1529,8 +1501,8 @@ report_table(
     [3.15, 3.0, 2.52, 2.52, 2.52, 2.79],
     "Hồi kiểm dự báo hai chỉ tiêu PAPI năm 2024 trên cùng 59 tỉnh",
 )
-figure("papi_forecast_values.png", "Đối chiếu điểm dự báo Ridge và quan sát thực tế 4.2 & 6.1 năm 2024 (n = 59)", 14.8)
-figure("papi_forecast_grid.png", "Vị trí điểm dự báo Ridge và điểm quan sát năm 2024 trên cùng lưới STING 16 × 16", 14.8)
+figure("papi_forecast_values.png", "Điểm Ridge và điểm quan sát năm 2024 (59 tỉnh)", 14.5)
+figure("papi_forecast_grid.png", "Dự báo và quan sát trên lưới tham chiếu 16 × 16", 14.5)
 
 _reg_m = {r["item"]: r for r in reg_deep_rows if r["section"].startswith("model_")}
 _r_rc = next(r for r in reg_inf_rows if r["section"] == "paired_oof_inference" and r["comparison"].startswith("Ridge"))
@@ -1557,8 +1529,9 @@ _sup_c1 = next(r for r in sup_rows if r["task"] == "classification" and r["model
 _cb_gnb = next(r for r in course_sup_rows if r["model"] == "gaussian naive bayes")
 
 body(
-    f"**Hồi quy riêng chỉ tiêu 6.1.** Bảng 17 và Hình 9 đối chiếu đầy đủ 17 cấu hình trên 740 cặp lịch sử. Bảng 11 tóm tắt hồi quy bằng R² CV và MAE 2024. Hai dòng phân loại dùng Macro-F1. So với Ridge tám đặc trưng (R² CV = 0,2652), bỏ điểm 6.1 ở năm gốc đưa R² CV về **{vi(_reg_m['Ablation Ridge (7 đặc trưng, bỏ 6.1)']['metric_primary'], 4)}**. Ridge dự báo sai phân Δ6.1 đạt **R² CV = {vi(_reg_m['Mô hình sai phân Δ6.1 = y(t+1)-y(t) (Ridge)']['metric_primary'], 4)}**, cao hơn năm cấu hình phi tuyến đã thử. Kiểm định cặp Ridge tám đặc trưng với mốc giữ điểm trên **366 phần dư ngoài fold** cho p Wilcoxon **{vi(_r_rc['p_wilcoxon'], 5)}** [32] và p CR1 theo 63 tỉnh **{vi_p(_r_rc['p_cr1'])}** [25]. Kiểm định Wilcoxon riêng trên **59 cặp năm 2024** cho p = **0,3937**."
+    f"**Hồi quy riêng 6.1.** Bảng 11 tóm tắt kết quả, Hình 9 và Bảng 17 đối chiếu 17 cấu hình trên 740 cặp lịch sử. So sai số Ridge với giữ điểm, Wilcoxon [32] cho p **{vi(_r_rc['p_wilcoxon'], 5)}** trên 366 cặp ngoài fold và p **0,3937** trên 59 cặp năm 2024. Mục 6.5.1 đối chiếu kết quả CR1 và ảnh hưởng của việc bỏ điểm 6.1 năm gốc."
 )
+figure("regression_diagnostics_deep.png", "Chẩn đoán 17 cấu hình hồi quy 6.1 và Conformal 90%", 15.0)
 body(
     f"**Độ phủ và cảnh báo.** Khoảng 6.1 mức danh nghĩa 90% bao chứa **{_conf90_count}/{len(reg_conf_rows)} quan sát ({vi_pct(_conf90_cov)})** của năm 2024. Có 28 tỉnh với cận dưới thấp hơn mốc lịch sử **{vi(_conf_fence, 10)}**. Quy tắc gặp 4/4 tỉnh thuộc nhóm 2024 ngoài vùng dày, 6.1 thấp, với precision **4/28 (14,3%)**. Mục 6.5.2 đối chiếu hai định nghĩa điểm thấp."
 )
@@ -1582,7 +1555,6 @@ equation(
     note=f"Công thức (16). e_{{(k)}} là sai số tuyệt đối nhỏ thứ k trong 366 phần dư ngoài fold (năm gốc 2017–2022, đích 2018–2023). Với α = 0,10, k = 331 và q ≈ {vi(_conf90_radius, 15)}. Quy tắc lấy hạng tham khảo split conformal [20, 43]. Nhóm dùng phần dư từ nhiều lần khớp cuốn chiếu rồi khớp lại Ridge đến hết 2023, nên báo độ phủ thực nghiệm và độ nhạy W2/W7.",
     compact=True,
 )
-figure("regression_diagnostics_deep.png", "Đối chiếu 17 cấu hình hồi quy 6.1, hệ số chuẩn hóa, VIF, phần dư theo quy mô và Conformal 90%", 15.0)
 body(
     f"**Phân loại nhãn do lưới tạo.** C3 Random Forest cân bằng lớp [16, 17] đạt Macro-F1 CV **{vi(_sup_c3['value_cv'], 4)}** và Macro-F1 2024 **{vi(_sup_c3['holdout_macro_f1'], 4)}**. Trên cùng 5 fold ngoài (năm gốc 2018–2022), Macro-F1 của Random Forest là **{vi(_ncv_rf['nested_score'], 6)}** khi dùng CV lồng nhau và **{vi(_ncv_rf['non_nested_same_outer'], 6)}** khi chọn siêu tham số trên chính chuỗi fold ngoài (chênh **+{vi(_ncv_rf['selection_optimism'], 6)}**). Gaussian Naive Bayes cố định đạt **{vi(_ncv_nb['nested_score'], 6)}** [22]."
 )
@@ -1621,7 +1593,7 @@ report_table(
     "Tổng hợp cơ chế hồi quy 6.1, Conformal 90%, phân loại C3/C1 và Nested CV",
     keep_together=False,
 )
-figure("rigor_calibration_and_nested_cv.png", "Nested Temporal CV và hiệu chỉnh Platt/Isotonic. Panel C dùng xác suất gốc để vẽ ROC lớp 1 và ghi AP lớp 0. Panel D so ngưỡng lịch sử với ngưỡng mặc định", 15.0)
+figure("rigor_calibration_and_nested_cv.png", "CV lồng theo thời gian và hiệu chỉnh xác suất", 15.0)
 project_source("results/papi_forecast_2024.json · results/regression_deep_analysis.csv · results/regression_conformal_2024.csv · results/rigor_nested_cv.csv · results/rigor_classification_calibration.csv.")
 
 h2("6.2. Độ nhạy lưới, suy luận bảng CR1 / TWFE, FDR và Moran's I")
@@ -1635,7 +1607,7 @@ _pi_sp_res = _pi["residual_ridge_2024"]
 _pi_fdr = _pi["subspace_pci"]
 
 body(
-    "Thử nghiệm kiểm chứng độ nhạy hình học trên **16 tổ hợp** dịch gốc lưới (mỗi trục dịch **0, 1/4, 1/2 hoặc 3/4 bề rộng ô**, gồm lưới gốc và **15 pha dịch**) của lưới 16 × 16 cho thấy phân cụm lịch sử giữ ARI trung bình **0,6565** (thấp nhất 0,6010) và tỷ lệ đồng thuận nhị phân trong/ngoài vùng dày năm 2024 đạt ít nhất **88,5%**. Vì vậy, khi giải thích ranh giới cho các tỉnh sát vạch ô luôn phải đọc kèm hai điểm gốc thay vì chỉ nhìn nhãn cụm."
+    "Bảng 15 cho đủ **16 tổ hợp** dịch gốc theo mỗi trục **0, 1/4, 1/2 hoặc 3/4 bề rộng ô**, gồm lưới gốc và **15 pha dịch**. Đồng thuận trong và ngoài vùng dày năm 2024 đạt ít nhất **54/61 (88,5%)**. Nhóm đọc nhãn sát biên ô cùng với điểm PAPI gốc."
 )
 body(
     "Nhóm đối chiếu PCI 2011–2022 [38], GRDP 2018–2024 và tỷ lệ hộ nghèo 2012–2024 [39], cùng bối cảnh y tế ODM 2020 [40] và WDI [41]. Mann–Whitney [30] và Kruskal–Wallis [31] cung cấp so sánh gộp thô. Để phản ánh chuỗi quan sát lặp theo tỉnh, hồi quy dùng chiếu trực giao Frisch–Waugh–Lovell [23, 24] với hiệu ứng cố định năm hoặc đồng thời tỉnh và năm (Công thức 18), kết hợp sai số chuẩn gộp theo tỉnh CR1 [25] và Wild Cluster Bootstrap với **1.999 lượt** [26]. Trong sáu phép thử chính, tỷ lệ sai số chuẩn CR1 trên sai số chuẩn giả định độc lập nằm trong **1,11–1,92 lần**. Công thức (19) trình bày sai số gộp. Công thức (20) trình bày Moran's I [33]."
@@ -1719,19 +1691,17 @@ report_table(
 body(
     f"**Kiểm tra mở rộng.** Hai dòng cuối Bảng 12 là đối chứng thăm dò ngoài họ sáu phép Holm. Dòng CLIQUE 4D có **94 quan sát, 43 tỉnh và 5 năm giao**, với p CR1 **{vi(_pi['clq4_pci']['p_cr1_yrfe'], 16)}** và p TWFE **{vi(_pi['clq4_pci']['p_cr1_twfe'], 16)}**. Sàng lọc Kruskal–Wallis trên 223 bộ đặc trưng sinh **383 phép thử**. Số p dưới 0,05 là **161** trước hiệu chỉnh, **117** theo BH [28], **68** theo BY [29] và **34** theo Holm [27]. Các phép Kruskal–Wallis gộp những dòng lặp theo tỉnh, nên số đếm dùng để tìm ứng viên thăm dò. Trên phần dư Ridge của 59 tỉnh năm 2024, Moran's I cho **I = {vi(_pi_sp_res['beta_yrfe'], 4)}**, **p hoán vị = {vi_p(_pi_sp_res['p_cr1_yrfe'])}** [33]. Phép thử chưa phát hiện tự tương quan không gian ở mức 5% theo ma trận kề đã chọn."
 )
-figure("panel_inference_diagnostics.png", "Suy luận Year-FE CR1 và TWFE, hiệu chỉnh 383 phép thử trên 223 bộ đặc trưng và kết quả Moran's I. Khoảng ở panel B dùng phân phối t với G − 1 bậc tự do", 15.0)
+figure("panel_inference_diagnostics.png", "Suy luận bảng, đa kiểm định và Moran's I", 15.0)
 project_source("results/panel_inference.csv · hypothesis_id=2d_pci, hd8_q7_pci, subspace_pci, pred_ridge_2024, residual_ridge_2024. data/raw/pci/PROVENANCE.md.")
 
 h2("6.3. Kiểm chứng tiền xử lý và phân cụm từ notebook")
 body(
-    f"Các mục 6.3–6.6 trình bày cách đọc đầu ra của notebook `Nhom15_STING_PAPI.ipynb` ({ana_code_cells} ô mã) và đối chiếu với `Nhom15_TienXuLy_PAPI.ipynb` ({pre_code_cells} ô mã). Ví dụ, ô mã 07/25 là phép phân cụm trên 869 điểm mô tả rồi tái lập lưới tham chiếu 808 điểm. Cùng một câu hỏi có thể cho các mẫu số khác nhau tùy thời điểm khớp lưới và điều kiện có đủ điểm."
+    f"Số ô được tính từ ô khởi tạo của từng tệp. Notebook chính `Nhom15_STING_PAPI.ipynb` ({ana_code_cells} ô mã), notebook phụ lục `Nhom15_STING_PAPI_PhuLuc.ipynb` ({appendix_code_cells} ô mã) và notebook tiền xử lý `Nhom15_TienXuLy_PAPI.ipynb` ({pre_code_cells} ô mã). Ví dụ, ô 07/15 dùng 869 điểm toàn kỳ rồi tái lập lưới tham chiếu 808 điểm. Mẫu số tùy thời điểm khớp lưới và dữ liệu quan sát.",
+    align=WD_ALIGN_PARAGRAPH.LEFT,
 )
 h3("6.3.1. Độ nhạy khi giữ hoặc thay dữ liệu đầu vào")
 body(
-    "Ô 04–06/25 và ô 05–09/09 kiểm tra dữ liệu trước khi phân cụm. Hai trục có **22 ô thiếu trên 13 dòng**, còn **869/882 dòng** có đủ cặp điểm. Sau sàng lọc còn 8/37 chỉ tiêu trên mẫu đến năm 2023. Phương sai nhỏ nhất trong tám cột là 0,0193, |r| lớn nhất giữa hai cột là 0,8412, còn Pearson r giữa riêng 4.2 và 6.1 là 0,5006. Bộ chuẩn hóa dùng để gán ngoài mẫu được khớp trên 808 điểm lịch sử. Phép minh họa ở ô 06/25 dùng bộ chuẩn hóa khác, khớp trên 869 điểm toàn kỳ, và cho Lạng Sơn 2024 z = **0,9005** trên trục 4.2 và **0,3737** trên trục 6.1."
-)
-body(
-    "Bảng 13 giữ cùng lưới 16 × 16, ngưỡng 5 và kề 4 hướng trên dữ liệu lịch sử. Một cột ghi số điểm ngoài vùng dày trên đúng mẫu số của từng phương án. Một cột kiểm tra chỉ số ô khi hai phương án dùng cùng 808 điểm."
+    "Hai trục thiếu **22 ô trên 13 dòng**. Sau sàng lọc giữ 8/37 chỉ tiêu, phương sai nhỏ nhất 0,0193, |r| lớn nhất 0,8412 và r riêng cặp 4.2 × 6.1 là 0,5006. Lưới tham chiếu chuẩn hóa trên 808 điểm. Ô 06/15 minh họa trên 869 điểm, cho Lạng Sơn 2024 z = **0,9005** và **0,3737**. Bảng 13 so sáu phương án trên lưới 16 × 16, ngưỡng 5, kề 4 hướng."
 )
 _nb_preprocessing = [
     ("Phương án chọn, z-score", 808, 3, 56, 158, "808/808"),
@@ -1749,22 +1719,22 @@ report_table(
     "Sáu đối chứng tiền xử lý trên lưới tham chiếu 16 × 16",
 )
 body(
-    "Điểm gốc, z-score và Min–Max giữ cùng **808/808 chỉ số ô** vì cùng thực hiện phép đổi thang affine dương trên điểm và cận. Khi bỏ 7 điểm xa, biên lưới thay đổi, số cụm tăng 3 → 4 và số điểm ngoài vùng dày đổi 158/808 → 197/801. Sau phép biến đổi phân vị phi tuyến, chỉ **9/808** chỉ số ô giữ nguyên và lưới tạo **24 cụm**. Nhóm dựa vào cả độ phủ và ý nghĩa của điểm quan sát khi chọn cách gắn cờ ngoại lai và giữ bộ chuẩn hóa affine."
+    "Điểm gốc, z-score và Min–Max giữ **808/808 chỉ số ô** vì đổi thang affine dương cùng cận. Bỏ 7 dòng làm cận thay đổi. Biến đổi phân vị phi tuyến chỉ giữ **9/808** chỉ số ô và tạo **24 cụm**. Kết quả hỗ trợ quyết định giữ điểm hợp lệ và chuẩn hóa affine."
 )
 body(
     "Ô 07/09 còn kiểm tra tác động lên học có giám sát. Với các phương án A (đã chọn), B (điền trung vị trong fold) và C (kẹp giá trị trong fold), Ridge đạt R² CV **0,265 / 0,250 / 0,264** trên **740 / 749 / 740** cặp lịch sử tương ứng. Logistic đạt Macro-F1 **0,434 / 0,434 / 0,420**, Gaussian Naive Bayes đạt **0,514 / 0,512 / 0,513** trên **738 / 745 / 738** cặp. Số cặp tăng sau điền giá trị nhưng điểm kiểm định không tăng đồng đều giữa các mô hình."
 )
-project_source("Notebook phân tích, ô 04–06/25 · notebook tiền xử lý, ô 05–09/09. src/preprocessing.py · run_sting_preprocessing_experiments(). results/preprocessing_sensitivity.csv.")
+project_source("Notebook chính, ô 04–06/15 · notebook tiền xử lý, ô 05–09/09. src/preprocessing.py · run_sting_preprocessing_experiments(). results/preprocessing_sensitivity.csv.")
 
 h3("6.3.2. Hai mẫu đối chứng và ý nghĩa của nhãn −1")
 body(
-    "Ô 02/25 dùng ma trận đếm 3 × 3 có 15 điểm. Với ngưỡng 3 và kề 4 hướng, bốn ô dày ghép thành hai cụm, mỗi cụm 7 điểm. Ô đơn có 1 điểm mang nhãn −1. Ô 03/25 chuyển sang dữ liệu Gauss có nhãn tạo dữ liệu để kiểm thử. STING tìm hai cụm, đạt ARI **0,950**, có **6/240** điểm nhiễu và truy vấn toàn miền giữ **240/240** điểm. Với PAPI, nhãn gốc theo lưới được xác định từ mật độ các quan sát như trong ví dụ đếm ô."
+    "Ô 02/15 tái lập ví dụ 15 điểm ở Bảng 2. Trên dữ liệu Gauss (Hình 1), ô 03/15 kiểm thêm truy vấn toàn miền và giữ **240/240** điểm."
 )
 body(
-    "Trên mẫu **869 điểm toàn kỳ**, ô 07/25 đếm **56 ô dày**. Cụm 0 có 5 điểm trong 1 ô, Cụm 1 có 16 điểm trong 3 ô, Cụm 2 có 677 điểm trong 52 ô. Trong **171 điểm nhãn −1**, có **162** điểm vẫn thỏa |z| ≤ 3 trên cả hai trục. Khi loại 9 điểm |z| > 3 rồi dựng lại, mẫu còn 860 điểm, tạo 4 cụm và 173 điểm nhãn −1. Đây là bằng chứng rằng nhãn mật độ và cờ ngoại lai theo z-score đo hai thuộc tính khác nhau. Ở ô 08/25, hộp [0; 2,5]² có **348 điểm** khi đếm từng dòng, còn truy vấn cây tổng hợp **322 điểm** thuộc các ô nằm trọn trong hộp. Hộp giao với các ô biên giúp giải thích chênh lệch hai cách đếm."
+    "Ô 07/15 dùng **869 điểm toàn kỳ** và có **56 ô dày**. Ba cụm 0, 1, 2 có **5, 16, 677 điểm** trong **1, 3, 52 ô**. Có **162/171 điểm nhãn −1** thỏa |z| ≤ 3 trên cả hai trục. Bỏ 9 điểm |z| > 3, lưới khớp lại trên 860 điểm cho 4 cụm và 173 điểm −1. Vị trí trong ô và độ xa theo z-score đo hai thuộc tính khác nhau. Ô 08/15 đếm **348** điểm trong hộp [0; 2,5]² theo từng dòng và **322** theo các ô nằm trọn, do cách xử lý ô giao biên."
 )
 body(
-    "Bảng 14 tái hiện bốn cấu hình được trình bày chung ở ô 09/25 và bổ sung bốn dòng từ CSV. Trong 869 điểm toàn kỳ, **680 điểm** thuộc cụm ở cả STING và DBSCAN. Tám cấu hình được chấm thêm trên chính 680 điểm đó. Bảng 6 dùng mẫu lịch sử với **631 điểm giao trong 808 điểm**."
+    "Bảng 14 lấy bốn cấu hình từ ô 09/15 và bốn từ CSV, chấm chung trên **680/869 điểm**. Bảng 6 dùng **631/808 điểm** lịch sử."
 )
 _b680 = {
     r["method"]: r
@@ -1786,19 +1756,19 @@ body(
     "Silhouette của K-Means theo k = 2, 3, 4, 5 lần lượt là **0,4472 / 0,3354 / 0,3649 / 0,3311**. Với k = 2, phương pháp chia 677 điểm của cụm STING lớn thành **482 + 195**. Với k = 3, ba phần có **306 + 303 + 68** điểm. Điểm Silhouette phản ánh hình học theo khoảng cách. Việc chia cụm lớn theo tâm gần nhất khác với việc nối các ô đạt mật độ tối thiểu."
 )
 body(
-    "Ô 10/25 giữ nguyên 869 điểm để đo độ nhạy thang đo. STING có **869/869** chỉ số ô và nhãn trùng. K-Means k = 2 đổi nhóm **68/869** điểm sau khi ghép tên cụm, ARI **0,7103**. DBSCAN với bán kính tương đương ở thang gốc đổi từ 5 cụm và 116 điểm nhiễu sang 6 cụm và 120 điểm nhiễu trên thang chuẩn. Có **8/869** điểm đổi trạng thái, gồm 6 điểm chuyển sang nhiễu và 2 điểm vào cụm."
+    "Ô 10/15 giữ nguyên 869 điểm để đo độ nhạy thang đo. STING có **869/869** chỉ số ô và nhãn trùng. K-Means k = 2 đổi nhóm **68/869** điểm sau khi ghép tên cụm, ARI **0,7103**. DBSCAN với bán kính tương đương ở thang gốc đổi từ 5 cụm và 116 điểm nhiễu sang 6 cụm và 120 điểm nhiễu trên thang chuẩn. Có **8/869** điểm đổi trạng thái, gồm 6 điểm chuyển sang nhiễu và 2 điểm vào cụm."
 )
-project_source("Notebook phân tích, ô 02–03/25, 07–11/25. results/predict_all_years.csv. results/rigor_unsupervised_baselines.csv.")
+project_source("Notebook chính, ô 02–03/15, 07–11/15. results/predict_all_years.csv. results/rigor_unsupervised_baselines.csv.")
 
 h2("6.4. Độ nhạy lưới và khả năng mở rộng số chiều")
 body(
-    "Ô 11/25 giữ lưới 16 × 16 trên 869 quan sát, đổi ngưỡng 3 → 5 → 8 và thu được **3 → 3 → 1 cụm**, với **85/869 → 171/869 → 271/869** điểm ngoài vùng dày. Khi giữ ngưỡng 5 và đổi lưới 1 × 1 → 4 × 4 → 16 × 16, số ô dày là **1 → 12 → 56**, số cụm là **1 → 1 → 3**. Nếu vẫn giữ 56 ô dày nhưng cho kề chéo, ba vùng nối lại thành một. Bộ lọc con–cha tại 2,0 cho **46 ô dày, 4 cụm và 270/869 điểm −1** trên mẫu toàn kỳ. Chỉ tiêu 47 ô trong Mục 2.3 dùng mẫu lịch sử 808 điểm."
+    "Ô 11/15 giữ lưới 16 × 16 trên 869 quan sát, đổi ngưỡng 3 → 5 → 8 và thu được **3 → 3 → 1 cụm**, với **85/869 → 171/869 → 271/869** điểm ngoài vùng dày. Khi giữ ngưỡng 5 và đổi lưới 1 × 1 → 4 × 4 → 16 × 16, số ô dày là **1 → 12 → 56**, số cụm là **1 → 1 → 3**. Nếu vẫn giữ 56 ô dày nhưng cho kề chéo, ba vùng nối lại thành một. Bộ lọc con–cha tại 2,0 cho **46 ô dày, 4 cụm và 270/869 điểm −1** trên mẫu toàn kỳ. Chỉ tiêu 47 ô trong Mục 2.3 dùng mẫu lịch sử 808 điểm."
 )
 body(
-    "Ô 12–13/25 cho thấy **14/14 năm** chỉ có một cụm nếu dựng riêng lưới 3 × 3 trên 60–63 điểm mỗi năm. Nhóm dùng lưới chung 16 × 16 khi cần so sánh qua thời gian. Nhờ vậy, kết quả 43 giữ Cụm 2, 7 ra ngoài, 5 vào cụm và 4 giữ −1 ở Bảng 8 được đọc trên cùng một hệ tọa độ. Mục 5.4 chỉ rõ đường đi của Lạng Sơn từ điểm gốc đến số đếm và nhãn."
+    "Ô 12/15 dùng lưới riêng từng năm. Bảng 8 và ví dụ Lạng Sơn dùng lưới chung để so cùng một hệ tọa độ."
 )
 body(
-    "Ô 24/25 kiểm tra liệu kết luận có phụ thuộc mốc bắt đầu chia ô hay không. Mỗi trục dịch 0, 1/4, 1/2 hoặc 3/4 bề rộng ô. Bảng 15 giữ ngưỡng, quy tắc kề và cặp chỉ tiêu của lưới tham chiếu. ARI so phân hoạch trên 808 điểm, còn hai cột cuối đo trên đúng 61 quan sát năm 2024."
+    "Ô 10/11 kiểm tra liệu kết luận có phụ thuộc mốc bắt đầu chia ô hay không. Mỗi trục dịch 0, 1/4, 1/2 hoặc 3/4 bề rộng ô. Bảng 15 giữ ngưỡng, quy tắc kề và cặp chỉ tiêu của lưới tham chiếu. ARI so phân hoạch trên 808 điểm, còn hai cột cuối đo trên đúng 61 quan sát năm 2024."
 )
 _nb_shift_rows = [r for r in s2d_rows if r["section"] == "grid_shift_2d"]
 report_table(
@@ -1819,20 +1789,20 @@ body(
     "Trong 15 pha thay đổi, ARI trung bình là **0,656466**, thấp nhất **0,600950**. Số cụm dao động **2–4**. Số tỉnh năm 2024 vào cụm dao động **41–49/61**, số tỉnh đồng thuận trong/ngoài vùng dày luôn từ **54/61** trở lên. Ví dụ, dịch một phần tư ô theo cả hai trục cho ARI 0,600950 nhưng đồng thuận 58/61. Hai chỉ số cùng cho thấy phần ranh giới chia cụm lịch sử nhạy hơn trạng thái nhị phân năm 2024 trong phép thử này."
 )
 body(
-    "Các ô 16/25 và 21/25 kiểm chứng hai đánh đổi nhiều chiều. Trên mẫu mô tả 869 điểm, PCA hai thành phần từ d1–d6 giữ **63,2% phương sai**, cho **1 cụm** với khoảng **6,2%** ngoài vùng dày. Trên mẫu 430 điểm d1–d8, chỉ nâng hệ số chia từ 2 lên 3 ở cùng tầng và ngưỡng 10 làm tỷ lệ ngoài vùng dày từ **60,5% lên 91,9%**. Tăng một tầng chia với hệ số 2 làm **100%** điểm ngoài vùng dày. Đây là hai thay đổi mỗi lần một tham số trên mẫu mô tả gộp."
+    "Các ô 02/11 và 07/11 kiểm chứng hai đánh đổi nhiều chiều. Trên mẫu mô tả 869 điểm, PCA hai thành phần từ d1–d6 giữ **63,2% phương sai**, cho **1 cụm** với khoảng **6,2%** ngoài vùng dày. Trên mẫu 430 điểm d1–d8, chỉ nâng hệ số chia từ 2 lên 3 ở cùng tầng và ngưỡng 10 làm tỷ lệ ngoài vùng dày từ **60,5% lên 91,9%**. Tăng một tầng chia với hệ số 2 làm **100%** điểm ngoài vùng dày. Đây là hai thay đổi mỗi lần một tham số trên mẫu mô tả gộp."
 )
 body(
-    "Trên tập lịch sử 808 điểm với tám tiểu chỉ tiêu, Bảng 9 đã giữ cố định ngưỡng 10 để xem riêng tác động của cách đặt biên. Lưới đều gom **580/808** vào một cụm, còn ánh xạ hạng giữa cho bốn cụm **168, 166, 12 và 10** với tổng **356/808**. Subspace CLIQUE phân vị 4D chọn 4.1–4.3 và 6.3, có hai cụm **57 và 45** điểm. Silhouette **0,772** đi cùng độ phủ **102/808** trên lịch sử và **13/61** năm 2024. Các lựa chọn tăng chi tiết trong phần có cụm theo những cách khác nhau và làm đổi tỷ lệ điểm được gán."
+    "Bảng 9 giữ ngưỡng 10 để đối chiếu riêng cách đặt biên. Mục 6.7 tính lại hạng giữa và kiểm tra vì sao đủ hình chiếu CLIQUE vẫn có thể thiếu điểm ở không gian 4D."
 )
-project_source("Notebook phân tích, ô 11–13/25, 16/25, 21/25 và 24/25. results/per_year.csv · results/robustness.csv · results/high_dim_sting.csv · results/sting_2d_deep_dive.csv.")
+project_source("Notebook chính, ô 11–13/15. Notebook phụ lục, ô 02/11, 07/11 và 10/11. results/per_year.csv · results/robustness.csv · results/high_dim_sting.csv · results/sting_2d_deep_dive.csv.")
 
 h2("6.5. Hồi kiểm dự báo, Conformal và phân loại nhãn từ notebook")
 h3("6.5.1. Đối chiếu đủ 13 cấu hình cho 4.2 và 17 cấu hình cho 6.1")
 body(
-    "Ô 14/25 khớp từ lịch sử và dự báo cho 61 tỉnh có đầu vào. Trong số này có 59 tỉnh ghép được với điểm quan sát để tính sai số năm 2024. Nhóm học hai đầu ra 4.2, 6.1 riêng rồi dùng cùng lưới tham chiếu để đọc vùng. Sai số điểm và sai số vùng được chấm riêng. Tại 2024, dự báo Ridge đưa cả 59 điểm vào Cụm 2, nhận diện **0/11** ca ngoài vùng dày. Giữ điểm năm 2023 nhận diện **4/11**, đồng thời báo ngoài vùng dày nhầm cho 5 tỉnh thực tế nằm trong vùng dày."
+    "Ô 14/15 dự báo hai điểm cho **61 tỉnh** đủ đầu vào và chấm sai số trên **59 tỉnh** có quan sát 2024. Cả 59 cặp điểm Ridge rơi vào Cụm 2. Giữ điểm 2023 gặp 4/11 tỉnh ngoài vùng và báo nhầm 5 tỉnh trong vùng dày."
 )
 body(
-    "Ô 25/25 kiểm tra 13 cấu hình cho 4.2 trên **738 cặp lịch sử**, với sáu fold năm gốc 2017–2022. Bảng 16 giữ cả R² và MAE CV, ba thước đo trên 59 cặp năm 2024, cùng chênh lệch MAE có dấu và p CR1 ngoài fold. R² dùng trung bình tập đánh giá của mỗi fold làm mốc. Trung bình R² CV âm ở cả 13 cấu hình. Δ MAE > 0 nghĩa là sai số cao hơn mốc giữ điểm. p CR1 kiểm tra chênh lệch sai số tuyệt đối ngoài fold so với mốc này [25]."
+    "Ô 11/11 dùng **738 cặp lịch sử**, với sáu fold năm gốc 2017–2022. Bảng 16 cho 13 cấu hình 4.2, cùng dấu Δ MAE và p CR1 ngoài fold so với giữ điểm [25]. R² CV trung bình âm ở cả 13 cấu hình, với trung bình tập đánh giá từng fold làm mốc."
 )
 _nb_reg42 = [r for r in s2d_rows if r["section"] == "sd_4_2_regression_deep"]
 _nb_reg42_rows = []
@@ -1854,7 +1824,7 @@ body(
     "Sai phân Ridge có R² CV cao nhất cho 4.2 (**−0,229870**), còn HistGradientBoosting có MAE năm 2024 thấp nhất (**0,069652**) trong 13 cấu hình đã xét. Hai thứ hạng thuộc hai mẫu đánh giá. Riêng Ridge α = 1 dùng trong dự báo hai chỉ tiêu, MAE năm 2024 là **0,0736290353** so với **0,0762728392** khi giữ điểm. Trên phần ngoài fold lịch sử, chênh lệch MAE Ridge trừ giữ điểm lại là **+0,00914** (p CR1 **0,005704**). Kết quả 2024 cần được đọc cùng chiều chênh lệch lịch sử."
 )
 body(
-    "Ô 20/25 dùng **740 cặp lịch sử** cho 6.1 vì đầu ra chỉ cần riêng trục y tế. Bảng 17 giữ cả 17 cấu hình và các chỉ số từ notebook. Với mô hình sai phân, đầu ra là mức thay đổi giữa hai năm, sau đó cộng điểm năm gốc để so với điểm thực năm sau."
+    "Ô 06/11 dùng **740 cặp** đủ đích 6.1 (Bảng 17). Với mô hình sai phân, cộng mức thay đổi dự báo vào điểm năm gốc trước khi chấm sai số."
 )
 report_table(
     ["Cấu hình dự báo 6.1", "R² CV", "MAE CV", "MAE 2024", "RMSE 2024", "R² 2024"],
@@ -1874,16 +1844,16 @@ body(
     "Riêng 6.1 năm trước đạt **R² CV 0,2679** với AR(1) OLS, so với **0,2652** với Ridge 8 biến. Bỏ 6.1 khỏi Ridge đưa R² CV xuống **−0,2637**, trong khi Ridge dự báo sai phân đạt **0,2732**. VIF của 4.1, 4.2 và 4.3 lần lượt là **4,209, 5,005 và 3,757**. Sau điều chuẩn ElasticNet, hệ số chuẩn hóa của 4.2 giảm từ **0,0092 xuống 0,0046**, còn hệ số của 6.1 đi từ **0,0891 xuống 0,0885**. Hai phép bỏ biến và co hệ số cùng chỉ ra vai trò của 6.1 năm trước trong dự báo."
 )
 body(
-    "Ở kiểm định cặp của ô 23/25, chênh lệch MAE ngoài fold của Ridge 8 biến so với giữ điểm là **−0,004764842** trên **366 cặp của 63 tỉnh**, SE CR1 **0,001469403**, p CR1 **0,001908**, p Wild Cluster Bootstrap **0,0040**. Khoảng bootstrap theo tỉnh là **[−0,007492239; −0,001955871]**. Ridge có MAE thấp hơn ở **4/6 fold**. Kiểm định dấu nhị thức dùng số fold thắng cho p **0,6875**. Hai phép kiểm dùng đơn vị lặp khác nhau, nên cần đọc kèm số tỉnh và số mốc."
+    "Ở kiểm định cặp của ô 09/11, chênh lệch MAE ngoài fold của Ridge 8 biến so với giữ điểm là **−0,004764842** trên **366 cặp của 63 tỉnh**, SE CR1 **0,001469403**, p CR1 **0,001908**, p Wild Cluster Bootstrap **0,0040**. Khoảng bootstrap theo tỉnh là **[−0,007492239; −0,001955871]**. Ridge có MAE thấp hơn ở **4/6 fold**. Kiểm định dấu nhị thức dùng số fold thắng cho p **0,6875**. Hai phép kiểm dùng đơn vị lặp khác nhau, nên cần đọc kèm số tỉnh và số mốc."
 )
 body(
-    "Ô 19/25 bổ sung hồi kiểm với năm gốc **2018–2023** và năm đích **2019–2024**, mỗi mốc chọn mô hình từ lịch sử sẵn có. Dự báo giảm MAE ở **4/6 mốc** cho từng trục. Năm đích 2019, MAE của 4.2 là **0,127941** so với **0,105980** khi giữ điểm. Năm đích 2021, chiều so sánh đổi thành **0,109033** so với **0,127246**. Recall ngoài vùng dày bằng **0** ở các năm đích 2021–2024 trong phép hồi kiểm này. Bằng chứng cuốn chiếu củng cố việc báo sai số điểm và khả năng nhận diện vùng bằng hai chỉ tiêu riêng."
+    "Ô 05/11 bổ sung hồi kiểm với năm gốc **2018–2023** và năm đích **2019–2024**, mỗi mốc chọn mô hình từ lịch sử sẵn có. Dự báo giảm MAE ở **4/6 mốc** cho từng trục. Năm đích 2019, MAE của 4.2 là **0,127941** so với **0,105980** khi giữ điểm. Năm đích 2021, chiều so sánh đổi thành **0,109033** so với **0,127246**. Recall ngoài vùng dày bằng **0** ở các năm đích 2021–2024 trong phép hồi kiểm này. Bằng chứng cuốn chiếu củng cố việc báo sai số điểm và khả năng nhận diện vùng bằng hai chỉ tiêu riêng."
 )
-project_source("Notebook phân tích, ô 14/25, 19–20/25, 23/25 và 25/25. results/papi_forecast_2024.json · results/sting_2d_deep_dive.csv · results/regression_deep_analysis.csv · results/future_work_backtest.csv · results/rigor_regression_inference_conformal.csv.")
+project_source("Notebook chính, ô 14/15. Notebook phụ lục, ô 05–06/11, 09/11 và 11/11. results/papi_forecast_2024.json · results/sting_2d_deep_dive.csv · results/regression_deep_analysis.csv · results/future_work_backtest.csv · results/rigor_regression_inference_conformal.csv.")
 
 h3("6.5.2. Khoảng một trục, vùng hai trục và điểm xếp hạng")
 body(
-    "Ô 25/25 dùng **364 cặp** phần dư ngoài fold từ năm đích 2018–2023. Tương quan giữa hai phần dư là **+0,4793**. Hộp từng trục dùng mức danh nghĩa 90% cho mỗi trục, hộp Bonferroni dùng 95% cho mỗi trục. Hộp L∞ lấy sai số chuẩn hóa lớn nhất của hai trục. Elip Mahalanobis dùng cả hiệp phương sai. Một tỉnh được tính là phủ nếu cặp điểm quan sát 4.2 và 6.1 nằm trong vùng dự báo. Bảng 18 chấm cả bốn vùng trên cùng **59 tỉnh năm 2024**."
+    "Ô 11/11 dùng **364 cặp** phần dư ngoài fold từ năm đích 2018–2023. Tương quan giữa hai phần dư là **+0,4793**. Hộp từng trục dùng mức danh nghĩa 90% cho mỗi trục, hộp Bonferroni dùng 95% cho mỗi trục. Hộp L∞ lấy sai số chuẩn hóa lớn nhất của hai trục. Elip Mahalanobis dùng cả hiệp phương sai. Một tỉnh được tính là phủ nếu cặp điểm quan sát 4.2 và 6.1 nằm trong vùng dự báo. Bảng 18 chấm cả bốn vùng trên cùng **59 tỉnh năm 2024**."
 )
 _nb_area_rows = [r for r in s2d_rows if r["section"] == "joint_2d_conformal_90"]
 _nb_area_labels = ["Hộp 90% từng trục", "Hộp Bonferroni", "Hộp L∞ chuẩn hóa", "Elip Mahalanobis"]
@@ -1899,6 +1869,7 @@ report_table(
     ] for label, r in zip(_nb_area_labels, _nb_area_rows, strict=True)],
     [3.7, 2.1, 2.6, 2.7, 2.7, 2.7],
     "Bốn cách dựng vùng dự báo đồng thời 4.2 và 6.1 từ 364 cặp phần dư",
+    keep_together=True,
 )
 body(
     "Elip phủ **58/59 (98,3%)**, thêm 1 tỉnh so với Bonferroni, với diện tích **0,11780842** so với **0,15393026** (giảm **23,5%**). Hộp 90% từng trục có diện tích nhỏ nhất (**0,11332326**) và phủ **55/59**. Hai nửa độ rộng của elip đo từ tâm đến biên của hình chiếu trên từng trục."
@@ -1907,16 +1878,16 @@ body(
     "Nhóm dùng cùng 364 cặp lịch sử để ước lượng tâm, hiệp phương sai và phân vị của elip. Độ phủ được đo trên điểm đích 2024. Dữ liệu lặp theo tỉnh và việc dùng chung tập phần dư để ước lượng hiệp phương sai và lấy phân vị giới hạn việc áp dụng bảo đảm bao phủ của split conformal [20, 21, 43]."
 )
 body(
-    f"**Hai định nghĩa quan sát 6.1 thấp.** Ô 20/25 báo **{_conf90_count}/{len(reg_conf_rows)}** quan sát nằm trong khoảng. Quy tắc đánh dấu **{len(_conf_alerts)} tỉnh** có cận dưới < **{vi(_conf_fence, 16)}**, mốc Q25 − 0,5 × IQR của Cụm 2 đến hết 2023. Trên 59 tỉnh, các điểm thực đo dưới mốc lịch sử là {', '.join(_conf_below_fence)}. Cột `actual_low61_2024` dùng nhóm ngoài vùng dày có điểm 6.1 dưới mốc **{vi(THRESH_61, 16)}** tính từ 48 tỉnh Cụm 2 năm 2024. Nhóm này gồm {', '.join(_conf_low_group)}. Hai danh sách chung **{len(set(_conf_below_fence) & set(_conf_low_group))} tỉnh**. Quy tắc có precision **{len(_conf_alerts.intersection(_conf_below_fence))}/{len(_conf_alerts)}** và recall **{len(_conf_alerts.intersection(_conf_below_fence))}/{len(_conf_below_fence)}** theo mốc lịch sử, đồng thời đạt **{len(_conf_alerts.intersection(_conf_low_group))}/{len(_conf_alerts)}** và **{len(_conf_alerts.intersection(_conf_low_group))}/{len(_conf_low_group)}** theo nhóm mô tả 2024."
+    f"**Hai định nghĩa quan sát 6.1 thấp.** Ô 06/11 báo **{_conf90_count}/{len(reg_conf_rows)}** quan sát nằm trong khoảng. Quy tắc đánh dấu **{len(_conf_alerts)} tỉnh** có cận dưới < **{vi(_conf_fence, 16)}**, mốc Q25 − 0,5 × IQR của Cụm 2 đến hết 2023. Trên 59 tỉnh, các điểm thực đo dưới mốc lịch sử là {', '.join(_conf_below_fence)}. Cột `actual_low61_2024` dùng nhóm ngoài vùng dày có điểm 6.1 dưới mốc **{vi(THRESH_61, 16)}** tính từ 48 tỉnh Cụm 2 năm 2024. Nhóm này gồm {', '.join(_conf_low_group)}. Hai danh sách chung **{len(set(_conf_below_fence) & set(_conf_low_group))} tỉnh**. Quy tắc có precision **{len(_conf_alerts.intersection(_conf_below_fence))}/{len(_conf_alerts)}** và recall **{len(_conf_alerts.intersection(_conf_below_fence))}/{len(_conf_below_fence)}** theo mốc lịch sử, đồng thời đạt **{len(_conf_alerts.intersection(_conf_low_group))}/{len(_conf_alerts)}** và **{len(_conf_alerts.intersection(_conf_low_group))}/{len(_conf_low_group)}** theo nhóm mô tả 2024."
 )
 body(
-    "**Điểm xếp hạng ngoài vùng dày.** Ô 14/25 cộng 364 phần dư lịch sử vào dự báo điểm của mỗi tỉnh. Tỷ lệ kịch bản ra ngoài vùng dày đạt **AUC 0,8162878788** trên 59 cặp."
+    "**Điểm xếp hạng ngoài vùng dày.** Ô 14/15 cộng 364 phần dư lịch sử vào dự báo điểm của mỗi tỉnh. Tỷ lệ kịch bản ra ngoài vùng dày đạt **AUC 0,8162878788** trên 59 cặp."
 )
-project_source("Notebook phân tích, ô 14/25, 20/25 và 25/25. results/papi_forecast_provinces_2024.csv · results/regression_conformal_2024.csv · results/stakeholder_province_summary_2024.csv · results/sting_2d_deep_dive.csv.")
+project_source("Notebook chính, ô 14/15. Notebook phụ lục, ô 06/11 và 11/11. results/papi_forecast_provinces_2024.csv · results/regression_conformal_2024.csv · results/stakeholder_province_summary_2024.csv · results/sting_2d_deep_dive.csv.")
 
 h3("6.5.3. Khi chỉ số phân loại và thu hồi lớp hiếm đi khác chiều")
 body(
-    "Ô 17/25 dựng nhãn nhị phân từ lưới khớp tới đúng năm gốc t. Điểm quan sát t + 1 được đưa qua lưới đó để tạo nhãn dùng chấm mô hình. Bảng 19 đưa đủ sáu họ phân loại, gồm hai lựa chọn SVM, và một đối chứng đa số. Macro-F1 cho mỗi lớp trọng số như nhau. Accuracy phản ánh tỷ lệ đúng chung theo cơ cấu lớp ở năm đánh giá."
+    "Ô 03/11 dựng nhãn nhị phân từ lưới khớp tới đúng năm gốc t. Điểm quan sát t + 1 được đưa qua lưới đó để tạo nhãn dùng chấm mô hình. Bảng 19 đưa đủ sáu họ phân loại, gồm hai lựa chọn SVM, và một đối chứng đa số. Macro-F1 cho mỗi lớp trọng số như nhau. Accuracy phản ánh tỷ lệ đúng chung theo cơ cấu lớp ở năm đánh giá."
 )
 _nb_classifier_labels = {
     "majority (lớp đa số)": "Đối chứng đa số",
@@ -1941,12 +1912,12 @@ report_table(
     "Đối chứng sáu họ phân loại của học phần và mô hình đa số",
 )
 body(
-    "Gaussian Naive Bayes dẫn nhóm học phần theo Macro-F1 CV **0,514**. Năm 2024, Macro-F1 của Gaussian Naive Bayes và SVM RBF đều làm tròn thành **0,566** ở ba chữ số thập phân, với Accuracy lần lượt **44/59 (0,746)** và **40/59 (0,678)**. Phép thử cân bằng lớp của ô 17/25 cho Logistic gốc đạt Macro-F1 2024 **0,5406** và recall lớp 0 **5/11**. Logistic cân bằng (C = 0,3) nâng Macro-F1 lên **0,5950** nhưng chỉ nhận diện **4/11** điểm ngoài vùng dày. Random Forest cân bằng (độ sâu 6, nút lá tối thiểu 2) đạt Macro-F1 **0,5686** và cũng nhận diện **4/11**."
+    "Gaussian Naive Bayes dẫn nhóm học phần theo Macro-F1 CV **0,514**. Năm 2024, Macro-F1 của Gaussian Naive Bayes và SVM RBF đều làm tròn thành **0,566** ở ba chữ số thập phân, với Accuracy lần lượt **44/59 (0,746)** và **40/59 (0,678)**. Phép thử cân bằng lớp của ô 03/11 cho Logistic gốc đạt Macro-F1 2024 **0,5406** và recall lớp 0 **5/11**. Logistic cân bằng (C = 0,3) nâng Macro-F1 lên **0,5950** nhưng chỉ nhận diện **4/11** điểm ngoài vùng dày. Random Forest cân bằng (độ sâu 6, nút lá tối thiểu 2) đạt Macro-F1 **0,5686** và cũng nhận diện **4/11**."
 )
 body(
     "Mục 6.1 đối chiếu thêm tác động của việc chọn siêu tham số và hiệu chỉnh xác suất. Các thước đo trong hai mục đều dùng nhãn tham chiếu do lưới tạo."
 )
-project_source("Notebook phân tích, ô 17/25 và 23/25. results/course_supervised_baselines.csv · results/supervised_metrics.csv · results/rigor_nested_cv.csv · results/rigor_classification_calibration.csv.")
+project_source("Notebook phụ lục, ô 03/11 và 09/11. results/course_supervised_baselines.csv · results/supervised_metrics.csv · results/rigor_nested_cv.csv · results/rigor_classification_calibration.csv.")
 
 h2("6.6. Kiểm chứng nguồn ngoài và quỹ đạo dài hạn")
 _pci_kw = next(
@@ -1954,21 +1925,21 @@ _pci_kw = next(
     if r["section"] == "pci_2011_2022" and r["group"] == "Kruskal–Wallis"
 )
 body(
-    f"Ô 15/25 ghép PCI 2011–2022 và thấy trung vị **62,16** ở Cụm 2 (577 dòng), so với **59,16** ở nhóm −1 (149 dòng). Kruskal–Wallis gộp bốn nhóm trên **{_pci_kw['n']} dòng** cho H **31,7751**, p **5,84×10^{{−7}}**. Mẫu này gồm thêm 5 dòng Cụm 0 và 16 dòng Cụm 1. Trong Bảng 12, ô 22/25 chỉ so Cụm 2 và nhóm −1 trên **{_pi_2dp['n_obs']} dòng, {_pi_2dp['g_provinces']} tỉnh**. Khi kiểm soát năm và gộp sai số theo tỉnh, chênh lệch ước lượng là **{vi(_pi_2dp['beta_yrfe'], 9)} điểm**, SE CR1 **{vi(_pi_2dp['se_cr1_yrfe'], 9)}** và p **{vi(_pi_2dp['p_cr1_yrfe'], 9)}**. Khi thêm hiệu ứng tỉnh, p là **{vi(_pi_2dp['p_cr1_twfe'], 9)}**."
+    f"**PCI 2011–2022.** Ô 15/15 cho trung vị **62,16** ở Cụm 2 (577 dòng) và **59,16** ở nhóm −1 (149 dòng). Kruskal–Wallis gộp bốn nhóm có **{_pci_kw['n']} dòng**, gồm thêm 5 dòng Cụm 0 và 16 dòng Cụm 1 (H = **31,7751**, p = **5,84×10^{{−7}}**). Ô 08/11 chỉ so Cụm 2 với −1 trên **{_pi_2dp['n_obs']} dòng, {_pi_2dp['g_provinces']} tỉnh**. Year-FE cho β = **{vi(_pi_2dp['beta_yrfe'], 9)}**, SE CR1 **{vi(_pi_2dp['se_cr1_yrfe'], 9)}**, p **{vi(_pi_2dp['p_cr1_yrfe'], 9)}**. Khi thêm hiệu ứng tỉnh, p là **{vi(_pi_2dp['p_cr1_twfe'], 9)}** (Bảng 12)."
 )
 body(
-    "Cùng cách xem xét, ô 18/25 đối chiếu nghèo GSO 2012–2024 trên **793 dòng** của nhóm −1 và Cụm 2. Mann–Whitney cho **U = 47.464, p = 0,767** khi gộp thô và **U = 43.978, p = 0,269** khi trừ trung vị năm. Với nguồn điểm cơ sở y tế ODM 2020, trung vị mật độ là **0,000748** ở 6 tỉnh nhóm −1 và **0,002203** ở 57 tỉnh Cụm 2 theo đơn vị điểm cơ sở/1.000 dân [40]. Đây là thống kê của kho điểm đang có. GRDP và WDI cung cấp bối cảnh ở hai cấp khác nhau, với WDI ở cấp quốc gia [39, 41]."
+    "**Nguồn đối chiếu khác.** Trên 793 dòng nghèo GSO 2012–2024, ô 04/11 cho Mann–Whitney **U = 47.464, p = 0,767** khi gộp và **U = 43.978, p = 0,269** khi trừ trung vị năm. Nguồn ODM 2020 ghi trung vị **0,000748** điểm cơ sở/1.000 dân ở 6 tỉnh nhóm −1 và **0,002203** ở 57 tỉnh Cụm 2 [40]. WDI mô tả cấp quốc gia [41]."
 )
 body(
-    "Mục 6.2 và Hình 11 ghi kết quả sàng lọc PCI. Cùng quy trình ở ô 22/25, GRDP có **202 phép thử trên 167 bộ đặc trưng**. Số p dưới 0,05 là **56** trước hiệu chỉnh, **32** theo BH, **13** theo BY và **10** theo Holm."
+    "Ô 08/11 dùng **202 phép thử trên 167 bộ đặc trưng** với GRDP. Số p dưới 0,05 là **56** trước hiệu chỉnh, **32** theo BH, **13** theo BY và **10** theo Holm."
 )
 body(
-    "Dưới ma trận kề Queen của ô 19/25 và 22/25, 6.1 quan sát trên **61 tỉnh** có Moran's I **0,183411** (p **0,0235**). Trên đúng **59 tỉnh** của hồi kiểm, I của 6.1 quan sát là **0,140626** (p **0,093**), còn I của dự báo Ridge là **0,315500** (p **0,001**). Sau khi lấy phần dư, I là **−0,043070** (p **0,793**). Hai kích thước mẫu và ba đại lượng cho phép đọc dấu hiệu không gian của điểm, dự báo và phần sai số theo đúng đối tượng đo."
+    "**Moran's I theo kề Queen (ô 05/11 và 08/11).** Trên 61 tỉnh, 6.1 quan sát có I **0,183411** (p **0,0235**). Trên cùng 59 tỉnh hồi kiểm, I của quan sát, dự báo và phần dư lần lượt là **0,140626**, **0,315500** và **−0,043070**, với p tương ứng **0,093**, **0,001** và **0,793**."
 )
 body(
-    "Ô 25/25 rút quỹ đạo dài hạn từ chênh lệch điểm trung bình **2011–2013** và **2022–2024** cho đủ 63 tỉnh. Có **53/63** tỉnh cùng tăng hai trục, **8/63** tăng 4.2 và giảm 6.1, **1/63** giảm cả hai (Long An), **1/63** giảm 4.2 và tăng 6.1 (Tiền Giang). Ở 53 tỉnh tăng kép, mức tăng trung bình là **0,28402251** điểm trên 4.2 và **0,15929681** điểm trên 6.1. Trong số này vẫn có **11 tỉnh** nằm ngoài vùng dày khi xét riêng quan sát 2024. Chênh lệch giữa hai cửa sổ thời gian và vị trí trên lưới cố định năm 2024 bổ sung thông tin cho nhau."
+    "**Quỹ đạo (ô 11/11).** So trung bình **2011–2013** với **2022–2024**, có **53/63** tỉnh cùng tăng, **8/63** tăng 4.2 và giảm 6.1, **1/63** cùng giảm (Long An), **1/63** giảm 4.2 và tăng 6.1 (Tiền Giang). Trong nhóm tăng kép, mức tăng trung bình là **0,28402251** điểm ở 4.2 và **0,15929681** ở 6.1. Nhóm này có **11 tỉnh** ngoài vùng dày khi xét riêng năm 2024."
 )
-project_source("Notebook phân tích, ô 15/25, 18–19/25, 22/25 và 25/25. results/external_validation.csv · results/poverty_validation.csv · results/panel_inference.csv · results/sting_2d_trajectories_63.csv.")
+project_source("Notebook chính, ô 15/15. Notebook phụ lục, ô 04–05/11, 08/11 và 11/11. results/external_validation.csv · results/poverty_validation.csv · results/panel_inference.csv · results/sting_2d_trajectories_63.csv.")
 
 h2("6.7. Truy vết kỹ thuật từ dữ liệu đến kết quả")
 body(
@@ -2127,7 +2098,7 @@ body(
 ).paragraph_format.keep_together = True
 project_source("scripts/analysis/panel_inference.py · _build_controls_matrix(), fit_fe_cluster_ols(). results/panel_inference.csv · dòng 2d_pci.")
 
-h2("6.8. Tổng hợp hạn chế phương pháp luận").paragraph_format.page_break_before = True
+h2("6.8. Tổng hợp hạn chế phương pháp luận")
 bullets([
     ("Phạm vi đối chiếu và phân bố cụm.", "Cụm 2 chiếm 96,8% các quan sát đã vào cụm. Hai cụm nhỏ chỉ có điểm đến hết năm 2018. Các kết quả dự báo và Conformal chính được kiểm tra trên một mốc 2024. Độ ổn định qua nhiều năm cần được đo thêm ở các kỳ có dữ liệu so sánh được."),
     ("Giới hạn thang đo và không gian đặc trưng.", "Lưới đều 2D cho phép giải thích trực quan từng ô từ 4.2 và 6.1, hai tiểu chỉ tiêu trong tổng số 37 cột. Việc đổi thang năm 2021 ở nhóm thủ tục hành chính 5.x giới hạn tập biến so sánh được qua các năm."),
@@ -2142,19 +2113,16 @@ h1("CHƯƠNG 7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN")
 
 h2("7.1. Kết luận trọng tâm")
 body(
-    "**Đóng góp về cài đặt.** Bảng 1 nối từng thay đổi so với STING gốc [1] với phép thử biên, tính xác suất và duyệt ô có thể tính lại. Bảng 6 cho thấy K-Means k = 2 có Silhouette trên mẫu giao và tỷ lệ giữ nhãn cao nhất trong các cấu hình đã đo chỉ số tương ứng. Nhóm dùng STING để truy vết ô, đếm mức hỗ trợ lịch sử và nhận diện điểm ngoài vùng dày. Trên tám tiểu chỉ tiêu, QuantileSTING tăng từ một lên bốn cụm khi giữ ngưỡng 10, với độ phủ kiểm tra ghi ở Bảng 9. CLIQUE [2] tìm các vùng dày theo tập con chỉ tiêu."
+    "**Cài đặt và kiểm chứng.** Bảng 1 cho thấy sáu hạng mục nhóm cài đặt từ STING gốc [1] và cách kiểm từng hạng mục. K-Means k = 2 dẫn về Silhouette trên mẫu giao và giữ nhãn trong Bảng 6. STING cho phép truy vết ô, mức hỗ trợ lịch sử và điểm ngoài vùng dày. Khi mở rộng số chiều, Bảng 9 báo cả mức tách cụm và tỷ lệ gán được."
 )
 body(
-    "**Đóng góp về phân tích PAPI.** Bảng tỉnh–năm có **882 × 41**, với phần giao Mendeley đã kiểm chứng tại Mục 3.1 [35, 36, 37]. Dùng 808 điểm đến năm 2023 để cố định lưới, nhóm gán 2024 được **48 tỉnh** trong Cụm 2, **8 tỉnh** ngoài vùng dày phía điểm 4.2 cao, **5 tỉnh** ngoài vùng dày có 6.1 dưới mốc **1,8791**, và ghi nhận **2 tỉnh** thiếu điểm. Ví dụ Lạng Sơn từ ô (13, 9) sang (12, 10) cho thấy cách lần từ số liệu gốc đến nhãn."
+    "**Kết quả PAPI.** Bảng 7 cho thấy nhóm 8 tỉnh nổi bật ở 4.2 có trung vị 6.1 gần Cụm 2. Trong 12 tỉnh có 6.1 dưới mốc rà soát, 7 tỉnh thuộc Cụm 2. Hướng đối chiếu hồ sơ vì vậy bao phủ cả hai nhóm nhãn."
 )
 body(
-    "**Giới hạn thực nghiệm.** Điểm 6.1 của năm trước có đóng góp dự báo trong thử nghiệm bỏ biến [14]. Khoảng Conformal 90% có độ phủ thực nghiệm **56/59 (94,9%)**. Trong 28 tỉnh được báo, 4 tỉnh thuộc nhóm ngoài vùng dày có 6.1 thấp năm 2024 [20, 21]. Dự báo Ridge hai chỉ tiêu bỏ sót **11/11 tỉnh** ngoài vùng dày trên mẫu ghép. Kết quả phân loại sau Platt [18] và Nested CV đo mức khớp với nhãn lưới. Đối chiếu PCI ở nhánh 2D sau hiệu ứng năm và CR1 chưa đủ bằng chứng về chênh lệch giữa các nhóm [25]."
+    "**Giới hạn.** Độ phủ Conformal **56/59** và kết quả Ridge bỏ sót **11/11** tỉnh ngoài vùng dày thuộc hồi kiểm 2024. Đối chiếu PCI theo Year-FE CR1 cũng chưa đủ bằng chứng về chênh lệch giữa Cụm 2 và nhóm −1."
 )
 
 h2("7.2. Đề xuất đối chiếu hồ sơ từng tỉnh bằng nguồn độc lập")
-body(
-    "Danh sách rà soát ưu tiên **5 tỉnh ngoài vùng dày có điểm 6.1 thấp** và **7 tỉnh trong Cụm 2 có điểm 6.1 dưới mốc 1,8791**. Nhóm **8 tỉnh phía điểm 4.2 cao** là nhóm đối chiếu các thực hành minh bạch và cung ứng dịch vụ công."
-)
 body(
     "Nhóm đã chuẩn bị 16 hồ sơ mẫu, hiện chưa chấm. Hướng tiếp theo là mời hai người đánh giá độc lập dựa trên bằng chứng cùng kỳ về dịch vụ công, sau đó đo mức đồng thuận [34]."
 )
@@ -2162,7 +2130,7 @@ project_source("results/stakeholder_province_summary_2024.csv · danh sách 63 t
 
 h2("7.3. Lộ trình tiếp theo sau sắp xếp hành chính 2025")
 body(
-    "Để mở rộng sang các kỳ PAPI sau sắp xếp đơn vị hành chính theo Nghị quyết 202/2025/QH15 [42], cần lập bảng đối chiếu có phiên bản giữa địa giới 63 và 34 tỉnh. Kiểm tra khả năng so sánh của từng chỉ tiêu trước khi đặt quan sát mới vào lưới lịch sử. Các quan sát có phạm vi khảo sát khác cần được đánh giá theo chuỗi riêng. Sau bước này mới có thể theo dõi sai số và độ phủ trên các kỳ mới."
+    "Sau Nghị quyết 202/2025/QH15 [42], cần lập bảng đối chiếu địa giới 63 và 34 tỉnh rồi kiểm tra tính tương đương của từng chỉ tiêu. Khi phạm vi khảo sát thay đổi, dùng chuỗi đánh giá riêng cho sai số và độ phủ."
 )
 project_source("results/future_work.md · kết quả mở rộng E1–E4. results/sting_2d_deep_dive.md · theo dõi pha ổn định.")
 
@@ -2355,9 +2323,9 @@ for idx, (citation_text, links) in enumerate(refs, start=1):
     para.alignment = WD_ALIGN_PARAGRAPH.LEFT
     para.paragraph_format.left_indent = Cm(0.8)
     para.paragraph_format.first_line_indent = Cm(-0.8)
-    para.paragraph_format.line_spacing = 1.25
-    para.paragraph_format.space_before = Pt(1)
-    para.paragraph_format.space_after = Pt(5)
+    para.paragraph_format.line_spacing = 1.1
+    para.paragraph_format.space_before = Pt(0)
+    para.paragraph_format.space_after = Pt(2)
     para.paragraph_format.keep_together = True
     para.paragraph_format.widow_control = True
     set_run(para.add_run(f"[{idx}]  "), 11.5, bold=True, color=INK)
