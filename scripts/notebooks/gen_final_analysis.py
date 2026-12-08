@@ -914,15 +914,7 @@ for fig_name, cap in ext_figs:
 3. **Giới hạn:** Trên 808 quan sát lịch sử, 629/650 điểm đã vào cụm thuộc Cụm 2; các cụm 0 (`n=5`) và 1 (`n=16`) nhỏ. Kết quả nhạy với tham số và biểu diễn, còn một giai đoạn đối chiếu `2023→2024` chưa xác lập khả năng dự báo dài hạn. Cần dữ liệu độc lập và đánh giá cuốn chiếu trước khi dùng để ra quyết định.
 4. **Mở rộng học thuật, kiểm toán chuẩn mực & đào sâu STING 2D (Mục 5–9 trong notebook phân tích mở rộng)** gồm 17 cấu hình hồi quy `6.1`, Conformal 90% và Rolling W7 (`ElasticNet MAE 0,0589`), phân cụm đa chiều với cấu hình học từ lịch sử, suy luận Year-FE CR1/TWFE và FDR, kiểm tra Exp A–E cùng các phân tích 2D. Trên 15 pha dịch lưới, ARI trung bình là 0,6565. Có 53/63 tỉnh có trung bình cả hai điểm cao hơn khi so 2022–2024 với 2011–2013. Chi tiết số liệu và điều kiện của từng phép thử nằm trong notebook phân tích mở rộng.
 
-**Tài liệu tham khảo cốt lõi (có DOI/URL):**
-- Wang, W., Yang, J., & Muntz, R. (1997). *STING: A Statistical Information Grid Approach to Spatial Data Mining*. VLDB '97, pp. 186–195. <https://www.vldb.org/conf/1997/P186.PDF>
-- Agrawal, R., Gehrke, J., Gunopulos, D., & Raghavan, P. (1998). *Automatic Subspace Clustering of High Dimensional Data (CLIQUE)*. SIGMOD '98. <https://doi.org/10.1145/276304.276314>
-- Rousseeuw, P. J. (1987). *Silhouettes*. J. Comput. Appl. Math., 20, 53–65. <https://doi.org/10.1016/0377-0427(87)90125-7> · Hubert, L., & Arabie, P. (1985). *ARI*. J. Classif., 2, 193–218. <https://doi.org/10.1007/BF01908075>
-- Hoerl, A. E., & Kennard, R. W. (1970). *Ridge Regression*. Technometrics, 12(1). <https://doi.org/10.1080/00401706.1970.10488634> · Zou, H., & Hastie, T. (2005). *Elastic Net*. JRSS-B, 67(2). <https://doi.org/10.1111/j.1467-9868.2005.00503.x>
-- Vovk, V., Gammerman, A., & Shafer, G. (2005). *Algorithmic Learning in a Random World*. Springer. <https://doi.org/10.1007/b106715>
-- Frisch, R., & Waugh, F. V. (1933). *Partial Time Regressions*. Econometrica, 1(4). <https://doi.org/10.2307/1907330> · Liang, K.-Y., & Zeger, S. L. (1986). *CR1*. Biometrika, 73(1). <https://doi.org/10.1093/biomet/73.1.13>
-- Holm, S. (1979). *Scand. J. Stat.*, 6(2), 65–70. <https://www.jstor.org/stable/4615733> · Benjamini, Y., & Hochberg, Y. (1995). *JRSS-B*, 57(1). <https://doi.org/10.1111/j.2517-6161.1995.tb02031.x> · Moran, P. A. P. (1950). *Biometrika*, 37(1–2). <https://doi.org/10.1093/biomet/37.1-2.17>
-- PAPI (CECODES/VFF-CRT/RTA/UNDP): <https://papi.org.vn/du-lieu-papi/> · Mendeley Data (CC BY 4.0): <https://doi.org/10.17632/wbk42j9wc8.1>
+Xem mục **Tài liệu tham khảo** trong báo cáo Word để tra cứu thông tin thư mục và DOI/URL.
 
 ---
 [Mở notebook phân tích mở rộng](Nhom15_STING_PAPI_MoRong.ipynb)."""))
