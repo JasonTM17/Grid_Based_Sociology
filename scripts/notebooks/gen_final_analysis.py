@@ -1646,7 +1646,7 @@ show_md("Thứ tự theo Macro-F1 kiểm định chéo có thể khác thứ t�
 
 Nhóm đối chiếu tỷ lệ hộ nghèo của Cụm 2 với nhóm ngoài vùng dày trong giai đoạn `2012–2024`. Bảng 3.1 trình bày tỷ lệ gốc và mức chênh so với trung vị của các tỉnh ghép được dữ liệu trong cùng năm. Một tỉnh có thể góp nhiều dòng, và giai đoạn này có thay đổi chuẩn nghèo. Mục 7 trình bày phép đối chiếu có xét năm và dữ liệu lặp theo tỉnh.
 
-**Đọc Bảng 3.1.** Hai cột của bảng cho kết quả trái dấu. Trung vị gộp của nhóm ngoài vùng dày cao hơn (6,6 so với 6,2), nhưng sau khi trừ trung vị của từng năm thì lại thấp hơn (−1,05 so với 0). Sự khác nhau đến từ cơ cấu năm: nhóm ngoài vùng dày chiếm 27–44% số dòng của các năm 2012–2015 và chỉ 3–15% ở các năm 2017–2023, trong khi mức hộ nghèo chung giảm mạnh từ đầu kỳ. Cột đã trừ trung vị năm vì vậy phản ánh vị trí của nhóm trong từng năm, còn trung vị gộp bị ảnh hưởng bởi năm quan sát."""))
+**Đọc Bảng 3.1.** Hai cột của bảng cho kết quả trái dấu. Trung vị gộp của nhóm ngoài vùng dày cao hơn (6,6 so với 6,2), nhưng sau khi trừ trung vị của từng năm thì lại thấp hơn (−1,05 so với 0). Sự khác nhau đến từ cơ cấu năm: nhóm ngoài vùng dày chiếm 25–43% số dòng của các năm 2012–2015 và chỉ 3–15% ở các năm 2017–2023, trong khi mức hộ nghèo chung giảm mạnh từ đầu kỳ. Cột đã trừ trung vị năm vì vậy phản ánh vị trí của nhóm trong từng năm, còn trung vị gộp bị ảnh hưởng bởi năm quan sát."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 3] Đối chiếu tỷ lệ hộ nghèo của hai nhóm chính
 poverty = pd.read_csv(results / "poverty_validation.csv")

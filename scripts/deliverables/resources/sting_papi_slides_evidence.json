@@ -2,8 +2,8 @@
   "schema_version": 1,
   "slide_count": 15,
   "evidence_sha256": "d576cb18ed1ca09bf205de9028ff1672602c06d6a8fde90b53475aea0e3f427c",
-  "template_sha256": "d979006235990e19a46916067a6d96a6a0991b4402dfb6f7e8b3c3e6c7f2add4",
-  "authoring_source_sha256": "46bc31e679c700d7cbf5116873ffb21ac701de86440c0839e62d71f9797815fd",
+  "template_sha256": "077f7dda9eae56958880093b93479f7db98ad4dfade26b44331401a1677e7617",
+  "authoring_source_sha256": "091e3083db1b6594bb1d152434b839931910465a517403932eb8f3be20189cc2",
   "evidence": {
     "slide_count": 15,
     "config": {
