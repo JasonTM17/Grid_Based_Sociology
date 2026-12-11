@@ -13,7 +13,7 @@ hỏi đáp. Xem [kịch bản theo từng slide](../reports/on-tap/presentation
 | 2 | Hai chỉ tiêu PAPI, 882 × 41, tiền xử lý 6 bước, kiểm toán thang đo & độ nhạy B/C vs A |
 | 3 | Cơ chế gom ô dày STING, ví dụ 3 × 3 và kiểm chứng 240 điểm giả lập |
 | 4 | Phân bố cụm trên 808 quan sát lịch sử và giới hạn cụm lớn chiếm ưu thế |
-| 5 | Đối chứng STING, K-means, DBSCAN trên cùng mẫu và bất biến z-score |
+| 5 | Đối chứng STING, K-means, DBSCAN trên cùng mẫu và bất biến z-score; hai dòng đánh giá sau phân cụm (Silhouette, ARI/NMI so với STING), ablation và hiệu năng tính toán |
 | 6 | Đồ thị quan sát 2024 cùng bảng mô tả đủ 63 tỉnh |
 | 7 | Dịch chuyển trên 59 tỉnh và phép tính chỉ số ô của Lạng Sơn |
 | 8 | Ridge phát hiện 0/11 tỉnh ngoài vùng dày, AUC kịch bản 0,816 và phân loại C3/C1 |
@@ -30,6 +30,18 @@ và mở rộng phần học thuật (hồi quy 17 cấu hình, Conformal 90%, Q
 suy luận bảng CR1/TWFE/Holm/FDR, Moran's I) cùng phần thống kê theo nhóm tỉnh thành các slide
 trực quan kèm các biểu đồ PNG chẩn đoán. Toàn bộ bảng dữ liệu đều là đối tượng PowerPoint có
 thể chỉnh sửa; chi tiết tham số và đường dẫn kiểm chứng nằm trong ghi chú từng trang.
+
+Slide 5 có thêm hai dòng dưới bảng đối chứng. Dòng thứ nhất ghi Silhouette của STING,
+K-means k = 2 và DBSCAN tính trên số điểm mỗi thuật toán tự gán vào cụm (0,361; 0,445;
+0,218) và ARI/NMI so với phân hoạch STING (K-means k = 2: 0,166/0,122; DBSCAN:
+0,647/0,457). Các số này khác cột Silh./631 ở trên vì cột đó tính trên cùng tập giao 631
+điểm. Dòng thứ hai ghi kết quả ablation của STING (hạ ngưỡng ô dày còn 3 điểm: 50/61 tỉnh
+vào cụm; dùng tầng 1: 61/61; cấu hình đầy đủ: 48/61) và thuật toán nào nhanh nhất ở mỗi
+cỡ mẫu; thời gian đo trên một máy của nhóm. Ghi chú của trang 5 giải thích cách đọc và dẫn
+nguồn. Hai dòng này lấy số liệu từ `results/cluster_evaluation_metrics.csv`,
+`results/cluster_label_crosstab.csv`, `results/sting_ablation.csv` và
+`results/sting_efficiency.csv`; như mọi số liệu khác của bộ slide, chúng nằm trong bản đối
+chiếu dữ liệu mà `build_slides.py` kiểm tra trước khi xuất PPTX.
 
 ## Tái tạo bản đã chốt
 

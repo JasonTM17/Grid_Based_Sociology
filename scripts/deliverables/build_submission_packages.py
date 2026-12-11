@@ -57,6 +57,7 @@ VISIBLE = {
 }
 
 PACKAGE_SCRIPTS = (
+    "common/cluster_evaluation",
     "common/fig_style",
     "common/midterm_clustering",
     "common/notebook_checks",
@@ -71,6 +72,7 @@ PACKAGE_SCRIPTS = (
     "data/preprocessing_audit",
     "data/preprocessing_sensitivity",
     "analysis/academic_rigor_experiments",
+    "analysis/cluster_evaluation",
     "analysis/cluster_profile",
     "analysis/client_product",
     "analysis/dashboard_data",
@@ -102,9 +104,13 @@ PACKAGE_RESULTS = (
     "analysis_summary.md",
     "classifier_label_baselines.csv",
     "classifier_label_baselines.md",
+    "cluster_evaluation.md",
+    "cluster_evaluation_metrics.csv",
+    "cluster_label_crosstab.csv",
     "cluster_labels.csv",
     "cluster_profile.csv",
     "cluster_profile.md",
+    "cluster_silhouette_by_cluster.csv",
     "course_supervised_baselines.csv",
     "course_supervised_baselines.md",
     "course_supervised_sensitivity.csv",
@@ -152,6 +158,9 @@ PACKAGE_RESULTS = (
     "sting_2d_deep_dive.csv",
     "sting_2d_deep_dive.md",
     "sting_2d_trajectories_63.csv",
+    "sting_ablation.csv",
+    "sting_efficiency.csv",
+    "sting_query_benchmark.csv",
     "supervised_depth.csv",
     "supervised_depth.md",
     "supervised_metrics.csv",
@@ -160,6 +169,7 @@ PACKAGE_RESULTS = (
 
 PACKAGE_FIGURES = (
     "00_synthetic_sting",
+    "cluster_evaluation",
     "course_confusion_matrix",
     "deep_cluster_profile",
     "evolution",
@@ -257,6 +267,44 @@ PACKAGE_FILES_CATALOG = {
     },
     **{f"results/{name}": "Bảng kết quả thực nghiệm và thống kê bàn giao" for name in PACKAGE_RESULTS},
     **{f"results/figs/{name}.png": "Hình minh họa trong báo cáo, slide và notebook" for name in PACKAGE_FIGURES},
+    # Nhóm đánh giá sau phân cụm có mô tả riêng; ghi sau ba dòng gom ở trên nên đè mô tả chung.
+    "scripts/common/cluster_evaluation.py": (
+        "Mã tính dùng chung của phần đánh giá sau phân cụm: Silhouette từng điểm và từng cụm, "
+        "Rand index đếm theo cặp, ARI và đồng hồ đo thời gian"
+    ),
+    "scripts/analysis/cluster_evaluation.py": (
+        "Mã tái lập phần đánh giá sau phân cụm: chỉ số trong, chỉ số ngoài, ablation từng thành phần "
+        "của STING, hiệu năng tính toán và truy vấn vùng"
+    ),
+    "results/cluster_evaluation_metrics.csv": (
+        "Chỉ số trong (WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz) và chỉ số ngoài "
+        "(Rand index, ARI, NMI) của STING, K-Means và DBSCAN trên 808 quan sát 2011–2023"
+    ),
+    "results/cluster_silhouette_by_cluster.csv": (
+        "Silhouette theo từng cụm: số điểm, s(i) trung bình, nhỏ nhất, lớn nhất và số điểm âm của từng phương pháp"
+    ),
+    "results/cluster_label_crosstab.csv": (
+        "Số quan sát của từng cặp nhãn STING × nhãn phương pháp đối chứng, kể cả nhãn ngoài vùng dày"
+    ),
+    "results/sting_ablation.csv": (
+        "Ablation từng thành phần của STING: số cụm, tỷ lệ ngoài vùng dày, ARI so với cấu hình đầy đủ "
+        "và số tỉnh vào cụm năm 2024"
+    ),
+    "results/sting_efficiency.csv": (
+        "Thời gian dựng lưới, tạo cụm, gán nhãn của STING, K-Means và DBSCAN theo số điểm; "
+        "trung vị các lần lặp, phụ thuộc máy đo"
+    ),
+    "results/sting_query_benchmark.csv": (
+        "Thời gian trả lời truy vấn vùng bằng thống kê ô, bằng duyệt từ trên xuống và bằng quét từng điểm "
+        "theo số điểm"
+    ),
+    "results/cluster_evaluation.md": (
+        "Bản tóm tắt đọc được của bốn phần đánh giá sau phân cụm, số liệu lấy từ các CSV cùng nhóm"
+    ),
+    "results/figs/cluster_evaluation.png": (
+        "Hình đánh giá sau phân cụm: Silhouette từng cụm của STING và K-Means k = 2, ARI/NMI so với STING "
+        "và thời gian chạy theo số điểm"
+    ),
     "reports/panel_lock.md": "Phiên bản và mã kiểm tra bảng PAPI",
     "reports/huong-dan-dashboard-papi.md": "Hướng dẫn mở dashboard, đọc nhóm tỉnh và xuất kết quả",
     "reports/thong-ke-63-tinh-2024.md": "Thống kê điểm và cách diễn giải kết quả phân cụm 63 tỉnh",
@@ -341,7 +389,7 @@ Nhóm 15 · Chủ đề 6 · Phân cụm dựa trên lưới (Grid-based Cluster
 Kính gửi Thầy Lê Minh Tân,
 Đây là gói bài nộp hoàn chỉnh của Nhóm 15, hợp nhất toàn bộ phần cơ chế STING,
 quy trình tiền xử lý 6 bước, phân tích PAPI 2011–2024, thống kê 63 tỉnh năm 2024,
-đối chiếu nguồn ngoài và dashboard tương tác.
+đánh giá sau phân cụm, đối chiếu nguồn ngoài và dashboard tương tác.
 
 Sinh viên thực hiện:
   - Nguyễn Tiến Sơn     (MSSV: 24110054)
@@ -353,8 +401,8 @@ Sinh viên thực hiện:
 {PACKAGE_NAME}/
 ├── {REPORT_NAME}       Báo cáo đồ án (Word có mục lục và danh mục tự động)
 ├── {SLIDES_NAME}              Slide thuyết trình 15 trang 16:9 kèm ghi chú
-├── {ANALYSIS_NOTEBOOK}             Notebook phân tích chính STING × PAPI (15 ô mã)
-├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (11 ô mã, gồm khởi tạo)
+├── {ANALYSIS_NOTEBOOK}             Notebook phân tích chính STING × PAPI (20 ô mã)
+├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (12 ô mã, gồm khởi tạo)
 ├── {PREPROCESSING_NOTEBOOK}          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
 ├── requirements.txt                    Danh mục thư viện Python cố định
@@ -381,9 +429,9 @@ python -m nbconvert --to notebook --execute {ANALYSIS_NOTEBOOK} --output {Path(A
 python -m nbconvert --to notebook --execute {EXTENDED_NOTEBOOK} --output {Path(EXTENDED_NOTEBOOK).stem}_chay_lai
 python -m streamlit run app.py
 
-Mỗi notebook có thể chạy từ kernel mới. Báo cáo đánh số từ ô khởi tạo của
-từng tệp. Mã /15 thuộc notebook chính, /11 thuộc notebook phân tích mở rộng và /09
-thuộc notebook tiền xử lý.
+Mỗi notebook có thể chạy từ kernel mới. Mục 7.2 của báo cáo ghi số ô mã của từng
+tệp: 20 ô thuộc notebook chính, 12 ô thuộc notebook phân tích mở rộng và 9 ô thuộc
+notebook tiền xử lý.
 
 Hướng dẫn sử dụng dashboard: reports/huong-dan-dashboard-papi.md.
 Ý nghĩa các nhóm, mẫu số và giới hạn: reports/thong-ke-63-tinh-2024.md.
@@ -402,6 +450,7 @@ python scripts/analysis/predict_demo.py
 python -E scripts/analysis/stakeholder_summary.py --with-excel
 python -E scripts/analysis/sting_2d_deep_dive.py
 python scripts/figures/forecast_papi_grid.py
+python scripts/analysis/cluster_evaluation.py
 
 Các bảng CSV do nhóm xuất dùng UTF-8 (có thể có BOM), dấu phẩy giữa cột và
 dấu chấm thập phân. Trong Excel, chọn Dữ liệu → Từ Văn bản/CSV, chọn mã hóa
@@ -414,6 +463,21 @@ của điểm 4.2 và 6.1 dùng để gán nhãn. Trong papi_observed_grid_2024.
 -1 chỉ điểm đủ chỉ tiêu ở ngoài vùng cụm. Ô nhãn trống với trạng thái
 missing_score chỉ tỉnh thiếu điểm. Trong bảng quét significance_z, disabled
 ghi cấu hình tắt bộ lọc.
+
+Lệnh python scripts/analysis/cluster_evaluation.py tạo lại nhóm kết quả đánh giá
+sau phân cụm từ cấu hình đóng băng trong models/predict_config.json: chỉ số trong
+(WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz), chỉ số ngoài (Rand index,
+ARI, NMI), ablation từng thành phần của STING, hiệu năng tính toán và truy vấn
+vùng. Rand index, ARI và NMI của K-Means và DBSCAN đo mức khớp với phân hoạch STING,
+là phân hoạch dùng làm chuẩn đối chiếu; chúng không đo độ đúng của phương pháp.
+Thời gian trong sting_efficiency.csv và sting_query_benchmark.csv phụ thuộc máy nên
+mỗi lần đo cho số khác. Thêm --skip-timing để bỏ phần đo thời gian: khi đó chỉ bốn
+bảng cluster_evaluation_metrics.csv, cluster_silhouette_by_cluster.csv,
+cluster_label_crosstab.csv và sting_ablation.csv được ghi lại, còn hai bảng thời
+gian, hình figs/cluster_evaluation.png và cluster_evaluation.md giữ nguyên bản có
+sẵn. Thêm --with-excel để cập nhật năm sheet tương ứng trong
+results/KetQua_STING_PAPI.xlsx; tùy chọn này chỉ có tác dụng khi chạy đủ, không dùng
+cùng --skip-timing.
 
 4. ĐỐI CHIẾU NGUỒN TRONG WORD VÀ GHI CHÚ SLIDE
 --------------------------------------------------------------------------------
@@ -434,6 +498,16 @@ và thí nghiệm chuẩn mực học thuật
 (academic_rigor_summary.md, rigor_*.csv, scripts/analysis/academic_rigor_experiments.py) được kèm để đối chiếu
 Mục 5.2–5.5, 6.1–6.7, 7.1–7.3 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
 thế kết quả chính hay kiểm chứng độc lập.
+
+Nhóm kết quả đánh giá sau phân cụm gồm results/cluster_evaluation_metrics.csv,
+results/cluster_silhouette_by_cluster.csv, results/cluster_label_crosstab.csv,
+results/sting_ablation.csv, results/sting_efficiency.csv,
+results/sting_query_benchmark.csv, results/cluster_evaluation.md và
+results/figs/cluster_evaluation.png, kèm scripts/analysis/cluster_evaluation.py
+và scripts/common/cluster_evaluation.py. Nhóm này cùng với Phần 3.3–3.4 của notebook
+chính và Mục 10–11 của notebook phân tích mở rộng được kèm để đối chiếu Mục 4.5, 5.9,
+6.8, 6.9 của báo cáo; các ô mã của notebook chính và Mục 10 đọc trực tiếp các bảng
+kết quả này khi chạy lại.
 Các bản thử nghiệm ứng viên lẻ (`candidates_*.md`), tài liệu ôn tập và phiếu rà soát chuyên viên
 nằm trong kho mã nguồn đầy đủ.
 

@@ -110,7 +110,7 @@ def test_final_notebook_has_code_cells(final_notebook: dict):
     code_cells = [
         cell for cell in final_notebook.get("cells", []) if cell.get("cell_type") == "code"
     ]
-    assert len(code_cells) == 15
+    assert len(code_cells) == 20
 
 
 def test_final_notebook_skips_incomplete_loose_folder(final_notebook, tmp_path, monkeypatch):

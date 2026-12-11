@@ -6,6 +6,7 @@ import ast
 import copy
 from base64 import b64decode
 from collections import Counter
+from fractions import Fraction
 import hashlib
 import json
 import posixpath
@@ -38,6 +39,14 @@ PAPI_PDF = ROOT / "data" / "raw" / "papi" / "PAPI_2024_REPORT_VIE_final.pdf"
 EXPECTED_ARI_STR = "0.950"
 SLIDE_COUNT = 15
 THANK_YOU = "Cảm ơn thầy và các bạn."
+# (Tên sheet, tệp CSV nguồn, tên bảng Excel) của phần đánh giá sau phân cụm trong KetQua_STING_PAPI.xlsx.
+EVALUATION_SHEETS = (
+    ("Đánh giá phân cụm", "cluster_evaluation_metrics.csv", "PapiClusterEvaluation"),
+    ("Silhouette từng cụm", "cluster_silhouette_by_cluster.csv", "PapiClusterSilhouette"),
+    ("Ablation STING", "sting_ablation.csv", "PapiStingAblation"),
+    ("Hiệu năng STING", "sting_efficiency.csv", "PapiStingEfficiency"),
+    ("Truy vấn vùng STING", "sting_query_benchmark.csv", "PapiStingQuery"),
+)
 
 _IGNORE_PATTERNS = (
     re.compile(r"""filterwarnings\s*\(\s*['"]ignore['"]""", re.IGNORECASE),
@@ -77,9 +86,11 @@ def test_report_embeds_current_notebook_figures(submission_notebook, extended_no
         (submission_notebook, "4.4"),
         (submission_notebook, "4.1"),
         (submission_notebook, "5.1"),
+        (submission_notebook, "3.7"),
         (extended_notebook, "9.1"),
         (submission_notebook, "3.6"),
         (submission_notebook, "6.2"),
+        (submission_notebook, "3.8"),
     )
     report = Document(REPORT_DOCX)
     cover, *shapes = report.inline_shapes
@@ -113,9 +124,11 @@ def test_notebook_captions_match_the_experiments_shown(submission_notebook, exte
             number = re.match(r"\*\*Hình (\d+\.\d+)\.\*\*", caption)
             if number:
                 captions[number[1]] = caption
-    assert len(captions) == 17
+    assert len(captions) == 19
     assert "K-Means" in captions["3.4"] and "DBSCAN" not in captions["3.4"]
     assert "869" in captions["3.6"] and "Bốn khung đều dùng kề cạnh" in captions["3.6"]
+    assert "Silhouette từng cụm của STING và K-Means" in captions["3.7"]
+    assert "thang log" in captions["3.8"] and "DBSCAN chỉ đo đến" in captions["3.8"]
     assert "59 tỉnh" in captions["6.2"]
 
     preprocessing_notebook = json.loads(PREPROCESSING_NB.read_bytes())
@@ -151,7 +164,7 @@ def test_report_uses_the_user_final_template_geometry():
         ".//{http://schemas.openxmlformats.org/officeDocument/2006/math}oMath"
     )
     assert not omml_nodes
-    assert len(report.tables) == 6  # Four numbered tables plus the roster and abbreviations.
+    assert len(report.tables) == 13  # Eleven numbered tables plus the roster and abbreviations.
     body_xml_text = "".join(t.text or "" for t in report.element.body.findall(f".//{qn('w:t')}"))
     assert "Wei Wang, Jiong Yang" in body_xml_text and "Muntz" in body_xml_text
     assert "https://www.vldb.org/conf/1997/P186.PDF" in body_xml_text
@@ -401,6 +414,13 @@ def test_unified_pptx_exists_notes_and_content():
         term in visible[4]
         for term in ("Agglomerative Ward", "GMM full", "0,874", "0,707", "869/869")
     )
+    # Hai dòng mới của slide 5: đánh giá sau phân cụm; ablation và hiệu năng.
+    # Số mili giây trong dòng hiệu năng lấy từ CSV lúc dựng slide nên không ghim ở đây.
+    missing = [
+        term for term in ("Đánh giá sau phân cụm", "0,361", "0,445", "0,218", "0,647", "0,457", "Ablation", "Hiệu năng", "50/61")
+        if term not in visible[4]
+    ]
+    assert not missing, f"Slide 5 thiếu nội dung đánh giá sau phân cụm: {missing}"
     assert all(
         term in visible[13]
         for term in (
@@ -527,22 +547,32 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict,
         "Phần 1. Lý thuyết STING",
         "Phần 2. Dữ liệu PAPI",
         "Phần 3. Phân cụm STING trên PAPI",
+        "3.3 Đánh giá sau phân cụm: chỉ số trong và chỉ số ngoài",
+        "3.4 Hiệu năng tính toán của STING, K-Means và DBSCAN",
         "Phần 4. STING theo từng năm",
         "Phần 5. Thống kê trên 63 tỉnh năm 2024",
         "Phần 6. Thí nghiệm dự báo 2024",
         "Phần 7. Kết luận tổng hợp",
     ):
         assert section in md_text, f"Thiếu mục {section}"
-    assert len(code_cells) == 15
+    assert len(code_cells) == 20
     assert f"]({EXTENDED_NB.name})" in md_text
     extended_md = notebook_markdown_text(extended_notebook)
     assert not re.search(r"phụ lục|phuluc", md_text + extended_md, re.IGNORECASE)
+    # Tài liệu nộp không nhắc tới slide hay bài giảng của học phần.
+    preprocessing_md = notebook_markdown_text(json.loads(PREPROCESSING_NB.read_bytes()))
+    assert not re.search(r"bài giảng|slide|thầy", md_text + extended_md + preprocessing_md, re.IGNORECASE)
     assert f"]({SUBMISSION_NB.name})" in extended_md
     assert extended_md.startswith("# Phân tích mở rộng STING–PAPI")
     assert "## 2. Nhãn STING năm 2024 và đối chiếu dự báo" in extended_md
     assert re.findall(r"^## ([1-9])\.", extended_md, re.MULTILINE) == list("123456789")
     extended_code = [c for c in extended_notebook["cells"] if c["cell_type"] == "code"]
-    assert len(extended_code) == 11
+    assert len(extended_code) == 12
+    for heading in (
+        "## 10. Từng thành phần của STING góp phần thế nào?",
+        "## 11. Quy trình thí nghiệm và các loại đánh giá",
+    ):
+        assert heading in extended_md
     for calculation in ("KMeans(", "DBSCAN(", "build_stakeholder_tables", "PREPROCESSING_PIPELINE"):
         assert any(calculation in _cell_source_text(c) for c in code_cells)
 
@@ -559,18 +589,166 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict,
     ):
         assert expected in output
 
+    stats_cell = next(c for c in code_cells if "papi-2024-statistics" in c.get("metadata", {}).get("tags", []))
     stats_markdown = "\n".join(
-        "".join(item.get("data", {}).get("text/markdown", "")) for item in code_cells[12]["outputs"]
+        "".join(item.get("data", {}).get("text/markdown", "")) for item in stats_cell["outputs"]
     )
     core_table = stats_markdown.split("**Bảng 5.4.**", 1)[1].split("**Bảng 5.5.**", 1)[0]
     rows = [line.split("|")[1].strip() for line in core_table.splitlines() if line.startswith("|")][2:]
     assert rows == ["TP. Hồ Chí Minh", "Đồng Nai", "Lâm Đồng", "Bình Phước", "Hải Phòng", "Điện Biên", "Trà Vinh"]
     assert "Tỷ lệ kịch bản ngoài vùng dày" not in stats_markdown
+    forecast_cell = next(c for c in code_cells if _cell_source_text(c).startswith("# [Phần 6.1]"))
     forecast_markdown = "\n".join(
-        "".join(item.get("data", {}).get("text/markdown", "")) for item in code_cells[13]["outputs"]
+        "".join(item.get("data", {}).get("text/markdown", "")) for item in forecast_cell["outputs"]
     )
     assert "**Bảng 6.3.**" in forecast_markdown
     assert f"]({SUBMISSION_NB.name}#thong-ke-sting-2024)" in extended_md
+
+
+def _cell_markdown_outputs(cell: dict) -> str:
+    return "\n".join(
+        "".join(output.get("data", {}).get("text/markdown", ())) for output in cell.get("outputs", ())
+    )
+
+
+def _code_cell_starting(notebook: dict, prefix: str) -> dict:
+    return next(
+        cell for cell in notebook["cells"]
+        if cell["cell_type"] == "code" and _cell_source_text(cell).startswith(prefix)
+    )
+
+
+def _captioned_table(cell: dict, label: str) -> list[list[str]]:
+    """Các hàng dữ liệu của bảng markdown có chú giải ``label`` trong output của một ô."""
+    after_caption = _cell_markdown_outputs(cell).split(f"**{label}.**", 1)[1].split("**Bảng", 1)[0]
+    lines = [line for line in after_caption.splitlines() if line.startswith("|")]
+    return [[value.strip() for value in line.strip().strip("|").split("|")] for line in lines[2:]]
+
+
+def test_notebook_post_clustering_tables_match_saved_results(submission_notebook, extended_notebook):
+    metrics = pd.read_csv(ROOT / "results/cluster_evaluation_metrics.csv")
+    rows = _captioned_table(_code_cell_starting(submission_notebook, "# [Phần 3.3a]"), "Bảng 3.4")
+    expected = [
+        [
+            row["method"], str(int(row["n_clusters"])), str(int(row["n_noise"])), f"{row['wcss']:.1f}",
+            f"{row['silhouette']:.3f}", f"{row['davies_bouldin']:.3f}", f"{row['calinski_harabasz']:.1f}",
+            f"{row['ari_vs_sting']:.3f}", f"{row['nmi_vs_sting']:.3f}",
+        ]
+        for _, row in metrics.iterrows()
+    ]
+    assert rows == expected
+
+    def dotted(value: int) -> str:
+        return f"{int(value):,}".replace(",", ".")
+
+    pair_cell = _code_cell_starting(submission_notebook, "# [Phần 3.3b]")
+    indexed = metrics.set_index("method")
+    expected = []
+    for name in ("K-Means k=2", "K-Means k=5", "DBSCAN eps=0.2"):
+        row = indexed.loc[name]
+        expected.append([
+            name, dotted(row["pairs_together"]), dotted(row["pairs_apart"]), dotted(row["pairs_disagree"]),
+            f"{row['rand_index']:.3f}", f"{row['expected_rand_index']:.3f}", f"{row['ari_vs_sting']:.3f}",
+        ])
+    expected.append(["STING trên 240 điểm Gaussian", "13.578", "14.391", "711", "0.975", "0.500", "0.950"])
+    assert _captioned_table(pair_cell, "Bảng 3.6") == expected
+    # Ví dụ bảy điểm của lưới 3×3: chỉ hai cặp cùng nhóm trái là không đồng ý.
+    toy = _captioned_table(pair_cell, "Bảng 3.5")
+    assert len(toy) == 21
+    assert [row[0] for row in toy if row[3] == "Không"] == ["1–3", "2–3"]
+
+    # Bảng chéo nhãn (STING, DBSCAN) đã lưu phải khớp với hai số được in ra sau khi đếm lại.
+    crosstab = pd.read_csv(ROOT / "results/cluster_label_crosstab.csv")
+    dbscan = crosstab.loc[crosstab["method"].eq("DBSCAN eps=0.2")]
+    sting_row = indexed.loc["STING (đóng băng)"]
+    shared_noise = int(dbscan.loc[dbscan["sting_label"].eq(-1) & dbscan["label"].eq(-1), "n"].sum())
+    big_kept = int(dbscan.loc[dbscan["sting_label"] >= 0, "n"].max())
+    big_size = max(ast.literal_eval(sting_row["cluster_sizes"]))
+    output = notebook_executed_text(submission_notebook)
+    assert (
+        f"{shared_noise} trong {int(sting_row['n_noise'])} điểm ngoài vùng dày của STING cũng là nhiễu của DBSCAN. "
+        f"{big_kept} trong {big_size} điểm của cụm lớn nhất của STING nằm chung một cụm của DBSCAN."
+    ) in output
+
+    silhouette = pd.read_csv(ROOT / "results/cluster_silhouette_by_cluster.csv")
+    silhouette = silhouette.loc[silhouette["method"].isin(["STING (đóng băng)", "K-Means k=2"])]
+    expected = [
+        [
+            row["method"], str(int(row["cluster"])), str(int(row["n"])), f"{row['mean']:.3f}",
+            f"{row['min']:.3f}", f"{row['max']:.3f}", str(int(row["n_negative"])),
+        ]
+        for _, row in silhouette.iterrows()
+    ]
+    assert _captioned_table(_code_cell_starting(submission_notebook, "# [Phần 3.3c]"), "Bảng 3.7") == expected
+
+    # Ví dụ bảy điểm trên trục số: tính lại a(i), b(i) trực tiếp từ định nghĩa.
+    values, labels = np.array([1, 2, 4, 8, 10, 20, 22], dtype=float), np.array([0, 0, 0, 1, 1, 2, 2])
+    expected = []
+    for position, (value, cluster) in enumerate(zip(values, labels, strict=True)):
+        same = [other for other in range(len(values)) if other != position and labels[other] == cluster]
+        a_i = float(np.abs(values[same] - value).mean())
+        b_i = min(float(np.abs(values[labels == other] - value).mean()) for other in range(3) if other != cluster)
+        expected.append([
+            str(int(value)), str(int(cluster)), f"{a_i:.3f}", f"{b_i:.3f}", f"{(b_i - a_i) / max(a_i, b_i):.3f}",
+        ])
+    assert _captioned_table(_code_cell_starting(submission_notebook, "# [Phần 3.3d]"), "Bảng 3.8") == expected
+    # Ví dụ sáu điểm thuộc ba nhóm A, A, A, B, B, C: RI, RI kỳ vọng và ARI tính theo phân số rồi làm tròn.
+    expected_ri, expected_e, expected_ari = Fraction(11, 15), Fraction(137, 225), Fraction(7, 22)
+    assert (expected_ri - expected_e) / (1 - expected_e) == expected_ari
+    assert (
+        f"Sáu điểm: 2 cặp cùng nhóm cùng cụm, 9 cặp khác nhóm khác cụm, 4 cặp không đồng ý. "
+        f"RI = 11/15 = {float(expected_ri):.3f}, RI kỳ vọng = 137/225 = {float(expected_e):.3f}, "
+        f"ARI = 7/22 = {float(expected_ari):.3f}."
+    ) in notebook_executed_text(submission_notebook)
+
+    efficiency_cell = _code_cell_starting(submission_notebook, "# [Phần 3.4a]")
+    efficiency = pd.read_csv(ROOT / "results/sting_efficiency.csv")
+    totals = (
+        efficiency.loc[efficiency["step"].str.startswith("Tổng")]
+        .pivot(index="n", columns="algorithm", values="seconds_median") * 1000
+    )
+    expected = [
+        [str(int(size))] + [
+            "không đo" if pd.isna(row[name]) else f"{row[name]:.1f}" for name in ("STING", "K-Means k=3", "DBSCAN")
+        ]
+        for size, row in totals.iterrows()
+    ]
+    assert _captioned_table(efficiency_cell, "Bảng 3.9") == expected
+
+    query = pd.read_csv(ROOT / "results/sting_query_benchmark.csv")
+    assert (query["count"] == query["scanned_count"]).all()
+    core = (
+        query.loc[query["box"].eq("4 × 4 ô ở tâm")]
+        .pivot(index="n", columns="method", values="seconds") * 1000
+    )
+    expected = []
+    for size, row in core.iterrows():
+        scan, cells = row["Quét từng điểm"], row["Quét ô (query_rect)"]
+        expected.append([
+            str(int(size)), f"{scan:.3f}", f"{cells:.3f}", f"{row['Từ trên xuống (query_top_down)']:.3f}",
+            # Tỉ lệ tính từ số mili giây đầy đủ (không làm tròn trước khi chia), khớp báo cáo.
+            "Đọc thống kê ô" if scan > cells else "Quét từng điểm", f"{max(scan / cells, cells / scan):.1f}",
+        ])
+    assert _captioned_table(efficiency_cell, "Bảng 3.10") == expected
+
+    ablation = pd.read_csv(ROOT / "results/sting_ablation.csv")
+    expected = [
+        [
+            row["component"], row["option"], str(int(row["n_clusters"])), str(int(row["n_dense_cells"])),
+            f"{row['noise_ratio']:.1%}", f"{row['ari_vs_full']:.3f}", str(int(row["train_status_changed"])),
+            str(int(row["holdout_in_cluster"])), str(int(row["holdout_status_kept"])),
+        ]
+        for _, row in ablation.iterrows()
+    ]
+    assert _captioned_table(_code_cell_starting(extended_notebook, "# [Mục 10]"), "Bảng 10.1") == expected
+    extended_md = notebook_markdown_text(extended_notebook)
+    for step in (
+        "1. Xác định mục đích", "2. Liệt kê mục đích", "3. Tìm phương pháp đối chứng",
+        "4. Chia dữ liệu", "5. Chạy thí nghiệm", "6. Thảo luận",
+    ):
+        assert f"| {step} |" in extended_md
+    for kind in ("Ablation", "Đánh giá kết quả", "Hiệu năng tính toán", "Khả năng diễn giải", "Độ bền"):
+        assert f"| {kind} |" in extended_md
 
 
 def test_report_notebook_references_match_split_files(submission_notebook, extended_notebook):
@@ -590,7 +768,10 @@ def test_report_notebook_references_match_split_files(submission_notebook, exten
     assert not re.search(r"notebook phụ lục|phuluc", report_text, re.IGNORECASE)
     assert not re.search(r"\b\d{2}/25\b", report_text)
     assert "nguồn dự án" not in report_text.casefold()
-    shift_cell = [cell for cell in extended_notebook["cells"] if cell["cell_type"] == "code"][9]
+    shift_cell = next(
+        cell for cell in extended_notebook["cells"]
+        if cell["cell_type"] == "code" and _cell_source_text(cell).startswith("# [Mục 9.1]")
+    )
     assert any(
         "".join(output.get("data", {}).get("text/markdown", "")).startswith("**Bảng 9.1.** Độ nhạy")
         for output in shift_cell["outputs"]
@@ -705,19 +886,29 @@ def test_gate_detects_missing_output_in_memory(submission_notebook: dict):
     assert any("không có output" in message for message in violations)
 
 
-def test_excel_workbook_has_30_sheets_and_rigor_toc():
+def test_excel_workbook_has_35_sheets_and_rigor_toc():
     import openpyxl
 
     wb = openpyxl.load_workbook(ROOT / "results/KetQua_STING_PAPI.xlsx")
     try:
-        assert len(wb.sheetnames) == 30
+        assert len(wb.sheetnames) == 35
         assert "Kiểm toán chuẩn mực Exp A-E" in wb.sheetnames
         assert "Phân tích sâu 2D (4.2×6.1)" in wb.sheetnames
         ws_toc = wb["Mục lục"]
         toc_csvs = [ws_toc.cell(r, 6).value for r in range(6, ws_toc.max_row + 1) if ws_toc.cell(r, 6).value]
         assert "rigor_nested_cv.csv" in toc_csvs
         assert "sting_2d_deep_dive.csv" in toc_csvs
-        assert len(toc_csvs) == 29
+        assert len(toc_csvs) == 34
+        # Năm sheet của phần đánh giá sau phân cụm: mỗi sheet có đúng một dòng trong Mục lục,
+        # dòng đó liên kết tới ô A2 (tiêu đề) của chính sheet đó, và sheet chứa bảng Excel tên như đã đăng ký.
+        for sheet, csv_name, table_name in EVALUATION_SHEETS:
+            assert sheet in wb.sheetnames, f"Thiếu sheet {sheet}"
+            toc_rows = [r for r in range(6, ws_toc.max_row + 1) if ws_toc.cell(r, 6).value == csv_name]
+            assert len(toc_rows) == 1, f"Mục lục phải có đúng một dòng cho {csv_name}, gặp dòng {toc_rows}"
+            link = ws_toc.cell(toc_rows[0], 2).value
+            assert link == f'=HYPERLINK("#\'{sheet}\'!A2","{sheet}")', f"Liên kết Mục lục dòng {toc_rows[0]} sai: {link}"
+            assert wb[sheet]["A2"].value, f"Ô {sheet}!A2 (đích của liên kết Mục lục) trống"
+            assert table_name in wb[sheet].tables, f"Sheet {sheet} thiếu bảng {table_name}"
         ws_rig = wb["Kiểm toán chuẩn mực Exp A-E"]
         assert "PapiAcademicRigor" in ws_rig.tables
         sweep_labels = [
@@ -726,6 +917,33 @@ def test_excel_workbook_has_30_sheets_and_rigor_toc():
         assert sweep_labels == [f"significance_z={value}" for value in ("disabled", "1.0", "1.5", "2.0", "2.5", "3.0")]
         ws_2d = wb["Phân tích sâu 2D (4.2×6.1)"]
         assert "PapiSting2DDeep" in ws_2d.tables
+    finally:
+        wb.close()
+
+
+def test_excel_evaluation_sheets_mirror_the_saved_csv_files():
+    """Năm sheet đánh giá phải có đúng các cột và số dòng của tệp CSV đã lưu, và Mục lục ghi đúng hai số đó."""
+    import openpyxl
+    from openpyxl.utils import range_boundaries
+
+    wb = openpyxl.load_workbook(ROOT / "results/KetQua_STING_PAPI.xlsx")
+    try:
+        ws_toc = wb["Mục lục"]
+        for sheet, csv_name, table_name in EVALUATION_SHEETS:
+            saved = pd.read_csv(ROOT / "results" / csv_name)
+            ws = wb[sheet]
+            header = [cell.value for cell in ws[5]]
+            assert header == list(saved.columns), (
+                f"{sheet}: sheet có {len(header)} cột, {csv_name} có {len(saved.columns)} cột"
+            )
+            first_row, last_row = range_boundaries(ws.tables[table_name].ref)[1::2]
+            assert (first_row, last_row - first_row) == (5, len(saved)), (
+                f"{sheet}: số dòng dữ liệu của sheet khác số dòng của {csv_name}"
+            )
+            toc_row, = [r for r in range(6, ws_toc.max_row + 1) if ws_toc.cell(r, 6).value == csv_name]
+            assert (ws_toc.cell(toc_row, 4).value, ws_toc.cell(toc_row, 5).value) == (len(saved), len(saved.columns)), (
+                f"Mục lục dòng {toc_row} ghi sai số dòng hoặc số cột của {sheet}"
+            )
     finally:
         wb.close()
 
@@ -812,16 +1030,16 @@ def test_report_cites_all_figures_and_tables_in_prose():
             if len(nums) >= 2 and nums[0] >= nums[1]:
                 continue
             cited_refs.update(nums)
-    assert fig_caps == 15
-    assert tbl_caps == 4
+    assert fig_caps == 17
+    assert tbl_caps == 11
     assert prose_figs == set(range(1, fig_caps + 1)), f"Tham chiếu hình lệch: {sorted(prose_figs)}"
     assert prose_tbls == set(range(1, tbl_caps + 1)), f"Tham chiếu bảng lệch: {sorted(prose_tbls)}"
-    assert ref_nums == set(range(1, 15)), f"Tài liệu tham khảo thiếu hoặc lệch: {sorted(ref_nums)}"
+    assert ref_nums == set(range(1, 19)), f"Tài liệu tham khảo thiếu hoặc lệch: {sorted(ref_nums)}"
     assert ref_nums <= cited_refs, f"Tài liệu tham khảo chưa được trích dẫn: {sorted(ref_nums - cited_refs)}"
     assert cited_refs <= ref_nums, f"Trích dẫn [N] không tồn tại trong Tài liệu tham khảo: {sorted(cited_refs - ref_nums)}"
     # Verify every reference entry renders visible HTTPS DOI/URL links via w:hyperlink.
     ref_paras = [p for p in doc.paragraphs if re.match(r"^\[\d+\]\s+", p.text.strip())]
-    assert len(ref_paras) == 14
+    assert len(ref_paras) == 18
     for rp in ref_paras:
         links = rp._p.findall(qn("w:hyperlink"))
         assert links, f"Tài liệu tham khảo thiếu w:hyperlink: {rp.text[:60]}"
@@ -1047,6 +1265,126 @@ def test_report_yearly_and_province_results_match_the_notebooks():
     assert re.search(rf"\b{len(both_increased)}(?:\s+trong\s+|/){len(trajectory)}\b", section)
     assert f"{both_increased.cluster_2024.eq(-1).sum()} tỉnh" in section
     assert "2011–2013" in section and "2022–2024" in section
+
+
+def _vi(value, digits: int = 3) -> str:
+    return f"{float(value):.{digits}f}".replace(".", ",").replace("-", "−")
+
+
+def _vi_ms(value) -> str:
+    """Mili giây, một chữ số thập phân, dấu chấm phân cách hàng nghìn (như `vi_ms` của build_report)."""
+    integer, _, fraction = f"{float(value):.1f}".partition(".")
+    return f"{int(integer):,}".replace(",", ".") + "," + fraction
+
+
+def _dotted(value) -> str:
+    return f"{int(value):,}".replace(",", ".")
+
+
+def _evaluation_name(method: str) -> str:
+    if method.startswith("DBSCAN"):
+        return f"DBSCAN ε = {method.split('eps=')[1].replace('.', ',')}"
+    return method.replace("k=", "k = ")
+
+
+def test_report_post_clustering_sections_match_saved_results():
+    report = Document(REPORT_DOCX)
+    metrics = pd.read_csv(ROOT / "results/cluster_evaluation_metrics.csv").set_index("method")
+    sting = metrics.loc["STING (đóng băng)"]
+
+    rows = _report_table_rows(
+        report, f"Chỉ số trong và chỉ số ngoài của STING và các phân hoạch đối chứng trên {int(sting['n'])} quan sát 2011–2023",
+    )
+    assert rows == [
+        [
+            _evaluation_name(method), str(int(row["n_clusters"])), str(int(row["n_noise"])), _vi(row["wcss"], 1),
+            _vi(row["silhouette"]), _vi(row["davies_bouldin"]), _vi(row["calinski_harabasz"], 1),
+            _vi(row["ari_vs_sting"]), _vi(row["nmi_vs_sting"]),
+        ]
+        for method, row in metrics.iterrows()
+    ]
+
+    silhouette = pd.read_csv(ROOT / "results/cluster_silhouette_by_cluster.csv")
+    silhouette = silhouette.loc[silhouette["method"].isin(["STING (đóng băng)", "K-Means k=2"])]
+    assert _report_table_rows(report, "Silhouette theo từng cụm của STING và K-Means k = 2") == [
+        [
+            _evaluation_name(row["method"]), str(int(row["cluster"])), str(int(row["n"])), _vi(row["mean"]),
+            _vi(row["min"]), _vi(row["max"]), str(int(row["n_negative"])),
+        ]
+        for _, row in silhouette.iterrows()
+    ]
+
+    assert _report_table_rows(report, "Đếm cặp điểm khi đối chiếu từng phân hoạch đối chứng với STING") == [
+        [
+            _evaluation_name(method), _dotted(row["pairs_together"]), _dotted(row["pairs_apart"]), _dotted(row["pairs_disagree"]),
+            _vi(row["rand_index"]), _vi(row["expected_rand_index"]), _vi(row["ari_vs_sting"]),
+        ]
+        for method, row in metrics.drop(index="STING (đóng băng)").iterrows()
+    ]
+    # Hai số diễn giải ARI của DBSCAN phải suy ra từ bảng chéo nhãn đã lưu.
+    crosstab = pd.read_csv(ROOT / "results/cluster_label_crosstab.csv")
+    dbscan = crosstab.loc[crosstab["method"].eq("DBSCAN eps=0.2")]
+    shared_noise = int(dbscan.loc[dbscan["sting_label"].eq(-1) & dbscan["label"].eq(-1), "n"].sum())
+    big_kept = int(dbscan.loc[dbscan["sting_label"].ge(0), "n"].max())
+    big_size = int(silhouette.loc[silhouette["method"].eq("STING (đóng băng)"), "n"].max())
+    section = _report_section_text(report, "5.9")
+    assert (
+        f"Trong {int(sting['n_noise'])} điểm ngoài vùng dày của STING có {shared_noise} điểm cũng là nhiễu của DBSCAN, "
+        f"và {big_kept} trong {big_size} điểm của cụm lớn nhất của STING nằm chung một cụm của DBSCAN."
+    ) in section
+    for reference in ("[5]", "[6]", "[15]", "[16]", "[17]", "[18]"):
+        assert reference in section
+
+    steps = _report_table_rows(report, "Sáu bước của quy trình thí nghiệm trong đồ án")
+    assert [row[0] for row in steps] == [
+        "1. Xác định mục đích", "2. Liệt kê mục đích", "3. Tìm phương pháp đối chứng",
+        "4. Chia dữ liệu", "5. Chạy thí nghiệm", "6. Thảo luận",
+    ]
+
+    ablation = pd.read_csv(ROOT / "results/sting_ablation.csv")
+    baseline = ablation.loc[ablation["is_baseline"]].iloc[0]
+    rows, previous = [], None
+    for _, row in ablation.iterrows():
+        rows.append([
+            row["component"] if row["component"] != previous else "", row["option"], str(int(row["n_clusters"])),
+            str(int(row["n_dense_cells"])), f"{100 * row['noise_ratio']:.1f}%".replace(".", ","), _vi(row["ari_vs_full"]),
+            str(int(row["train_status_changed"])), str(int(row["holdout_in_cluster"])), str(int(row["holdout_status_kept"])),
+        ])
+        previous = row["component"]
+    assert _report_table_rows(report, "Ablation: đổi từng thành phần của STING và so với cấu hình đầy đủ") == rows
+    tighter = ablation.loc[ablation["option"].eq("6 điểm")].iloc[0]
+    section = _report_section_text(report, "6.8")
+    assert (
+        f"s(i) trung bình của {int(tighter['train_moved_out'])} điểm này trong cấu hình đầy đủ là "
+        f"{_vi(tighter['moved_out_baseline_silhouette'], 2)}, cao hơn mức {_vi(baseline['silhouette'], 2)} của cả phân hoạch."
+    ) in section
+
+    efficiency = pd.read_csv(ROOT / "results/sting_efficiency.csv")
+    totals = (
+        efficiency.loc[efficiency["step"].str.startswith("Tổng")]
+        .pivot(index="n", columns="algorithm", values="seconds_median") * 1000
+    )
+    assert _report_table_rows(
+        report, "Thời gian để có nhãn của mọi điểm theo số điểm (mili giây, trung vị các lần lặp)",
+    ) == [
+        [_dotted(size)] + [
+            "không đo" if pd.isna(row[name]) else _vi_ms(row[name]) for name in ("STING", "K-Means k=3", "DBSCAN")
+        ]
+        for size, row in totals.iterrows()
+    ]
+    query = pd.read_csv(ROOT / "results/sting_query_benchmark.csv")
+    assert (query["count"] == query["scanned_count"]).all()
+    core = query.loc[query["box"].eq("4 × 4 ô ở tâm")].pivot(index="n", columns="method", values="seconds") * 1000
+    expected = []
+    for size, row in core.iterrows():
+        scan, cells = row["Quét từng điểm"], row["Quét ô (query_rect)"]
+        expected.append([
+            _dotted(size), _vi(scan, 3), _vi(cells, 3), _vi(row["Từ trên xuống (query_top_down)"], 3),
+            "Đọc thống kê ô" if scan > cells else "Quét từng điểm", _vi(max(scan / cells, cells / scan), 1),
+        ])
+    assert _report_table_rows(
+        report, "Thời gian trả lời truy vấn vùng 4 × 4 ô ở tâm (mili giây, trung vị các lần lặp)",
+    ) == expected
 
 
 @pytest.mark.parametrize(("chapter", "source_file", "expected_count"), [(2, "sting.py", 5), (3, "preprocessing.py", 2)])

@@ -16,6 +16,7 @@ là tất định.
 Kết quả:
   results/cluster_evaluation_metrics.csv
   results/cluster_silhouette_by_cluster.csv
+  results/cluster_label_crosstab.csv
   results/sting_ablation.csv
   results/sting_efficiency.csv
   results/sting_query_benchmark.csv
@@ -57,7 +58,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from scripts.common.cluster_evaluation import (  # noqa: E402
     adjusted_rand_index,
-    clustered_silhouette,
+    clustered_silhouette_samples,
     expected_rand_index,
     median_time,
     overall_silhouette,
@@ -79,6 +80,7 @@ from sting import STING  # noqa: E402
 RESULTS = ROOT / "results"
 OUT_METRICS = RESULTS / "cluster_evaluation_metrics.csv"
 OUT_SILHOUETTE = RESULTS / "cluster_silhouette_by_cluster.csv"
+OUT_CROSSTAB = RESULTS / "cluster_label_crosstab.csv"
 OUT_ABLATION = RESULTS / "sting_ablation.csv"
 OUT_EFFICIENCY = RESULTS / "sting_efficiency.csv"
 OUT_QUERY = RESULTS / "sting_query_benchmark.csv"
@@ -221,10 +223,31 @@ def run_metrics(cfg: dict, points: np.ndarray) -> tuple[pd.DataFrame, pd.DataFra
     return metrics, pd.concat(cluster_rows, ignore_index=True), partitions
 
 
+def label_crosstab(partitions: dict[str, np.ndarray]) -> pd.DataFrame:
+    """Số quan sát của từng cặp (nhãn STING, nhãn của phương pháp đối chứng), kể cả nhãn −1."""
+    reference = partitions[STING_NAME]
+    rows = []
+    for name, labels in partitions.items():
+        if name == STING_NAME:
+            continue
+        # Ghép hai nhãn thành một khóa nguyên để đếm: khóa = nhãn STING × (số nhãn đối chứng + 1) + nhãn đối chứng + 1.
+        offset = int(labels.max()) + 2
+        keys, counts = np.unique(reference * offset + labels + 1, return_counts=True)
+        for key, count in zip(keys, counts, strict=True):
+            rows.append({
+                "method": name, "sting_label": int(key) // offset, "label": int(key) % offset - 1, "n": int(count),
+            })
+    return pd.DataFrame(rows)
+
+
 def run_ablation(cfg: dict, points: np.ndarray, holdout: np.ndarray) -> pd.DataFrame:
     """Thay từng thành phần của STING một lần và ghi mức thay đổi so với cấu hình đầy đủ."""
     base_model, base_labels = frozen_sting(cfg, points)
     base_holdout = base_model.predict(holdout)
+    # s(i) trong cấu hình đầy đủ, để biết các điểm bị đưa ra ngoài vùng dày vốn gọn đến đâu.
+    base_values = np.full(len(points), np.nan)
+    if len(np.unique(base_labels[base_labels >= 0])) >= 2:
+        base_values[base_labels >= 0] = clustered_silhouette_samples(points, base_labels)[0]
     rows = []
     for component, option, override in ABLATION_VARIANTS:
         level = override.get("level", GRID["cluster_level"])
@@ -236,6 +259,8 @@ def run_ablation(cfg: dict, points: np.ndarray, holdout: np.ndarray) -> pd.DataF
         labels = model.cluster(level=level, connectivity=override.get("connectivity", GRID["connectivity"]))
         predicted = model.predict(holdout)
         sizes = sorted((int((labels == cluster).sum()) for cluster in np.unique(labels[labels >= 0])), reverse=True)
+        moved_out = (base_labels >= 0) & (labels == -1)
+        moved_in = (base_labels == -1) & (labels >= 0)
         rows.append({
             "component": component,
             "option": option,
@@ -251,7 +276,10 @@ def run_ablation(cfg: dict, points: np.ndarray, holdout: np.ndarray) -> pd.DataF
             "largest_cluster_share": float(sizes[0] / len(labels)) if sizes else np.nan,
             "silhouette": overall_silhouette(points, labels) if len(sizes) >= 2 else np.nan,
             "ari_vs_full": adjusted_rand_index(base_labels, labels),
-            "train_status_changed": int(((labels == -1) != (base_labels == -1)).sum()),
+            "train_status_changed": int((moved_out | moved_in).sum()),
+            "train_moved_out": int(moved_out.sum()),
+            "train_moved_in": int(moved_in.sum()),
+            "moved_out_baseline_silhouette": float(base_values[moved_out].mean()) if moved_out.any() else np.nan,
             "holdout_n": int(len(predicted)),
             "holdout_in_cluster": int((predicted >= 0).sum()),
             "holdout_coverage": float((predicted >= 0).mean()),
@@ -425,7 +453,7 @@ def make_figure(
             (axes[0, 0], STING_NAME, "A. STING"),
             (axes[0, 1], "K-Means k=2", "B. K-Means k=2"),
         ):
-            values, cluster_ids = clustered_silhouette(points, partitions[name])
+            values, cluster_ids = clustered_silhouette_samples(points, partitions[name])
             silhouette_axes(ax, f"{title} · {len(values)} điểm", values, cluster_ids, xlabel=xlabel)
 
         compare = metrics.loc[~metrics["method"].eq(STING_NAME)].reset_index(drop=True)
@@ -486,10 +514,12 @@ def write_summary(
     ]
     view = metrics[[
         "method", "n_clusters", "n_noise", "wcss", "silhouette", "silhouette_min_cluster",
+        "davies_bouldin", "calinski_harabasz",
         "ari_vs_sting", "nmi_vs_sting", "rand_index", "expected_rand_index",
     ]].rename(columns={
         "method": "Phương pháp", "n_clusters": "Số cụm", "n_noise": "Ngoài vùng dày", "wcss": "WCSS",
         "silhouette": "Silhouette", "silhouette_min_cluster": "Silhouette cụm thấp nhất",
+        "davies_bouldin": "Davies–Bouldin", "calinski_harabasz": "Calinski–Harabasz",
         "ari_vs_sting": "ARI so với STING", "nmi_vs_sting": "NMI so với STING",
         "rand_index": "RI so với STING", "expected_rand_index": "RI kỳ vọng",
     })
@@ -555,12 +585,14 @@ def update_excel_workbook(sheets: list[dict], xlsx_path: Path = EXCEL_PATH) -> N
         return
     wb = openpyxl.load_workbook(xlsx_path)
     toc = wb["Mục lục"]
-    for spec in sheets:
+    # Chèn theo thứ tự khai báo: sheet và dòng Mục lục của spec thứ i nằm ở vị trí
+    # 1 + i (sheet) và 6 + i (Mục lục), giữ đúng thứ tự liệt kê trong tài liệu.
+    for position, spec in enumerate(sheets):
         frame = spec["frame"]
         for existing in wb.worksheets:
             if existing.title == spec["sheet"] or spec["table"] in existing.tables:
                 wb.remove(existing)
-        ws = wb.create_sheet(title=spec["sheet"], index=1)
+        ws = wb.create_sheet(title=spec["sheet"], index=1 + position)
         ws.views.sheetView[0].showGridLines = False
         headers = list(frame.columns)
         last_col = openpyxl.utils.get_column_letter(len(headers))
@@ -608,8 +640,8 @@ def update_excel_workbook(sheets: list[dict], xlsx_path: Path = EXCEL_PATH) -> N
 
         target_row = next((r for r in range(6, toc.max_row + 1) if toc.cell(r, 6).value == spec["csv"]), None)
         if target_row is None:
-            toc.insert_rows(6)
-            target_row = 6
+            toc.insert_rows(6 + position)
+            target_row = 6 + position
         toc.row_dimensions[target_row].height = 19.5
         for col_idx, value in enumerate((spec["group"], f"=HYPERLINK(\"#'{spec['sheet']}'!A2\",\"{spec['sheet']}\")", spec["description"], len(frame), len(headers), spec["csv"]), start=1):
             toc.cell(target_row, col_idx, value)
@@ -641,8 +673,10 @@ def main(argv: list[str] | None = None) -> int:
     ablation = run_ablation(cfg, points, holdout)
     metrics.to_csv(OUT_METRICS, index=False, encoding="utf-8-sig", lineterminator="\n")
     cluster_silhouette.to_csv(OUT_SILHOUETTE, index=False, encoding="utf-8-sig", lineterminator="\n")
+    crosstab = label_crosstab(partitions)
+    crosstab.to_csv(OUT_CROSSTAB, index=False, encoding="utf-8-sig", lineterminator="\n")
     ablation.to_csv(OUT_ABLATION, index=False, encoding="utf-8-sig", lineterminator="\n")
-    print(f"1) chỉ số: {len(metrics)} phân hoạch -> {OUT_METRICS.name}, {OUT_SILHOUETTE.name}")
+    print(f"1) chỉ số: {len(metrics)} phân hoạch -> {OUT_METRICS.name}, {OUT_SILHOUETTE.name}, {OUT_CROSSTAB.name}")
     print(f"2) ablation: {len(ablation)} cấu hình -> {OUT_ABLATION.name}")
     if args.skip_timing:
         return 0

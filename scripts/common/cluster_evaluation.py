@@ -111,7 +111,7 @@ def adjusted_rand_index(labels_true, labels_pred) -> float:
     return (rand_index(labels_true, labels_pred) - expected) / denominator
 
 
-def clustered_silhouette(points, labels) -> tuple[np.ndarray, np.ndarray]:
+def clustered_silhouette_samples(points, labels) -> tuple[np.ndarray, np.ndarray]:
     """s(i) và nhãn cụm của các điểm đã vào cụm; điểm nhãn âm bị loại."""
     points = np.asarray(points, dtype=float)
     labels = np.asarray(labels)
@@ -147,7 +147,7 @@ def silhouette_terms(points, labels, position: int) -> tuple[float, float, float
 
 def silhouette_by_cluster(points, labels) -> pd.DataFrame:
     """Số điểm, s(i) trung bình, nhỏ nhất, lớn nhất và số điểm s(i) < 0 theo cụm."""
-    values, cluster_ids = clustered_silhouette(points, labels)
+    values, cluster_ids = clustered_silhouette_samples(points, labels)
     frame = pd.DataFrame({"cluster": cluster_ids, "silhouette": values, "negative": values < 0.0})
     grouped = frame.groupby("cluster")["silhouette"]
     table = pd.DataFrame({
@@ -162,7 +162,7 @@ def silhouette_by_cluster(points, labels) -> pd.DataFrame:
 
 def overall_silhouette(points, labels) -> float:
     """Trung bình s(i) trên toàn bộ điểm đã vào cụm."""
-    return float(clustered_silhouette(points, labels)[0].mean())
+    return float(clustered_silhouette_samples(points, labels)[0].mean())
 
 
 def cluster_color(label: int) -> str:

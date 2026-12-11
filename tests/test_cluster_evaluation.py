@@ -184,6 +184,18 @@ def test_scaled_sample_keeps_base_and_stays_finite():
     assert not np.shares_memory(grown, base)
 
 
+def test_label_crosstab_keeps_noise_as_a_label_and_skips_the_reference():
+    reference = np.array([0, 0, 1, -1, -1, 2])
+    table = ce.label_crosstab({ce.STING_NAME: reference, "A": np.array([0, 1, 0, -1, -1, 0])})
+    assert table.values.tolist() == [
+        ["A", -1, -1, 2],
+        ["A", 0, 0, 1],
+        ["A", 0, 1, 1],
+        ["A", 1, 0, 1],
+        ["A", 2, 0, 1],
+    ]
+
+
 @pytest.fixture(scope="module")
 def evaluation():
     cfg = ce.load_config()
@@ -340,6 +352,7 @@ def test_saved_evaluation_artifacts_exist():
     for relative in (
         "results/cluster_evaluation_metrics.csv",
         "results/cluster_silhouette_by_cluster.csv",
+        "results/cluster_label_crosstab.csv",
         "results/sting_ablation.csv",
         "results/sting_efficiency.csv",
         "results/sting_query_benchmark.csv",
@@ -356,6 +369,25 @@ def test_saved_evaluation_artifacts_exist():
     totals = efficiency.loc[efficiency["step"].str.startswith("Tổng")]
     assert set(totals["n"]) == set(ce.SIZES)
     assert not ((totals["algorithm"] == "DBSCAN") & (totals["n"] > ce.DBSCAN_MAX_N)).any()
+
+
+@pytest.mark.slow
+def test_label_crosstab_counts_every_point_once(evaluation):
+    _, points, _, _, _, partitions = evaluation
+    table = ce.label_crosstab(partitions)
+    saved = pd.read_csv(ROOT / "results/cluster_label_crosstab.csv")
+    pd.testing.assert_frame_equal(table, saved)
+    reference = partitions[ce.STING_NAME]
+    assert set(table["method"]) == set(partitions) - {ce.STING_NAME}
+    for name, labels in partitions.items():
+        if name == ce.STING_NAME:
+            continue
+        part = table.loc[table["method"].eq(name)]
+        assert int(part["n"].sum()) == len(reference)
+        # Mỗi ô của bảng chéo phải đúng bằng số điểm mang đồng thời hai nhãn.
+        for row in part.itertuples():
+            assert row.n == int(((reference == row.sting_label) & (labels == row.label)).sum())
+    assert points.shape[0] == len(reference)
 
 
 @pytest.mark.slow

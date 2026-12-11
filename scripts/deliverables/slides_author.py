@@ -542,7 +542,7 @@ def build_detailed_deck(
     _add_text(
         s5,
         "shared",
-        f"Silhouette, DB và CH chỉ tính trên cùng tập giao {evidence['shared_n']} điểm được STING và DBSCAN đồng thời gán vào cụm.",
+        f"Silhouette dùng mẫu giao {evidence['shared_n']} điểm. DB và CH tính trên tập đã vào cụm của từng phương pháp.",
         55,
         504,
         1170,
@@ -551,14 +551,25 @@ def build_detailed_deck(
         color=COLORS["navy"],
         bold=True,
     )
+    pc = evidence["post_clustering"]
+
+    def _ms(value: float) -> str:
+        return f"{value:,.1f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+    def _dot(size: str) -> str:
+        return f"{int(size):,}".replace(",", ".")
+
     _add_text(
         s5,
-        "warning",
-        f"K-Means đạt Silhouette cao nhất vì chia đôi hình cầu; ngược lại trên 200 lần bootstrap theo tỉnh, STING ổn định ({_uf(_uboot['STING (3/4/5/2)']['retention_mean'])}) vượt Ward ({_uf(_uboot['Agglomerative Ward (k=3)']['retention_mean'])}).",
+        "post_cluster",
+        "Đánh giá sau phân cụm trên 808 điểm gốc, mỗi thuật toán chỉ tính trên số điểm nó gán vào cụm — Silhouette "
+        f"STING {_dec(pc['silhouette']['STING (đóng băng)'])} · K-Means k=2 {_dec(pc['silhouette']['K-Means k=2'])} · DBSCAN {_dec(pc['silhouette']['DBSCAN eps=0.2'])}; "
+        "ARI / NMI so với phân hoạch STING: "
+        f"K-Means k=2 {_dec(pc['ari']['K-Means k=2'])} / {_dec(pc['nmi']['K-Means k=2'])} · DBSCAN {_dec(pc['ari']['DBSCAN eps=0.2'])} / {_dec(pc['nmi']['DBSCAN eps=0.2'])}.",
         55,
         548,
         1170,
-        52,
+        56,
         size_px=19,
     )
     _add_text(
@@ -573,6 +584,28 @@ def build_detailed_deck(
         color=COLORS["teal"],
         bold=True,
     )
+    fastest = pc["fastest"]
+    sting_fastest = [_dot(size) for size, algorithm in fastest.items() if algorithm == "STING"]
+    dbscan_fastest = [_dot(size) for size, algorithm in fastest.items() if algorithm == "DBSCAN"]
+
+    def _list(values: list[str]) -> str:
+        return values[0] if len(values) == 1 else ", ".join(values[:-1]) + " và " + values[-1]
+
+    _add_text(
+        s5,
+        "ablation_efficiency",
+        f"Ablation: hạ ngưỡng ô dày 5 → 3 điểm cho {pc['lower_threshold_in']}/{pc['holdout_n']} tỉnh vào cụm, dùng tầng 1 cho "
+        f"{pc['level_one_in']}/{pc['holdout_n']} (cấu hình đầy đủ {pc['baseline_in']}/{pc['holdout_n']}).\n"
+        f"Hiệu năng: DBSCAN nhanh nhất ở {_list(dbscan_fastest)} điểm "
+        f"({_ms(pc['total_ms']['808']['DBSCAN'])} ms so với {_ms(pc['total_ms']['808']['STING'])} ms của STING); "
+        f"STING nhanh nhất ở {_list(sting_fastest)} điểm.",
+        55,
+        656,
+        1170,
+        58,
+        size_px=17.5,
+        color=COLORS["navy"],
+    )
     s2d = evidence.get("sting_2d_deep", {})
     if s2d:
         _set_notes(
@@ -581,9 +614,22 @@ def build_detailed_deck(
             f"STING giữ 0,874 nhãn qua 200 vòng bootstrap tỉnh (ARI = 0,637), vượt Ward (0,707 / 0,475); GMM full k=2 đạt BIC thấp nhất (4.300,3). "
             f"Phân tích sâu 2D (sting_2d_deep_dive.py) xác nhận: dịch gốc lưới 15 pha giữ ARI TB = {_dec(s2d['gs_ari_mean'], 4)} "
             f"(đồng thuận nhị phân 2024 tối thiểu {_pct(s2d['gs_agree_min'])}); nới kề 4→8 hướng (mc=5) gộp k=3→1 (ARI={_dec(s2d['conn8_ari'], 4)}); "
-            f"và Elip Mahalanobis 2D Conformal 90% phủ {_pct(s2d['mah_cov'])} (giảm {100 * (1 - s2d['mah_area_ratio']):.1f}% diện tích so với Bonferroni).",
-            ["src/sting.py", "scripts/common/midterm_clustering.py", "scripts/analysis/sting_2d_deep_dive.py", "results/rigor_unsupervised_baselines.csv", "results/sting_2d_deep_dive.csv", "results/metrics.csv"],
-            ["https://doi.org/10.1016/0377-0427(87)90125-7", "https://doi.org/10.1007/BF01908075"],
+            f"và Elip Mahalanobis 2D Conformal 90% phủ {_pct(s2d['mah_cov'])} (giảm {100 * (1 - s2d['mah_area_ratio']):.1f}% diện tích so với Bonferroni).\n"
+            f"Dòng đánh giá sau phân cụm: các chỉ số tính trên chính các điểm mỗi phương pháp gán vào cụm (khác cột Silh./631 ở trên). "
+            f"ARI và NMI đo mức khớp với phân hoạch STING, không đo độ đúng. ARI cao nhất của K-Means chỉ là {_dec(pc['kmeans_max_ari'])} vì K-Means không có nhãn nhiễu; "
+            f"DBSCAN khớp hơn vì {pc['shared_noise']}/{pc['sting_noise']} điểm ngoài vùng dày của STING cũng là nhiễu của DBSCAN. WCSS chỉ so được khi cùng số cụm. "
+            f"Ablation đổi một thành phần của STING và giữ nguyên phần còn lại. Thời gian đo trên một máy, chỉ dùng để so tốc độ tăng theo số điểm.",
+            [
+                "src/sting.py", "scripts/common/midterm_clustering.py", "scripts/analysis/sting_2d_deep_dive.py",
+                "results/rigor_unsupervised_baselines.csv", "results/sting_2d_deep_dive.csv", "results/metrics.csv",
+                "results/cluster_evaluation_metrics.csv", "results/cluster_label_crosstab.csv", "results/sting_ablation.csv",
+                "results/sting_efficiency.csv", "scripts/analysis/cluster_evaluation.py",
+                "notebooks/Nhom15_STING_PAPI.ipynb", "notebooks/Nhom15_STING_PAPI_MoRong.ipynb",
+            ],
+            [
+                "https://doi.org/10.1016/0377-0427(87)90125-7", "https://doi.org/10.1007/BF01908075",
+                "https://doi.org/10.1080/01621459.1971.10482356",
+            ],
         )
 
     # ------------------------------------------------------------------

@@ -17,6 +17,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import nbformat as nbf
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "notebooks" / "Nhom15_STING_PAPI.ipynb"
@@ -52,6 +53,66 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 """
 
+_SIZE_NAMES = {808: "808", 1_000: "`10³`", 10_000: "`10⁴`", 100_000: "`10⁵`", 1_000_000: "`10⁶`"}
+
+
+def _vn(value: float, digits: int) -> str:
+    """Số thập phân theo quy tắc tiếng Việt: dấu phẩy ngăn phần thập phân."""
+    return f"{float(value):.{digits}f}".replace(".", ",")
+
+
+def _performance_facts() -> dict[str, str]:
+    """Đọc các bảng đo hiệu năng đã lưu để dựng markdown khi sinh notebook.
+
+    Số liệu hiệu năng phụ thuộc từng lần đo nên không được hardcode trong
+    generator: mọi con số trong phần 3.4 lấy trực tiếp từ `results/`.
+    """
+    efficiency = pd.read_csv(ROOT / "results/sting_efficiency.csv")
+    query = pd.read_csv(ROOT / "results/sting_query_benchmark.csv")
+    totals = (
+        efficiency.loc[efficiency["step"].str.startswith("Tổng")]
+        .pivot(index="n", columns="algorithm", values="seconds_median") * 1000
+    )
+    core = query.loc[query["box"].eq("4 × 4 ô ở tâm")].pivot(index="n", columns="method", values="seconds") * 1000
+    scan, rect, top = "Quét từng điểm", "Quét ô (query_rect)", "Từ trên xuống (query_top_down)"
+    slowdown = [totals.loc[size, "STING"] / totals.loc[size, "DBSCAN"] for size in (808, 1_000)]
+    earlier = pd.read_csv(ROOT / "results/rigor_regime_and_sting_bench.csv")
+    tight = earlier.loc[earlier["section"].eq("query_top_down_papi") & earlier["regime_or_box"].eq("tight_core")]
+    assert not tight.empty
+    visited, visited_total = (int(v) for v in str(tight["note"].iat[0]).split(", ")[0].removeprefix("visited=").split("/"))
+    tight_low, tight_high = _vn(tight["speedup"].min(), 1), _vn(tight["speedup"].max(), 1)
+    scan_faster = [_SIZE_NAMES[int(size)] for size in core.index if core.loc[size, scan] < core.loc[size, rect]]
+    facts = {
+        "sting_808": _vn(totals.loc[808, "STING"], 1),
+        "kmeans_808": _vn(totals.loc[808, "K-Means k=3"], 1),
+        "db_808": _vn(totals.loc[808, "DBSCAN"], 1),
+        "sting_1k": _vn(totals.loc[1_000, "STING"], 1),
+        "kmeans_1k": _vn(totals.loc[1_000, "K-Means k=3"], 1),
+        "db_1k": _vn(totals.loc[1_000, "DBSCAN"], 1),
+        "slowdown_low": _vn(min(slowdown), 1),
+        "slowdown_high": _vn(max(slowdown), 1),
+        "sting_10k": _vn(totals.loc[10_000, "STING"], 1),
+        "kmeans_10k": _vn(totals.loc[10_000, "K-Means k=3"], 1),
+        "db_10k": _vn(totals.loc[10_000, "DBSCAN"], 1),
+        "sting_1m_s": _vn(totals.loc[1_000_000, "STING"] / 1000, 2),
+        "kmeans_1m_s": _vn(totals.loc[1_000_000, "K-Means k=3"] / 1000, 2),
+        "growth_sting": _vn(totals.loc[1_000_000, "STING"] / totals.loc[10_000, "STING"], 0),
+        "growth_kmeans": _vn(totals.loc[1_000_000, "K-Means k=3"] / totals.loc[10_000, "K-Means k=3"], 0),
+        "growth_dbscan": _vn(totals.loc[100_000, "DBSCAN"] / totals.loc[10_000, "DBSCAN"], 0),
+        "rect_min": _vn(core[rect].min(), 2),
+        "rect_max": _vn(core[rect].max(), 2),
+        "scan_808": _vn(core.loc[808, scan], 3),
+        "scan_1m": _vn(core.loc[1_000_000, scan], 1),
+        "scan_faster_list": ", ".join(scan_faster[:-1]) + " và " + scan_faster[-1],
+        "top_down_faster": str(int((core[top] < core[rect]).sum())),
+        "n_sizes": str(len(core)),
+        "populated": str(int(query.loc[query["n"].eq(808), "populated_cells"].iat[0])),
+        "tight_visited": str(visited),
+        "tight_total": str(visited_total),
+        "tight_speed": tight_low if tight_low == tight_high else f"{tight_low} đến {tight_high}",
+    }
+    return facts
+
 
 @contextmanager
 def _publication_lock(target: Path) -> Iterator[None]:
@@ -77,6 +138,7 @@ def build_notebook() -> nbf.NotebookNode:
     cells: list = []
     md = cells.append
     cd = cells.append
+    perf = _performance_facts()
 
     md(nbf.v4.new_markdown_cell(r"""# Phân cụm STING trên dữ liệu PAPI (2011–2024)
 
@@ -111,6 +173,9 @@ from sklearn.cluster import DBSCAN, KMeans
 from sklearn.datasets import make_blobs
 from sklearn.metrics import (
     adjusted_rand_score,
+    calinski_harabasz_score,
+    davies_bouldin_score,
+    normalized_mutual_info_score,
     silhouette_score,
 )
 from sklearn.preprocessing import StandardScaler
@@ -126,6 +191,18 @@ from preprocessing import (
     scale_audit,
 )
 from scripts.analysis.stakeholder_summary import build_stakeholder_tables, customer_display_frame
+from scripts.common.cluster_evaluation import (
+    adjusted_rand_index,
+    clustered_silhouette_samples,
+    expected_rand_index,
+    median_time,
+    pair_agreement,
+    pair_table,
+    rand_index,
+    silhouette_by_cluster,
+    silhouette_figure,
+    silhouette_terms,
+)
 from scripts.common.fig_style import CLUSTER_COLORS, PALETTE, apply_style, style_context
 from scripts.common.midterm_clustering import (
     CELL_Z_EXAMPLE,
@@ -718,6 +795,416 @@ metrics_csv = pd.read_csv(ROOT / "results/metrics.csv")
 show_md("**Bảng 3.3.** Bảng tổng hợp chỉ số phân cụm đối chứng trên 808 điểm huấn luyện (`2011–2023`).")
 show_md(metrics_csv[metrics_csv.scope == "pooled 2011-2023"].to_markdown(index=False))"""))
 
+    md(nbf.v4.new_markdown_cell(r"""### 3.3 Đánh giá sau phân cụm: chỉ số trong và chỉ số ngoài
+
+Chỉ số **trong** chỉ dùng tọa độ điểm và nhãn cụm. Chỉ số **ngoài** cần một phân hoạch tham chiếu để đối chiếu. Trong đồ án, phân hoạch tham chiếu là nhãn của lưới STING đóng băng. ARI và NMI của K-Means và DBSCAN do đó đo mức khớp với phân hoạch STING, không đo độ đúng của phương pháp.
+
+**Silhouette.** Với điểm $i$ đã vào cụm, $a(i)$ là khoảng cách trung bình từ $i$ đến các điểm cùng cụm. $b(i)$ là khoảng cách trung bình nhỏ nhất từ $i$ đến các điểm của một cụm khác.
+
+$$s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}.$$
+
+Giá trị gần 1 cho điểm nằm gọn trong cụm, gần 0 cho điểm ở ranh giới, âm cho điểm gần cụm khác hơn cụm của mình. Điểm ngoài vùng dày nhận nhãn `−1` và không thuộc cụm nào nên không tham gia các chỉ số trong.
+
+**WCSS, Davies–Bouldin và Calinski–Harabasz.** Ba chỉ số trong này cũng chỉ tính trên các điểm đã vào cụm và đều dựa trên tâm cụm. Ký hiệu $x_i$ là điểm thứ $i$, $\mu_c$ là tâm của cụm $c$, $n_c$ là số điểm của cụm $c$, $S_c$ là khoảng cách trung bình từ các điểm của cụm $c$ tới $\mu_c$ và $M_{cd}=\|\mu_c-\mu_d\|$ là khoảng cách giữa hai tâm. Trong các công thức, $c(i)$ là cụm chứa điểm $x_i$, $k$ là số cụm và $n$ là số điểm đã vào cụm.
+
+$$WCSS=W=\sum_{i}\|x_i-\mu_{c(i)}\|^2,\qquad DB=\frac{1}{k}\sum_{c}\max_{d\neq c}\frac{S_c+S_d}{M_{cd}},\qquad CH=\frac{B/(k-1)}{W/(n-k)}.$$
+
+WCSS đo độ gọn của các cụm nhưng luôn giảm khi số cụm tăng, nên chỉ so được giữa các phân hoạch có cùng số cụm. Davies–Bouldin lấy trung bình của tỷ lệ xấu nhất ở mỗi cụm, nên càng nhỏ càng tốt. Với $CH$, $B=\sum_c n_c\|\mu_c-\bar{x}\|^2$ là tổng có trọng số của bình phương khoảng cách từ tâm mỗi cụm tới vị trí trung bình chung $\bar{x}$; chỉ số này càng lớn càng tốt. Ở $k$ cố định thì $B+W$ không đổi, nên K-Means, vốn tối ưu $W$, có lợi thế về $CH$.
+
+**Chỉ số ngoài: Rand index và ARI.** Mỗi cặp điểm rơi vào một trong ba trường hợp: cùng nhóm và cùng cụm, khác nhóm và khác cụm, hoặc hai phân hoạch không đồng ý về cặp đó.
+
+$$RI=\frac{\text{số cặp đồng ý}}{\text{tổng số cặp}},\qquad ARI=\frac{RI-E[RI]}{RI_{\max}-E[RI]},\qquad RI_{\max}=1.$$
+
+$E[RI]$ là RI kỳ vọng khi các nhãn cụm được xếp ngẫu nhiên nhưng vẫn giữ nguyên kích thước của các nhóm và của các cụm. RI thô thường cao kể cả khi hai phân hoạch khớp yếu, vì với nhiều nhóm, số cặp khác nhóm và khác cụm chiếm đa số. ARI bằng 0 nghĩa là mức khớp ngang với xếp ngẫu nhiên, và ARI có thể âm.
+
+**NMI** đo lượng thông tin chung giữa hai cách gán nhãn, quy về khoảng từ 0 đến 1.
+
+Khác với các chỉ số trong, phép đếm cặp cùng ARI và NMI dùng nhãn của mọi điểm, kể cả nhãn `−1`: điểm ngoài vùng dày của STING được xem là một nhóm riêng và nhiễu của DBSCAN được xem là một cụm riêng, nên hai điểm cùng nhãn `−1` được tính là cùng nhóm và cùng cụm.
+
+Các bảng trong mục này dùng cùng mẫu với Bảng 3.3, trừ Bảng 3.5, Bảng 3.8 và dòng cuối của Bảng 3.6 lấy từ các ví dụ nhỏ."""))
+
+    cd(nbf.v4.new_code_cell("""# [Phần 3.3a] Tính chỉ số trong và chỉ số ngoài của STING và các phương pháp đối chứng
+# 1. Dựng lại các phân hoạch trên cùng 808 điểm của lưới tham chiếu ở Phần 3.1a.
+reference_labels = train_labels
+partitions = {"STING (đóng băng)": reference_labels}
+for k_val in K_CANDIDATES:
+    partitions[f"K-Means k={k_val}"] = KMeans(n_clusters=k_val, **KMEANS_OPTIONS).fit_predict(train_scaled)
+partitions[f"DBSCAN eps={DBSCAN_OPTIONS['eps']}"] = DBSCAN(**DBSCAN_OPTIONS).fit_predict(train_scaled)
+saved_evaluation = pd.read_csv(ROOT / "results/cluster_evaluation_metrics.csv").set_index("method")
+
+# 2. Tính các chỉ số, đối chiếu với scikit-learn và với bảng đã lưu.
+#    Bốn chỉ số trong chỉ tính trên các điểm đã vào cụm.
+def centroid_arrays(points, ids):
+    centroids = np.array([points[ids == c].mean(axis=0) for c in sorted(set(ids.tolist()))])
+    spread = np.linalg.norm(points - centroids[ids], axis=1)  # khoảng cách từ mỗi điểm tới tâm cụm của nó
+    return centroids, spread
+
+evaluation_rows = []
+for name, labels in partitions.items():
+    in_cluster = labels >= 0
+    ari_value = adjusted_rand_index(reference_labels, labels)
+    nmi_value = normalized_mutual_info_score(reference_labels, labels)
+    sil_value = silhouette_score(train_scaled[in_cluster], labels[in_cluster])
+    db_value = davies_bouldin_score(train_scaled[in_cluster], labels[in_cluster])
+    ch_value = calinski_harabasz_score(train_scaled[in_cluster], labels[in_cluster])
+    wcss_value = float((centroid_arrays(train_scaled[in_cluster], labels[in_cluster])[1] ** 2).sum())
+    assert abs(ari_value - adjusted_rand_score(reference_labels, labels)) < 1e-9
+    saved = saved_evaluation.loc[name]
+    assert abs(ari_value - saved["ari_vs_sting"]) < 1e-9 and abs(nmi_value - saved["nmi_vs_sting"]) < 1e-9
+    assert abs(sil_value - saved["silhouette"]) < 1e-9
+    assert abs(db_value - saved["davies_bouldin"]) < 1e-9 and abs(ch_value - saved["calinski_harabasz"]) < 1e-9
+    assert abs(wcss_value - saved["wcss"]) < 1e-9
+    evaluation_rows.append((name, len(set(labels[in_cluster])), int((~in_cluster).sum()), wcss_value, sil_value, db_value, ch_value, ari_value, nmi_value))
+show_md("**Bảng 3.4.** Chỉ số trong và chỉ số ngoài trên 808 quan sát huấn luyện (`2011–2023`). Bốn chỉ số trong tính trên các điểm đã vào cụm; WCSS bằng tổng bình phương khoảng cách tới tâm cụm nên giảm khi số cụm tăng. Davies–Bouldin càng nhỏ càng tốt; Silhouette và Calinski–Harabasz càng lớn càng tốt. ARI và NMI đo mức khớp với phân hoạch của lưới STING đóng băng: giá trị lớn hơn nghĩa là khớp hơn với phân hoạch tham chiếu, không đo độ đúng của phương pháp.")
+show_md(pd.DataFrame(evaluation_rows, columns=[
+    "Phương pháp", "Số cụm", "Ngoài vùng dày", "WCSS", "Silhouette", "Davies–Bouldin", "Calinski–Harabasz", "ARI so với STING", "NMI so với STING",
+]).to_markdown(index=False, floatfmt=["", ".0f", ".0f", ".1f", ".3f", ".3f", ".1f", ".3f", ".3f"]))
+sting_saved = saved_evaluation.loc["STING (đóng băng)"]
+km_saved = saved_evaluation.loc["K-Means k=2"]
+print(
+    f"K-Means k=2 có Silhouette {km_saved['silhouette']:.3f}, cao hơn STING ({sting_saved['silhouette']:.3f}), "
+    f"nhưng chỉ khớp với phân hoạch STING ở ARI {km_saved['ari_vs_sting']:.3f} và NMI {km_saved['nmi_vs_sting']:.3f}."
+)
+
+# 3. Tính tay Davies–Bouldin và Calinski–Harabasz theo định nghĩa, rồi so với thư viện.
+for name in ("STING (đóng băng)", "K-Means k=2"):
+    clustered = partitions[name] >= 0
+    ids = partitions[name][clustered]
+    centroids, spread = centroid_arrays(train_scaled[clustered], ids)
+    k_value = len(centroids)
+    within = float((spread ** 2).sum())
+    overall = train_scaled[clustered].mean(axis=0)
+    between = float(sum((ids == c).sum() * ((centroids[i] - overall) ** 2).sum() for i, c in enumerate(range(k_value))))
+    ch_again = (between / (k_value - 1)) / (within / (len(ids) - k_value))
+    per_cluster = [float(spread[ids == c].mean()) for c in range(k_value)]
+    gap = np.linalg.norm(centroids[:, None, :] - centroids[None, :, :], axis=2)
+    db_again = float(np.mean([max((per_cluster[c] + per_cluster[d]) / gap[c, d] for d in range(k_value) if d != c) for c in range(k_value)]))
+    saved_row = saved_evaluation.loc[name]
+    assert abs(ch_again - saved_row["calinski_harabasz"]) < 1e-9 and abs(db_again - saved_row["davies_bouldin"]) < 1e-9
+    print(
+        f"{name}: độ tỏa giữa các cụm B = {between:.1f}, độ tỏa trong cụm W = {within:.1f}, "
+        f"độ tỏa từng cụm {np.round(per_cluster, 3).tolist()}, khoảng cách giữa các tâm {np.round(gap[np.triu_indices(k_value, 1)], 3).tolist()}."
+    )"""))
+
+    md(nbf.v4.new_markdown_cell(r"""#### Đọc bảng chỉ số
+
+Silhouette của STING là trung bình trên 650 điểm đã vào cụm. Hai cụm nhỏ chỉ có 5 và 16 điểm nên ít ảnh hưởng tới trung bình; Bảng 3.7 tách riêng từng cụm.
+
+Ba chỉ số trong còn lại, tức WCSS, Davies–Bouldin và Calinski–Harabasz, không xếp các phương pháp theo cùng một thứ tự. Davies–Bouldin của STING là 0,472, thấp nhất trong sáu phân hoạch. Tâm của cụm lớn cách tâm hai cụm nhỏ 2,25 và 2,63 đơn vị z-score, khoảng gấp đôi tổng độ tỏa $S_c+S_d$ của cặp cụm tương ứng, nên tỷ lệ xấu nhất của mỗi cụm đều chỉ quanh 0,47. Calinski–Harabasz của STING lại chỉ có 62,0 so với 812,3 của K-Means `k = 2`. Độ tỏa giữa các cụm của STING là 131,7, nhỏ hơn 811,2 của K-Means, vì hai cụm nhỏ quá ít điểm để kéo vị trí trung bình chung ra khỏi tâm của cụm lớn. K-Means tối ưu chính độ tỏa trong cụm `W` nên có lợi thế về chỉ số này.
+
+Về chỉ số ngoài, NMI của các phân hoạch K-Means nằm trong khoảng 0,114 đến 0,150, thấp hơn 0,457 của DBSCAN. Đây là kết quả đối chiếu trên dữ liệu của đồ án, không phải xếp hạng các phương pháp."""))
+
+    cd(nbf.v4.new_code_cell("""# [Phần 3.3b] Tính Rand index và ARI bằng cách đếm từng cặp điểm
+# 1. Lấy bảy điểm từ ví dụ lưới 3×3 ở Phần 1.1: ba điểm nhóm trái và bốn điểm nhóm phải.
+#    Trong ba điểm nhóm trái có một điểm ở ô thưa nên nhận nhãn −1.
+subset = np.array([0, 4, 7, 8, 12, 13, 14])
+true_toy = np.where(points_3x3[subset, 0] <= 1, "Nhóm trái", "Nhóm phải")
+cluster_toy = labels_3x3[subset]
+np.testing.assert_array_equal(cluster_toy == -1, [False, False, True, False, False, False, False])
+pairs = pair_table(true_toy, cluster_toy)
+counts = pair_agreement(true_toy, cluster_toy)
+assert counts == {"pairs": 21, "together": 7, "apart": 12, "disagree": 2}
+show_md("**Bảng 3.5.** Đếm 21 cặp điểm của bảy điểm lấy từ ví dụ lưới `3×3` (Phần 1.1). Điểm 1, 2, 3 thuộc nhóm trái, bốn điểm còn lại thuộc nhóm phải. Điểm 3 nằm ở ô thưa nên nhận nhãn `−1`; khi đếm cặp, nhãn `−1` được tính như một cụm riêng.")
+show_md(pd.DataFrame({
+    "Cặp": [f"{first + 1}–{second + 1}" for first, second in zip(pairs["first"], pairs["second"], strict=True)],
+    "Cùng nhóm?": np.where(pairs["same_class"], "Có", "Không"),
+    "Cùng cụm?": np.where(pairs["same_cluster"], "Có", "Không"),
+    "Hai bên đồng ý?": np.where(pairs["agree"], "Có", "Không"),
+}).to_markdown(index=False))
+
+# 2. RI là tỷ lệ cặp đồng ý. ARI trừ đi RI kỳ vọng, với RI tối đa bằng 1.
+ri_toy = rand_index(true_toy, cluster_toy)
+expected_toy = expected_rand_index(true_toy, cluster_toy)
+ari_toy = adjusted_rand_index(true_toy, cluster_toy)
+print(
+    f"Bảy điểm: {counts['together']} cặp cùng nhóm cùng cụm, {counts['apart']} cặp khác nhóm khác cụm, "
+    f"{counts['disagree']} cặp không đồng ý. RI = ({counts['together']} + {counts['apart']})/{counts['pairs']} = {ri_toy:.3f}, "
+    f"RI kỳ vọng = {expected_toy:.3f}, ARI = {ari_toy:.3f}."
+)
+
+# 3. Đếm cặp trên dữ liệu lớn: 808 điểm và 240 điểm Gaussian ở Phần 1.2.
+pair_rows = []
+for name, labels, truth in (
+    ("K-Means k=2", partitions["K-Means k=2"], reference_labels),
+    ("K-Means k=5", partitions["K-Means k=5"], reference_labels),
+    ("DBSCAN eps=0.2", partitions["DBSCAN eps=0.2"], reference_labels),
+    ("STING trên 240 điểm Gaussian", lab_syn, y_syn_true),
+):
+    counts = pair_agreement(truth, labels)
+    ri_value = rand_index(truth, labels)
+    expected_value = expected_rand_index(truth, labels)
+    ari_value = adjusted_rand_index(truth, labels)
+    assert counts["together"] + counts["apart"] + counts["disagree"] == counts["pairs"]
+    assert abs(ari_value - adjusted_rand_score(truth, labels)) < 1e-9
+    pair_rows.append((name, counts["together"], counts["apart"], counts["disagree"], ri_value, expected_value, ari_value))
+assert counts["pairs"] == 28_680 and pair_rows[0][1] + pair_rows[0][2] + pair_rows[0][3] == 326_028
+pair_frame = pd.DataFrame(pair_rows, columns=[
+    "Phân hoạch được so", "Cùng nhóm, cùng cụm", "Khác nhóm, khác cụm", "Không đồng ý", "RI", "RI kỳ vọng", "ARI",
+])
+for column in ("Cùng nhóm, cùng cụm", "Khác nhóm, khác cụm", "Không đồng ý"):
+    pair_frame[column] = pair_frame[column].map(lambda value: f"{value:,}".replace(",", "."))
+for column in ("RI", "RI kỳ vọng", "ARI"):
+    pair_frame[column] = pair_frame[column].map(lambda value: f"{value:.3f}")
+show_md("**Bảng 3.6.** Đếm cặp: ba phân hoạch đối chứng so với phân hoạch STING trên 808 điểm, và phân hoạch STING so với nhãn sinh mẫu trên 240 điểm Gaussian. Có 326.028 cặp trên 808 điểm và 28.680 cặp trên 240 điểm. Nhãn `−1` được giữ nguyên khi đếm cặp: các điểm cùng ngoài vùng dày của STING tính là cùng nhóm, và nhiễu của DBSCAN tính là cùng cụm.")
+show_md(pair_frame.to_markdown(index=False, disable_numparse=True, colalign=["left"] + ["right"] * 6))
+
+# 4. Vì sao DBSCAN khớp với STING hơn K-Means: đếm từng cặp nhãn (STING, DBSCAN) rồi so với bảng đã lưu.
+dbscan_labels = partitions["DBSCAN eps=0.2"]
+offset = int(dbscan_labels.max()) + 2  # khóa = nhãn STING × offset + nhãn DBSCAN + 1
+keys, counts = np.unique(reference_labels * offset + dbscan_labels + 1, return_counts=True)
+computed = pd.DataFrame({"sting_label": keys // offset, "label": keys % offset - 1, "n": counts})
+saved_crosstab = pd.read_csv(ROOT / "results/cluster_label_crosstab.csv")
+saved_dbscan = saved_crosstab.loc[
+    saved_crosstab["method"].eq("DBSCAN eps=0.2"), ["sting_label", "label", "n"]
+].reset_index(drop=True)
+pd.testing.assert_frame_equal(computed, saved_dbscan)
+shared_noise = int(computed.loc[computed["sting_label"].eq(-1) & computed["label"].eq(-1), "n"].iat[0])
+big_cluster = int(np.argmax(np.bincount(reference_labels[reference_labels >= 0])))  # nhãn của cụm lớn nhất của STING
+dbscan_big = int(np.argmax(np.bincount(dbscan_labels[dbscan_labels >= 0])))  # nhãn của cụm lớn nhất của DBSCAN
+big_kept = int(computed.loc[computed["sting_label"].eq(big_cluster) & computed["label"].eq(dbscan_big), "n"].iat[0])
+print(
+    f"{shared_noise} trong {int((reference_labels < 0).sum())} điểm ngoài vùng dày của STING cũng là nhiễu của DBSCAN. "
+    f"{big_kept} trong {int((reference_labels == big_cluster).sum())} điểm của cụm lớn nhất của STING nằm chung một cụm của DBSCAN."
+)"""))
+
+    md(nbf.v4.new_markdown_cell(r"""#### Đọc bảng đếm cặp
+
+Với K-Means `k = 5`, 98.548 trong 326.028 cặp được tính là đồng ý chỉ vì hai điểm khác nhóm và khác cụm. RI của phép so này là 0,457, trong khi RI kỳ vọng đã là 0,416. ARI sau hiệu chỉnh còn 0,070, tức hai phân hoạch khớp nhau gần như ngang với mức xếp ngẫu nhiên.
+
+ARI của DBSCAN với STING là 0,647, cao hơn ARI của các phân hoạch K-Means (0,070 đến 0,166). Trong 158 điểm ngoài vùng dày của STING có 96 điểm cũng là nhiễu của DBSCAN; vì nhãn `−1` được đếm như một nhóm khi đếm cặp, riêng 96 điểm này góp 4.560 cặp cùng nhóm, cùng cụm. Ngoài ra, 610 trong 629 điểm của cụm lớn nhất của STING nằm chung một cụm của DBSCAN. K-Means không có nhãn nhiễu và gán mọi điểm vào một cụm nào đó, nên không giữ riêng được các điểm ngoài vùng dày này."""))
+
+    cd(nbf.v4.new_code_cell("""# [Phần 3.3c] Xem Silhouette của từng cụm và tính tay a(i), b(i)
+# 1. Tính s(i) của từng điểm đã vào cụm rồi vẽ theo từng cụm.
+sting_values, sting_clusters = clustered_silhouette_samples(train_scaled, reference_labels)
+km_values, km_clusters = clustered_silhouette_samples(train_scaled, partitions["K-Means k=2"])
+fig_silhouette = silhouette_figure(
+    [("STING", sting_values, sting_clusters), ("K-Means k=2", km_values, km_clusters)],
+    xlabel="Hệ số silhouette s(i) của từng điểm",
+)
+show_md("**Hình 3.7.** Silhouette từng cụm của STING và K-Means `k = 2` trên 808 quan sát huấn luyện. Mỗi cụm chiếm một dải thanh có độ dày tỷ lệ với số điểm, trong cụm thanh xếp từ thấp đến cao. Vạch liền là s(i) trung bình của cụm, vạch đứt là trung bình của toàn bộ điểm đã vào cụm. Điểm ngoài vùng dày không tham gia.")
+plt.show()
+
+# 2. Tổng hợp theo từng cụm và đối chiếu với bảng đã lưu.
+saved_silhouette = pd.read_csv(ROOT / "results/cluster_silhouette_by_cluster.csv")
+silhouette_tables = []
+for name, labels in (("STING (đóng băng)", reference_labels), ("K-Means k=2", partitions["K-Means k=2"])):
+    table = silhouette_by_cluster(train_scaled, labels)
+    np.testing.assert_allclose(
+        table["mean"].to_numpy(), saved_silhouette.loc[saved_silhouette["method"].eq(name), "mean"].to_numpy(), atol=1e-9,
+    )
+    table.insert(0, "Phương pháp", name)
+    silhouette_tables.append(table)
+show_md("**Bảng 3.7.** Silhouette theo từng cụm: số điểm, s(i) trung bình, nhỏ nhất, lớn nhất và số điểm có s(i) âm.")
+show_md(pd.concat(silhouette_tables, ignore_index=True).rename(columns={
+    "cluster": "Cụm", "n": "Số điểm", "mean": "s(i) trung bình", "min": "Nhỏ nhất", "max": "Lớn nhất",
+    "n_negative": "Số điểm s(i) < 0",
+}).to_markdown(index=False, floatfmt=".3f"))
+
+# 3. Tính a(i), b(i), s(i) theo định nghĩa cho điểm có s(i) thấp nhất.
+in_cluster = reference_labels >= 0
+clustered_points = train_scaled[in_cluster]
+worst = int(np.argmin(sting_values))
+own_cluster = sting_clusters[worst]
+a_value, b_value, s_value = silhouette_terms(clustered_points, sting_clusters, worst)
+assert abs(s_value - sting_values[worst]) < 1e-12
+nearest_cluster = min(
+    (cluster for cluster in set(sting_clusters.tolist()) if cluster != own_cluster),
+    key=lambda cluster: float(np.linalg.norm(
+        clustered_points[sting_clusters == cluster] - clustered_points[worst], axis=1,
+    ).mean()),
+)
+worst_row = train.loc[in_cluster].iloc[worst]
+print(
+    f"Điểm có s(i) thấp nhất: {worst_row['province_vi']} năm {int(worst_row['year'])}, Cụm {int(own_cluster)}. "
+    f"a(i) = {a_value:.3f}, b(i) = {b_value:.3f} tính tới Cụm {int(nearest_cluster)}, s(i) = {s_value:.3f}."
+)"""))
+
+    md(nbf.v4.new_markdown_cell(r"""#### Đọc hình và bảng Silhouette
+
+Một cách đọc thường dùng cho Silhouette của một cụm: trung bình cao nghĩa là các điểm nằm gọn trong cụm và ở xa cụm gần nhất; quanh 0,5 nghĩa là cụm lỏng hoặc chồng lấn một phần với cụm láng giềng; lớn hơn 0 nhưng sát 0 nghĩa là cụm không tách biệt được; âm nghĩa là phần lớn điểm của cụm gần một cụm khác hơn. Với cả phân hoạch, giá trị quanh 0,5 cho cấu trúc tương đối nhưng còn chồng lấn, và giá trị sát 0 cho các cụm chồng lấn hoặc nhiều điểm nằm trên ranh giới.
+
+Theo cách đọc đó, hai cụm nhỏ của STING với 0,797 và 0,589 là những cụm gọn và tách rõ. Cụm lớn 629 điểm với 0,352 là cụm lỏng và chồng lấn với cụm láng giềng: nó chứa 106 điểm có s(i) âm, tức gần một cụm khác hơn cụm của mình. Silhouette tổng 0,361 phản ánh chủ yếu cụm lớn này vì cụm đó chiếm 629 trong 650 điểm đã vào cụm. K-Means `k = 2` có 14 điểm với s(i) âm và không cụm nào có trung bình dưới 0,347.
+
+Trung bình cao hơn của K-Means cho thấy hai cụm của nó tách nhau rõ hơn theo khoảng cách. Kết quả này không thay thế mục đích của STING trong đồ án là xác định vùng dày và chỉ ra các điểm ở ô thưa hay ô rỗng."""))
+
+    cd(nbf.v4.new_code_cell("""# [Phần 3.3d] Kiểm tra cách tính Silhouette và ARI trên hai ví dụ nhỏ
+# 1. Bảy điểm trên trục số thuộc ba cụm. Số điểm ít nên a(i), b(i) kiểm tra được bằng tay.
+axis_points = np.array([1, 2, 4, 8, 10, 20, 22], dtype=float).reshape(-1, 1)
+axis_labels = np.array([0, 0, 0, 1, 1, 2, 2])
+axis_rows = []
+for position in range(len(axis_points)):
+    a_small, b_small, s_small = silhouette_terms(axis_points, axis_labels, position)
+    axis_rows.append((int(axis_points[position, 0]), int(axis_labels[position]), a_small, b_small, s_small))
+axis_frame = pd.DataFrame(axis_rows, columns=["Giá trị", "Cụm", "a(i)", "b(i)", "s(i)"])
+show_md("**Bảng 3.8.** a(i), b(i) và s(i) của bảy điểm trên trục số. Cụm 0 gồm ba điểm 1, 2, 4; Cụm 1 gồm 8, 10; Cụm 2 gồm 20, 22. Khoảng cách giữa hai điểm là hiệu hai giá trị trên trục.")
+show_md(axis_frame.to_markdown(index=False, floatfmt=[".0f", ".0f", ".3f", ".3f", ".3f"]))
+np.testing.assert_allclose(axis_frame["s(i)"], [3 / 4, 11 / 14, 1 / 2, 11 / 17, 17 / 23, 9 / 11, 11 / 13], rtol=0, atol=1e-12)
+cluster_means = axis_frame.groupby("Cụm")["s(i)"].mean()
+np.testing.assert_allclose(cluster_means, [19 / 28, 271 / 391, 119 / 143], rtol=0, atol=1e-12)
+assert abs(axis_frame["s(i)"].mean() - silhouette_score(axis_points, axis_labels)) < 1e-12
+lowest = axis_frame.loc[axis_frame["s(i)"].idxmin()]
+print(
+    f"Cụm 0 có s(i) trung bình {cluster_means[0]:.3f}, thấp nhất trong ba cụm. "
+    f"Cả phân hoạch có s(i) trung bình {axis_frame['s(i)'].mean():.3f}. "
+    f"Điểm thấp nhất là điểm có giá trị {int(lowest['Giá trị'])} với s(i) = {lowest['s(i)']:.3f}."
+)
+
+# 2. Sáu điểm thuộc ba nhóm A, A, A, B, B, C và ba cụm 0, 0, 1, 1, 1, 2.
+small_true = np.array(["A", "A", "A", "B", "B", "C"])
+small_cluster = np.array([0, 0, 1, 1, 1, 2])
+small_counts = pair_agreement(small_true, small_cluster)
+assert small_counts == {"pairs": 15, "together": 2, "apart": 9, "disagree": 4}
+small_ri = rand_index(small_true, small_cluster)
+small_expected = expected_rand_index(small_true, small_cluster)
+small_ari = adjusted_rand_index(small_true, small_cluster)
+np.testing.assert_allclose([small_ri, small_expected, small_ari], [11 / 15, 137 / 225, 7 / 22], rtol=0, atol=1e-12)
+assert abs(small_ari - adjusted_rand_score(small_true, small_cluster)) < 1e-12
+print(
+    f"Sáu điểm: {small_counts['together']} cặp cùng nhóm cùng cụm, {small_counts['apart']} cặp khác nhóm khác cụm, "
+    f"{small_counts['disagree']} cặp không đồng ý. RI = 11/15 = {small_ri:.3f}, RI kỳ vọng = 137/225 = {small_expected:.3f}, "
+    f"ARI = 7/22 = {small_ari:.3f}."
+)"""))
+
+    md(nbf.v4.new_markdown_cell(r"""#### Đọc hai ví dụ nhỏ
+
+Ở ví dụ bảy điểm, điểm có s(i) thấp nhất là điểm có giá trị 4, với s(i) bằng 0,500. Điểm này nằm ở rìa của Cụm {1, 2, 4}: khoảng cách tới hai điểm cùng cụm là 3 và 2 đơn vị, còn khoảng cách trung bình tới Cụm {8, 10} là 5 đơn vị. Cụm 0 có s(i) trung bình 0,679, thấp nhất trong ba cụm, và s(i) trung bình của cả phân hoạch là 0,727.
+
+Ở ví dụ sáu điểm, RI là 0,733 nhưng ARI chỉ còn 0,318 vì RI kỳ vọng đã là 0,609. Trong bốn cặp cùng nhóm chỉ có hai cặp ở cùng cụm: điểm thứ ba thuộc nhóm A nhưng bị xếp sang Cụm 1."""))
+
+    md(nbf.v4.new_markdown_cell(rf"""### 3.4 Hiệu năng tính toán của STING, K-Means và DBSCAN
+
+Ở 808 điểm thật, theo bảng đo đã lưu của nhóm thì DBSCAN cần {perf['db_808']} mili giây, STING cần {perf['sting_808']} mili giây và K-Means `k = 3` cần {perf['kmeans_808']} mili giây để có nhãn. Để xem thời gian tăng thế nào theo số điểm, nhóm lấy lại mẫu từ 808 điểm z-score để có `10³`, `10⁴`, `10⁵` và `10⁶` điểm, cộng thêm nhiễu Gauss nhỏ để các điểm không trùng tọa độ. Tham số giữ như trong đồ án: STING lưới `16×16`, ngưỡng 5, kề 4 hướng; K-Means `k = 3`, `n_init = 10`; DBSCAN `ε = 0,2`, `min_samples = 5`. Mỗi phép đo lấy trung vị của 3 đến 11 lần lặp; STING và K-Means chạy ấm một lượt trước khi bấm giờ, còn DBSCAN được bấm giờ ngay từ lượt chạy đầu và chỉ lặp 3 lần ở `10⁵` điểm. Số liệu trong `results/sting_efficiency.csv` đo trên máy của nhóm và sẽ khác khi chạy trên máy khác.
+
+Hai cách trả lời một truy vấn vùng cũng được so sánh: đọc thống kê từ các ô nằm trong vùng, hoặc quét từng điểm. Vùng hỏi được chọn trùng với vạch ô để hai cách cho cùng đáp số."""))
+
+    cd(nbf.v4.new_code_cell("""# [Phần 3.4a] Đo thời gian chạy và thời gian trả lời truy vấn
+# 1. Đo trên máy đang mở notebook với 808 điểm thật. Thời gian phụ thuộc máy.
+def timed_sting():
+    return STING(n_levels=params["n_levels"], factor=params["factor"], min_count=params["min_count"]).fit(train_scaled)
+
+def timed_cluster():
+    return sting.cluster(level=params["cluster_level"], connectivity=params["connectivity"])
+
+def timed_kmeans():
+    return KMeans(n_clusters=3, **KMEANS_OPTIONS).fit(train_scaled)
+
+def timed_dbscan():
+    return DBSCAN(**DBSCAN_OPTIONS).fit(train_scaled)
+
+local_timing = {
+    "STING": median_time(timed_sting)["median"] + median_time(timed_cluster)["median"],
+    "K-Means k=3": median_time(timed_kmeans)["median"],
+    "DBSCAN": median_time(timed_dbscan)["median"],
+}
+print(
+    "Thời gian để có nhãn của 808 điểm trên máy đang mở notebook: "
+    + ", ".join(f"{name} {1000 * seconds:.1f} ms" for name, seconds in local_timing.items())
+    + "."
+)
+# Chạy lại cluster với cùng tham số phải giữ nguyên lưới và nhãn.
+assert sting.n_clusters_ == 3 and np.array_equal(sting.predict(train_scaled), reference_labels)
+
+# 2. Đọc bảng đo của nhóm, từ 808 điểm đến 10^6 điểm.
+efficiency = pd.read_csv(ROOT / "results/sting_efficiency.csv")
+totals = efficiency.loc[efficiency["step"].str.startswith("Tổng")]
+timing_table = (totals.pivot(index="n", columns="algorithm", values="seconds_median") * 1000)[["STING", "K-Means k=3", "DBSCAN"]]
+timing_table.index = timing_table.index.astype(int)
+show_md("**Bảng 3.9.** Thời gian để có nhãn của mọi điểm theo số điểm (mili giây, trung vị các lần lặp). Với STING là thời gian dựng lưới cộng tạo cụm, với K-Means và DBSCAN là thời gian học. Dòng 808 dùng điểm thật, các dòng còn lại lấy lại mẫu từ 808 điểm đó. Chỗ ghi `không đo` là phép đo không được thực hiện vì quá lâu.")
+show_md(timing_table.round(1).map(lambda value: "không đo" if pd.isna(value) else f"{value:.1f}")
+        .rename_axis("Số điểm").reset_index().to_markdown(index=False, floatfmt=".1f", colalign=["right"] * 4))
+
+# 3. Vẽ thời gian chạy theo số điểm và thời gian trả lời truy vấn vùng 4 × 4 ô ở tâm.
+query = pd.read_csv(ROOT / "results/sting_query_benchmark.csv")
+assert (query["count"] == query["scanned_count"]).all()
+core_box = query.loc[query["box"].eq("4 × 4 ô ở tâm")]
+with style_context():
+    fig_time, (ax_time, ax_query) = plt.subplots(1, 2, figsize=(12.6, 4.4), dpi=140, layout="constrained")
+    for name, color in (("STING", PALETTE["green"]), ("K-Means k=3", PALETTE["blue"]), ("DBSCAN", PALETTE["orange"])):
+        part = totals.loc[totals["algorithm"].eq(name)]
+        ax_time.plot(part["n"], part["seconds_median"] * 1000, "o-", color=color, label=name)
+    ax_time.set_xscale("log")
+    ax_time.set_yscale("log")
+    ax_time.set_xlabel("Số điểm (thang log)")
+    ax_time.set_ylabel("Thời gian để có nhãn của mọi điểm (ms)")
+    ax_time.set_title("Thời gian chạy theo số điểm")
+    ax_time.legend()
+    ax_time.grid(alpha=0.18, which="both")
+    for method, line, color, label in (
+        ("Quét từng điểm", "s-", PALETTE["gray"], "Quét từng điểm"),
+        ("Quét ô (query_rect)", "o-", PALETTE["blue"], "Đọc thống kê ô (query_rect)"),
+        ("Từ trên xuống (query_top_down)", "^--", PALETTE["purple"], "Duyệt từ trên xuống (query_top_down)"),
+    ):
+        part = core_box.loc[core_box["method"].eq(method)]
+        ax_query.plot(part["n"], part["seconds"] * 1000, line, color=color, label=label)
+    ax_query.set_xscale("log")
+    ax_query.set_yscale("log")
+    ax_query.set_xlabel("Số điểm (thang log)")
+    ax_query.set_ylabel("Thời gian trả lời truy vấn (ms)")
+    ax_query.set_title("Truy vấn vùng 4 × 4 ô ở tâm lưới 16×16")
+    ax_query.legend(fontsize=8.5)
+    ax_query.grid(alpha=0.18, which="both")
+    show_md("**Hình 3.8.** Thời gian chạy theo số điểm trên thang log. Trái: thời gian để có nhãn của mọi điểm; DBSCAN chỉ đo đến `10⁵` điểm. Phải: thời gian trả lời một truy vấn vùng bằng ba cách; ba cách đều trả về cùng số điểm.")
+    plt.show()
+
+# 4. So sánh trực tiếp: quét điểm tăng theo số điểm, đọc thống kê ô gần như không đổi.
+#    Tỉ lệ "Nhanh hơn (lần)" chia số mili giây đầy đủ rồi mới làm tròn một lần,
+#    để khớp với cách tính của báo cáo và tránh sai lệch do làm tròn hai lần.
+query_pivot = core_box.pivot(index="n", columns="method", values="seconds") * 1000
+scan_over_cells = query_pivot["Quét từng điểm"] / query_pivot["Quét ô (query_rect)"]
+query_table = query_pivot.round(3)
+query_table["Cách nhanh hơn"] = np.where(scan_over_cells > 1, "Đọc thống kê ô", "Quét từng điểm")
+query_table["Nhanh hơn (lần)"] = np.maximum(scan_over_cells, 1 / scan_over_cells).round(1)
+query_table.index = query_table.index.astype(int)
+show_md("**Bảng 3.10.** Thời gian trả lời truy vấn vùng 4 × 4 ô ở tâm (mili giây) và cách nhanh hơn giữa quét điểm và đọc thống kê ô. Cả ba cách đều trả về cùng số điểm vì vùng hỏi trùng với vạch ô.")
+show_md(query_table.rename(columns={
+    "Quét ô (query_rect)": "Đọc thống kê ô", "Từ trên xuống (query_top_down)": "Duyệt từ trên xuống",
+}).rename_axis("Số điểm").reset_index().to_markdown(index=False, floatfmt=[".0f", ".3f", ".3f", ".3f", ".1f"]))
+smallest_n, largest_n = int(query_table.index.min()), int(query_table.index.max())
+faster_at = int((scan_over_cells > 1).sum())
+print(
+    f"Ở {smallest_n} điểm, quét từng điểm mất {query_table.loc[smallest_n, 'Quét từng điểm']:.3f} ms "
+    f"còn đọc thống kê ô mất {query_table.loc[smallest_n, 'Quét ô (query_rect)']:.2f} ms. "
+    f"Ở {largest_n} điểm, đọc thống kê ô nhanh hơn quét điểm khoảng {query_table.loc[largest_n, 'Nhanh hơn (lần)']:.0f} lần. "
+    f"Đọc thống kê ô nhanh hơn ở {faster_at}/{len(query_table)} mốc số điểm."
+)
+top_down_faster = int((query_table["Từ trên xuống (query_top_down)"] < query_table["Quét ô (query_rect)"]).sum())
+print(f"Duyệt từ trên xuống nhanh hơn đọc thống kê ô ở {top_down_faster}/{len(query_table)} mốc số điểm.")
+
+# 5. Đối chiếu với phép đo trước đây trên lưới 808 điểm: duyệt từ trên xuống chỉ nhanh hơn khi vùng hỏi nhỏ.
+earlier = pd.read_csv(ROOT / "results/rigor_regime_and_sting_bench.csv")
+earlier = earlier.loc[earlier["section"].eq("query_top_down_papi")]
+def box_cells(note: str) -> tuple[int, int, int]:
+    # Ghi chú có dạng "visited=31/152, pruned=25, matched_leaves=4".
+    visited_part, pruned_part, _ = note.split(", ")
+    visited, total = (int(value) for value in visited_part.removeprefix("visited=").split("/"))
+    return visited, total, int(pruned_part.removeprefix("pruned="))
+
+assert earlier["exact_match"].eq(1).all()  # vùng hỏi trùng vạch ô nên hai cách trả cùng đáp số
+tight_box = earlier.loc[earlier["regime_or_box"].eq("tight_core")]
+wide_boxes = earlier.loc[~earlier["regime_or_box"].eq("tight_core")]
+tight_visited, tight_total, tight_pruned = box_cells(tight_box["note"].iat[0])
+tight_low, tight_high = f"{tight_box['speedup'].min():.1f}", f"{tight_box['speedup'].max():.1f}"
+print(
+    f"Phép đo trước đây trên cùng lưới: vùng hỏi nhỏ thăm {tight_visited}/{tight_total} ô (tỉa {tight_pruned} ô) và nhanh hơn "
+    f"{tight_low if tight_low == tight_high else tight_low + ' đến ' + tight_high} lần; ba vùng hỏi lớn hơn chỉ đạt "
+    f"{wide_boxes['speedup'].min():.2f} đến {wide_boxes['speedup'].max():.2f} lần tốc độ của cách đọc thống kê ô, tức là chậm hơn."
+)
+
+# 6. Thời gian tăng bao nhiêu lần khi số điểm tăng. Lấy trực tiếp từ bảng đo đã lưu.
+by_size = totals.pivot(index="algorithm", columns="n", values="seconds_median")
+for name, small, big in (("STING", 10_000, 1_000_000), ("K-Means k=3", 10_000, 1_000_000), ("DBSCAN", 10_000, 100_000)):
+    print(f"{name}: thời gian ở {big} điểm gấp {by_size.loc[name, big] / by_size.loc[name, small]:.0f} lần thời gian ở {small} điểm.")"""))
+
+    md(nbf.v4.new_markdown_cell(rf"""#### Đọc kết quả hiệu năng
+
+Ở 808 và `10³` điểm, DBSCAN nhanh nhất ({perf['db_808']} và {perf['db_1k']} mili giây) còn K-Means `k = 3` chậm nhất ({perf['kmeans_808']} và {perf['kmeans_1k']} mili giây); STING cần {perf['sting_808']} và {perf['sting_1k']} mili giây, tức chậm hơn DBSCAN khoảng {perf['slowdown_low']} đến {perf['slowdown_high']} lần. Từ `10⁴` điểm trở lên, STING nhanh nhất trong ba phương pháp: ở `10⁴` điểm STING cần {perf['sting_10k']} mili giây, K-Means {perf['kmeans_10k']} mili giây và DBSCAN {perf['db_10k']} mili giây. Ở `10⁶` điểm, STING cần {perf['sting_1m_s']} giây còn K-Means {perf['kmeans_1m_s']} giây. DBSCAN chỉ được đo đến `10⁵` điểm vì ở `10⁶` điểm thời gian chạy quá lâu. Các số trên là trung vị của lần đo đã lưu, được in lại đầy đủ trong Bảng 3.9.
+
+Khi số điểm tăng 100 lần (từ `10⁴` lên `10⁶`), thời gian của STING tăng {perf['growth_sting']} lần và của K-Means tăng {perf['growth_kmeans']} lần. Cả hai tăng gần tuyến tính theo số điểm. DBSCAN giữ `ε` cố định nên số láng giềng của mỗi điểm tăng theo mật độ; thời gian của nó tăng {perf['growth_dbscan']} lần khi số điểm chỉ tăng 10 lần (từ `10⁴` lên `10⁵`).
+
+Thời gian trả lời truy vấn bằng thống kê ô gần như không đổi, từ {perf['rect_min']} đến {perf['rect_max']} mili giây, vì vùng hỏi luôn gồm 16 ô, bất kể mỗi ô chứa bao nhiêu điểm. Thời gian quét điểm tăng tuyến tính, từ {perf['scan_808']} mili giây ở 808 điểm lên {perf['scan_1m']} mili giây ở `10⁶` điểm. Ở {perf['scan_faster_list']} điểm, quét điểm bằng NumPy vẫn nhanh hơn: với ít điểm, chi phí cố định cho từng ô của cài đặt này lớn hơn chi phí quét toàn bộ điểm.
+
+Duyệt từ trên xuống (`query_top_down`) không nhanh hơn rõ rệt so với cách đọc thống kê ô ở vùng 4 × 4 ô này: trong lần đo đã lưu, nó chỉ nhanh hơn ở {perf['top_down_faster']}/{perf['n_sizes']} mốc số điểm. Lưới dựng từ 808 quan sát, tính gộp cả ba tầng, chỉ có {perf['populated']} ô không rỗng, nên phần việc tiết kiệm được nhỏ hơn chi phí ước lượng xác suất cho từng ô. Cách này phát huy khi vùng hỏi nhỏ: trong phép đo trước đây trên cùng lưới, một vùng hỏi chỉ trùng bốn ô lá chỉ cần thăm {perf['tight_visited']} trong {perf['tight_total']} ô và nhanh hơn khoảng {perf['tight_speed']} lần, còn ba vùng hỏi lớn hơn thì chậm hơn."""))
+
     md(nbf.v4.new_markdown_cell(r"""## Phần 4. STING theo từng năm và gán nhãn năm 2024
 
 Bảng 4.1 trình bày kết quả dùng lưới riêng cho từng năm, với `60–63` điểm/năm. Bảng 4.2 và 4.3 dùng cùng lưới tham chiếu `16×16` dựng từ 808 quan sát 2011–2023. Bảng 4.2 có đủ 63 tỉnh. Bảng 4.3 lấy 59 tỉnh đủ điểm cả hai năm.
@@ -788,7 +1275,7 @@ trace_table = pd.DataFrame({
     "Điểm tham chiếu": trace.reference_count,
     "Nhãn STING": trace.cluster,
 })
-show_md("### Truy vết Lạng Sơn trên lưới tham chiếu")
+show_md("**Truy vết Lạng Sơn trên lưới tham chiếu.**")
 show_md(trace_table.to_markdown(index=False))
 show_md("**Hình 4.1.** Lạng Sơn chuyển từ ô thưa năm 2023 vào Cụm 2 năm 2024.")
 trace_figure = reference_grid_trace_figure(sting, scaler, trace, feats, trace_indices)
@@ -1043,6 +1530,8 @@ Nhóm dùng STING để tìm vùng có nhiều quan sát gần nhau trên hai tr
 | 7 | So sánh các nhóm theo nguồn ngoài PAPI |
 | 8 | Kiểm tra lại kết quả STING |
 | 9 | Kiểm tra lưới hai chiều và xem thay đổi điểm theo tỉnh |
+| 10 | Thay từng thành phần của STING |
+| 11 | Quy trình thí nghiệm và các loại đánh giá |
 
 Giải nén gói nộp, cài thư viện theo `HUONG_DAN.txt` rồi chọn **Restart Kernel → Run All**. Số liệu và phép tính chi tiết nằm trong thư mục `results/` của gói nộp. [Bài báo STING của Wang, Yang & Muntz](https://www.vldb.org/conf/1997/P186.PDF)."""))
 
@@ -1155,7 +1644,9 @@ show_md("Thứ tự theo Macro-F1 kiểm định chéo có thể khác thứ t�
 
     md(nbf.v4.new_markdown_cell("""## 3. Tỷ lệ hộ nghèo theo nhóm STING
 
-Nhóm đối chiếu tỷ lệ hộ nghèo của Cụm 2 với nhóm ngoài vùng dày trong giai đoạn `2012–2024`. Bảng 3.1 trình bày tỷ lệ gốc và mức chênh so với trung vị của các tỉnh ghép được dữ liệu trong cùng năm. Một tỉnh có thể góp nhiều dòng, và giai đoạn này có thay đổi chuẩn nghèo. Mục 7 trình bày phép đối chiếu có xét năm và dữ liệu lặp theo tỉnh."""))
+Nhóm đối chiếu tỷ lệ hộ nghèo của Cụm 2 với nhóm ngoài vùng dày trong giai đoạn `2012–2024`. Bảng 3.1 trình bày tỷ lệ gốc và mức chênh so với trung vị của các tỉnh ghép được dữ liệu trong cùng năm. Một tỉnh có thể góp nhiều dòng, và giai đoạn này có thay đổi chuẩn nghèo. Mục 7 trình bày phép đối chiếu có xét năm và dữ liệu lặp theo tỉnh.
+
+**Đọc Bảng 3.1.** Hai cột của bảng cho kết quả trái dấu. Trung vị gộp của nhóm ngoài vùng dày cao hơn (6,6 so với 6,2), nhưng sau khi trừ trung vị của từng năm thì lại thấp hơn (−1,05 so với 0). Sự khác nhau đến từ cơ cấu năm: nhóm ngoài vùng dày chiếm 27–44% số dòng của các năm 2012–2015 và chỉ 3–15% ở các năm 2017–2023, trong khi mức hộ nghèo chung giảm mạnh từ đầu kỳ. Cột đã trừ trung vị năm vì vậy phản ánh vị trí của nhóm trong từng năm, còn trung vị gộp bị ảnh hưởng bởi năm quan sát."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 3] Đối chiếu tỷ lệ hộ nghèo của hai nhóm chính
 poverty = pd.read_csv(results / "poverty_validation.csv")
@@ -1167,7 +1658,18 @@ rates = pov_groups.loc[pov_groups.section.eq("poverty_pooled_raw"), ["n", "media
 # Ghép hai phép tính theo cùng nhóm STING để so được trên mỗi dòng.
 rates["Sau khi trừ trung vị năm (điểm %)"] = pov_groups.loc[pov_groups.section.eq("poverty_pooled_demeaned"), "median"]
 show_md("**Bảng 3.1.** Trung vị tỷ lệ hộ nghèo theo nhóm STING.")
-show_md(rates.rename(index=group_names).rename_axis("Nhóm STING").reset_index().to_markdown(index=False))"""))
+show_md(rates.rename(index=group_names).rename_axis("Nhóm STING").reset_index().to_markdown(index=False))
+
+# Hai cột của Bảng 3.1 khác dấu vì cơ cấu năm của hai nhóm khác nhau: đếm tỷ lệ dòng ngoài vùng dày theo năm.
+by_year = poverty.loc[poverty["section"].eq("poverty_by_year_raw"), ["group", "year", "n"]]
+yearly = by_year.pivot(index="year", columns="group", values="n").rename(columns=group_names)
+yearly.index = yearly.index.astype(int)
+outside_share = 100 * yearly["Ngoài vùng dày (−1)"] / yearly.sum(axis=1)
+early, late = outside_share.loc[2012:2015], outside_share.loc[2017:2023]
+print(
+    f"Tỷ lệ dòng ngoài vùng dày chiếm {early.min():.0f}–{early.max():.0f}% số dòng của các năm 2012–2015 "
+    f"và {late.min():.0f}–{late.max():.0f}% của các năm 2017–2023."
+)"""))
 
     md(nbf.v4.new_markdown_cell("""## 4. STING theo thời gian và địa bàn
 
@@ -1225,7 +1727,9 @@ covered = forecast["covered_conformal_90"].sum()
 show_md(
     f"Có {covered}/{len(forecast)} điểm quan sát nằm trong khoảng Conformal mức danh nghĩa 90%. "
     "Khoảng được hiệu chuẩn từ sai số ngoài mẫu của các năm đích 2018–2023. "
-    "So sánh 17 cấu hình, VIF và kiểm định phần dư nằm trong `results/regression_deep_analysis.csv`."
+    "So sánh 17 cấu hình, VIF và kiểm định phần dư nằm trong `results/regression_deep_analysis.csv`. "
+    "Bảng 6.1 của notebook chính báo 0,0641 cho cùng 59 tỉnh vì ở đó nhóm dùng hàm dự báo khác "
+    "(`scripts/common/papi_forecast.py`); hai cách lệch nhau ở chữ số thập phân thứ tư."
 )"""))
 
 
@@ -1402,15 +1906,112 @@ summary = summary.astype({"Số tỉnh": int, "Trong đó ngoài vùng dày năm
 assert summary["Số tỉnh"].sum() == panel.province_code.nunique()
 show_md("**Bảng 9.3.** Hướng đổi điểm giữa hai giai đoạn và vị trí trên lưới năm 2024.")
 show_md(summary.to_markdown(index=False, floatfmt=".3f"))
+
+# Số cặp dùng để hiệu chuẩn vùng Conformal hai chiều lấy từ bảng đã lưu; đây là các cặp có đủ
+# phần dư của cả hai chỉ tiêu nên khác với số cặp của phép so sánh một chỉ tiêu ở Mục 8.
+conformal_pairs = int(deep2d.loc[deep2d.section.eq("joint_2d_conformal_90"), "k_or_dense"].iat[0])
 show_md(
     "**Hình 9.1.** (A) ARI, số cụm và tỷ lệ vào cụm năm 2024 qua 16 pha lưới, gồm pha gốc. "
     "(B) Kết quả gán 61 tỉnh lên lưới 16×16 học từ 808 quan sát, với ngưỡng 5 và kề chung cạnh. "
-    "(C) Vùng Conformal hai chiều mức danh nghĩa 90% trên phần dư Ridge, hiệu chuẩn bằng 364 cặp sai số "
-    "ngoài mẫu (năm gốc 2017–2022, năm đích 2018–2023) và đánh giá trên 59 tỉnh ghép được 2023 → 2024. "
+    f"(C) Vùng Conformal hai chiều mức danh nghĩa 90% trên phần dư Ridge, hiệu chuẩn bằng {conformal_pairs} cặp sai số "
+    "ngoài mẫu của cả hai chỉ tiêu (năm gốc 2017–2022, năm đích 2018–2023) và đánh giá trên 59 tỉnh ghép được 2023 → 2024. "
     "(D) Mũi tên của 63 tỉnh từ trung bình 2011–2013 đến trung bình 2022–2024."
 )
 display(Image(filename=str(results / "figs/sting_2d_deep_dive.png")))
 show_md("Kết quả từng tỉnh nằm trong `results/sting_2d_trajectories_63.csv`. Các phép dự báo hai chỉ tiêu nằm trong `results/sting_2d_deep_dive.csv`.")""", metadata={"tags": ["sting-2d-deep-dive"]}))
+
+    md(nbf.v4.new_markdown_cell("""## 10. Từng thành phần của STING góp phần thế nào?
+
+Trong ablation, mỗi phép thử đổi một thành phần của STING, giữ nguyên phần còn lại rồi so kết quả với cấu hình đầy đủ: lưới `16×16`, ngưỡng 5, kề 4 hướng, không dùng bộ lọc ô. Bốn thành phần được thử là ngưỡng số điểm của ô dày, tầng lưới dùng để gán nhãn, quy tắc nối ô và bộ lọc ô cha–con. Mọi phép thử dùng lại 808 quan sát đến hết 2023 và 61 tỉnh đủ điểm năm 2024.
+
+Cột ARI so với cấu hình đầy đủ tính trên 808 điểm lịch sử, kể cả nhãn `−1`. Cột đổi trạng thái đếm số quan sát lịch sử chuyển giữa trạng thái trong cụm và trạng thái ngoài vùng dày. Trên 61 tỉnh năm 2024, cột vào cụm là số tỉnh được gán vào cụm. Cột giữ trạng thái là số tỉnh vẫn ở trong cụm hoặc vẫn ở ngoài vùng dày như với cấu hình đầy đủ."""))
+
+    cd(nbf.v4.new_code_cell("""# [Mục 10] So từng cấu hình đổi một thành phần với cấu hình đầy đủ
+# 1. Đọc bảng đã lưu, kiểm tra cấu hình đầy đủ và việc mỗi dòng chỉ đổi một thành phần.
+ablation = pd.read_csv(results / "sting_ablation.csv")
+baseline = ablation.loc[ablation["is_baseline"]].iloc[0]
+# Cấu hình đầy đủ phải cho đúng ba cụm, 56 ô dày và 48/61 tỉnh vào cụm như ở Mục 2.
+assert int(baseline["n_clusters"]) == 3 and int(baseline["n_dense_cells"]) == 56
+assert baseline["ari_vs_full"] == 1.0 and int(baseline["holdout_in_cluster"]) == 48
+assert int(baseline["holdout_n"]) == 61
+# Mỗi cấu hình còn lại chỉ đổi một thành phần (giá trị thiếu ở cả hai dòng xem như bằng nhau).
+def differs(value, base_value):
+    return not (pd.isna(value) and pd.isna(base_value)) and value != base_value
+
+for row in ablation.loc[~ablation["is_baseline"]].itertuples():
+    changed = sum(
+        differs(getattr(row, column), baseline[column])
+        for column in ("grid_side", "min_count", "connectivity", "significance_z")
+    )
+    assert changed == 1
+ablation_view = ablation[[
+    "component", "option", "n_clusters", "n_dense_cells", "noise_ratio",
+    "ari_vs_full", "train_status_changed", "holdout_in_cluster", "holdout_status_kept",
+]].copy()
+ablation_view["noise_ratio"] = ablation_view["noise_ratio"].map(lambda value: f"{value:.1%}")
+show_md("**Bảng 10.1.** Ablation: mỗi dòng đổi một thành phần của STING. Dòng đầu là cấu hình đầy đủ. Các cột ở giữa tính trên 808 quan sát đến hết 2023; hai cột cuối tính trên 61 tỉnh đủ điểm năm 2024.")
+show_md(ablation_view.rename(columns={
+    "component": "Thành phần", "option": "Lựa chọn", "n_clusters": "Số cụm", "n_dense_cells": "Số ô dày",
+    "noise_ratio": "Ngoài vùng dày", "ari_vs_full": "ARI so với cấu hình đầy đủ",
+    "train_status_changed": "Đổi trạng thái (trên 808)", "holdout_in_cluster": "Vào cụm 2024 (trên 61)",
+    "holdout_status_kept": "Giữ trạng thái 2024",
+}).to_markdown(index=False, floatfmt=".3f"))
+
+# 2. Tách các điểm đổi trạng thái thành hai chiều, và xem các điểm bị đưa ra vốn gọn đến đâu.
+status_view = ablation[["option", "train_status_changed", "train_moved_out", "train_moved_in", "moved_out_baseline_silhouette"]].copy()
+assert (status_view["train_moved_out"] + status_view["train_moved_in"] == status_view["train_status_changed"]).all()
+status_view["moved_out_baseline_silhouette"] = status_view["moved_out_baseline_silhouette"].map(
+    lambda value: "—" if pd.isna(value) else f"{value:.3f}"
+)
+show_md("**Bảng 10.2.** Các quan sát lịch sử đổi trạng thái so với cấu hình đầy đủ. Cột cuối là s(i) trung bình trong cấu hình đầy đủ của các điểm bị đưa ra ngoài vùng dày.")
+show_md(status_view.rename(columns={
+    "option": "Lựa chọn", "train_status_changed": "Đổi trạng thái", "train_moved_out": "Đưa ra ngoài vùng dày",
+    "train_moved_in": "Mới vào cụm", "moved_out_baseline_silhouette": "s(i) trung bình của điểm bị đưa ra",
+}).to_markdown(index=False, colalign=["left"] + ["right"] * 4))
+
+# 3. Khi ngưỡng lên 6 điểm, các điểm bị đưa ra ngoài vùng dày vốn gọn đến đâu.
+six = ablation.loc[ablation["option"].eq("6 điểm")].iloc[0]
+six_clustered = sum(int(part) for part in six["cluster_sizes"].strip("[]").split(", "))
+print(
+    f"Ngưỡng 6 điểm: {int(six['train_moved_out'])} điểm bị đưa ra ngoài vùng dày, "
+    f"s(i) trung bình của chúng trong cấu hình đầy đủ là {six['moved_out_baseline_silhouette']:.3f} "
+    f"so với {baseline['silhouette']:.3f} của cả phân hoạch đầy đủ. Còn {six_clustered} điểm trong {int(six['n_clusters'])} cụm."
+)"""))
+
+    md(nbf.v4.new_markdown_cell("""**Đọc bảng ablation.** Ngưỡng số điểm của ô dày quyết định ô nào được giữ lại, nên đổi ngưỡng làm đổi cả số cụm lẫn độ phủ. Hạ ngưỡng từ 5 xuống 3 điểm làm số ô dày tăng từ 56 lên 76, tỷ lệ ngoài vùng dày giảm từ 19,6% còn 10,8% và 71 quan sát lịch sử mới vào cụm. Nâng ngưỡng lên 7 điểm thì chỉ còn một cụm với 575 điểm và 75 quan sát bị đưa ra ngoài vùng dày. Ở các ngưỡng 6, 7 và 8, có 43 trên 61 tỉnh năm 2024 vào cụm, ít hơn 5 tỉnh so với cấu hình đầy đủ.
+
+Silhouette tính trên các điểm còn lại tăng từ 0,36 lên 0,43 khi ngưỡng lên 6 điểm, nhưng khi đó chỉ còn 605 điểm trong hai cụm nên giá trị này không so trực tiếp được với cấu hình đầy đủ. Các điểm bị đưa ra cũng không phải là những điểm kém gọn: s(i) trung bình của 45 điểm này trong cấu hình đầy đủ là 0,54, cao hơn mức 0,36 của cả phân hoạch.
+
+Dùng tầng 1 (lưới `4×4`) để gán nhãn là phép đổi làm phân hoạch khác xa cấu hình đầy đủ nhất: gần hết dữ liệu gộp thành một cụm 802 điểm, ARI còn 0,037 và 152 quan sát mới vào cụm. Cả 61 tỉnh năm 2024 đều vào cụm, nhưng chỉ 48 tỉnh giữ nguyên trạng thái.
+
+Nối thêm ô chạm góc gộp ba cụm thành một cụm 650 điểm và không quan sát nào đổi trạng thái. Trên 61 tỉnh năm 2024 vẫn có 48 tỉnh vào cụm. Bộ lọc ô cha–con với `z = 2,0` loại 9 ô dày, đưa tỷ lệ ngoài vùng dày lên 31,8% và làm 99 quan sát lịch sử bị đưa ra ngoài vùng dày. Cấu hình này cho 40 trên 61 tỉnh năm 2024 vào cụm và giữ trạng thái của 53 tỉnh.
+
+Bảng đầy đủ trong `results/sting_ablation.csv` còn có kích thước từng cụm, Silhouette và mức ngưỡng của từng cấu hình."""))
+
+    md(nbf.v4.new_markdown_cell("""## 11. Quy trình thí nghiệm và các loại đánh giá
+
+Đồ án làm theo sáu bước của quy trình thí nghiệm. Bảng 11.1 trình bày từng bước, cách thực hiện trong đồ án và chỗ tìm bằng chứng.
+
+| Bước | Cách thực hiện trong đồ án | Bằng chứng |
+|---|---|---|
+| 1. Xác định mục đích | Tìm vùng dày của các quan sát tỉnh–năm trên hai trục PAPI bằng STING, rồi mô tả các tỉnh theo vị trí trên lưới. | Mục 1.1 và 1.2 báo cáo; Phần 1 notebook chính |
+| 2. Liệt kê mục đích | Nêu câu hỏi nghiên cứu và giả thuyết gốc trước khi xem kết quả. Phép so sánh nhóm dùng giả thuyết gốc là không có chênh lệch. | Mục 1.1 báo cáo; Mục 7 notebook này |
+| 3. Tìm phương pháp đối chứng | K-Means và DBSCAN giải cùng bài toán trên cùng dữ liệu, mỗi phương pháp có thế mạnh riêng. CLIQUE và lưới phân vị dùng cho phần mở rộng. | Mục 4.2 báo cáo; Bảng 3.4 notebook chính; Mục 6 notebook này |
+| 4. Chia dữ liệu | Chia theo thời gian, trước khi tiền xử lý: dữ liệu 2011–2023 để dựng lưới, năm 2024 chỉ dùng để gán nhãn. Việc chọn cấu hình dùng dữ liệu đến hết 2020 và chấm trên 2021–2022. | Mục 4.3 và 4.4 báo cáo |
+| 5. Chạy thí nghiệm | Tham số đóng băng trong `models/predict_config.json`. Notebook chạy lại từ đầu cho cùng kết quả và đối chiếu bằng assert với các bảng đã lưu trong thư mục `results/`; các tệp kết quả do script phân tích ghi chứ notebook không ghi tệp nào. | Mục 7.2 báo cáo; `results/MANIFEST.json` trong gói nộp |
+| 6. Thảo luận | Bảng so sánh ghi số đo, kể cả kết quả bất lợi. Nhóm tránh từ chỉ mức độ khi mô tả chênh lệch. | Chương 5 và 6 báo cáo |
+
+Với bước chia dữ liệu, trung bình và độ lệch chuẩn của bộ chuẩn hóa chỉ tính trên 808 dòng đến hết 2023. Dữ liệu là chuỗi theo năm và chỉ có 14 năm, nên nhóm không chia ngẫu nhiên theo tỷ lệ mà giữ nguyên năm cuối làm phần kiểm tra.
+
+Bảng 11.2 xếp các thí nghiệm của đồ án theo năm loại: ablation, đánh giá kết quả, hiệu năng tính toán, khả năng diễn giải và độ bền.
+
+| Loại | Câu hỏi | Thí nghiệm trong đồ án |
+|---|---|---|
+| Ablation | Mỗi thành phần đóng góp bao nhiêu? | Mục 10: đổi ngưỡng ô dày, tầng lưới, quy tắc nối ô, bộ lọc ô cha–con |
+| Đánh giá kết quả | Kết quả đọc thế nào theo từng chỉ số? | WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz, ARI, NMI ở Phần 3.2 và 3.3 notebook chính |
+| Hiệu năng tính toán | Mất bao nhiêu thời gian? | Thời gian dựng lưới, tạo cụm, gán nhãn và truy vấn vùng theo số điểm ở Phần 3.4 notebook chính |
+| Khả năng diễn giải | Vì sao một điểm nhận nhãn đó? | Thống kê từng ô và truy vết Lạng Sơn ở Phần 4, hồ sơ 63 tỉnh ở Phần 5 notebook chính |
+| Độ bền | Kết quả đổi bao nhiêu khi thay cách làm? | 200 lượt lấy mẫu lại theo tỉnh ở Mục 8 và 15 pha dịch gốc lưới ở Mục 9 notebook này |"""))
 
     return nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": KERNELSPEC})
 
