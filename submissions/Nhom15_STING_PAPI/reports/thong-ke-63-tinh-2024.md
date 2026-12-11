@@ -59,5 +59,5 @@ Dự báo điểm nhận ra **0/11** tỉnh thực tế ngoài vùng dày trong 
 ## 5. Đối chiếu số liệu khi chạy lại
 
 1. Kiểm tra 63 mã tỉnh duy nhất trong CSV và Excel, gồm hai dòng thiếu điểm quan sát.
-2. Mở Mục 5 của notebook phân tích. Bảng 5.4 liệt kê 7 tỉnh trong Cụm 2 dưới mốc 6.1, Bảng 5.5 đối chiếu hai nhóm trên 61 tỉnh, và Bảng 5.6 xếp hạng kịch bản trên 59 tỉnh hồi kiểm.
+2. Mở Phần 5 của notebook phân tích. Bảng 5.2 cho phép tra cứu 63 tỉnh. Bảng 5.4 liệt kê 7 tỉnh trong Cụm 2 dưới mốc 6.1. Bảng 5.5 so trung vị, khoảng Q1–Q3 và tỷ lệ dưới mốc trên 61 tỉnh đủ điểm. Phần dự báo dùng Bảng 6.3 để xếp hạng kịch bản trên 59 tỉnh hồi kiểm.
 3. Đối chiếu số quan sát tham chiếu, nhãn, điểm 4.2 và điểm 6.1 theo mã tỉnh trong CSV, Excel và phiếu tỉnh.

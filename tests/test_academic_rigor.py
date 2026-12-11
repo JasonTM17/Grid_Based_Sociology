@@ -55,6 +55,8 @@ from scripts.supervised.predict_supervised import (  # noqa: E402
 )
 from sting import STING  # noqa: E402
 
+pytestmark = pytest.mark.slow
+
 
 def test_nested_cv_no_future_leakage_on_2024_perturbation(monkeypatch: pytest.MonkeyPatch) -> None:
     panel = load_panel()

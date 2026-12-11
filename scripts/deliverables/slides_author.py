@@ -29,7 +29,8 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-TEMPLATE = ROOT / "assets" / "sting_papi_slides_template.pptx"
+from scripts.deliverables.slides_portable import TEMPLATE  # noqa: E402
+
 OUT = ROOT / "slides" / "Nhom15_STING_PAPI.pptx"
 FONT = "Arial"
 

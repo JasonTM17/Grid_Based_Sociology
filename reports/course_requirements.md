@@ -51,7 +51,7 @@ Trang 17 của bài giảng về tiền xử lý yêu cầu bài nhóm chạy pi
 
 Bìa dùng mẫu `Report-proj.pdf.docx` được cung cấp ngày 27/11/2026, với khung đen một nét, ba dòng tên trường/khoa/bộ môn, logo, sinh viên, đề tài, tên môn, giảng viên hướng dẫn và niên khóa 2024–2028. Thông tin của Nhóm 15 thay cho các vùng tô vàng trong mẫu.
 
-Thân báo cáo có bảy chương. Các Mục 6.3–6.6 phân tích kết quả từ notebook, gồm đối chứng tiền xử lý và phân cụm, độ nhạy lưới, hồi kiểm và suy luận với nguồn ngoài. Mục 6.7 kiểm chứng từng bước tính ô, chọn đơn vị dày, dự báo Ridge và sai số CR1 trên dữ liệu thực. [Ghi chú định dạng](report_format_notes.md) lưu thông số bìa và cách dựng lại tài liệu.
+Thân báo cáo có bảy chương. Chương 2 giải thích các bước STING bằng hình, đoạn mã và ca kiểm chứng. Mục 5.3–5.4 đối chiếu kết quả gán nhãn, chuyển trạng thái và cách tính ô của Lạng Sơn. Chương 6 tóm tắt độ nhạy của lưới và giới hạn diễn giải. [Ghi chú định dạng](report_format_notes.md) lưu thông số bìa và cách dựng lại tài liệu.
 
 ## Hồ sơ theo yêu cầu môn học
 
@@ -75,7 +75,7 @@ Trong kho dự án, gói nộp duy nhất được sinh bằng
 `python scripts/deliverables/build_submission_packages.py`
 vào `submissions/Nhom15_STING_PAPI.zip` (kèm thư mục giải nén sẵn `submissions/Nhom15_STING_PAPI/`) và kiểm tra bằng `python scripts/deliverables/build_submission_packages.py --verify`.
 
-- Thành phần trọng tâm gồm báo cáo Word, slide và [ba notebook](../notebooks/README.md) cho phân tích chính, phân tích mở rộng và tiền xử lý.
+- Thành phần trọng tâm gồm báo cáo Word, slide và [ba notebook](../notebooks/) cho phân tích chính, phân tích mở rộng và tiền xử lý.
 - Mã nguồn, dữ liệu, model và kết quả đi kèm: `src/`, `data/`, `scripts/`, `models/`, `results/`, `reports/`.
 
 `submissions/Nhom15_STING_PAPI/HUONG_DAN.txt` chỉ cách chạy lại các notebook và phân tích. `submissions/Nhom15_STING_PAPI/results/MANIFEST.json` (bên trong gói ZIP) liệt kê tệp kèm theo và mã SHA-256. [Kịch bản thuyết trình 15 slide](on-tap/presentation_script.md)

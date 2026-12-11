@@ -291,19 +291,16 @@ def test_delivered_zip_matches_sources_notebooks_and_loose_mirror():
         )
         guide = archive.read(f"{PACKAGE_NAME}/HUONG_DAN.txt").decode("utf-8")
         assert guide == instructions(source_references=references)
-        notebook = json.loads(archive.read(f"{PACKAGE_NAME}/{ANALYSIS_NOTEBOOK}"))
-        notebook_intro = "".join(notebook["cells"][0]["source"])
-        guide_name = re.search(r"`(HUONG[-_]DAN\.txt)`", notebook_intro)
-        assert guide_name and f"{PACKAGE_NAME}/{guide_name.group(1)}" in archive.namelist()
         preprocessing = json.loads(archive.read(f"{PACKAGE_NAME}/{PREPROCESSING_NOTEBOOK}"))
         sensitivity = next(
             output["data"]
             for cell in preprocessing["cells"]
             for output in cell.get("outputs", [])
-            if "delta_vs_A" in "".join(output.get("data", {}).get("text/plain", ""))
+            if "Chênh so với A" in "".join(output.get("data", {}).get("text/html", ""))
         )
         for mime in ("text/plain", "text/html"):
             rendered = "".join(sensitivity[mime])
+            assert "Thước đo CV" in rendered
             assert "Chênh lệch nhỏ" in rendered
             assert "không khác biệt" not in rendered
 

@@ -14,7 +14,8 @@ import csv
 import json
 import re
 from pathlib import Path
-from statistics import median
+from statistics import median, quantiles
+from xml.etree import ElementTree
 
 import pytest
 
@@ -143,8 +144,6 @@ def test_per_year_summary_matches_published_clusters(final_notebook: dict):
     summary = f"{single_cluster_years}/{len(rows)} năm có một cụm"
     out = notebook_output_text(final_notebook)
     assert summary in out
-    assert "Ngoài vùng dày phía điểm cao" in out
-    assert "Ngoài vùng dày, 6.1 thấp" in out
     assert "Phú Thọ, Đà Nẵng, Bình Định, Ninh Thuận, Vĩnh Long" in out
 
 
@@ -154,17 +153,114 @@ def test_notebook_explanation_matches_result_tables(final_notebook: dict):
     )
     with (ROOT / "results/per_year.csv").open(encoding="utf-8-sig", newline="") as table:
         counts = [int(row["n"]) for row in csv.DictReader(table)]
-    with (ROOT / "results/stakeholder_province_summary_2024.csv").open(
-        encoding="utf-8-sig", newline=""
-    ) as table:
-        low_health = [
-            float(row["sd_6_1"]) for row in csv.DictReader(table)
-            if row["action_group"] == "Ưu tiên cải thiện Y tế 6.1"
-        ]
-    displayed_median = f"{median(low_health):.4f}".replace(".", ",")
     assert f"`{min(counts)}–{max(counts)}` điểm/năm" in markdown
-    assert f"Med 6.1≈{displayed_median}" in markdown
-    assert "Phần 6.2 đọc bảng và hình đã tính từ `results/`." in markdown
+    assert 'id="thong-ke-sting-2024"' in markdown
+    assert "### 6.2 Đối chiếu nhóm STING với nguồn ngoài PAPI" in markdown
+    assert "`results/external_validation.csv`" in markdown
+
+
+def test_main_notebook_intro_omits_repeated_outline_and_guide(final_notebook: dict):
+    intro_cell = final_notebook["cells"][0]
+    assert intro_cell["cell_type"] == "markdown"
+    intro = _cell_source_text(intro_cell)
+    assert "| Số quan sát | Dùng để làm gì |" in intro
+    assert "https://www.vldb.org/conf/1997/P186.PDF" in intro
+    for removed_text in (
+        "| Phần | Nội dung |",
+        "Số ô trong báo cáo",
+        "Restart Kernel → Run All",
+        "HUONG_DAN.txt",
+        "Phần 6.2 đọc bảng",
+        "Nhom15_TienXuLy_PAPI.ipynb",
+        "Nhom15_STING_PAPI_MoRong.ipynb",
+    ):
+        assert removed_text not in intro
+
+
+def test_2024_notebook_statistics_use_the_observed_points(final_notebook: dict):
+    stats_cell = next(cell for cell in final_notebook["cells"] if "papi-2024-statistics" in cell["metadata"].get("tags", []))
+    displays = [output["data"] for output in stats_cell["outputs"] if "data" in output]
+    markdown = ["".join(data.get("text/markdown", "")) for data in displays]
+    group_table = next(text for text in markdown if text.startswith("| Nhóm mô tả"))
+    comparison = next(text for text in markdown if "Khoảng Q1–Q3 của 6.1" in text and text.startswith("|"))
+    lookup = next("".join(data["text/html"]) for data in displays if "text/html" in data)
+
+    with (ROOT / "results/papi_observed_grid_2024.csv").open(encoding="utf-8-sig", newline="") as source:
+        observed = list(csv.DictReader(source))
+    with (ROOT / "results/stakeholder_province_summary_2024.csv").open(
+        encoding="utf-8-sig", newline="",
+    ) as source:
+        grouped = list(csv.DictReader(source))
+
+    def rows(text):
+        return [[cell.strip() for cell in line.strip("|").split("|")] for line in text.splitlines()[2:]]
+
+    def number(value, digits=3):
+        return f"{value:.{digits}f}".replace(".", ",")
+
+    groups = {
+        "Trong vùng dày (Cụm 2)": "Vùng lõi ổn định (Cụm 2)",
+        "Ngoài vùng dày phía điểm cao": "Biên bứt phá vượt chuẩn",
+        "Ngoài vùng dày, 6.1 thấp": "Ưu tiên cải thiện Y tế 6.1",
+        "Thiếu dữ liệu 2024": "Thiếu dữ liệu 2024",
+    }
+    actual_groups = rows(group_table)
+    assert {row[0] for row in actual_groups} == set(groups)
+    for group, count, share, *_ in actual_groups:
+        expected = sum(row["action_group"] == groups[group] for row in grouped)
+        assert (int(count), share) == (expected, number(100 * expected / len(observed), 1))
+    assert sum(int(row[1]) for row in actual_groups) == len(observed) == 63
+
+    details = ElementTree.fromstring(lookup)
+    table_provinces = [
+        [cell.text for cell in row.findall("./td")] for row in details.findall("./table/tbody/tr")
+    ]
+    displayed = {name: (label, grid_cell, count) for name, label, _, _, _, grid_cell, count in table_provinces}
+    assert len(table_provinces) == len(displayed) == len(observed)
+    assert displayed == {
+        row["province_vi"]: (row["cluster"] or "—", row["grid_cell"] or "—", row["reference_count"] or "—")
+        for row in observed
+    }
+
+    core_61 = [float(row["sd_6_1"]) for row in observed if row["grid_status"] == "in_cluster"]
+    q1, _, q3 = quantiles(core_61, n=4, method="inclusive")
+    fence = q1 - 0.5 * (q3 - q1)
+    table = {metric: values for metric, *values in rows(comparison)}
+    for i, status in enumerate(("in_cluster", "sparse_cell")):
+        population = [row for row in observed if row["grid_status"] == status]
+        n = len(population)
+        assert table["Số tỉnh"][i] == str(n)
+        for indicator in ("4.2", "6.1"):
+            scores = [float(row["sd_" + indicator.replace(".", "_")]) for row in population]
+            q1, _, q3 = quantiles(scores, n=4, method="inclusive")
+            assert table[f"Trung vị {indicator}"][i] == number(median(scores))
+            assert table[f"Khoảng Q1–Q3 của {indicator}"][i] == f"{number(q1)}–{number(q3)}"
+        n_low = sum(float(row["sd_6_1"]) < fence for row in population)
+        assert table["Tỉnh dưới mốc 6.1"][i] == f"{n_low}/{n} ({number(100 * n_low / n, 1)}%)"
+
+
+def test_observed_grid_table_distinguishes_empty_and_sparse_cells(final_notebook: dict):
+    trace = next(cell for cell in final_notebook["cells"] if "papi-reference-grid-trace" in cell["metadata"].get("tags", []))
+    table = next(
+        (text for output in trace["outputs"]
+         if "Kết quả gán 2024" in (text := "".join(output.get("data", {}).get("text/markdown", "")))),
+        "",
+    )
+    assert table, "Bảng gán năm 2024 cần hiển thị riêng ô rỗng và ô thưa có điểm"
+    displayed = {
+        name.strip(): int(count)
+        for name, count in (line.strip("|").split("|") for line in table.splitlines()[2:])
+    }
+    with (ROOT / "results/papi_observed_grid_2024.csv").open(encoding="utf-8-sig", newline="") as source:
+        observed = list(csv.DictReader(source))
+    sparse_counts = [int(row["reference_count"]) for row in observed if row["grid_status"] == "sparse_cell"]
+    assert displayed == {
+        "Thuộc cụm": sum(row["grid_status"] == "in_cluster" for row in observed),
+        "Ô thưa có điểm": sum(count > 0 for count in sparse_counts),
+        "Ô rỗng": sparse_counts.count(0),
+        "Thiếu chỉ tiêu": sum(row["grid_status"] == "missing_score" for row in observed),
+    }
+    assert sum(displayed.values()) == len(observed)
 
 
 def test_reference_grid_trace_matches_published_assignment(final_notebook: dict):
@@ -194,6 +290,8 @@ def test_reference_grid_trace_matches_published_assignment(final_notebook: dict)
     assert len(figures) == 5
     alt = figures[0]["metadata"]["image/png"]["alt"]
     assert "2023 ở ô (13, 9)" in alt and f"2024 ở ô {observed['grid_cell']}" in alt
+    caption = outputs[outputs.index(figures[0]) - 1]["data"]["text/markdown"]
+    assert "".join(caption).startswith("**Hình 4.1.** Lạng Sơn")
     assert "Trên lưới mô tả 2011–2024, Lạng Sơn 2024 vào ô (12, 10) có 17 quan sát" in notebook_output_text(final_notebook)
 
 

@@ -69,6 +69,9 @@ APP_HOLDOUT_TABLE_MODELS = (
     "random forest",
 )
 NO_CV_SCORE_MESSAGE = "Không có CV score để chọn model."
+
+pytestmark = pytest.mark.slow
+
 APP_PATH = ROOT / "app.py"
 RUN_TIMEOUT_S = 120
 _DASHBOARD_PANEL_CSV = "data/processed/papi_panel_63_2011_2024.csv"

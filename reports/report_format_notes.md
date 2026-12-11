@@ -25,9 +25,9 @@ Bản Học máy giữ cấu trúc bảy chương nghiên cứu STING trên PAPI
 | Mục lục và danh mục | Chữ 12 pt, liên kết nội bộ đến từng tiêu đề/chú thích, số trang có dấu chấm dẫn |
 | Phân trang | Phần đầu dùng số La Mã. Chương 1 bắt đầu lại từ trang 1. Các chương sau và tài liệu tham khảo nối tiếp theo dung lượng trang, với tiêu đề đi cùng đoạn đầu. Giới hạn 50 trang tính cả bìa, mục lục và tài liệu tham khảo |
 
-`assets/report-cover.xml` lưu các đoạn bìa, khổ trang, lề và khung đã điền
+`scripts/deliverables/resources/report-cover.xml` lưu các đoạn bìa, khổ trang, lề và khung đã điền
 thông tin. Định dạng được ghi trực tiếp để bìa không phụ thuộc vào các kiểu
-chữ của thân bài. `assets/report-cover-logo.png` là ảnh logo trích nguyên vẹn
+chữ của thân bài. `scripts/deliverables/resources/report-cover-logo.png` là ảnh logo trích nguyên vẹn
 từ mẫu giảng viên. Hai tệp này đủ để dựng lại bìa trong dự án.
 
 ## Dựng và cập nhật mục lục
@@ -51,14 +51,13 @@ python scripts/deliverables/update_report_fields.py
 - Chỉ ghi lại bản DOCX khi xác định được vị trí của mọi mục và phân trang hội tụ.
   Bản xuất PDF cùng tệp tạm phục vụ kiểm tra, không phải thành phần bài nộp.
 
-PyMuPDF và `pywin32` theo nền tảng được khai báo trong `requirements-dev.txt`.
+PyMuPDF và `pywin32` theo nền tảng được khai báo trong [tệp thư viện phát triển](../scripts/requirements-dev.txt).
 LibreOffice là ứng dụng hệ thống cài riêng khi dùng nhánh Linux/macOS.
 
 ## Kiểm tra bản nộp
 
-Bộ đóng gói đối chiếu danh mục với chú thích trong thân bài. Báo cáo có bảy chương với 11 hình, 24 bảng đánh số và 20 công thức OMML. Mục 2.3 đối chiếu STING gốc với phần nhóm cài đặt và mở rộng. Bảng nhóm thực hiện và danh mục chữ viết tắt nằm ở phần đầu. Kết quả trọng tâm có nguồn dự án đi kèm. Danh mục 43 tài liệu tham khảo hiển thị URL hoặc DOI và liên kết mở trực tiếp. Mục 5.3–5.4 trình bày thống kê 63 tỉnh và chuyển trạng thái.
-Các Mục 6.3–6.6 ghi lại cách thực hiện, kết quả theo mẫu và giới hạn của các phép kiểm chứng trong notebook. Mục 6.7 trình bày phép tính từng bước trên dữ liệu đã khóa. Chương 7 trình bày đề xuất
-rà soát, thẩm định độc lập và đánh giá trên các mốc thời gian mới.
+Bộ đóng gói đối chiếu danh mục với chú thích trong thân bài. Báo cáo có bảy chương, 15 hình từ ba notebook và 6 bảng đánh số. Mục 2.3 đối chiếu cài đặt của nhóm với STING gốc. Mục 2.5–2.8 giải thích các khối mã dựng lưới, duyệt ô, gán nhãn và truy vấn. Mục 5.1 trình bày các ca kiểm chứng. Chương 3–4 trình bày tiền xử lý và cách chọn cặp 4.2–6.1. Chương 5 trình bày gán nhãn, thống kê theo nhóm, chuyển trạng thái và ví dụ Lạng Sơn. Chương 6 kiểm tra độ nhạy của lưới tham chiếu. Bảng nhóm thực hiện và danh mục chữ viết tắt nằm ở phần đầu. Danh mục 14 tài liệu tham khảo hiển thị URL hoặc DOI và liên kết mở trực tiếp.
+Chương 6 tóm tắt độ nhạy của lưới và các phép đối chiếu. Chương 7 ghi đường dẫn tái lập và hướng kiểm tra kết quả theo tỉnh.
 
 Đối chiếu mục lục với trang nội dung sau mỗi lần thay đổi bố cục. Số trang có
 thể thay đổi giữa các trình soạn thảo hoặc khi máy thiếu phông chữ; khi chỉnh

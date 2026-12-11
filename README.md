@@ -12,11 +12,9 @@ Nhóm 15 · Môn Học máy · Chủ đề 6 — Grid-based clustering · Sociol
 Luồng chính của cài đặt dựa trên STING gồm ba bước. `fit()` dựng lưới nhiều mức và đếm điểm theo ô.
 `cluster()` giữ các ô đủ điểm ở mức được chọn, rồi dùng DFS nối các ô dày chung cạnh.
 `predict()` tra ô và nhãn trên lưới đã học. Trong cấu hình PAPI, hai trục là chỉ tiêu 4.2
-và 6.1, lưới có 16 × 16 ô và ngưỡng là 5 quan sát mỗi ô. Bài báo gốc trình bày
-cấu trúc lưới thống kê và phép truy vấn phân cấp; đồ án bổ sung 6 nhóm cải tiến tái lập
-(kẹp ULP biên trên, xác suất `expm1/log1p`, danh sách kề tổng quát `d` chiều, tách `fit/cluster/predict`,
-mở rộng `QuantileSTING` & `CLIQUE Apriori`) được đối chiếu chi tiết tại Mục 2.3 và Bảng 1 của
-[Báo cáo Word (`11 hình, 24 bảng phân tích, 20 công thức OMML, 43 tài liệu có DOI/URL`)](reports/Nhom15_BaoCao_STING_PAPI.docx).
+và 6.1, lưới có 16 × 16 ô và ngưỡng là 5 quan sát mỗi ô. Chương 2 của báo cáo giải thích mã dựng lưới,
+chọn ô dày, nối ô, gán nhãn và truy vấn, đồng thời đối chiếu với STING gốc.
+Mục 5.1 trình bày các ca kiểm chứng. [Báo cáo Word](submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx)
 Tham khảo: [STING — Wang, Yang & Muntz (VLDB 1997)](https://www.vldb.org/conf/1997/P186.PDF) · [CLIQUE — Agrawal et al. (SIGMOD 1998)](https://doi.org/10.1145/276304.276314).
 
 ## Hồ sơ nộp và thống kê kết quả phân cụm
@@ -25,7 +23,7 @@ Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 15 slid
 
 | Thành phần | Tệp chuẩn trong repo | Bản đồng bộ đóng gói & chạy lại |
 |---|---|---|
-| Báo cáo Word (DOCX) | [`reports/Nhom15_BaoCao_STING_PAPI.docx`](reports/Nhom15_BaoCao_STING_PAPI.docx) | [`submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx`](submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx) |
+| Báo cáo Word (DOCX) | [Báo cáo chính thức](submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx) | Có trong gói ZIP bên dưới |
 | Slide trình bày (15 trang) | [`slides/Nhom15_STING_PAPI.pptx`](slides/Nhom15_STING_PAPI.pptx) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx) |
 | Notebook phân tích chính | [`notebooks/Nhom15_STING_PAPI.ipynb`](notebooks/Nhom15_STING_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb) |
 | Notebook phân tích mở rộng | [`notebooks/Nhom15_STING_PAPI_MoRong.ipynb`](notebooks/Nhom15_STING_PAPI_MoRong.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_MoRong.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_MoRong.ipynb) |
@@ -71,7 +69,7 @@ Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ li
 
 Nguồn: [panel đã kiểm tra](data/processed/papi_panel_63_2011_2024.csv), [gán lưới quan sát 2024](results/papi_observed_grid_2024.csv), [kết quả dự báo](results/papi_forecast_2024.json). Nhãn do STING sinh là nhãn tham chiếu của mô hình, chưa phải nhãn xã hội do chuyên gia xác nhận. Các phân tích bổ sung trên năm 2024 mang tính hồi cứu; một năm đánh giá không đủ kết luận khả năng tổng quát hóa.
 
-Tài liệu ôn tập hỏi đáp, kịch bản thuyết trình và ghi nhận phản biện nằm trong `reports/on-tap/`: [`qa_midterm.md`](reports/on-tap/qa_midterm.md), [`qa_final.md`](reports/on-tap/qa_final.md), [`qa_course_concepts.md`](reports/on-tap/qa_course_concepts.md) và [`presentation_script.md`](reports/on-tap/presentation_script.md). Có thể mở [Hướng dẫn demo](DEMO.md) để chạy kiểm tra trước khi trình bày.
+Tài liệu ôn tập hỏi đáp, kịch bản thuyết trình và ghi nhận phản biện nằm trong `reports/on-tap/`: [`qa_midterm.md`](reports/on-tap/qa_midterm.md), [`qa_final.md`](reports/on-tap/qa_final.md), [`qa_course_concepts.md`](reports/on-tap/qa_course_concepts.md) và [`presentation_script.md`](reports/on-tap/presentation_script.md). Có thể mở [Hướng dẫn demo](submissions/Nhom15_STING_PAPI/DEMO.md) để chạy kiểm tra trước khi trình bày.
 
 ## Cấu trúc dự án
 
@@ -99,8 +97,7 @@ Grid_Based_Sociology/
 │   └── processed/             #   Panel PAPI 882×41 & các bảng dữ liệu ngoài đã làm sạch
 ├── models/                             # Model STING (.pkl), scaler JSON và joblib hồi quy/phân loại
 ├── results/                            # Kết quả CSV/MD/JSON, KetQua_STING_PAPI.xlsx (30 sheet) & figs/
-├── tests/                              # Bộ kiểm thử pytest toàn dự án
-└── assets/                    # Ảnh bìa repo & mẫu XML trang bìa báo cáo
+└── tests/                              # Bộ kiểm thử pytest toàn dự án
 ```
 
 | Khi cần | Mở thư mục |
@@ -110,8 +107,8 @@ Grid_Based_Sociology/
 | Xem thống kê 63 tỉnh | `python scripts/analysis/stakeholder_summary.py`, bảng `results/stakeholder_province_summary_2024.csv` hoặc phần thống kê trên `app.py` (kèm bản đồ Choropleth 63 tỉnh và Phiếu rà soát tỉnh từ `scripts/analysis/client_product.py`). |
 | Tìm dữ liệu | [`data/`](data/README.md): `data/raw/` chứa workbook và nguồn tham chiếu; `data/processed/` chứa panel PAPI và dữ liệu đã xử lý. |
 | Xem kết quả đã lưu | `models/` chứa model và cấu hình. [`results/`](results/README.md) chứa bảng CSV/MD/JSON, Excel và hình `figs/`. |
-| Tái tạo bài nộp & ôn tập | [`notebooks/`](notebooks/README.md), `slides/` và [`reports/`](reports/README.md) chứa ba notebook, slide, báo cáo nguồn và tài liệu ôn tập. |
-| Kiểm tra hoặc chỉnh tài liệu | `tests/` có bộ kiểm thử. `assets/` chứa ảnh bìa repo và mẫu bìa báo cáo. |
+| Tái tạo bài nộp & ôn tập | [`notebooks/`](notebooks/), `slides/` và [`reports/`](reports/README.md) chứa ba notebook, slide, báo cáo nguồn và tài liệu ôn tập. |
+| Kiểm tra hoặc chỉnh tài liệu | `tests/` có bộ kiểm thử. `scripts/deliverables/resources/` chứa các mẫu dựng bài nộp. |
 
 Tư liệu bài giảng của giảng viên được lưu cục bộ trong `data/raw/course/` để nhóm ôn tập.
 
@@ -144,7 +141,7 @@ python -c "import pandas, openpyxl, plotly, sklearn, streamlit; print('ok')"
 # Chạy bộ kiểm thử
 python -m pytest tests -q
 
-# Lint (tùy chọn): python -m pip install -r requirements-dev.txt
+# Lint (tùy chọn): python -m pip install -r scripts/requirements-dev.txt
 python -m ruff check .
 
 # Kiểm tra panel PAPI đã lưu
@@ -182,7 +179,7 @@ python scripts/analysis/academic_rigor_experiments.py     # tạo results/rigor_
 
 ## Tái tạo bộ hồ sơ nộp và ZIP thống nhất
 
-Cài thêm công cụ phát triển bằng `python -m pip install -r requirements-dev.txt`.
+Cài thêm công cụ phát triển bằng `python -m pip install -r scripts/requirements-dev.txt`.
 Để cập nhật phân trang và mục lục Word, máy cần Microsoft Word trên Windows hoặc
 LibreOffice trên Linux/macOS; xem [hướng dẫn dựng báo cáo](reports/report_format_notes.md).
 Các tệp Word và slide đã có sẵn trong repo để mở trực tiếp.

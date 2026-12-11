@@ -22,9 +22,9 @@ BLACK = RGBColor(0, 0, 0)
 PAGE_WIDTH, PAGE_HEIGHT = 11906, 16838
 LEFT_MARGIN, RIGHT_MARGIN = 1417, 1134
 TEXT_WIDTH = PAGE_WIDTH - LEFT_MARGIN - RIGHT_MARGIN
-ASSETS = Path(__file__).resolve().parents[2] / "assets"
-COVER_XML = ASSETS / "report-cover.xml"
-COVER_LOGO = ASSETS / "report-cover-logo.png"
+RESOURCES = Path(__file__).resolve().parent / "resources"
+COVER_XML = RESOURCES / "report-cover.xml"
+COVER_LOGO = RESOURCES / "report-cover-logo.png"
 
 
 def _font(run, size=None):

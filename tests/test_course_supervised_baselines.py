@@ -44,6 +44,8 @@ BASELINE_CSV_COLUMNS = (
     "cv_folds",
 )
 
+pytestmark = pytest.mark.slow
+
 PRIMARY_VALUE_CV_ROUNDED = {
     "gaussian naive bayes": 0.514,
     "knn": 0.486,

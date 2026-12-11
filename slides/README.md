@@ -41,7 +41,7 @@ python scripts/deliverables/build_submission_packages.py
 ```
 
 Lệnh đầu tính lại dữ liệu dùng cho slide rồi đối chiếu với bản đã duyệt trong
-`assets/sting_papi_slides_evidence.json`. Nếu dữ liệu và nguồn bố cục còn khớp,
+`scripts/deliverables/resources/sting_papi_slides_evidence.json`. Nếu dữ liệu và nguồn bố cục còn khớp,
 lệnh xuất bản PPTX từ mẫu đã kiểm tra. Cách này không cần Node hay phần mềm Office
 để tái tạo đúng bản đã chốt. Đây là đường tái tạo một phiên bản đã duyệt, không
 tự thiết kế lại slide khi đổi dữ liệu.

@@ -46,9 +46,11 @@ PACKAGES = {
     "final": (PACKAGE_NAME, ANALYSIS_NOTEBOOK),
 }
 PREPROCESSING_SOURCE = f"notebooks/{PREPROCESSING_NOTEBOOK}"
+DEMO_SOURCE = "scripts/deliverables/resources/submission_demo.md"
 MANIFEST_REL = "results/MANIFEST.json"
 
 VISIBLE = {
+    DEMO_SOURCE: "DEMO.md",
     "reports/Nhom15_BaoCao_STING_PAPI.docx": REPORT_NAME,
     **{f"notebooks/{name}": name for name in NOTEBOOKS},
     "slides/Nhom15_STING_PAPI.pptx": SLIDES_NAME,
@@ -197,7 +199,7 @@ PACKAGE_FILES_CATALOG = {
     f"notebooks/{PREPROCESSING_NOTEBOOK}": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả",
     "slides/Nhom15_STING_PAPI.pptx": "Slide trình bày thống nhất (15 trang 16:9 kèm ghi chú)",
     "app.py": "Dashboard Streamlit tương tác gồm 6 tab",
-    "DEMO.md": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt",
+    DEMO_SOURCE: "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt",
     "src/sting.py": "Mã nguồn thuật toán STING cài đặt từ đầu",
     "src/preprocessing.py": "Mã nguồn pipeline tiền xử lý dữ liệu PAPI 6 bước",
     "src/high_dim.py": "Mã nguồn mở rộng STING đa chiều: QuantileSTING, SubspaceCLIQUE và thang thưa lưới",

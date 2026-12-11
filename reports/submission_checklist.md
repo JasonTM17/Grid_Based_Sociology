@@ -4,7 +4,7 @@ _Cập nhật ngày 02/12/2026 · Nhóm 15._
 
 ## Hồ sơ của đồ án
 
-- [x] **Báo cáo DOCX tiếng Việt** — `reports/Nhom15_BaoCao_STING_PAPI.docx` trình bày thuật toán, công thức, đóng góp so với STING gốc ở Mục 2.3, phân cụm và thống kê 63 tỉnh. Mục 6.7 truy vết các phép tính trên dữ liệu thực. Báo cáo có bảy chương, 24 bảng, 11 hình, 20 công thức OMML và 43 tài liệu tham khảo có DOI hoặc URL hiển thị. Xem [gói thống nhất](../submissions/Nhom15_STING_PAPI.zip).
+- [x] **Báo cáo DOCX tiếng Việt** — `reports/Nhom15_BaoCao_STING_PAPI.docx` trình bày cách triển khai STING và sáu bước tiền xử lý và đối chiếu kết quả gán nhãn, thống kê theo nhóm, chuyển trạng thái và ví dụ Lạng Sơn ở Chương 5. Báo cáo có bảy chương, 6 bảng, 15 hình và 14 tài liệu tham khảo có DOI hoặc URL hiển thị. Xem [gói thống nhất](../submissions/Nhom15_STING_PAPI.zip).
 - [x] **Notebook phân tích chính** — `notebooks/Nhom15_STING_PAPI.ipynb` có 15 ô mã cho Phần 1–7, từ cơ chế STING đến thống kê 63 tỉnh, dự báo thăm dò và kết luận. [Kết quả chạy lại](../submissions/verification.json)
 - [x] **Notebook phân tích mở rộng** — `notebooks/Nhom15_STING_PAPI_MoRong.ipynb` có 11 ô mã gồm khởi tạo và chín mục phân tích. [Kết quả chạy lại](../submissions/verification.json)
 - [x] **Notebook tiền xử lý PAPI** — `notebooks/Nhom15_TienXuLy_PAPI.ipynb` chạy sạch 9 code cell trực tiếp từ 14 workbook PAPI gốc qua `PREPROCESSING_PIPELINE` 6 bước.
@@ -38,8 +38,8 @@ _Cập nhật ngày 02/12/2026 · Nhóm 15._
 
 ## Rà soát hình thức và nội dung
 
-- Bìa theo mẫu giảng viên cung cấp ngày 27/11/2026. Các bảng Word dùng nền trắng, chữ và đường viền đen. Mục lục, danh mục 11 hình và 24 bảng có số trang và liên kết nội bộ.
-- Báo cáo giải thích ARI, MAE, RMSE và AUC tại chỗ. Mục 6.7 truy vết phép tính từ dữ liệu và mã. Gói nộp kèm hướng dẫn chạy lại. Đề xuất thẩm định ghi rõ 16 hồ sơ mới ở bước chuẩn bị.
+- Bìa theo mẫu giảng viên cung cấp ngày 27/11/2026. Các bảng Word dùng nền trắng, chữ và đường viền đen. Mục lục, danh mục 15 hình và 6 bảng có số trang và liên kết nội bộ.
+- Mục 5.4 truy vết điểm PAPI, ô và nhãn STING của Lạng Sơn. Chương 6 tóm tắt độ nhạy của lưới và giới hạn của các phép đối chiếu. Gói nộp kèm hướng dẫn chạy lại.
 - Bộ slide gồm 15 trang với ghi chú, số liệu có nguồn và giới hạn đi cùng kết quả; trang cuối gộp kết luận và hỏi đáp. Kịch bản thuyết trình và tài liệu ôn tập dùng cùng số thứ tự slide.
 - Người nhận có [hướng dẫn sử dụng dashboard](huong-dan-dashboard-papi.md) và [giải thích thống kê năm 2024](thong-ke-63-tinh-2024.md), cùng nằm trong ZIP. Nhóm mô tả và chỉ số thăm dò không được trình bày như xếp hạng chất lượng chính thức.
 - Word, PowerPoint, notebook và các bản sao trong gói được đối chiếu từng byte. `results/MANIFEST.json` trong ZIP liệt kê tệp, vai trò và mã kiểm tra; [verification.json](../submissions/verification.json) gắn kết quả chạy lại với SHA-256 của đúng ZIP.

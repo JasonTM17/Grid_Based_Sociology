@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "DEMO.md",
-      "bytes": 15796,
-      "sha256": "813eef6fa77c0edf588fb54dd3c6487fd4f3da5ece5c781ab6739bd61ac7bb49",
+      "bytes": 15877,
+      "sha256": "714756099def5dd5fe34c7f6c123cf12373b10c98cb5308c509dec93eb78a394",
       "role": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt"
     },
     {
@@ -17,14 +17,14 @@
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 5118638,
-      "sha256": "e5b352223817a3f9e3a79635a256c91d239ef10fa5fdcb2e59de2b179d76d133",
+      "bytes": 4319405,
+      "sha256": "865490aa96f852578cee456de4edc2b4a77dfc4268041aea10d226c8e7519980",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 6108893,
-      "sha256": "f31374c271b138811a4aadbe877291e8bf4810344d011db1148fa55dcb319ce9",
+      "bytes": 4802548,
+      "sha256": "7962d510107ec2630f8a2c7ad0ec928097af061c8baee61790fb5173988a5749",
       "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
@@ -35,14 +35,14 @@
     },
     {
       "path": "Nhom15_STING_PAPI_MoRong.ipynb",
-      "bytes": 7016820,
-      "sha256": "51e8e917a96a8a559a6177f696ba4e6b748c81a335ba1215b5565b9af5b57165",
+      "bytes": 2006709,
+      "sha256": "6c5260f1a50d85ac0ab3ac7a409742b979dbed87c9563b68feb6e1b7a709b1d2",
       "role": "Notebook phân tích mở rộng STING × PAPI"
     },
     {
       "path": "Nhom15_TienXuLy_PAPI.ipynb",
-      "bytes": 862880,
-      "sha256": "dde7a3f7c593a50135121de0513fc26d62595d9e57e5c269d23e10a96b730166",
+      "bytes": 856683,
+      "sha256": "8373318b9fbb4f5449ce1564a241912de0967349e7c9da8d51e02ff750a6c57a",
       "role": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả"
     },
     {
@@ -365,8 +365,8 @@
     },
     {
       "path": "reports/thong-ke-63-tinh-2024.md",
-      "bytes": 7779,
-      "sha256": "578c8e0e8efbe2eaddf42fb843e48f6f3a0091a55ef7de21217283584d048a61",
+      "bytes": 7896,
+      "sha256": "7419483ec1d1c9f9230bb230a2759b755fae2e38b2aa4c1545a874e5e3ca990f",
       "role": "Thống kê điểm và cách diễn giải kết quả phân cụm 63 tỉnh"
     },
     {
