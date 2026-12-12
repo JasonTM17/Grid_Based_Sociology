@@ -242,7 +242,12 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
 
 def test_post_clustering_evaluation_group_is_complete_in_the_catalog():
     assert len(PACKAGE_SCRIPTS) == 40
-    assert len(PACKAGE_RESULTS) == 67
+    assert len(PACKAGE_RESULTS) == 68
+    assert "sting_stability_2024.csv" in PACKAGE_RESULTS
+    stability = "results/sting_stability_2024.csv"
+    assert stability in PACKAGE_FILES_CATALOG
+    assert archive_path(stability) == stability
+    assert (ROOT / stability).is_file()
     assert len(PACKAGE_FIGURES) == 32
     assert {"common/cluster_evaluation", "analysis/cluster_evaluation"} <= set(PACKAGE_SCRIPTS)
     assert "cluster_evaluation" in PACKAGE_FIGURES
@@ -317,7 +322,7 @@ def test_demo_command_runs_from_extracted_zip_and_detects_changed_evidence(unifi
     result = run_demo()
     assert result.returncode == 0, result.stdout + result.stderr
     assert "[PASS] checksum goi giai nen" in result.stdout
-    assert "[PASS] Nhom15_STING_PAPI.pptx mo duoc 15 trang" in result.stdout
+    assert "[PASS] Nhom15_STING_PAPI.pptx mo duoc 12 trang" in result.stdout
     evidence = package / "results/future_work_rank.csv"
     evidence.write_bytes(evidence.read_bytes() + b"\nchanged evidence\n")
     result = run_demo()

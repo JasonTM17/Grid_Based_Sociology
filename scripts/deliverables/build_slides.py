@@ -1,4 +1,4 @@
-"""Build the editable 15-slide Vietnamese STING–PAPI defense deck.
+"""Build the editable 12-slide Vietnamese STING–PAPI defense deck.
 
 Python reads the committed evidence and recomputes the shared-sample comparison.
 The companion ES module authors native PowerPoint tables/charts with
@@ -44,11 +44,12 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 from preprocessing import scale_audit, score_columns  # noqa: E402
 from sting import STING  # noqa: E402
+from scripts.deliverables.sting_evidence import province_evidence  # noqa: E402
 from scripts.analysis.panel_inference import evaluate_subspace_fdr  # noqa: E402
 from scripts.analysis.predict_sweep import compare_min_counts  # noqa: E402
 
 OUT = ROOT / "slides" / "Nhom15_STING_PAPI.pptx"
-SLIDE_COUNT = 15
+SLIDE_COUNT = 12
 
 
 def _records(frame: pd.DataFrame) -> list[dict]:
@@ -389,6 +390,7 @@ def build_evidence() -> dict:
     source_paths = [
         "scripts/deliverables/build_slides.py", "scripts/deliverables/slides_author.py",
         "scripts/deliverables/slides_chart_workbooks.py",
+        "scripts/deliverables/sting_evidence.py", "results/sting_stability_2024.csv",
         "src/sting.py", "src/preprocessing.py", "src/high_dim.py", "models/predict_config.json",
         "data/processed/papi_panel_v1_LOCKED.csv", "data/processed/papi_panel_63_2011_2024.csv",
         "results/predict_all_years.csv",
@@ -427,7 +429,8 @@ def build_evidence() -> dict:
         return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
 
     source_sha256 = {name: _source_digest(name) for name in source_paths}
-    payload = {"slide_count": SLIDE_COUNT, "config": config, "external_checks": external_checks,
+    payload = {"province_stats": province_evidence(ROOT),
+               "slide_count": SLIDE_COUNT, "config": config, "external_checks": external_checks,
                "preprocessing": preprocessing, "supervised_summary": supervised_summary,
                "regression_deep": regression_deep, "high_dim": high_dim,
                "panel_inf": panel_inf, "rigor_summary": rigor_summary, "sting_2d_deep": sting_2d_deep, "spatial": spatial,

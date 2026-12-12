@@ -19,14 +19,22 @@ việc thay từng thành phần của STING và hiệu năng tính toán.
 [Báo cáo Word](submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx)
 Tham khảo: [STING — Wang, Yang & Muntz (VLDB 1997)](https://www.vldb.org/conf/1997/P186.PDF) · [CLIQUE — Agrawal et al. (SIGMOD 1998)](https://doi.org/10.1145/276304.276314).
 
+## Phân cụm STING và độ nhạy theo tỉnh
+
+Trong [phân tích STING trên PAPI](notebooks/Nhom15_STING_PAPI.ipynb#cum-papi), **4/7 tỉnh rời Cụm 2 từ 2023 sang 2024 vẫn tăng cả hai điểm 4.2 và 6.1**. Vì vậy, cần xem điểm gốc khi diễn giải [dịch chuyển giữa các nhóm](notebooks/Nhom15_STING_PAPI.ipynb#dich-chuyen).
+
+[Mục 9 của notebook mở rộng](notebooks/Nhom15_STING_PAPI_MoRong.ipynb#kiem-tra-tinh) kiểm tra 61 tỉnh đủ điểm năm 2024. Qua 16 vị trí lưới, **41 tỉnh luôn trong vùng dày, 8 luôn ngoài và 12 đổi trạng thái**. Khi lần lượt bỏ lịch sử của từng tỉnh, giữ cấu hình và tính lại tham số chuẩn hóa cùng lưới từ các tỉnh còn lại đến hết 2023, **60/61 tỉnh** giữ trạng thái. Chỉ Đồng Nai chuyển từ trong ra ngoài vùng dày.
+
+Trong [CSV của 63 tỉnh](results/sting_stability_2024.csv), các cột `phase_*` và `inside_without_history` dùng `1` cho trong vùng dày, `0` cho ngoài vùng dày và để trống khi thiếu điểm. Số lần vào vùng dày phản ánh độ nhạy với các vị trí lưới đã thử, không dùng để ước lượng xác suất dự báo.
+
 ## Hồ sơ nộp và thống kê kết quả phân cụm
 
-Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 15 slide, ba notebook và các tệp dữ liệu, mã nguồn cần để chạy lại. Các notebook đã lưu kết quả để mở xem và đối chiếu với báo cáo.
+Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 12 slide, ba notebook và các tệp dữ liệu, mã nguồn cần để chạy lại. Các notebook đã lưu kết quả để mở xem và đối chiếu với báo cáo.
 
 | Thành phần | Tệp chuẩn trong repo | Bản đồng bộ đóng gói & chạy lại |
 |---|---|---|
 | Báo cáo Word (DOCX) | [Báo cáo chính thức](submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx) | Có trong gói ZIP bên dưới |
-| Slide trình bày (15 trang) | [`slides/Nhom15_STING_PAPI.pptx`](slides/Nhom15_STING_PAPI.pptx) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx) |
+| Slide trình bày (12 trang) | [`slides/Nhom15_STING_PAPI.pptx`](slides/Nhom15_STING_PAPI.pptx) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx) |
 | Notebook phân tích chính | [`notebooks/Nhom15_STING_PAPI.ipynb`](notebooks/Nhom15_STING_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb) |
 | Notebook phân tích mở rộng | [`notebooks/Nhom15_STING_PAPI_MoRong.ipynb`](notebooks/Nhom15_STING_PAPI_MoRong.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_MoRong.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_MoRong.ipynb) |
 | Notebook tiền xử lý PAPI | [`notebooks/Nhom15_TienXuLy_PAPI.ipynb`](notebooks/Nhom15_TienXuLy_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_TienXuLy_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_TienXuLy_PAPI.ipynb) |
@@ -53,7 +61,7 @@ outputs đã lưu và checksum; dùng `nbconvert --execute` để thực thi l�
 
 CSV nguồn giữ các tên nhóm lịch sử để tái lập. Bảng Excel tổng hợp 63 tỉnh, dashboard và phiếu dùng cùng tên mô tả ở trên. Mốc `6.1 = 1.8791` phục vụ rà soát hồi cứu và được tính từ 48 tỉnh trong vùng dày năm 2024.
 
-Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ liệu và tiền xử lý 6 bước cùng kiểm tra độ nhạy (2), cơ chế STING và kiểm chứng giả lập (3), kết quả lịch sử (4), đối chứng thuật toán và z-score kèm hai dòng đánh giá sau phân cụm, ablation và hiệu năng (5), quan sát 2024 (6), dịch chuyển và phép tính ô cho Lạng Sơn (7), dự báo và phân loại cân bằng `C3/C1` (8), hồi quy 17 cấu hình với `Conformal 90%` và `E3` (9), STING đa chiều `QuantileSTING` và `CLIQUE` (10), đối chiếu nguồn ngoài với cột `Year-FE CR1` (11), suy luận bảng `CR1/TWFE/FDR` và `Moran's I` (12), thống kê và nhận xét 63 tỉnh (13), so sánh trung vị 4.2, 6.1 và tỷ lệ dưới mốc y tế theo nhóm tỉnh (14), kết luận và hỏi đáp (15). Kịch bản dự kiến 15 phút trình bày, thêm 5 phút hỏi đáp.
+Bộ trình bày gồm **12 slide**. Trang 1–5 giới thiệu dữ liệu, cơ chế STING, cụm lịch sử và đối chứng thuật toán. Trang 6–8 trình bày 63 tỉnh, ví dụ Lạng Sơn và thay đổi điểm của 59 tỉnh đủ dữ liệu hai năm. Trang 9–11 kiểm tra cách chia ô, độ nhạy theo tỉnh và thống kê hai chỉ tiêu PAPI. Trang 12 kết luận và mở phần hỏi đáp. Dự kiến 15 phút trình bày và 5 phút hỏi đáp.
 
 ### Hướng dẫn cho người nhận bàn giao
 
@@ -100,10 +108,10 @@ Grid_Based_Sociology/
 │   ├── supervised/            #   Hồi quy & phân loại đối chứng theo nội dung môn học
 │   ├── figures/               #   Sinh hình phân tích & sơ đồ lưới
 │   ├── notebooks/             #   Sinh notebook phân tích chính, phân tích mở rộng và tiền xử lý
-│   ├── deliverables/          #   Sinh báo cáo Word, slide PPTX 15 trang, ZIP thống nhất & smoke test
+│   ├── deliverables/          #   Sinh báo cáo Word, slide PPTX 12 trang, ZIP thống nhất & smoke test
 │   └── common/                #   Hàm dùng chung (fig_style, midterm_clustering, cluster_evaluation, ...)
 ├── notebooks/                 # Notebook phân tích chính, phân tích mở rộng và tiền xử lý
-├── slides/                    # Slide PowerPoint thống nhất (Nhom15_STING_PAPI.pptx — 15 trang)
+├── slides/                    # Slide PowerPoint thống nhất (Nhom15_STING_PAPI.pptx — 12 trang)
 ├── reports/                   # Báo cáo Word thống nhất (Nhom15_BaoCao_STING_PAPI.docx) & hồ sơ kỹ thuật
 │   └── on-tap/                #   Hỏi đáp, phản hồi giữa kỳ và kịch bản thuyết trình
 ├── submissions/               # Sản phẩm đóng gói thống nhất
@@ -183,7 +191,7 @@ Bảng liên kết các nội dung học máy với mã nguồn, kết quả và
 | Hồi quy, phân loại có giám sát & Nested CV / Calibration | Mục 2 và 5 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb` (Ridge `6.1`, Logistic BCE & balanced `C3/C1`), `scripts/supervised/regression_deep_analysis.py` (17 cấu hình, `AR(1)` vs `Δ6.1`, Conformal `90%`) và `scripts/analysis/academic_rigor_experiments.py` (`Exp A–C`: Nested CV, hiệu chỉnh Platt/Isotonic, CR1 OOF & Conformal thích nghi) |
 | K-Means, TRAP, Phân cụm phân cấp (HC/Linkage) & GMM vs STING | Mục 1–3 của `notebooks/Nhom15_STING_PAPI.ipynb` (lưới `3×3`, phản biện nhãn `−1`, đối chứng K-Means/DBSCAN), `scripts/analysis/academic_rigor_experiments.py` (`Exp D`: Agglomerative Ward/Average/Complete/Single, GMM BIC/AIC & `200` bootstrap cụm tỉnh) và `hc_linkage_and_dendrogram_figure()` (`scripts/common/midterm_clustering.py`). Đối chiếu nghèo GSO `V14.47` nằm ở Mục 3 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb`. |
 | Đánh giá sau phân cụm: chỉ số trong, chỉ số ngoài, ablation, hiệu năng tính toán | Chỉ số trong (WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz) và chỉ số ngoài (Rand index đếm theo cặp, ARI, NMI so với phân hoạch STING đóng băng) ở Phần 3.3, hiệu năng của STING/K-Means/DBSCAN và truy vấn vùng ở Phần 3.4 của `notebooks/Nhom15_STING_PAPI.ipynb`; ablation từng thành phần ở Mục 10, quy trình thí nghiệm và các loại đánh giá ở Mục 11, giải phẫu lưới STING (thống kê ô, tầng lưới, độ tin cậy truy vấn từ trên xuống, bậc tăng trưởng) ở Mục 12 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb`. Mã: `scripts/analysis/cluster_evaluation.py`, `scripts/common/cluster_evaluation.py` và `scripts/analysis/sting_grid_anatomy.py` → `results/cluster_evaluation_metrics.csv`, `results/cluster_silhouette_by_cluster.csv`, `results/cluster_label_crosstab.csv`, `results/sting_ablation.csv`, `results/sting_efficiency.csv`, `results/sting_query_benchmark.csv`, `results/cluster_evaluation.md`, `results/figs/cluster_evaluation.png`, `results/sting_grid_anatomy.csv`. Báo cáo: mục 4.5, 5.9, 6.8, 6.9. |
-| Thống kê trên 63 tỉnh năm 2024 | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.3–5.4 báo cáo Word và Slide 6–7, 13 |
+| Thống kê trên 63 tỉnh năm 2024 | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.3–5.4 báo cáo Word và Slide 6–8, 10–11 |
 | Q&A thi / vấn đáp theo slide | `reports/on-tap/qa_course_concepts.md`, `reports/on-tap/qa_midterm.md`, `reports/on-tap/qa_final.md` |
 
 Tái tạo audit, bảng classifier và thí nghiệm bổ sung chuẩn mực (`Exp A–E`):
@@ -211,7 +219,7 @@ python scripts/analysis/cluster_evaluation.py --with-excel
 python scripts/figures/forecast_papi_grid.py
 python scripts/notebooks/gen_final_analysis.py
 
-# Báo cáo Word, cập nhật mục lục/danh mục và slide 15 trang
+# Báo cáo Word, cập nhật mục lục/danh mục và slide 12 trang
 python scripts/deliverables/build_report.py
 python scripts/deliverables/update_report_fields.py
 python scripts/deliverables/build_slides.py
@@ -224,7 +232,7 @@ python scripts/deliverables/build_submission_packages.py --verify
 Lệnh dựng slide mặc định tái tạo bản đã duyệt sau khi kiểm tra lại dữ liệu. Khi đổi dữ liệu hoặc bố cục, xem [hướng dẫn tái sinh slide](slides/README.md). Trình cập nhật trường Word hỗ trợ Word trên Windows và đường LibreOffice trên Linux; không cần tự điền số trang.
 
 ZIP lấy các bản gốc trong `notebooks/`, `slides/` và `reports/`, đồng thời đồng bộ 1-1 ra thư mục `submissions/Nhom15_STING_PAPI/`.
-Slide 6–7, 13 và mục 4–5 của `Nhom15_STING_PAPI.ipynb` cùng đọc kết quả quan sát 2024, ví dụ Lạng Sơn và thống kê 63 tỉnh; slide 15 gộp kết luận, giới hạn và hướng phát triển. Khi cập nhật panel, chạy `python scripts/analysis/predict_demo.py`, `python scripts/analysis/stakeholder_summary.py --with-excel` và `python scripts/analysis/cluster_evaluation.py --with-excel` trước khi tạo lại notebook, báo cáo và slide. Notebook chính, báo cáo và slide đọc chỉ số đánh giá, ablation và hiệu năng từ các bảng do `cluster_evaluation.py` ghi ra.
+Slide 6–8, 10–11 và mục 4–5 của `Nhom15_STING_PAPI.ipynb` cùng đọc kết quả quan sát 2024, ví dụ Lạng Sơn và thống kê 63 tỉnh; slide 12 tóm tắt kết quả và giới hạn. Khi cập nhật panel, chạy `python scripts/analysis/predict_demo.py`, `python scripts/analysis/stakeholder_summary.py --with-excel` và `python scripts/analysis/cluster_evaluation.py --with-excel` trước khi tạo lại notebook, báo cáo và slide. Notebook chính, báo cáo và slide đọc chỉ số đánh giá, ablation và hiệu năng từ các bảng do `cluster_evaluation.py` ghi ra.
 
 Gói mặc định có đủ Word, slide, ba notebook, mã nguồn, 14 workbook PAPI và dữ liệu để chạy lại. ZIP Mendeley được kèm nếu có sẵn. [PDF báo cáo PAPI gốc](data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf) vẫn được giữ trong repo; để giảm dung lượng nộp bài, tài liệu tham khảo này chỉ được đưa vào ZIP khi chọn:
 

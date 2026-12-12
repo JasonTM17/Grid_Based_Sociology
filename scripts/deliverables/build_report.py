@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from scripts.common.papi_pred_common import load_config  # noqa: E402
 from scripts.deliverables.report_style import apply_reference_style  # noqa: E402
 from sting import STING  # noqa: E402
+from scripts.deliverables.sting_evidence import province_evidence  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):
     if _stream is not None and hasattr(_stream, "reconfigure"):
@@ -386,6 +387,8 @@ def toc_field():
 
 
 # Inputs for the figures and tables in the report.
+province_stats = province_evidence(ROOT)
+departures = province_stats["moves"][1]
 axes = ("sd_4_2", "sd_6_1")
 panel_rows = read_csv("data/processed/papi_panel_v1_LOCKED.csv")
 prep_input = pd.DataFrame(panel_rows, columns=("year", *axes)).replace("", np.nan).astype(float)
@@ -511,10 +514,13 @@ body(
 body(
     f"Trong năm 2024, {observed_counts['in_cluster']} tỉnh vào Cụm {observed_cluster}, "
     f"{observed_counts['sparse_cell'] + observed_counts['empty_cell']} tỉnh nằm ngoài vùng dày và "
-    f"{observed_counts['missing_score']} tỉnh thiếu điểm. Ví dụ Lạng Sơn cho thấy cách đổi điểm PAPI thành chỉ số ô và nhãn STING. "
-    "Kết quả giúp xác định các tỉnh cần đối chiếu thêm hồ sơ cùng kỳ. "
-    "Nhóm đánh giá kết quả bằng các chỉ số trong (WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz) và chỉ số ngoài "
-    "(ARI, NMI), thay từng thành phần của STING để xem đóng góp của nó, và đo thời gian chạy theo số điểm."
+    f"{observed_counts['missing_score']} tỉnh thiếu điểm. Trong {departures[1]} tỉnh rời Cụm 2 so với năm 2023, "
+    f"{departures[4]} tỉnh tăng cả hai điểm PAPI. Vì vậy, cần xem chiều thay đổi của từng điểm khi giải thích sự dịch chuyển."
+)
+body(
+    f"Qua 16 vị trí lưới, {len(province_stats['border'])}/{observed_eligible} tỉnh đổi trạng thái ít nhất một lần. "
+    f"Khi bỏ lịch sử của từng tỉnh rồi dựng lại lưới, {province_stats['kept']}/{observed_eligible} tỉnh giữ trạng thái. "
+    "Đồng Nai là trường hợp duy nhất chuyển từ trong ra ngoài vùng dày ở phép thử thứ hai."
 )
 body("**Từ khóa** STING, phân cụm theo lưới, PAPI.", italic=True, align=WD_ALIGN_PARAGRAPH.LEFT)
 
@@ -555,7 +561,8 @@ h2("1.1. Câu hỏi nghiên cứu")
 body(
     "Các quan sát tỉnh–năm tập trung ở đâu khi đặt điểm kiểm soát tham nhũng trong dịch vụ công (4.2) "
     "cạnh điểm y tế công lập (6.1)? Nhóm dùng STING [1] để nhận diện các vùng dày trong không gian hai điểm PAPI. "
-    "Việc đặt từng quan sát lên cùng hệ lưới cho phép giải thích vì sao một tỉnh đổi nhóm giữa hai năm."
+    "Khi một tỉnh rời vùng dày, hai điểm của tỉnh đó tăng hay giảm? Kết quả gán nhãn năm 2024 nhạy đến đâu "
+    "với vị trí vạch chia và với các quan sát lịch sử của chính tỉnh đó?"
 )
 h2("1.2. Phạm vi phân tích")
 body(
@@ -1032,21 +1039,24 @@ body(
 )
 
 h2("4.2. Đánh giá trên cùng hệ lưới")
-# Silhouette trên tập giao lớn nhất mà mọi phân hoạch cùng có điểm trong cụm,
-# lấy từ kết quả đã lưu thay vì ghi sẵn ba giá trị trong câu văn.
+# Chọn theo thời kỳ của lưới tham chiếu. Tập giao toàn kỳ có cả năm 2024.
 shared_silhouette = pd.read_csv(ROOT / "results/rigor_unsupervised_baselines.csv")
-shared_silhouette = shared_silhouette.loc[shared_silhouette["section"].eq("common_sample_silhouette")]
-if shared_silhouette.empty:
-    raise ValueError("results/rigor_unsupervised_baselines.csv thiếu mục common_sample_silhouette")
-shared_n = int(shared_silhouette["n_common"].max())
-shared_silhouette = shared_silhouette.loc[shared_silhouette["n_common"].eq(shared_n)].set_index("method")
-SHARED_STING, SHARED_KM, SHARED_DBSCAN = "STING (3/4/5/2)", "KMeans (k=2)", "DBSCAN (eps=0.2, min_samples=5)"
+shared_silhouette = shared_silhouette.loc[
+    shared_silhouette["section"].eq("common_sample_silhouette")
+    & shared_silhouette["dataset"].eq("2011-2023 (n=808)")
+].set_index("method", verify_integrity=True)
+shared_n = int(shared_silhouette["n_common"].unique().item())
+shared_scores = shared_silhouette["silhouette_common"]
 body(
-    "Nhóm kiểm tra STING trên dữ liệu giả lập có nhãn, sau đó đối chiếu với K-Means [4] và DBSCAN [3] "
-    f"trên PAPI. Khi so Silhouette [5], nhóm dùng cùng {shared_n} quan sát được STING và DBSCAN gán vào cụm. "
-    f"Trên tập giao này, Silhouette lần lượt là {vi(shared_silhouette.loc[SHARED_STING, 'silhouette_common'])} "
-    f"với STING, {vi(shared_silhouette.loc[SHARED_KM, 'silhouette_common'])} với K-Means k = 2 "
-    f"và {vi(shared_silhouette.loc[SHARED_DBSCAN, 'silhouette_common'])} với DBSCAN."
+    "Sau thử nghiệm giả lập, nhóm so sánh năm thuật toán trên 808 quan sát PAPI giai đoạn 2011–2023. "
+    f"Có {shared_n} điểm được cả STING và DBSCAN [3] gán vào cụm. Trên cùng tập giao này, "
+    f"Silhouette [5] của STING là {vi(shared_scores['STING (3/4/5/2)'])}, "
+    f"K-Means [4] (k = 2) đạt {vi(shared_scores['KMeans (k=2)'])}, "
+    f"Ward (k = 3) đạt {vi(shared_scores['Agglomerative Ward (k=3)'])}, "
+    f"GMM (k = 3) đạt {vi(shared_scores['GMM full (k=3)'])} và "
+    f"DBSCAN đạt {vi(shared_scores['DBSCAN (eps=0.2, min_samples=5)'])}. "
+    "Mục 5.9 tính trên mẫu riêng của từng thuật toán. Bảng 3.2 trong notebook dùng 680 điểm chung "
+    "của toàn kỳ 2011–2024, bao gồm cả năm 2024."
 )
 body(
     f"Hình {FIG_NO[0] + 1} minh họa riêng STING và K-Means trên 869 điểm toàn kỳ. "
@@ -1237,6 +1247,21 @@ body(
     f"Cụm 2 chiếm {history_counts[2]}/{history_assigned} dòng đã vào cụm. Có "
     f"{history_counts[-1]}/{len(history)} dòng ngoài vùng dày. Hai cụm nhỏ mô tả các vùng ít quan sát."
 )
+body(
+    f"Bảng {TABLE_NO[0] + 1} phân biệt số quan sát với số tỉnh khác nhau. Một tỉnh có thể góp nhiều dòng "
+    "ở các năm khác nhau và xuất hiện trong nhiều cụm. Hai cột cuối dùng thang điểm PAPI gốc.",
+    keep_with_next=True,
+)
+report_table(
+    ["Nhóm", "Tỉnh–năm", "Số tỉnh", "Số năm", "Năm cuối", "Trung vị 4.2", "Trung vị 6.1"],
+    province_stats["profiles"], [3.4, 2.2, 1.8, 1.8, 2.1, 2.6, 2.6],
+    "Quy mô và điểm PAPI của các nhóm trên lưới tham chiếu 2011–2023", keep_together=True,
+)
+body(
+    "Cả 63 tỉnh từng vào Cụm 2 trong giai đoạn 2011–2023. Cụm 0 xuất hiện trong ba năm, lần cuối vào "
+    "năm 2015. Cụm 1 xuất hiện trong sáu năm, lần cuối vào năm 2018. Hai cụm nhỏ phản ánh những tổ hợp "
+    "điểm ít gặp trong lịch sử. Gán cố định một nhóm cho mỗi tỉnh sẽ che mất biến động này."
+)
 evaluation = pd.read_csv(ROOT / "results/cluster_evaluation_metrics.csv").set_index("method")
 silhouette_clusters = pd.read_csv(ROOT / "results/cluster_silhouette_by_cluster.csv")
 crosstab = pd.read_csv(ROOT / "results/cluster_label_crosstab.csv")
@@ -1357,6 +1382,23 @@ body(
     f"Có {transitions[(observed_cluster, -1)]} tỉnh rời Cụm {observed_cluster} và "
     f"{transitions[(-1, observed_cluster)]} tỉnh chuyển vào cụm. Mục 5.6 dùng Lạng Sơn để tính lại một "
     "trường hợp chuyển vào cụm từ hai điểm PAPI gốc."
+)
+
+body(
+    f"Bảng {TABLE_NO[0] + 1} tính mức thay đổi của từng tỉnh bằng điểm năm 2024 trừ điểm năm 2023, "
+    "sau đó lấy trung vị theo hướng chuyển nhóm. Trong bảng, “Ngoài” chỉ các tỉnh nằm ngoài vùng dày.",
+    keep_with_next=True,
+)
+report_table(
+    ["2023 → 2024", "Số tỉnh", "Trung vị Δ4.2", "Trung vị Δ6.1", "Cả hai tăng", "Cả hai giảm"],
+    province_stats["moves"], [4.1, 1.9, 2.8, 2.8, 2.4, 2.5],
+    "Biến động điểm PAPI của 59 tỉnh theo hướng chuyển nhóm", keep_together=True,
+)
+body(
+    f"**{departures[4]}/{departures[1]} tỉnh rời Cụm 2 tăng cả hai điểm.** Trung vị thay đổi của nhóm rời cụm "
+    f"là {departures[2]} điểm ở chỉ tiêu 4.2 và {departures[3]} điểm ở chỉ tiêu 6.1. "
+    "Ở chiều ngược lại, một tỉnh vào Cụm 2 dù cả hai điểm giảm. Với các tỉnh không thuộc hai cột cuối, "
+    "hai chỉ tiêu thay đổi trái chiều hoặc có ít nhất một điểm giữ nguyên."
 )
 
 h2("5.5. Kết quả theo năm và cách so sánh hai lưới")
@@ -1646,7 +1688,7 @@ body(
     "Các nhóm mô tả hỗ trợ kiểm tra thêm với hồ sơ của từng tỉnh."
 )
 
-h2("6.4. Độ nhạy khi dịch gốc lưới")
+h2("6.4. Độ nhạy khi dịch gốc lưới và loại lịch sử từng tỉnh")
 body(
     f"Từ {len(history)} quan sát lịch sử đã chuẩn hóa, nhóm giữ bề rộng ô của lưới tham chiếu, ngưỡng 5 "
     "và kề cạnh. Gốc mỗi trục dịch về phía cận dưới 0, ¼, ½ hoặc ¾ bề rộng ô. Một trục có dịch "
@@ -1669,6 +1711,37 @@ body(
     f"pha thấp nhất có {round(shift_agreement * observed_eligible)}/{observed_eligible} tỉnh giữ trạng thái "
     "trong hoặc ngoài vùng dày. Trạng thái nhị phân có thể giữ nguyên ngay cả khi các thành phần liên thông "
     "trên mẫu lịch sử thay đổi."
+)
+
+body(
+    f"**Độ nhạy theo tỉnh.** Xét cả 16 vị trí lưới, {province_stats['always_in']} tỉnh luôn ở trong và "
+    f"{province_stats['always_out']} tỉnh luôn ở ngoài vùng dày. Hình {FIG_NO[0] + 1} cho thấy "
+    f"{len(province_stats['border'])} tỉnh còn lại, gồm {province_stats['from_in']} tỉnh ở trong và "
+    f"{province_stats['from_out']} tỉnh ở ngoài vùng dày trên lưới gốc.",
+    keep_with_next=True,
+)
+stability_png, = [
+    out["data"]["image/png"] for cell in saved_notebooks[extended_nb]["cells"]
+    if "sting-2d-deep-grid" in cell["metadata"].get("tags", [])
+    for out in cell["outputs"] if "image/png" in out.get("data", {})
+]
+figure(BytesIO(b64decode("".join(stability_png))), "Số lần vào vùng dày của 12 tỉnh đổi trạng thái qua 16 vị trí lưới", 15.5)
+body(
+    "Điện Biên vào vùng dày ở 14/16 vị trí, còn Phú Thọ chỉ vào ở 2/16 vị trí dù cả hai cùng thuộc "
+    "Cụm 2 trên lưới gốc. Tần suất này mô tả độ nhạy với các vạch chia đã thử. Các vị trí lưới được "
+    "chọn có chủ đích nên tần suất không thể dùng làm xác suất dự báo."
+)
+body(
+    "**Loại lịch sử từng tỉnh.** Với mỗi tỉnh đủ điểm năm 2024, nhóm bỏ các dòng 2011–2023 của tỉnh đó, "
+    "tính lại trung bình, độ lệch chuẩn và biên lưới từ 62 tỉnh còn lại. Nhóm giữ hai chỉ tiêu, lưới "
+    "16 × 16, ngưỡng 5 và quy tắc chung cạnh rồi gán điểm năm 2024 của tỉnh vừa loại. "
+    "Vì mã cụm có thể đổi khi dựng lại lưới, nhóm chỉ so trạng thái trong hoặc ngoài vùng dày."
+)
+body(
+    f"**{province_stats['kept']}/{observed_eligible} tỉnh giữ trạng thái.** Đồng Nai chuyển từ trong ra ngoài "
+    f"vùng dày và cũng chỉ vào vùng dày ở {province_stats['dong_nai']}/16 vị trí lưới. "
+    "Khi bỏ lịch sử một tỉnh, cả biên lưới và số điểm trong ô có thể thay đổi. Phép thử này đánh giá "
+    "độ nhạy của cấu hình đã chọn, chưa tách riêng tác động của từng yếu tố."
 )
 
 h2("6.5. Độ nhạy với quy tắc kề, ngưỡng đếm và bộ lọc ô")
@@ -1984,13 +2057,20 @@ body(
     "0,25 điểm thô; pipeline bàn giao vẫn dùng ngưỡng thô. Cả bốn tùy chọn giữ nguyên kết quả đã báo cáo."
 )
 
-h1("CHƯƠNG 7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN")
+h1("CHƯƠNG 7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN").paragraph_format.page_break_before = True
 
 h2("7.1. Kết luận")
 body(
-    "Nhóm dùng lưới thống kê của STING để biến hai điểm PAPI thành chỉ số ô, lọc ô theo mật độ và gom các vùng liên thông. "
-    "Cụm lớn trên lưới lịch sử cũng chứa phần lớn tỉnh đủ điểm năm 2024. Ví dụ Lạng Sơn cho thấy có thể truy vết "
-    "một lần đổi nhãn về vị trí, số điểm trong ô và ngưỡng đã chọn."
+    "Trên 808 quan sát lịch sử, 56 ô dày nối thành ba cụm. Cụm 2 chiếm 629/650 quan sát đã vào cụm. "
+    "Năm 2024, 48 tỉnh thuộc Cụm 2, 13 tỉnh ở ngoài vùng dày và hai tỉnh thiếu điểm. "
+    "Trong 59 tỉnh đủ điểm cả hai năm, bảy tỉnh rời Cụm 2 và năm tỉnh đi vào. "
+    "Bốn tỉnh rời cụm tăng cả hai chỉ tiêu. Nhãn STING cho biết mức tập trung của các cặp điểm, "
+    "còn chiều biến động phải đọc từ điểm gốc của từng tỉnh."
+)
+body(
+    "Trong 16 vị trí lưới, 49/61 tỉnh giữ nguyên trạng thái. Khi loại lịch sử từng tỉnh, 60/61 tỉnh "
+    "giữ trạng thái. Hai phép thử lần lượt trả lời câu hỏi về vị trí vạch chia và thành phần mẫu lịch sử. "
+    "Khi đối chiếu hồ sơ, nên xem số điểm trong ô và kết quả qua các vị trí lưới trước khi diễn giải một lần đổi nhãn."
 )
 km_best_ari = evaluation.loc[[KM2, "K-Means k=3", "K-Means k=4", KM5], "ari_vs_sting"].max()
 body(
@@ -2005,7 +2085,9 @@ h2("7.2. Sử dụng kết quả và tái lập")
 body(
     "Nhóm đề xuất đối chiếu trường hợp ngoài vùng dày và trường hợp điểm y tế thấp trong Cụm 2 với hồ sơ cùng kỳ. "
     "Nếu tiếp tục phân tích sau sắp xếp hành chính năm 2025, cần thống nhất đơn vị so sánh trước khi nối chuỗi [14]. "
-    "Hướng dẫn trong gói nộp nêu cách chạy lại ba notebook dưới đây."
+    "Mục 9 của notebook mở rộng tái lập hai phép thử độ nhạy. Trong tệp sting_stability_2024.csv, "
+    "các cột phase_* và inside_without_history dùng 1 cho trong vùng dày, 0 cho ngoài vùng dày và "
+    "để trống khi thiếu điểm. Hướng dẫn trong gói nộp nêu cách chạy lại ba notebook dưới đây."
 )
 for notebook_name in notebooks:
     body(f"**{notebook_name} ({notebook_cells[notebook_name]} ô mã).**")
@@ -2117,7 +2199,8 @@ def main():
     apply_reference_style(doc)
     for level in (1, 2, 3):
         fmt = doc.styles[f"TOC {level}"].paragraph_format
-        fmt.line_spacing = 1.0
+        fmt.line_spacing = Pt(13.25)
+        fmt.space_before = Pt(1 if level == 1 else 0)
         fmt.space_after = Pt(0)
     properties = doc.styles["Normal"].element.get_or_add_rPr()
     language = properties.find(qn("w:lang"))

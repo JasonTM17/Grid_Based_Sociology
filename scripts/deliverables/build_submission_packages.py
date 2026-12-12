@@ -159,6 +159,7 @@ PACKAGE_RESULTS = (
     "sting_2d_deep_dive.csv",
     "sting_2d_deep_dive.md",
     "sting_2d_trajectories_63.csv",
+    "sting_stability_2024.csv",
     "sting_ablation.csv",
     "sting_efficiency.csv",
     "sting_grid_anatomy.csv",
@@ -209,7 +210,7 @@ PACKAGE_FILES_CATALOG = {
     f"notebooks/{ANALYSIS_NOTEBOOK}": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024",
     f"notebooks/{EXTENDED_NOTEBOOK}": "Notebook phân tích mở rộng STING × PAPI",
     f"notebooks/{PREPROCESSING_NOTEBOOK}": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả",
-    "slides/Nhom15_STING_PAPI.pptx": "Slide trình bày thống nhất (15 trang 16:9 kèm ghi chú)",
+    "slides/Nhom15_STING_PAPI.pptx": "Slide trình bày thống nhất (12 trang 16:9 kèm ghi chú)",
     "app.py": "Dashboard Streamlit tương tác gồm 6 tab",
     DEMO_SOURCE: "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt",
     "src/sting.py": "Mã nguồn thuật toán STING cài đặt từ đầu",
@@ -411,7 +412,7 @@ Sinh viên thực hiện:
 --------------------------------------------------------------------------------
 {PACKAGE_NAME}/
 ├── {REPORT_NAME}       Báo cáo đồ án (Word có mục lục và danh mục tự động)
-├── {SLIDES_NAME}              Slide thuyết trình 15 trang 16:9 kèm ghi chú
+├── {SLIDES_NAME}              Slide thuyết trình 12 trang 16:9 kèm ghi chú
 ├── {ANALYSIS_NOTEBOOK}             Notebook phân tích chính STING × PAPI (20 ô mã)
 ├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (13 ô mã, gồm khởi tạo)
 ├── {PREPROCESSING_NOTEBOOK}          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
@@ -505,7 +506,8 @@ results/future_work.md, bốn CSV future_work_*, kết quả hồi quy chuyên s
 (regression_deep_analysis.*), mở rộng STING đa chiều (high_dim_sting.*,
 src/high_dim.py, scripts/analysis/high_dim_sting.py), suy luận bảng CR1/FDR
 (panel_inference.*, scripts/analysis/panel_inference.py), đào sâu STING 2D
-(sting_2d_deep_dive.*, sting_2d_trajectories_63.csv, scripts/analysis/sting_2d_deep_dive.py)
+(sting_2d_deep_dive.*, sting_2d_trajectories_63.csv, sting_stability_2024.csv,
+scripts/analysis/sting_2d_deep_dive.py)
 và thí nghiệm chuẩn mực học thuật
 (academic_rigor_summary.md, rigor_*.csv, scripts/analysis/academic_rigor_experiments.py) được kèm để đối chiếu
 Mục 5.2–5.5, 6.1–6.7, 7.1–7.3 và kết luận slide. Đây là thực nghiệm thăm dò, không thay
@@ -899,7 +901,7 @@ tiền xử lý 6 bước từ Excel gốc và thống kê trên 63 tỉnh năm 
 2. {PACKAGE_NAME}/
    - Bản giải nén đồng nhất 1-1 với {PACKAGE_NAME}.zip để xem hoặc mở trực tiếp:
      + {REPORT_NAME}  (Báo cáo Word đầy đủ có mục lục & danh mục)
-     + {SLIDES_NAME}           (Bộ slide bảo vệ 15 trang 16:9)
+     + {SLIDES_NAME}           (Bộ slide bảo vệ 12 trang 16:9)
      + {ANALYSIS_NOTEBOOK}          (Notebook phân tích chính)
      + {EXTENDED_NOTEBOOK}   (Notebook phân tích mở rộng)
      + {PREPROCESSING_NOTEBOOK}    (Notebook tiền xử lý PAPI 6 bước)

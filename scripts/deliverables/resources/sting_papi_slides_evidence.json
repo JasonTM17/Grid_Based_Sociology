@@ -1,11 +1,153 @@
 {
   "schema_version": 1,
-  "slide_count": 15,
-  "evidence_sha256": "8b3610d041fe389e2c310b96be9f330caca3fc6ea50d801ed06d0f113cabff34",
-  "template_sha256": "077f7dda9eae56958880093b93479f7db98ad4dfade26b44331401a1677e7617",
-  "authoring_source_sha256": "091e3083db1b6594bb1d152434b839931910465a517403932eb8f3be20189cc2",
+  "slide_count": 12,
+  "evidence_sha256": "0d63d05dc8a438682c5dbf243a2bf1e970f79794413be893c5d08737e0299a2d",
+  "template_sha256": "7c5d54488748752da2a13c222ea5e686e6e287ffd43bc3dbc4e64554fd5e3486",
+  "authoring_source_sha256": "be41ecaeebd7e7e994fa7d7dbd810694beee5f551df39dd73c5b27fde354ccde",
   "evidence": {
-    "slide_count": 15,
+    "province_stats": {
+      "profiles": [
+        [
+          "Cụm 0",
+          5,
+          5,
+          3,
+          2015,
+          "1,588",
+          "1,761"
+        ],
+        [
+          "Cụm 1",
+          16,
+          12,
+          6,
+          2018,
+          "1,655",
+          "1,625"
+        ],
+        [
+          "Cụm 2",
+          629,
+          63,
+          13,
+          2023,
+          "1,943",
+          "1,945"
+        ],
+        [
+          "Ngoài vùng dày",
+          158,
+          56,
+          13,
+          2023,
+          "1,744",
+          "1,818"
+        ]
+      ],
+      "moves": [
+        [
+          "Cụm 2 → Cụm 2",
+          43,
+          "+0,010",
+          "+0,019",
+          15,
+          8
+        ],
+        [
+          "Cụm 2 → Ngoài",
+          7,
+          "+0,120",
+          "+0,051",
+          4,
+          0
+        ],
+        [
+          "Ngoài → Cụm 2",
+          5,
+          "−0,067",
+          "+0,067",
+          2,
+          1
+        ],
+        [
+          "Ngoài → Ngoài",
+          4,
+          "+0,063",
+          "+0,037",
+          1,
+          0
+        ]
+      ],
+      "always_in": 41,
+      "always_out": 8,
+      "from_in": 7,
+      "from_out": 5,
+      "kept": 60,
+      "dong_nai": 8,
+      "border": [
+        [
+          "Điện Biên",
+          14,
+          true
+        ],
+        [
+          "TP. Hồ Chí Minh",
+          11,
+          true
+        ],
+        [
+          "Bạc Liêu",
+          9,
+          true
+        ],
+        [
+          "Đồng Nai",
+          8,
+          true
+        ],
+        [
+          "Ninh Thuận",
+          8,
+          true
+        ],
+        [
+          "An Giang",
+          8,
+          false
+        ],
+        [
+          "Long An",
+          7,
+          false
+        ],
+        [
+          "Hà Giang",
+          5,
+          true
+        ],
+        [
+          "Hà Nội",
+          3,
+          false
+        ],
+        [
+          "Bình Thuận",
+          3,
+          false
+        ],
+        [
+          "Phú Thọ",
+          2,
+          true
+        ],
+        [
+          "Cà Mau",
+          2,
+          false
+        ]
+      ]
+    },
+    "slide_count": 12,
     "config": {
       "frozen_at": "2026-11-14",
       "selection_protocol": "Candidates: pairwise allowlist of screened sub-dimensions; mean-jump heuristic checked on train years ≤2020; dimension-level d1–d6 excluded pending cross-year comparability evidence. Fit ≤2020; chấm trên tương lai giả 2021–2022; 2024 không tham gia chọn. Lọc: k 2–6, noise≤0.25, largest≤0.85, coverage≥0.75. Điểm = coverage - 0.5*noise - 0.15*largest - 0.02*|k-3| + 0.03*stable(mc±1).",
@@ -250,9 +392,11 @@
       }
     },
     "source_sha256": {
-      "scripts/deliverables/build_slides.py": "65da72ef028c1a6b4076970fb665737bb2be217739b24e385217ab4aa709f457",
-      "scripts/deliverables/slides_author.py": "09f11e7c059557526986b13315f7cd8ba25adfd24cf355ae09fee1da23db9d43",
+      "scripts/deliverables/build_slides.py": "bb7fc61bc13fbfbbfffc7c640fc8017dd2a0c89f42a0c94907a9f0c73f99127d",
+      "scripts/deliverables/slides_author.py": "206a12f00f27924694f26be8c6a34f799f7ae387c939bf6febc0993c97afb30b",
       "scripts/deliverables/slides_chart_workbooks.py": "67f39e5eb1f459ac31fadb777e2e04351265c07cb4de1c2e90219126cd2d54a7",
+      "scripts/deliverables/sting_evidence.py": "ab6c4031cba1109e78df53b876739b4febaa8e807bc8b2cc76fac047acb72943",
+      "results/sting_stability_2024.csv": "9490c09041196c23da935f5cfa66b6759e986770592bde735bd8aa188d90c702",
       "src/sting.py": "c8d0241b2cbe880a58965274af636669a1a34717aaf961486f991dc9f1fa6e82",
       "src/preprocessing.py": "2c6389be1a48dab950b106bfbb16bab670fd9b22ba1fb7a1cfbb456713375345",
       "src/high_dim.py": "e9f01b975c1ce36b20d4b31025a412f79ec371687d18701c7c3e9cbb84df52e3",
@@ -309,7 +453,7 @@
       "scripts/analysis/high_dim_sting.py": "21f5a2e8503bdac7feb20eb65611f08a42452f3b38d716ba9d8778677001998a",
       "scripts/analysis/panel_inference.py": "47137cee5ec3628a427f320f8fef0871553c7ae35714c55af3aaab1aef4dcfd8",
       "scripts/analysis/academic_rigor_experiments.py": "55d89687d781e23cedab6cc7adff55115ebd331ed5b813ebe55f3ab2d60f2784",
-      "scripts/analysis/sting_2d_deep_dive.py": "4e7f804895ccbedd874029802206a2c7a2a11e92ee4662cb64a4cf8b6e73ad88",
+      "scripts/analysis/sting_2d_deep_dive.py": "170620c10b57a30baefc29b19edc4d0696c38727e94fec402a1229905fe991bc",
       "app.py": "f2d1ee4096385410847964102fd2a06e07a1f33b786c87dec198fb2786f1138c",
       "scripts/analysis/client_product.py": "37a237cec502b4fad13acfe9a6695f289c194dd8e6fc82771f75bc9a12436c52",
       "reports/huong-dan-dashboard-papi.md": "055263792d66a6d1c1920e04b21b3af8308f5427474502764d6256a80fef4ddf"

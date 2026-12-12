@@ -16,7 +16,7 @@ Sinh viên thực hiện:
 --------------------------------------------------------------------------------
 Nhom15_STING_PAPI/
 ├── Nhom15_BaoCao_STING_PAPI.docx       Báo cáo đồ án (Word có mục lục và danh mục tự động)
-├── Nhom15_STING_PAPI.pptx              Slide thuyết trình 15 trang 16:9 kèm ghi chú
+├── Nhom15_STING_PAPI.pptx              Slide thuyết trình 12 trang 16:9 kèm ghi chú
 ├── Nhom15_STING_PAPI.ipynb             Notebook phân tích chính STING × PAPI (20 ô mã)
 ├── Nhom15_STING_PAPI_MoRong.ipynb      Notebook phân tích mở rộng (13 ô mã, gồm khởi tạo)
 ├── Nhom15_TienXuLy_PAPI.ipynb          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
@@ -117,7 +117,8 @@ results/future_work.md, bốn CSV future_work_*, kết quả hồi quy chuyên s
 (regression_deep_analysis.*), mở rộng STING đa chiều (high_dim_sting.*,
 src/high_dim.py, scripts/analysis/high_dim_sting.py), suy luận bảng CR1/FDR
 (panel_inference.*, scripts/analysis/panel_inference.py), đào sâu STING 2D
-(sting_2d_deep_dive.*, sting_2d_trajectories_63.csv, scripts/analysis/sting_2d_deep_dive.py)
+(sting_2d_deep_dive.*, sting_2d_trajectories_63.csv, sting_stability_2024.csv,
+scripts/analysis/sting_2d_deep_dive.py)
 và thí nghiệm chuẩn mực học thuật
 (academic_rigor_summary.md, rigor_*.csv, scripts/analysis/academic_rigor_experiments.py) được kèm để đối chiếu
 Mục 5.2–5.5, 6.1–6.7, 7.1–7.3 và kết luận slide. Đây là thực nghiệm thăm dò, không thay

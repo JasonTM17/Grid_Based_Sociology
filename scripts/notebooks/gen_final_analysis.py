@@ -197,7 +197,11 @@ def build_notebook() -> nbf.NotebookNode:
 **Đồ án môn Học máy (`MALE431984`) · Nhóm 15 · Chủ đề 6: Phân cụm dựa trên lưới**<br>
 Nguyễn Tiến Sơn (`24110054`) · Trần Thị Ngọc Quyên (`24110051`) · GVHD ThS. Lê Minh Tân
 
-Nhóm dùng STING để tìm vùng dày của các quan sát tỉnh–năm trên hai trục PAPI. Chỉ tiêu **4.2** đo kiểm soát tham nhũng trong cung ứng dịch vụ công. Chỉ tiêu **6.1** đo y tế công lập.
+**Các tỉnh tập trung ở đâu trên hai trục PAPI và tỉnh nào đổi vùng từ 2023 sang 2024?** Hai trục là kiểm soát tham nhũng trong cung ứng dịch vụ công (4.2) và y tế công lập (6.1).
+
+**Kết quả chính.** Lưới tham chiếu có 3 cụm. Trong 59 tỉnh đủ điểm cả hai năm, 7 tỉnh rời Cụm 2, trong đó 4 tỉnh tăng cả hai điểm. Qua 16 vị trí lưới, 12/61 tỉnh năm 2024 đổi trạng thái ít nhất một lần.
+
+[Quy mô từng cụm](#cum-papi) · [Dịch chuyển 2023–2024](#dich-chuyen) · [Thống kê 63 tỉnh và độ nhạy](#thong-ke-sting-2024)
 
 | Số quan sát | Dùng để làm gì |
 |---:|---|
@@ -311,24 +315,10 @@ print(
 ### 1.1 Chia lưới, chọn ô dày và nối ô
 
 1. **Chia lưới.** `fit()` chia đều mỗi trục và lưu số điểm trong từng ô. Cấu hình PAPI có ba tầng `1×1 → 4×4 → 16×16`.
-2. **Tạo cụm.** `cluster()` chọn ô có ít nhất `min_count` điểm rồi nối các ô dày chung cạnh. Mỗi vùng liên thông cho một nhãn cụm.
+2. **Tạo cụm.** `cluster()` chọn ô có ít nhất 5 điểm trên lưới PAPI rồi nối các ô dày chung cạnh. Mỗi vùng liên thông cho một nhãn cụm.
 3. **Gán điểm mới.** `predict()` tra ô trên lưới đã dựng. Điểm ngoài vùng dày nhận nhãn `−1`.
 
-Với `R` ô trên trục `j` có biên dưới $l_j$ và biên trên $u_j>l_j$, chỉ số ô của điểm trong biên được tính như sau.
-
-$$\Delta_j=\frac{u_j-l_j}{R},\qquad c_j(x)=\min\!\left(\left\lfloor\frac{x_j-l_j}{\Delta_j}\right\rfloor,\,R-1\right).$$
-
-**Cài đặt của Nhóm 15 so với STING gốc**
-
-| Khâu | Wang, Yang và Muntz (1997) | Cài đặt của nhóm trên PAPI |
-|---|---|---|
-| Thống kê ô | Tính thống kê ở ô lá rồi tổng hợp lên ô cha, có lưu loại phân phối. | `fit()` tính đếm, trung bình, độ lệch chuẩn và cực trị trực tiếp ở mỗi tầng, lưu các ô có điểm. |
-| Chọn và ghép ô | Chọn ô liên quan theo điều kiện truy vấn và khoảng tin cậy hoặc khoảng ước lượng. Bài báo dùng BFS để mở rộng vùng. | `cluster()` chọn ô có ít nhất 5 quan sát ở tầng `16×16`, rồi dùng DFS nối ô chung cạnh. Tùy chọn `significance_z` được tắt trong cấu hình chính. |
-| Truy vấn và gán nhãn | Duyệt từ trên xuống để trả vùng thỏa điều kiện truy vấn. | `query_top_down()` tỉa nhánh theo xác suất có điểm trong hộp. Khi phân cụm PAPI, `predict()` tra nhãn trên lưới đã dựng từ lịch sử. |
-
-Xem Mục 2.3 của báo cáo và [Mục 3, 5 của bài báo STING](https://www.vldb.org/conf/1997/P186.PDF).
-
-Ví dụ lưới `3×3` có hai nhóm ô dày chỉ chạm góc. Với kề chung cạnh, STING tìm hai cụm, mỗi cụm bảy điểm, và một điểm ngoài vùng dày."""))
+Trong ví dụ `3×3`, hai nhóm ô dày chỉ chạm góc nên tạo thành hai cụm riêng."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 1.1] Minh họa cách nối ô dày trên lưới 3×3
 # 1. Tạo 15 điểm sao cho hai nhóm ô dày chỉ chạm góc khi min_count = 3.
@@ -461,11 +451,9 @@ with style_context():
 
 ### 2.1 Tiền xử lý từ 14 bảng tính gốc
 
-Mỗi dòng trong bảng `882×41` là một tỉnh trong một năm. Từ 14 bảng tính gốc, nhóm xử lý dòng trùng, mã thiếu, thang điểm và cờ cực trị, rồi ghép theo khóa tỉnh–năm và chuẩn hóa trên mẫu phù hợp. Bảng giữ lại 4.284 ô thiếu ngoài kỳ thu thập và 365 ô thiếu trong kỳ, tính trên 37 cột chỉ tiêu. Đối chiếu Mendeley khớp 5.118 giá trị số trên 756 khóa tỉnh–năm có trong cả hai nguồn.
+[Notebook tiền xử lý](Nhom15_TienXuLy_PAPI.ipynb) giữ đủ 882 dòng tỉnh–năm. STING dùng 869 dòng có cả hai điểm 4.2 và 6.1.
 
-Hai chỉ tiêu `4.2–6.1` giữ nguyên thang điểm trong dữ liệu đã kiểm tra. Trong phép quét 224 tổ hợp cặp chỉ tiêu và cấu hình lưới, 4 tổ hợp đạt bộ lọc về số cụm, tỷ lệ ngoài vùng dày, tỷ trọng cụm lớn nhất và độ phủ. Cấu hình được chọn đạt điểm tổng hợp cao nhất trong nhóm này, **0,6213**. Lưới thử học trên 626 dòng đủ hai chỉ tiêu đến hết 2020 và đưa 103/121 quan sát của giai đoạn 2021–2022 vào cụm. Sau khi chốt cặp chỉ tiêu và cấu hình, nhóm dựng lại lưới tham chiếu trên 808 dòng đủ điểm đến hết 2023 để gán cho năm 2024. Xem Bảng 3.2 và 4.3 của notebook tiền xử lý, cùng Mục 3.2 và 4.1 trong báo cáo.
-
-Bảng gốc giữ các ô thiếu. STING dùng các dòng đủ điểm 4.2 và 6.1. [Notebook tiền xử lý](Nhom15_TienXuLy_PAPI.ipynb)"""))
+Nhóm thử 224 tổ hợp chỉ tiêu và lưới. Trong bốn tổ hợp đạt điều kiện, cấu hình `16×16`, ngưỡng 5 và kề chung cạnh đạt điểm tổng hợp cao nhất (0,6213). Khi thử trên giai đoạn 2021–2022, 103/121 quan sát vào vùng dày."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 2.1a] Tái lập tiền xử lý và rà soát thang đo PAPI
 # 1. Dùng cặp chỉ tiêu đã chốt để chạy lại quy trình từ 14 bảng tính gốc.
@@ -516,9 +504,7 @@ exp_df, _ = run_sting_preprocessing_experiments(panel, sting_cfg=cfg["sting"], f
 show_md("**Bảng 2.4.** Thực nghiệm độ nhạy tiền xử lý trên lưới STING `16×16` (`2011–2023`).")
 display(exp_df)"""))
 
-    md(nbf.v4.new_markdown_cell(r"""#### Đọc hình tiền xử lý
-
-Khung trái phân biệt ô thiếu ngoài kỳ thu thập và ô thiếu trong kỳ. Khung giữa cho thấy `sd_5_4` có thay đổi thang đo được ghi trong bảng tính và `sd_2_1` có bước nhảy trung bình cần đối chiếu. Khung phải so sánh ba phương án tiền xử lý qua kiểm định chéo, dùng R² cho Ridge và F1 vĩ mô cho hai mô hình phân loại. So trong từng mô hình, biến thể có độ lệch tuyệt đối lớn nhất so với A là điền trung vị ở Ridge (**0,015** điểm R²)."""))
+    md(nbf.v4.new_markdown_cell(r"""**Dữ liệu thiếu.** Tách các năm chưa thu thập chỉ tiêu khỏi các năm có thu thập nhưng thiếu điểm. Bước nhảy trung bình năm là dấu hiệu cần kiểm tra lại thang đo."""))
 
     cd(nbf.v4.new_code_cell(r"""# [Phần 2.1b] Minh họa dữ liệu thiếu, bước nhảy và độ nhạy tiền xử lý
 sens = pd.read_csv(ROOT / "results/preprocessing_sensitivity.csv")
@@ -615,7 +601,9 @@ display(pd.DataFrame({
     "z-score": z_example,
 }).round(4))"""))
 
-    md(nbf.v4.new_markdown_cell(r"""## Phần 3. Phân cụm STING trên PAPI
+    md(nbf.v4.new_markdown_cell(r"""<a id="cum-papi"></a>
+
+## Phần 3. Phân cụm STING trên PAPI
 
 ### 3.1 Lưới mô tả và lưới tham chiếu
 
@@ -669,11 +657,16 @@ reference_cells[-1] = len(sting.cells_[sting.cluster_level_]) - len(sting.label_
 reference_groups = train.assign(label=train_labels).groupby("label")
 reference_medians = reference_groups[feats].median()
 reference_sizes = reference_groups.size()
+distinct_units = reference_groups[["province_code", "year"]].nunique()
+last_year = reference_groups.year.max()
 reference_summary = pd.DataFrame([
     {
         "Nhóm STING": f"Cụm {label}" if label >= 0 else "Ngoài vùng dày (−1)",
         "Ô có điểm": reference_cells[label],
-        "Số quan sát": int(reference_sizes.get(label, 0)),
+        "Tỉnh–năm": int(reference_sizes.get(label, 0)),
+        "Tỉnh khác nhau": distinct_units.loc[label, "province_code"],
+        "Số năm": distinct_units.loc[label, "year"],
+        "Năm cuối": last_year[label],
         "Trung vị 4.2": reference_medians[feats[0]].get(label, np.nan),
         "Trung vị 6.1": reference_medians[feats[1]].get(label, np.nan),
     }
@@ -681,8 +674,14 @@ reference_summary = pd.DataFrame([
 ])
 show_md("**Bảng 3.1.** Số ô, số quan sát và trung vị điểm gốc theo nhóm trên lưới tham chiếu 2011–2023.")
 show_md(reference_summary.to_markdown(index=False, floatfmt=".4f"))
-show_md("STING giữ ô có ít nhất 5 điểm và nối các ô dày chung cạnh. "
-        "Dòng nhãn −1 đếm các ô thưa có điểm trên lưới lịch sử.")
+largest = reference_sizes.drop(-1).idxmax()
+assigned_n = int(reference_sizes.drop(-1).sum())
+show_md(
+    f"**Cụm {largest} chiếm {reference_sizes[largest]}/{assigned_n} điểm đã vào cụm** "
+    f"và gồm quan sát từ {distinct_units.loc[largest, 'province_code']} tỉnh. "
+    "Một tỉnh có thể xuất hiện trong nhiều cụm ở các năm khác nhau. "
+    "Dòng −1 gộp các ô thưa có điểm. Hai cụm nhỏ chỉ xuất hiện ở những năm đầu và giữa kỳ."
+)
 
 eligible = panel.dropna(subset=feats)
 keys = ["province_code", "year"]
@@ -845,35 +844,28 @@ plt.show()
 # 3. Đọc riêng chỉ số đã lưu trên 808 quan sát huấn luyện giai đoạn 2011–2023.
 metrics_csv = pd.read_csv(ROOT / "results/metrics.csv")
 show_md("**Bảng 3.3.** Bảng tổng hợp chỉ số phân cụm đối chứng trên 808 điểm huấn luyện (`2011–2023`).")
-show_md(metrics_csv[metrics_csv.scope == "pooled 2011-2023"].to_markdown(index=False))"""))
+show_md(metrics_csv[metrics_csv.scope == "pooled 2011-2023"].to_markdown(index=False))
+
+# Mẫu giao lịch sử trên slide 5 khác mẫu toàn kỳ ở Bảng 3.2.
+baseline = pd.read_csv(ROOT / "results/rigor_unsupervised_baselines.csv")
+common_hist = baseline.loc[
+    baseline.section.eq("common_sample_silhouette") & baseline.dataset.eq("2011-2023 (n=808)")
+].set_index("method", verify_integrity=True)
+common_hist = common_hist.loc[[
+    "STING (3/4/5/2)", "KMeans (k=2)", "Agglomerative Ward (k=3)",
+    "GMM full (k=3)", "DBSCAN (eps=0.2, min_samples=5)",
+]]
+n_hist = int(common_hist.n_common.unique().item())
+show_md(f"**Đối chiếu với slide 5.** Trong 808 điểm lịch sử, {n_hist} điểm được cả STING và DBSCAN "
+        "gán vào cụm. Bảng 3.2 có 680 điểm chung vì tính cả năm 2024.")
+scores_hist = common_hist[["silhouette_own", "silhouette_common"]].copy()
+scores_hist.index.name = "Phương pháp"
+scores_hist.columns = ["Silhouette mẫu riêng", f"Silhouette trên {n_hist} điểm chung"]
+show_md(scores_hist.to_markdown(floatfmt=".3f"))"""))
 
     md(nbf.v4.new_markdown_cell(r"""### 3.3 Đánh giá sau phân cụm: chỉ số trong và chỉ số ngoài
 
-Chỉ số **trong** chỉ dùng tọa độ điểm và nhãn cụm. Chỉ số **ngoài** cần một phân hoạch tham chiếu để đối chiếu. Trong đồ án, phân hoạch tham chiếu là nhãn của lưới STING đóng băng. ARI và NMI của K-Means và DBSCAN do đó đo mức khớp với phân hoạch STING, không đo độ đúng của phương pháp.
-
-**Silhouette.** Với điểm $i$ đã vào cụm, $a(i)$ là khoảng cách trung bình từ $i$ đến các điểm cùng cụm. $b(i)$ là khoảng cách trung bình nhỏ nhất từ $i$ đến các điểm của một cụm khác.
-
-$$s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}.$$
-
-Giá trị gần 1 cho điểm nằm gọn trong cụm, gần 0 cho điểm ở ranh giới, âm cho điểm gần cụm khác hơn cụm của mình. Điểm ngoài vùng dày nhận nhãn `−1` và không thuộc cụm nào nên không tham gia các chỉ số trong.
-
-**WCSS, Davies–Bouldin và Calinski–Harabasz.** Ba chỉ số trong này cũng chỉ tính trên các điểm đã vào cụm và đều dựa trên tâm cụm. Ký hiệu $x_i$ là điểm thứ $i$, $\mu_c$ là tâm của cụm $c$, $n_c$ là số điểm của cụm $c$, $S_c$ là khoảng cách trung bình từ các điểm của cụm $c$ tới $\mu_c$ và $M_{cd}=\|\mu_c-\mu_d\|$ là khoảng cách giữa hai tâm. Trong các công thức, $c(i)$ là cụm chứa điểm $x_i$, $k$ là số cụm và $n$ là số điểm đã vào cụm.
-
-$$WCSS=W=\sum_{i}\|x_i-\mu_{c(i)}\|^2,\qquad DB=\frac{1}{k}\sum_{c}\max_{d\neq c}\frac{S_c+S_d}{M_{cd}},\qquad CH=\frac{B/(k-1)}{W/(n-k)}.$$
-
-WCSS đo độ gọn của các cụm nhưng luôn giảm khi số cụm tăng, nên chỉ so được giữa các phân hoạch có cùng số cụm. Davies–Bouldin lấy trung bình của tỷ lệ xấu nhất ở mỗi cụm, nên càng nhỏ càng tốt. Với $CH$, $B=\sum_c n_c\|\mu_c-\bar{x}\|^2$ là tổng có trọng số của bình phương khoảng cách từ tâm mỗi cụm tới vị trí trung bình chung $\bar{x}$; chỉ số này càng lớn càng tốt. Ở $k$ cố định thì $B+W$ không đổi, nên K-Means, vốn tối ưu $W$, có lợi thế về $CH$.
-
-**Chỉ số ngoài: Rand index và ARI.** Mỗi cặp điểm rơi vào một trong ba trường hợp: cùng nhóm và cùng cụm, khác nhóm và khác cụm, hoặc hai phân hoạch không đồng ý về cặp đó.
-
-$$RI=\frac{\text{số cặp đồng ý}}{\text{tổng số cặp}},\qquad ARI=\frac{RI-E[RI]}{RI_{\max}-E[RI]},\qquad RI_{\max}=1.$$
-
-$E[RI]$ là RI kỳ vọng khi các nhãn cụm được xếp ngẫu nhiên nhưng vẫn giữ nguyên kích thước của các nhóm và của các cụm. RI thô thường cao kể cả khi hai phân hoạch khớp yếu, vì với nhiều nhóm, số cặp khác nhóm và khác cụm chiếm đa số. ARI bằng 0 nghĩa là mức khớp ngang với xếp ngẫu nhiên, và ARI có thể âm.
-
-**NMI** đo lượng thông tin chung giữa hai cách gán nhãn, quy về khoảng từ 0 đến 1.
-
-Khác với các chỉ số trong, phép đếm cặp cùng ARI và NMI dùng nhãn của mọi điểm, kể cả nhãn `−1`: điểm ngoài vùng dày của STING được xem là một nhóm riêng và nhiễu của DBSCAN được xem là một cụm riêng, nên hai điểm cùng nhãn `−1` được tính là cùng nhóm và cùng cụm.
-
-Các bảng trong mục này dùng cùng mẫu với Bảng 3.3, trừ Bảng 3.5, Bảng 3.8 và dòng cuối của Bảng 3.6 lấy từ các ví dụ nhỏ."""))
+Trên 808 điểm lịch sử, các chỉ số trong đo độ gọn và độ tách của cụm trên các điểm đã vào cụm. ARI và NMI so sánh cách chia nhóm với STING, tính cả nhãn `−1`. Dữ liệu PAPI không có nhãn chuẩn để chấm độ chính xác."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 3.3a] Tính chỉ số trong và chỉ số ngoài của STING và các phương pháp đối chứng
 # 1. Dựng lại các phân hoạch trên cùng 808 điểm của lưới tham chiếu ở Phần 3.1a.
@@ -938,13 +930,7 @@ for name in ("STING (đóng băng)", "K-Means k=2"):
         f"độ tỏa từng cụm {np.round(per_cluster, 3).tolist()}, khoảng cách giữa các tâm {np.round(gap[np.triu_indices(k_value, 1)], 3).tolist()}."
     )"""))
 
-    md(nbf.v4.new_markdown_cell(r"""#### Đọc bảng chỉ số
-
-Silhouette của STING là trung bình trên 650 điểm đã vào cụm. Hai cụm nhỏ chỉ có 5 và 16 điểm nên ít ảnh hưởng tới trung bình; Bảng 3.7 tách riêng từng cụm.
-
-Ba chỉ số trong còn lại, tức WCSS, Davies–Bouldin và Calinski–Harabasz, không xếp các phương pháp theo cùng một thứ tự. Davies–Bouldin của STING là 0,472, thấp nhất trong sáu phân hoạch. Tâm của cụm lớn cách tâm hai cụm nhỏ 2,25 và 2,63 đơn vị z-score, khoảng gấp đôi tổng độ tỏa $S_c+S_d$ của cặp cụm tương ứng, nên tỷ lệ xấu nhất của mỗi cụm đều chỉ quanh 0,47. Calinski–Harabasz của STING lại chỉ có 62,0 so với 812,3 của K-Means `k = 2`. Độ tỏa giữa các cụm của STING là 131,7, nhỏ hơn 811,2 của K-Means, vì hai cụm nhỏ quá ít điểm để kéo vị trí trung bình chung ra khỏi tâm của cụm lớn. K-Means tối ưu chính độ tỏa trong cụm `W` nên có lợi thế về chỉ số này.
-
-Về chỉ số ngoài, NMI của các phân hoạch K-Means nằm trong khoảng 0,114 đến 0,150, thấp hơn 0,457 của DBSCAN. Đây là kết quả đối chiếu trên dữ liệu của đồ án, không phải xếp hạng các phương pháp."""))
+    md(nbf.v4.new_markdown_cell(r"""**Khi so sánh các thuật toán**, cần đọc Silhouette cùng số điểm được gán. STING tính trên 650/808 điểm, còn K-Means dùng cả 808 điểm."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 3.3b] Tính Rand index và ARI bằng cách đếm từng cặp điểm
 # 1. Lấy bảy điểm từ ví dụ lưới 3×3 ở Phần 1.1: ba điểm nhóm trái và bốn điểm nhóm phải.
@@ -1019,11 +1005,7 @@ print(
     f"{big_kept} trong {int((reference_labels == big_cluster).sum())} điểm của cụm lớn nhất của STING nằm chung một cụm của DBSCAN."
 )"""))
 
-    md(nbf.v4.new_markdown_cell(r"""#### Đọc bảng đếm cặp
-
-Với K-Means `k = 5`, 98.548 trong 326.028 cặp được tính là đồng ý chỉ vì hai điểm khác nhóm và khác cụm. RI của phép so này là 0,457, trong khi RI kỳ vọng đã là 0,416. ARI sau hiệu chỉnh còn 0,070, tức hai phân hoạch khớp nhau gần như ngang với mức xếp ngẫu nhiên.
-
-ARI của DBSCAN với STING là 0,647, cao hơn ARI của các phân hoạch K-Means (0,070 đến 0,166). Trong 158 điểm ngoài vùng dày của STING có 96 điểm cũng là nhiễu của DBSCAN; vì nhãn `−1` được đếm như một nhóm khi đếm cặp, riêng 96 điểm này góp 4.560 cặp cùng nhóm, cùng cụm. Ngoài ra, 610 trong 629 điểm của cụm lớn nhất của STING nằm chung một cụm của DBSCAN. K-Means không có nhãn nhiễu và gán mọi điểm vào một cụm nào đó, nên không giữ riêng được các điểm ngoài vùng dày này."""))
+    md(nbf.v4.new_markdown_cell(r"""**Đếm cặp.** STING và DBSCAN cùng gán nhãn `−1` cho 96 điểm. Riêng nhóm này đóng góp 4.560 cặp đồng thuận vào phép so sánh."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 3.3c] Xem Silhouette của từng cụm và tính tay a(i), b(i)
 # 1. Tính s(i) của từng điểm đã vào cụm rồi vẽ theo từng cụm.
@@ -1071,13 +1053,7 @@ print(
     f"a(i) = {a_value:.3f}, b(i) = {b_value:.3f} tính tới Cụm {int(nearest_cluster)}, s(i) = {s_value:.3f}."
 )"""))
 
-    md(nbf.v4.new_markdown_cell(r"""#### Đọc hình và bảng Silhouette
-
-Một cách đọc thường dùng cho Silhouette của một cụm: trung bình cao nghĩa là các điểm nằm gọn trong cụm và ở xa cụm gần nhất; quanh 0,5 nghĩa là cụm lỏng hoặc chồng lấn một phần với cụm láng giềng; lớn hơn 0 nhưng sát 0 nghĩa là cụm không tách biệt được; âm nghĩa là phần lớn điểm của cụm gần một cụm khác hơn. Với cả phân hoạch, giá trị quanh 0,5 cho cấu trúc tương đối nhưng còn chồng lấn, và giá trị sát 0 cho các cụm chồng lấn hoặc nhiều điểm nằm trên ranh giới.
-
-Theo cách đọc đó, hai cụm nhỏ của STING với 0,797 và 0,589 là những cụm gọn và tách rõ. Cụm lớn 629 điểm với 0,352 là cụm lỏng và chồng lấn với cụm láng giềng: nó chứa 106 điểm có s(i) âm, tức gần một cụm khác hơn cụm của mình. Silhouette tổng 0,361 phản ánh chủ yếu cụm lớn này vì cụm đó chiếm 629 trong 650 điểm đã vào cụm. K-Means `k = 2` có 14 điểm với s(i) âm và không cụm nào có trung bình dưới 0,347.
-
-Trung bình cao hơn của K-Means cho thấy hai cụm của nó tách nhau rõ hơn theo khoảng cách. Kết quả này không thay thế mục đích của STING trong đồ án là xác định vùng dày và chỉ ra các điểm ở ô thưa hay ô rỗng."""))
+    md(nbf.v4.new_markdown_cell(r"""**Silhouette theo cụm.** Cụm lớn chiếm 629/650 điểm nên chi phối mức trung bình 0,361. Trong cụm này, 106 điểm có Silhouette âm, tức khoảng cách trung bình đến một cụm khác nhỏ hơn đến các điểm cùng cụm."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 3.3d] Kiểm tra cách tính Silhouette và ARI trên hai ví dụ nhỏ
 # 1. Bảy điểm trên trục số thuộc ba cụm. Số điểm ít nên a(i), b(i) kiểm tra được bằng tay.
@@ -1117,17 +1093,11 @@ print(
     f"ARI = 7/22 = {small_ari:.3f}."
 )"""))
 
-    md(nbf.v4.new_markdown_cell(r"""#### Đọc hai ví dụ nhỏ
+    md(nbf.v4.new_markdown_cell(r"""**Ví dụ sáu điểm.** RI đạt 0,733. Sau khi tính đến mức đồng thuận kỳ vọng do ngẫu nhiên (0,609), ARI còn 0,318."""))
 
-Ở ví dụ bảy điểm, điểm có s(i) thấp nhất là điểm có giá trị 4, với s(i) bằng 0,500. Điểm này nằm ở rìa của Cụm {1, 2, 4}: khoảng cách tới hai điểm cùng cụm là 3 và 2 đơn vị, còn khoảng cách trung bình tới Cụm {8, 10} là 5 đơn vị. Cụm 0 có s(i) trung bình 0,679, thấp nhất trong ba cụm, và s(i) trung bình của cả phân hoạch là 0,727.
+    md(nbf.v4.new_markdown_cell(r"""### 3.4 Hiệu năng tính toán của STING, K-Means và DBSCAN
 
-Ở ví dụ sáu điểm, RI là 0,733 nhưng ARI chỉ còn 0,318 vì RI kỳ vọng đã là 0,609. Trong bốn cặp cùng nhóm chỉ có hai cặp ở cùng cụm: điểm thứ ba thuộc nhóm A nhưng bị xếp sang Cụm 1."""))
-
-    md(nbf.v4.new_markdown_cell(rf"""### 3.4 Hiệu năng tính toán của STING, K-Means và DBSCAN
-
-Ở 808 điểm thật, theo bảng đo đã lưu của nhóm thì DBSCAN cần {perf['db_808']} mili giây, STING cần {perf['sting_808']} mili giây và K-Means `k = 3` cần {perf['kmeans_808']} mili giây để có nhãn. Để xem thời gian tăng thế nào theo số điểm, nhóm lấy lại mẫu từ 808 điểm z-score để có `10³`, `10⁴`, `10⁵` và `10⁶` điểm, cộng thêm nhiễu Gauss nhỏ để các điểm không trùng tọa độ. Tham số giữ như trong đồ án: STING lưới `16×16`, ngưỡng 5, kề 4 hướng; K-Means `k = 3`, `n_init = 10`; DBSCAN `ε = 0,2`, `min_samples = 5`. Mỗi phép đo lấy trung vị của 3 đến 11 lần lặp; STING và K-Means chạy ấm một lượt trước khi bấm giờ, còn DBSCAN được bấm giờ ngay từ lượt chạy đầu và chỉ lặp 3 lần ở `10⁵` điểm. Số liệu trong `results/sting_efficiency.csv` đo trên máy của nhóm và sẽ khác khi chạy trên máy khác.
-
-Hai cách trả lời một truy vấn vùng cũng được so sánh: đọc thống kê từ các ô nằm trong vùng, hoặc quét từng điểm. Vùng hỏi được chọn trùng với vạch ô để hai cách cho cùng đáp số."""))
+So sánh thời gian phân cụm trên 808 quan sát thật và các mẫu lớn hơn. Phần truy vấn đo riêng thời gian đọc thống kê ô và quét từng điểm."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 3.4a] Đo thời gian chạy và thời gian trả lời truy vấn
 # 1. Đo trên máy đang mở notebook với 808 điểm thật. Thời gian phụ thuộc máy.
@@ -1247,21 +1217,15 @@ by_size = totals.pivot(index="algorithm", columns="n", values="seconds_median")
 for name, small, big in (("STING", 10_000, 1_000_000), ("K-Means k=3", 10_000, 1_000_000), ("DBSCAN", 10_000, 100_000)):
     print(f"{name}: thời gian ở {big} điểm gấp {by_size.loc[name, big] / by_size.loc[name, small]:.0f} lần thời gian ở {small} điểm.")"""))
 
-    md(nbf.v4.new_markdown_cell(rf"""#### Đọc kết quả hiệu năng
+    md(nbf.v4.new_markdown_cell(rf"""**Kết quả đo đã lưu.** Trên 808 điểm, DBSCAN mất {perf['db_808']} ms và STING mất {perf['sting_808']} ms. Ở một triệu điểm, STING mất {perf['sting_1m_s']} giây và K-Means mất {perf['kmeans_1m_s']} giây. Nhóm chỉ đo DBSCAN đến 100.000 điểm."""))
 
-Ở 808 và `10³` điểm, DBSCAN nhanh nhất ({perf['db_808']} và {perf['db_1k']} mili giây) còn K-Means `k = 3` chậm nhất ({perf['kmeans_808']} và {perf['kmeans_1k']} mili giây); STING cần {perf['sting_808']} và {perf['sting_1k']} mili giây, tức chậm hơn DBSCAN khoảng {perf['slowdown_low']} đến {perf['slowdown_high']} lần. Từ `10⁴` điểm trở lên, STING nhanh nhất trong ba phương pháp: ở `10⁴` điểm STING cần {perf['sting_10k']} mili giây, K-Means {perf['kmeans_10k']} mili giây và DBSCAN {perf['db_10k']} mili giây. Ở `10⁶` điểm, STING cần {perf['sting_1m_s']} giây còn K-Means {perf['kmeans_1m_s']} giây. DBSCAN chỉ được đo đến `10⁵` điểm vì ở `10⁶` điểm thời gian chạy quá lâu. Các số trên là trung vị của lần đo đã lưu, được in lại đầy đủ trong Bảng 3.9.
+    md(nbf.v4.new_markdown_cell(r"""<a id="dich-chuyen"></a>
 
-Khi số điểm tăng 100 lần (từ `10⁴` lên `10⁶`), thời gian của STING tăng {perf['growth_sting']} lần và của K-Means tăng {perf['growth_kmeans']} lần. Cả hai tăng gần tuyến tính theo số điểm. DBSCAN giữ `ε` cố định nên số láng giềng của mỗi điểm tăng theo mật độ; thời gian của nó tăng {perf['growth_dbscan']} lần khi số điểm chỉ tăng 10 lần (từ `10⁴` lên `10⁵`).
+## Phần 4. STING theo từng năm và gán nhãn năm 2024
 
-Thời gian trả lời truy vấn bằng thống kê ô gần như không đổi, từ {perf['rect_min']} đến {perf['rect_max']} mili giây, vì vùng hỏi luôn gồm 16 ô, bất kể mỗi ô chứa bao nhiêu điểm. Thời gian quét điểm tăng tuyến tính, từ {perf['scan_808']} mili giây ở 808 điểm lên {perf['scan_1m']} mili giây ở `10⁶` điểm. Ở {perf['scan_faster_list']} điểm, quét điểm bằng NumPy vẫn nhanh hơn: với ít điểm, chi phí cố định cho từng ô của cài đặt này lớn hơn chi phí quét toàn bộ điểm.
+Lưới riêng từng năm có `60–63` điểm/năm. Để so sánh 59 tỉnh đủ điểm cả hai năm, nhóm dùng chung lưới tham chiếu 2011–2023.
 
-Duyệt từ trên xuống (`query_top_down`) không nhanh hơn rõ rệt so với cách đọc thống kê ô ở vùng 4 × 4 ô này: trong lần đo đã lưu, nó chỉ nhanh hơn ở {perf['top_down_faster']}/{perf['n_sizes']} mốc số điểm. Lưới dựng từ 808 quan sát, tính gộp cả ba tầng, chỉ có {perf['populated']} ô không rỗng, nên phần việc tiết kiệm được nhỏ hơn chi phí ước lượng xác suất cho từng ô. Cách này phát huy khi vùng hỏi nhỏ: trong phép đo trước đây trên cùng lưới, một vùng hỏi chỉ trùng bốn ô lá chỉ cần thăm {perf['tight_visited']} trong {perf['tight_total']} ô và nhanh hơn khoảng {perf['tight_speed']} lần, còn ba vùng hỏi lớn hơn thì chậm hơn."""))
-
-    md(nbf.v4.new_markdown_cell(r"""## Phần 4. STING theo từng năm và gán nhãn năm 2024
-
-Bảng 4.1 trình bày kết quả dùng lưới riêng cho từng năm, với `60–63` điểm/năm. Bảng 4.2 và 4.3 dùng cùng lưới tham chiếu `16×16` dựng từ 808 quan sát 2011–2023. Bảng 4.2 có đủ 63 tỉnh. Bảng 4.3 lấy 59 tỉnh đủ điểm cả hai năm.
-
-**Ví dụ Lạng Sơn.** Sau khi chuẩn hóa điểm theo lưới tham chiếu, năm 2023 vào ô `(13, 9)` có hai quan sát lịch sử và nhận nhãn `−1`. Năm 2024 vào ô `(12, 10)` có 12 quan sát lịch sử và thuộc Cụm 2. Bảng tính và Hình 4.1 bên dưới cho thấy hai lần gán."""))
+**Lạng Sơn** chuyển từ ô `(13, 9)` có 2 điểm lịch sử năm 2023 sang ô `(12, 10)` có 12 điểm lịch sử năm 2024. Nhãn đổi từ `−1` sang Cụm 2."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 4] Đối chiếu dịch chuyển theo năm và truy vết Lạng Sơn
 # 1. Đọc kết quả phân cụm đã lưu trên các lưới 3×3 được dựng riêng cho từng năm.
@@ -1298,6 +1262,22 @@ print(
 )
 show_md("**Bảng 4.3.** Ma trận dịch chuyển `59` tỉnh đủ điểm cả hai năm `2023 → 2024` trên lưới cố định.")
 display(transition)
+
+# Thay đổi điểm gốc trên đúng các cặp tỉnh của từng hướng dịch chuyển.
+scores = eligible[eligible.year.isin([2023, 2024])].set_index(["province_code", "year"])[feats]
+delta = (scores.xs(2024, level="year") - scores.xs(2023, level="year")).loc[paired.index]
+moves = paired[2023].map(transition_names) + " → " + paired[2024].map(transition_names)
+assert moves.notna().all() and delta.notna().all().all()
+changes = delta.groupby(moves).median()
+changes.columns = ["Trung vị Δ4.2", "Trung vị Δ6.1"]
+changes.insert(0, "Số tỉnh", moves.value_counts())
+changes["Cả hai tăng"] = delta.gt(0).all(axis=1).groupby(moves).sum()
+changes["Cả hai giảm"] = delta.lt(0).all(axis=1).groupby(moves).sum()
+show_md("**Biến động điểm theo hướng chuyển nhóm.** Δ là điểm 2024 trừ điểm 2023 của cùng tỉnh. "
+        "Các tỉnh còn lại có hai chỉ tiêu biến động trái chiều hoặc có điểm giữ nguyên.")
+show_md(changes.rename_axis("2023 → 2024").reset_index().to_markdown(
+    index=False, floatfmt=("", ".0f", "+.3f", "+.3f", ".0f", ".0f")
+))
 
 # 3. Dùng bộ chuẩn hóa và biên lưới tham chiếu để tính lại ô của Lạng Sơn.
 #    Kiểm tra chỉ số ô và nhãn bằng kết quả đã gán cho hai năm.
@@ -1351,9 +1331,9 @@ for fig_name, cap in fig_captions_p4:
 
 ## Phần 5. Thống kê trên 63 tỉnh năm 2024
 
-Trên lưới tham chiếu dựng đến hết năm 2023, STING gán **48 tỉnh vào Cụm 2** và **13 tỉnh ngoài vùng dày**. Hai tỉnh thiếu điểm là Vĩnh Phúc và Tiền Giang. Bảng 5.1 tính tỷ trọng trên cả 63 tỉnh. Bảng 5.2 cho phép tra điểm và vị trí ô của từng tỉnh.
+Trong 63 tỉnh, **48 tỉnh thuộc Cụm 2**, **13 tỉnh ngoài vùng dày**, còn Vĩnh Phúc và Tiền Giang thiếu điểm.
 
-Bảng 5.5 đối chiếu trung vị và khoảng tứ phân vị của hai chỉ tiêu trên **61 tỉnh đủ điểm**. Điểm 4.2 và điểm y tế công lập 6.1 đều lấy trên thang PAPI gốc. Mốc rà soát 6.1 được tính bằng cách lấy tứ phân vị dưới của Cụm 2 năm 2024 rồi trừ nửa khoảng tứ phân vị. Nhóm dùng mốc này để đọc kết quả quan sát cùng năm."""))
+Bảng 5.5 so sánh 61 tỉnh đủ điểm. Mốc rà soát 6.1 bằng `Q1 − 0,5 × IQR` của Cụm 2 năm 2024 nên chỉ dùng để xem lại kết quả cùng năm."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 5] Tổng hợp kết quả mô tả 63 tỉnh năm 2024
 # 1. Tổng hợp điểm quan sát theo kết quả gán của lưới tham chiếu ở Phần 4.
@@ -1479,15 +1459,39 @@ show_md(
     f"**Hình 5.1.** Phân bố {len(eligible_2024)} tỉnh đủ điểm và mốc rà soát 6.1 (trái), "
     "trung vị hai điểm PAPI theo nhóm (phải trên) và trung vị GRDP/người theo nhóm (phải dưới)."
 )
-display(Image(filename=str(ROOT / "results/figs/stakeholder_quadrants_2024.png")))""", metadata={"tags": ["papi-2024-statistics"]}))
+display(Image(filename=str(ROOT / "results/figs/stakeholder_quadrants_2024.png")))
+
+# So trạng thái nhị phân vì mã cụm có thể thay đổi giữa các lưới.
+audit = pd.read_csv(ROOT / "results/sting_stability_2024.csv").set_index("province_code")
+observed = observed_grid.set_index("province_code").cluster.sort_index()
+pd.testing.assert_series_equal(audit.reference_cluster.astype("Int64"), observed, check_names=False)
+valid = audit.dropna(subset=["reference_cluster"])
+inside = valid.reference_cluster.ge(0)
+phase_n = len(valid.filter(regex="^phase_").columns)
+phase_class = np.select(
+    [valid.phases_inside.eq(phase_n), valid.phases_inside.eq(0)],
+    ["Luôn trong", "Luôn ngoài"], default="Đổi trạng thái",
+)
+stability = pd.crosstab(inside.map({True: "Trong vùng dày", False: "Ngoài vùng dày"}), phase_class)
+stability = stability.reindex(columns=["Luôn trong", "Đổi trạng thái", "Luôn ngoài"], fill_value=0)
+show_md("### Độ nhạy của kết quả năm 2024")
+show_md(f"**Bảng 5.6.** Trạng thái của {len(valid)} tỉnh qua {phase_n} vị trí lưới, gồm cả vị trí gốc. "
+        "Hai tỉnh thiếu điểm được để riêng.")
+show_md(stability.rename_axis("Lưới gốc").reset_index().to_markdown(index=False))
+changed = valid.loc[inside.ne(valid.inside_without_history), "province_vi"]
+show_md(
+    f"Khi lần lượt bỏ lịch sử của tỉnh đang xét và dựng lại lưới, **{len(valid)-len(changed)}/{len(valid)}** "
+    f"tỉnh giữ trạng thái. Tỉnh đổi trạng thái là **{', '.join(changed)}**. "
+    "Xem [biểu đồ từng tỉnh và cách kiểm tra](Nhom15_STING_PAPI_MoRong.ipynb#kiem-tra-tinh)."
+)""", metadata={"tags": ["papi-2024-statistics"]}))
 
     md(nbf.v4.new_markdown_cell(r"""## Phần 6. Thí nghiệm dự báo 2024 và đối chiếu nguồn ngoài
 
-### 6.1 Dự báo hai chỉ tiêu rồi đưa điểm lên lưới STING
+### 6.1 Đối chiếu bổ sung · Gán điểm dự báo lên lưới STING
 
-Nhóm dùng Ridge để dự báo hai điểm PAPI từ dữ liệu năm trước, sau đó đặt điểm dự báo và điểm quan sát lên cùng lưới STING. Trên 59 tỉnh ghép cặp, Ridge giảm sai số tuyệt đối trung bình ở cả hai trục so với giữ điểm năm 2023. Cả 59 điểm dự báo rơi vào vùng dày, nên dự báo điểm nhận ra **0/11 tỉnh ngoài vùng dày**.
+Trên 59 tỉnh ghép cặp, Ridge giảm sai số trung bình tuyệt đối ở cả hai trục so với giữ nguyên điểm 2023. Tuy vậy, cả 59 dự báo đều vào vùng dày, bỏ sót **11/11 tỉnh ngoài vùng dày**.
 
-Các kịch bản sai số lịch sử giúp xếp tỉnh theo mức cần đối chiếu trong hồi kiểm. AUC khoảng **0,816** đo khả năng xếp hạng trên mẫu năm 2024."""))
+AUC 0,816 đo khả năng xếp hạng theo kịch bản sai số trong lần hồi kiểm này."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 6.1] Hồi kiểm dự báo Ridge và xếp hạng kịch bản sai số
 # 1. Dùng dữ liệu đến năm 2023 để tạo dự báo, sau đó đối chiếu với quan sát 2024.
@@ -1553,7 +1557,8 @@ show_md(view.to_markdown(index=False, floatfmt=".2f"))"""))
 
 - Lưới `16×16` với ngưỡng 5 và kề chung cạnh cho ba cụm trên dữ liệu lịch sử. Cụm 2 chứa 629 trong 650 quan sát đã vào cụm.
 - Trong 63 tỉnh năm 2024, STING gán 48 tỉnh vào Cụm 2 và 13 tỉnh ngoài vùng dày. Hai tỉnh thiếu điểm được ghi riêng.
-- Kết quả phụ thuộc cách chia và nối ô. Phần dự báo là một lần hồi kiểm. Các nhóm và mốc điểm giúp mô tả dữ liệu PAPI của đồ án.
+- Trên 59 cặp quan sát, 7 tỉnh rời Cụm 2 và 5 tỉnh đi vào. Bốn trong bảy tỉnh rời cụm tăng cả hai điểm. Rời vùng dày chưa đủ để kết luận điểm PAPI suy giảm.
+- Kề tám hướng gộp ba cụm thành một và giữ nguyên tập điểm trong vùng dày. Qua 16 vị trí lưới, 12/61 tỉnh đổi trạng thái ít nhất một lần. Nhãn của các tỉnh này nhạy với cách đặt vạch chia.
 
 [Notebook mở rộng](Nhom15_STING_PAPI_MoRong.ipynb) trình bày thêm kết quả đổi lưới và thay đổi điểm theo tỉnh. Các nguồn được ghi trong mục **Tài liệu tham khảo** của báo cáo Word."""))
 
@@ -1570,30 +1575,21 @@ def build_extended_notebook() -> nbf.NotebookNode:
 
 **Nhóm 15 · Môn Học máy** · [Notebook phân tích chính](Nhom15_STING_PAPI.ipynb) · [Notebook tiền xử lý](Nhom15_TienXuLy_PAPI.ipynb)
 
-Nhóm dùng STING để tìm vùng có nhiều quan sát gần nhau trên hai trục PAPI. Trục `4.2` là kiểm soát tham nhũng trong cung ứng dịch vụ công. Trục `6.1` là y tế công lập. Mục 2 và Mục 9 giải thích kết quả gán nhãn và cách nối ô. Phần 5 của notebook chính có bảng điểm và nhãn của 63 tỉnh. [Thống kê PAPI theo nhóm STING](Nhom15_STING_PAPI.ipynb#thong-ke-sting-2024)
+**STING nâng cao** · [Độ nhạy từng tỉnh](#kiem-tra-tinh) · [Thay từng tham số](#tham-so) · [Truy vấn và ô biên](#o-bien)
 
-| Mục | Nội dung |
-|---|---|
-| 1 | Thử thêm chỉ tiêu PAPI |
-| 2 | Gán nhãn STING năm 2024 |
-| 3 | Tỷ lệ hộ nghèo theo nhóm STING |
-| 4 | Xu hướng, dự báo và địa bàn |
-| 5 | Dự báo điểm y tế công lập |
-| 6 | So sánh cách chia lưới |
-| 7 | So sánh các nhóm theo nguồn ngoài PAPI |
-| 8 | Kiểm tra lại kết quả STING |
-| 9 | Kiểm tra lưới hai chiều và xem thay đổi điểm theo tỉnh |
-| 10 | Thay từng thành phần của STING |
-| 11 | Quy trình thí nghiệm và các loại đánh giá |
-| 12 | Giải phẫu lưới STING: ô thống kê, tầng lưới và độ tin cậy truy vấn |
+[Điểm và nhãn của 63 tỉnh](Nhom15_STING_PAPI.ipynb#thong-ke-sting-2024) nằm trong notebook chính.
 
-Giải nén gói nộp, cài thư viện theo `HUONG_DAN.txt` rồi chọn **Restart Kernel → Run All**. Số liệu và phép tính chi tiết nằm trong thư mục `results/` của gói nộp. [Bài báo STING của Wang, Yang & Muntz](https://www.vldb.org/conf/1997/P186.PDF)."""))
+[Bài báo STING của Wang, Yang & Muntz](https://www.vldb.org/conf/1997/P186.PDF)."""))
 
     cd(nbf.v4.new_code_cell("""# [Khởi tạo] Nạp bảng PAPI và cấu hình STING của nhóm
 """ + PROJECT_ROOT_SETUP + """
 import numpy as np
 import pandas as pd
+from io import BytesIO
 from IPython.display import Image, Markdown, display
+from matplotlib.figure import Figure
+from matplotlib.patches import Rectangle
+from scripts.analysis.sting_2d_deep_dive import province_stability, run_grid_shift_sensitivity
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
@@ -1616,9 +1612,7 @@ print(f"Đã nạp {len(panel)} dòng PAPI của {panel.province_code.nunique()}
 
     md(nbf.v4.new_markdown_cell("""## 1. STING thay đổi thế nào khi dùng nhiều chỉ tiêu?
 
-Nhóm chuẩn hóa các chỉ số tổng hợp theo từng năm. Nhánh PCA gộp sáu chiều `d1–d6` thành hai trục trên 869 dòng (2011–2024). Nhánh tám chiều dùng 430 dòng (2018–2024) và giữ ngưỡng 10 điểm mỗi ô để so độ phân giải. Chia mịn hơn trên cùng mẫu tám chiều làm tăng tỷ lệ điểm ngoài vùng dày.
-
-Cặp `4.2–6.1` của lưới chính được chọn trong một phép thử riêng. Sau khi sàng lọc theo độ đầy đủ và tính nhất quán của thang điểm, nhóm dựng lưới thử trên dữ liệu đến hết 2020. Cấu hình được chọn gán được 85,1% quan sát đủ điểm của 2021–2022 vào cụm. Xem Bảng 3.2 và 4.3 của notebook tiền xử lý."""))
+Nhóm chuẩn hóa các chỉ số tổng hợp theo từng năm. Nhánh PCA gộp sáu chiều `d1–d6` thành hai trục trên 869 dòng (2011–2024). Nhánh tám chiều dùng 430 dòng (2018–2024) và giữ ngưỡng 10 điểm mỗi ô để so độ phân giải. Chia mịn hơn trên cùng mẫu tám chiều làm tăng tỷ lệ điểm ngoài vùng dày."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 1] Đối chiếu số cụm và tỷ lệ điểm ngoài vùng dày
 robustness = pd.read_csv(results / "robustness.csv")
@@ -1640,9 +1634,7 @@ show_md(pd.DataFrame(rows, columns=[
 
     md(nbf.v4.new_markdown_cell("""## 2. Nhãn STING năm 2024 và đối chiếu dự báo
 
-Nhóm dùng 808 quan sát đủ cả `4.2` và `6.1` giai đoạn `2011–2023` để tính tham số z-score và dựng lưới tham chiếu `16×16`. STING giữ các ô có ít nhất 5 quan sát lịch sử và nối những ô dày chung cạnh. Nhóm dùng lại bộ chuẩn hóa và lưới đó để gán nhãn cho 61 tỉnh đủ điểm năm 2024.
-
-Bảng 2.1 đếm kết quả gán trên cả 63 tỉnh. Bảng 2.2 chấm trên 59 tỉnh có thể ghép hai năm. Trong hồi kiểm, tám đặc trưng năm trước dùng để dự báo trạng thái năm sau. Nhãn đích do lưới STING học đến hết năm trước sinh ra. Macro-F1 lấy trung bình F1 của hai nhóm, còn cột nhận diện cho biết bao nhiêu trong 11 tỉnh ngoài vùng dày trên tập ghép được nhận ra."""))
+Bảng 2.1 thống kê 63 tỉnh, trong đó 61 tỉnh đủ điểm để gán nhãn. Bảng 2.2 đánh giá dự báo trên 59 tỉnh ghép được hai năm. Nhãn đích do STING tạo ra. Cột nhận diện cho biết mô hình tìm được bao nhiêu trong 11 tỉnh ngoài vùng dày."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 2] Đếm nhãn STING và đánh giá dự báo nhóm từ năm trước
 # Đọc trạng thái gán của toàn bộ 63 tỉnh trên lưới tham chiếu.
@@ -1698,9 +1690,7 @@ show_md("Thứ tự theo Macro-F1 kiểm định chéo có thể khác thứ t�
 
     md(nbf.v4.new_markdown_cell("""## 3. Tỷ lệ hộ nghèo theo nhóm STING
 
-Nhóm đối chiếu tỷ lệ hộ nghèo của Cụm 2 với nhóm ngoài vùng dày trong giai đoạn `2012–2024`. Bảng 3.1 trình bày tỷ lệ gốc và mức chênh so với trung vị của các tỉnh ghép được dữ liệu trong cùng năm. Một tỉnh có thể góp nhiều dòng, và giai đoạn này có thay đổi chuẩn nghèo. Mục 7 trình bày phép đối chiếu có xét năm và dữ liệu lặp theo tỉnh.
-
-**Đọc Bảng 3.1.** Hai cột của bảng cho kết quả trái dấu. Trung vị gộp của nhóm ngoài vùng dày cao hơn (6,6 so với 6,2), nhưng sau khi trừ trung vị của từng năm thì lại thấp hơn (−1,05 so với 0). Sự khác nhau đến từ cơ cấu năm: nhóm ngoài vùng dày chiếm 25–43% số dòng của các năm 2012–2015 và chỉ 3–15% ở các năm 2017–2023, trong khi mức hộ nghèo chung giảm mạnh từ đầu kỳ. Cột đã trừ trung vị năm vì vậy phản ánh vị trí của nhóm trong từng năm, còn trung vị gộp bị ảnh hưởng bởi năm quan sát."""))
+Giai đoạn 2012–2024, nhóm ngoài vùng dày có trung vị tỷ lệ hộ nghèo cao hơn Cụm 2 (6,6 so với 6,2). Sau khi trừ trung vị từng năm, thứ tự đảo lại (−1,05 so với 0). Nhóm ngoài vùng dày có nhiều quan sát vào đầu kỳ, khi tỷ lệ nghèo chung còn cao."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 3] Đối chiếu tỷ lệ hộ nghèo của hai nhóm chính
 poverty = pd.read_csv(results / "poverty_validation.csv")
@@ -1727,11 +1717,7 @@ print(
 
     md(nbf.v4.new_markdown_cell("""## 4. STING theo thời gian và địa bàn
 
-- **Xu hướng (E2).** Ước lượng độ dốc tuyến tính (OLS, điểm/năm) của `4.2` và `6.1` trên mỗi tỉnh có ít nhất tám năm đủ điểm. Chuẩn hóa hai độ dốc rồi gom tỉnh bằng STING `4×4`, ngưỡng 3.
-- **Hồi kiểm (E3).** Với mỗi năm gốc `2018–2023`, nhóm dùng dữ liệu đến hết năm đó. Điểm dự báo và điểm quan sát của năm đích `2019–2024` được đặt lên cùng lưới đã dựng ở mốc tương ứng. Bảng 4.1 đếm số mốc dự báo có sai số tuyệt đối trung bình thấp hơn cách giữ điểm và báo riêng tỷ lệ nhận diện tỉnh ngoài vùng dày.
-- **Địa bàn (E4).** Tính Moran’s I trên 61 tỉnh đủ điểm năm 2024. Ma trận Queen của bộ 63 tỉnh xét kề cạnh hoặc chạm đỉnh. Trạng thái STING trong phép này lấy từ lưới mô tả `2011–2024`.
-
-Bảng 4.2 trình bày kết quả theo từng biến của E4. Các phép tính đầy đủ nằm trong `results/future_work.md`."""))
+Nhóm phân cụm theo xu hướng điểm của từng tỉnh (E2), hồi kiểm dự báo cho các năm 2019–2024 (E3) và đo tương quan không gian trên 61 tỉnh đủ điểm năm 2024 (E4). E3 dựng lại lưới ở từng năm gốc. E4 dùng lưới mô tả toàn kỳ."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 4] Tóm tắt kết quả xu hướng, dự báo và địa bàn
 trend = pd.read_csv(results / "future_work_trajectory.csv")
@@ -1885,7 +1871,9 @@ show_md(
     "`results/academic_rigor_summary.md`."
 )"""))
 
-    md(nbf.v4.new_markdown_cell(r"""## 9. Kiểm tra lưới STING hai chiều
+    md(nbf.v4.new_markdown_cell(r"""<a id="kiem-tra-tinh"></a>
+
+## 9. Kiểm tra lưới STING hai chiều
 
 ### 9.1 Dời vạch chia và đổi cách nối ô
 
@@ -1893,7 +1881,7 @@ Nhóm giữ bề rộng ô theo lưới tham chiếu `16×16` học từ 808 qua
 
 $$\text{Tỷ lệ vào cụm năm 2024} = \frac{\text{số tỉnh được gán vào cụm}}{\text{số tỉnh đủ hai điểm PAPI}}.$$
 
-Bảng 9.1 so lưới gốc với khoảng dao động của 15 pha dịch. Chỉ số Rand hiệu chỉnh (ARI) đo mức khớp của phân hoạch trên 808 quan sát, kể cả nhãn −1. Với 61 tỉnh năm 2024, cột giữ trạng thái đếm số tỉnh vẫn ở trong hoặc vẫn ở ngoài vùng dày so với pha gốc. Bảng 9.2 trình bày kết quả đổi quy tắc nối trên pha gốc."""))
+ARI so sánh phân hoạch trên 808 điểm lịch sử, kể cả nhãn −1. Với 61 tỉnh năm 2024, nhóm đếm số tỉnh giữ nguyên trạng thái trong hoặc ngoài vùng dày."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 9.1] Kiểm tra tác động của vạch chia và cách nối ô
 deep2d = pd.read_csv(results / "sting_2d_deep_dive.csv")
@@ -1933,7 +1921,50 @@ show_md(joined.rename(columns={
 show_md(
     f"ARI trung bình trên 15 pha dịch là {moved['metric_1'].mean():.3f}. Từng pha dịch và toàn bộ "
     "phép so sánh ngưỡng 3–8 nằm trong `results/sting_2d_deep_dive.csv`."
-)""", metadata={"tags": ["sting-2d-deep-grid"]}))
+)
+# Tái lập 16 pha và kiểm tra từng tỉnh bằng dữ liệu gốc.
+_, context = run_grid_shift_sensitivity(panel, config)
+sensitivity = province_stability(panel, config, context)
+saved_stability = pd.read_csv(results / "sting_stability_2024.csv")
+pd.testing.assert_frame_equal(sensitivity, saved_stability, check_dtype=False)
+scored = sensitivity.dropna(subset=["reference_cluster"]).copy()
+phase_cols = scored.filter(regex="^phase_").columns
+assert len(scored) == holdout_n and len(phase_cols) == len(shifts)
+scored["inside"] = scored.reference_cluster.ge(0)
+scored["changed"] = scored.inside.ne(scored.inside_without_history)
+border = scored[scored.phases_inside.between(1, len(phase_cols) - 1)].sort_values(
+    ["phases_inside", "province_vi"]
+)
+show_md("**Kiểm tra độ nhạy theo tỉnh.** Mỗi pha dịch giữ độ rộng ô và ngưỡng 5. "
+        "Ở phép thử thứ hai, nhóm bỏ toàn bộ lịch sử của tỉnh đang xét, tính lại z-score và biên "
+        "trên các tỉnh còn lại đến 2023, giữ cấu hình đã chọn rồi gán điểm quan sát 2024 của tỉnh đó.")
+fig = Figure(figsize=(9, 1.9 + 0.37 * len(border)), layout="constrained")
+ax = fig.subplots()
+colors = ["#086B70" if flag else "#BA4C18" for flag in border.inside]
+bars = ax.barh(border.province_vi, border.phases_inside.astype(int), color=colors, height=0.63)
+ax.bar_label(bars, padding=5, fontsize=10)
+ax.set(xlim=(0, len(phase_cols)+1), xticks=range(0, len(phase_cols)+1, 2),
+       xlabel="Số vị trí lưới đưa tỉnh vào vùng dày (trong 16 vị trí)")
+ax.set_title("Các tỉnh đổi trạng thái khi dịch lưới", loc="left", weight="bold", pad=14)
+ax.grid(axis="x", alpha=0.2)
+ax.set_axisbelow(True)
+ax.spines[["top", "right", "left"]].set_visible(False)
+ax.legend([Rectangle((0, 0), 1, 1, color=c) for c in ["#086B70", "#BA4C18"]],
+          ["Trong vùng dày ở lưới gốc", "Ngoài vùng dày ở lưới gốc"], loc="lower right", frameon=False)
+buffer = BytesIO()
+fig.savefig(buffer, format="png", dpi=130)
+display(Image(data=buffer.getvalue()))
+show_md(f"**{len(border)}/{len(scored)} tỉnh** đổi trạng thái giữa các vị trí lưới. "
+        "Số lần vào vùng dày mô tả độ nhạy theo 16 lựa chọn có chủ đích. "
+        "Không dùng tỷ lệ này làm xác suất dự báo.")
+for row in scored[scored.changed].itertuples():
+    before, after = ("trong", "ngoài") if row.inside else ("ngoài", "trong")
+    show_md(f"**{row.province_vi}** vào vùng dày ở {row.phases_inside}/16 vị trí. "
+            f"Khi bỏ lịch sử của tỉnh, trạng thái chuyển từ {before} sang {after} vùng dày. "
+            "Cả mật độ ô và biên lưới đều có thể đổi khi dựng lại.")
+show_md("Tra từng pha trong `results/sting_stability_2024.csv`. Giá trị 1 là trong vùng dày, "
+        "0 là ngoài vùng dày, ô trống là thiếu điểm.")
+""", metadata={"tags": ["sting-2d-deep-grid"]}))
 
     md(nbf.v4.new_markdown_cell("""### 9.2 Điểm của 63 tỉnh thay đổi thế nào?
 
@@ -1974,11 +2005,11 @@ show_md(
 display(Image(filename=str(results / "figs/sting_2d_deep_dive.png")))
 show_md("Kết quả từng tỉnh nằm trong `results/sting_2d_trajectories_63.csv`. Các phép dự báo hai chỉ tiêu nằm trong `results/sting_2d_deep_dive.csv`.")""", metadata={"tags": ["sting-2d-deep-dive"]}))
 
-    md(nbf.v4.new_markdown_cell("""## 10. Từng thành phần của STING góp phần thế nào?
+    md(nbf.v4.new_markdown_cell("""<a id="tham-so"></a>
 
-Trong ablation, mỗi phép thử đổi một thành phần của STING, giữ nguyên phần còn lại rồi so kết quả với cấu hình đầy đủ: lưới `16×16`, ngưỡng 5, kề 4 hướng, không dùng bộ lọc ô. Bốn thành phần được thử là ngưỡng số điểm của ô dày, tầng lưới dùng để gán nhãn, quy tắc nối ô và bộ lọc ô cha–con. Mọi phép thử dùng lại 808 quan sát đến hết 2023 và 61 tỉnh đủ điểm năm 2024.
+## 10. Từng thành phần của STING góp phần thế nào?
 
-Cột ARI so với cấu hình đầy đủ tính trên 808 điểm lịch sử, kể cả nhãn `−1`. Cột đổi trạng thái đếm số quan sát lịch sử chuyển giữa trạng thái trong cụm và trạng thái ngoài vùng dày. Trên 61 tỉnh năm 2024, cột vào cụm là số tỉnh được gán vào cụm. Cột giữ trạng thái là số tỉnh vẫn ở trong cụm hoặc vẫn ở ngoài vùng dày như với cấu hình đầy đủ."""))
+Mỗi lần chỉ đổi một yếu tố so với lưới tham chiếu. Đọc số cụm cùng số điểm vào vùng dày và số tỉnh đổi trạng thái."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 10] So từng cấu hình đổi một thành phần với cấu hình đầy đủ
 # 1. Đọc bảng đã lưu, kiểm tra cấu hình đầy đủ và việc mỗi dòng chỉ đổi một thành phần.
@@ -2032,46 +2063,32 @@ print(
     f"so với {baseline['silhouette']:.3f} của cả phân hoạch đầy đủ. Còn {six_clustered} điểm trong {int(six['n_clusters'])} cụm."
 )"""))
 
-    md(nbf.v4.new_markdown_cell(rf"""**Đọc bảng ablation.** Ngưỡng số điểm của ô dày quyết định ô nào được giữ lại, nên đổi ngưỡng làm đổi cả số cụm lẫn độ phủ. Hạ ngưỡng từ 5 xuống 3 điểm làm số ô dày tăng từ {abl['base_dense']} lên {abl['mc3_dense']}, tỷ lệ ngoài vùng dày giảm từ {abl['base_noise']} còn {abl['mc3_noise']} và {abl['mc3_in']} quan sát lịch sử mới vào cụm. Nâng ngưỡng lên 7 điểm thì chỉ còn {abl['mc7_clusters']} cụm với {abl['mc7_largest']} điểm và {abl['mc7_out']} quan sát bị đưa ra ngoài vùng dày. Ở các ngưỡng 6, 7 và 8, có {abl['mc678_in']} trên {abl['holdout_n']} tỉnh năm 2024 vào cụm, ít hơn {abl['gap']} tỉnh so với cấu hình đầy đủ.
-
-Silhouette tính trên các điểm còn lại tăng từ {abl['base_sil']} lên {abl['mc6_sil']} khi ngưỡng lên 6 điểm, nhưng khi đó chỉ còn {abl['mc6_clustered']} điểm trong {abl['mc6_clusters']} cụm nên giá trị này không so trực tiếp được với cấu hình đầy đủ. Các điểm bị đưa ra cũng không phải là những điểm kém gọn: s(i) trung bình của {abl['mc6_out']} điểm này trong cấu hình đầy đủ là {abl['mc6_out_sil']}, cao hơn mức {abl['base_sil']} của cả phân hoạch.
-
-Dùng tầng 1 (lưới `4×4`) để gán nhãn là phép đổi làm phân hoạch khác xa cấu hình đầy đủ nhất: gần hết dữ liệu gộp thành một cụm {abl['lv1_largest']} điểm, ARI còn {abl['lv1_ari']} và {abl['lv1_in']} quan sát mới vào cụm. Cả {abl['lv1_in_holdout']} tỉnh năm 2024 đều vào cụm, nhưng chỉ {abl['lv1_kept']} tỉnh giữ nguyên trạng thái.
-
-Nối thêm ô chạm góc gộp {abl['base_clusters']} cụm thành {abl['cn8_clusters']} cụm {abl['cn8_largest']} điểm và {abl['cn8_changed']} quan sát đổi trạng thái. Trên {abl['holdout_n']} tỉnh năm 2024 vẫn có {abl['cn8_in']} tỉnh vào cụm. Bộ lọc ô cha–con với `z = 2,0` loại {abl['z_removed']} ô dày, đưa tỷ lệ ngoài vùng dày lên {abl['z_noise']} và làm {abl['z_out']} quan sát lịch sử bị đưa ra ngoài vùng dày. Cấu hình này cho {abl['z_in']} trên {abl['holdout_n']} tỉnh năm 2024 vào cụm và giữ trạng thái của {abl['z_kept']} tỉnh.
-
-Bảng đầy đủ trong `results/sting_ablation.csv` còn có kích thước từng cụm, Silhouette và mức ngưỡng của từng cấu hình."""))
+    md(nbf.v4.new_markdown_cell(rf"""**Tăng ngưỡng từ 5 lên 6 điểm** làm Silhouette tăng từ {abl['base_sil']} lên {abl['mc6_sil']}, nhưng còn {abl['mc6_clustered']} điểm vào cụm. Khi nối thêm các ô chạm góc, {abl['base_clusters']} cụm gộp thành {abl['cn8_clusters']} cụm mà vẫn giữ nguyên tập điểm trong vùng dày."""))
 
     md(nbf.v4.new_markdown_cell("""## 11. Quy trình thí nghiệm và các loại đánh giá
 
-Đồ án làm theo sáu bước của quy trình thí nghiệm. Bảng 11.1 trình bày từng bước, cách thực hiện trong đồ án và chỗ tìm bằng chứng.
+| Bước | Áp dụng trên PAPI |
+|---|---|
+| 1. Xác định mục đích | Tìm vùng dày trên hai trục 4.2 và 6.1 |
+| 2. Liệt kê mục đích | Đo độ phủ và theo dõi dịch chuyển |
+| 3. Tìm phương pháp đối chứng | K-Means và DBSCAN |
+| 4. Chia dữ liệu | Dựng lưới đến 2023, gán nhãn 2024 |
+| 5. Chạy thí nghiệm | Thay ngưỡng, độ phân giải và cách nối ô |
+| 6. Thảo luận | Xem tỉnh nào đổi trạng thái và vì sao |
 
-| Bước | Cách thực hiện trong đồ án | Bằng chứng |
-|---|---|---|
-| 1. Xác định mục đích | Tìm vùng dày của các quan sát tỉnh–năm trên hai trục PAPI bằng STING, rồi mô tả các tỉnh theo vị trí trên lưới. | Mục 1.1 và 1.2 báo cáo; Phần 1 notebook chính |
-| 2. Liệt kê mục đích | Nêu câu hỏi nghiên cứu và giả thuyết gốc trước khi xem kết quả. Phép so sánh nhóm dùng giả thuyết gốc là không có chênh lệch. | Mục 1.1 báo cáo; Mục 7 notebook này |
-| 3. Tìm phương pháp đối chứng | K-Means và DBSCAN giải cùng bài toán trên cùng dữ liệu, mỗi phương pháp có thế mạnh riêng. CLIQUE và lưới phân vị dùng cho phần mở rộng. | Mục 4.2 báo cáo; Bảng 3.4 notebook chính; Mục 6 notebook này |
-| 4. Chia dữ liệu | Chia theo thời gian, trước khi tiền xử lý: dữ liệu 2011–2023 để dựng lưới, năm 2024 chỉ dùng để gán nhãn. Việc chọn cấu hình dùng dữ liệu đến hết 2020 và chấm trên 2021–2022. | Mục 4.3 và 4.4 báo cáo |
-| 5. Chạy thí nghiệm | Tham số đóng băng trong `models/predict_config.json`. Notebook chạy lại từ đầu cho cùng kết quả và đối chiếu bằng assert với các bảng đã lưu trong thư mục `results/`; các tệp kết quả do script phân tích ghi chứ notebook không ghi tệp nào. | Mục 7.2 báo cáo; `results/MANIFEST.json` trong gói nộp |
-| 6. Thảo luận | Bảng so sánh ghi số đo, kể cả kết quả bất lợi. Nhóm tránh từ chỉ mức độ khi mô tả chênh lệch. | Chương 5 và 6 báo cáo |
+| Loại đánh giá | Kết quả cần đọc |
+|---|---|
+| Ablation | Ảnh hưởng của từng thay đổi ở Mục 10 |
+| Đánh giá kết quả | Silhouette và độ phủ |
+| Hiệu năng tính toán | Thời gian dựng lưới và truy vấn |
+| Khả năng diễn giải | Vị trí ô và số điểm lịch sử |
+| Độ bền | Mức đồng thuận khi dịch lưới ở Mục 9 |"""))
 
-Với bước chia dữ liệu, trung bình và độ lệch chuẩn của bộ chuẩn hóa chỉ tính trên 808 dòng đến hết 2023. Dữ liệu là chuỗi theo năm và chỉ có 14 năm, nên nhóm không chia ngẫu nhiên theo tỷ lệ mà giữ nguyên năm cuối làm phần kiểm tra.
+    md(nbf.v4.new_markdown_cell("""<a id="o-bien"></a>
 
-Bảng 11.2 xếp các thí nghiệm của đồ án theo năm loại: ablation, đánh giá kết quả, hiệu năng tính toán, khả năng diễn giải và độ bền.
+## 12. Giải phẫu lưới STING: ô thống kê, tầng lưới và độ tin cậy truy vấn
 
-| Loại | Câu hỏi | Thí nghiệm trong đồ án |
-|---|---|---|
-| Ablation | Mỗi thành phần đóng góp bao nhiêu? | Mục 10: đổi ngưỡng ô dày, tầng lưới, quy tắc nối ô, bộ lọc ô cha–con |
-| Đánh giá kết quả | Kết quả đọc thế nào theo từng chỉ số? | WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz, ARI, NMI ở Phần 3.2 và 3.3 notebook chính |
-| Hiệu năng tính toán | Mất bao nhiêu thời gian? | Thời gian dựng lưới, tạo cụm, gán nhãn và truy vấn vùng theo số điểm ở Phần 3.4 notebook chính |
-| Khả năng diễn giải | Vì sao một điểm nhận nhãn đó? | Thống kê từng ô và truy vết Lạng Sơn ở Phần 4, hồ sơ 63 tỉnh ở Phần 5 notebook chính |
-| Độ bền | Kết quả đổi bao nhiêu khi thay cách làm? | 200 lượt lấy mẫu lại theo tỉnh ở Mục 8 và 15 pha dịch gốc lưới ở Mục 9 notebook này |"""))
-
-    md(nbf.v4.new_markdown_cell("""## 12. Giải phẫu lưới STING: ô thống kê, tầng lưới và độ tin cậy truy vấn
-
-STING không giữ điểm gốc sau khi dựng lưới: mỗi ô chỉ giữ `count`, `mean`, `std`, `min`, `max` theo từng chiều. Ô được đánh dấu dày khi `count >= min_count` (và vượt kiểm định z so với ô cha nếu bật bộ lọc); cụm là thành phần liên thông của các ô dày ở tầng gán nhãn. Truy vấn vùng từ trên xuống đi từ ô gốc xuống ô lá, tỉa nhánh khi xác suất có ít nhất một điểm của ô rơi vào vùng hỏi nhỏ hơn `1 - confidence`; xác suất đó xấp xỉ bằng phân phối chuẩn của từng chiều ô rồi gộp theo `1 - (1 - p)^count`.
-
-Bảng 12.1 đếm ô và điểm theo từng tầng của lưới đóng băng. Bảng 12.2 mở ba ô dày đại diện để xem đúng những thống kê STING giữ thay cho điểm. Bảng 12.3 đổi độ tin cậy của truy vấn từ trên xuống trên năm vùng hỏi và đối chiếu với cách quét từng điểm. Bảng 12.4 ước lượng hệ số góc log–log của thời gian theo số điểm từ `results/sting_efficiency.csv`; góc riêng cho dải từ `10⁴` điểm phản ánh bậc tăng trưởng khi chi phí cố định đã loãng. Bảng 12.5 kiểm chứng thống kê ô cha bằng đúng phép gộp của các ô con. Bảng 12.6 đo recall của tỉa nhánh trên 200 hộp ngẫu nhiên lệch vạch ô. Bảng 12.7 tách hệ số góc tăng trưởng theo từng bước của STING."""))
+Đối chiếu thống kê ô cha với tổng hợp từ ô con. Khi truy vấn, so số điểm trả về với phép đếm trực tiếp trên cả hộp trùng vạch và hộp cắt qua ô."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 12] Giải phẫu lưới STING: ô thống kê, tầng lưới, độ tin cậy truy vấn và bậc tăng trưởng
 # 1. Đọc bảng giải phẫu đã lưu và kiểm tra các bất biến của lưới đóng băng.
@@ -2188,13 +2205,7 @@ print(
     "truy vấn từ trên xuống chỉ trả các ô lá nằm trọn trong vùng hỏi, nên vùng lệch vạch ô cần cách quét điểm nếu muốn đếm đúng."
 )"""))
 
-    md(nbf.v4.new_markdown_cell("""**Đọc bảng giải phẫu.** Tầng gốc giữ cả 808 điểm trong một ô; tầng `4×4` còn 14 ô có điểm với 12 ô dày giữ 802 điểm; tầng gán nhãn `16×16` có 137 ô có điểm, 56 ô dày giữ 650 điểm và 119 ô rỗng — phần còn lại của lưới chưa từng nhận điểm nào. Ba ô dày ở Bảng 12.2 cho thấy STING thay điểm gốc bằng năm thống kê mỗi chiều: từ trung bình và độ lệch có thể suy ra xác suất điểm rơi vào một vùng, đó là thứ phép tỉa nhánh dùng.
-
-Ở Bảng 12.3, ba vùng trùng vạch ô trả đúng số điểm quét được ở mọi độ tin cậy, vì mọi ô lá hoặc nằm trọn hoặc nằm ngoài vùng. Vùng thưa lệch ô cho thấy tác dụng thật của độ tin cậy: ở 0,90–0,99 thuật toán tỉa cả nhánh ngay ở ô gốc nên chỉ thăm một ô, còn ở 1,00 nó phải đi hết các ô có điểm để chứng minh vùng rỗng. Hộp lệch nửa ô ở tâm trả thiếu điểm vì ô lá bị cắt đôi không nằm trọn trong vùng hỏi — giới hạn cố hữu của cách trả lời theo ô, không phải lỗi của độ tin cậy.
-
-Ở Bảng 12.4, góc log–log toàn dải nhỏ hơn 1 với STING và K-Means vì chi phí cố định còn đáng kể ở cỡ mẫu nhỏ; trên dải từ `10⁴` điểm góc của STING gần 1 hơn, nghĩa là thời gian tăng gần tuyến tính theo số điểm. DBSCAN có góc lớn hơn 1 rõ rệt ở cả hai dải vì giữ `ε` cố định nên số láng giềng mỗi điểm tăng theo mật độ. Các góc này đọc từ số đo đã lưu nên đổi khi đo lại trên máy khác; thứ tự giữa ba thuật toán thì ổn định.
-
-**Đọc bảng kiểm chứng.** Bảng 12.5 cho thấy thống kê ô cha bằng đúng phép gộp Chan của các ô con, sai lệch chỉ cỡ sai số dấu phẩy động: đi lên tầng không mất thông tin thống kê, đó là nền tảng để truy vấn trả lời bằng ô thay vì bằng điểm. Bảng 12.6 cho thấy trên hộp ngẫu nhiên lệch vạch ô, recall bị chặn bởi hình học (chỉ ô lá nằm trọn trong vùng hỏi được trả) chứ không bởi độ tin cậy: ngay ở 0,90 thuật toán đã đạt mức trần của confidence 1,00 với số ô thăm ít hơn; độ tin cậy chỉ thật sự tiết kiệm việc ở vùng thưa hoặc rỗng như Bảng 12.3. Bảng 12.7 tách chi phí STING theo bước: dựng lưới chiếm phần lớn thời gian và tăng gần tuyến tính theo số điểm; tạo cụm và gán nhãn cũng gần tuyến tính vì còn phải gán nhãn cho từng điểm — phần chi phí độc lập với số điểm là truy vấn vùng bằng thống kê ô ở Bảng 3.10 notebook chính."""))
+    md(nbf.v4.new_markdown_cell("""**Ô biên.** Trong phép thử chỉ lấy ô nằm trọn trong vùng hỏi, hộp lệch nửa ô bỏ sót điểm ở biên ngay cả khi `confidence = 1`. Mức này tắt tỉa nhánh theo xác suất, còn quy tắc chọn ô vẫn giữ nguyên."""))
 
     return nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": KERNELSPEC})
 

@@ -1,10 +1,7 @@
-"""Author the upgraded 15-slide editable STING–PAPI defense deck (`slides/Nhom15_STING_PAPI.pptx`).
+"""Author the upgraded 12-slide editable STING–PAPI defense deck (`slides/Nhom15_STING_PAPI.pptx`).
 
-Preserves the two existing native Excel-backed editable charts (Slide 4 bar chart
-and Slide 6 scatter chart) and Slides 1, 3, 4, 5, 6, 7, 13 (updating page footers
-to `NN / 15`), while upgrading Slides 2, 8, 10, 11, 15 and authoring dedicated
-visual slides 09 (Hồi quy 17 cấu hình & Conformal 90%), 12 (Suy luận bảng CR1/TWFE,
-FDR 383 phép thử PCI & Moran's I), and 14 (Thống kê 4.2 và 6.1 theo nhóm tỉnh).
+Keep the two Excel-backed charts. Use the same provincial evidence as the Word
+report for cluster profiles, transitions, grid shifts and historical exclusions.
 
 Usage:
     python scripts/deliverables/slides_author.py
@@ -18,7 +15,6 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-from PIL import Image as PilImage
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
@@ -260,62 +256,21 @@ def _add_table(
     return tbl_shape
 
 
-def _fit_picture(slide, img_path: Path, x: float, y: float, max_w: float, max_h: float):
-    with PilImage.open(img_path) as im:
-        iw, ih = im.size
-    scale = min(max_w / iw, max_h / ih)
-    w_px = iw * scale
-    h_px = ih * scale
-    left = x + (max_w - w_px) / 2.0
-    top = y + (max_h - h_px) / 2.0
-    return slide.shapes.add_picture(str(img_path), _px(left), _px(top), width=_px(w_px), height=_px(h_px))
-
-
-def _reorder_slides(prs: Presentation, order_indices: list[int]) -> None:
-    sld_id_lst = prs.slides._sldIdLst
-    items = list(sld_id_lst)
-    reordered = [items[idx] for idx in order_indices]
-    for el in items:
-        sld_id_lst.remove(el)
-    for el in reordered:
-        sld_id_lst.append(el)
-
-
 def build_detailed_deck(
     evidence: dict,
     out_path: Path = OUT,
     template_path: Path = TEMPLATE,
 ) -> Path:
-    """Author the 15-slide deck from `template_path` + `evidence`."""
+    """Author the 12-slide deck from `template_path` + `evidence`."""
     prs = Presentation(str(template_path))
-    blank_layout = prs.slide_layouts[5]
-
-    # Resolve original semantic slides cleanly even if called idempotently
-    def _find_idx_by_title(substr: str, fallback: int) -> int:
-        for i, sl in enumerate(prs.slides):
-            for sh in sl.shapes:
-                if sh.name == "title" and sh.has_text_frame and substr in sh.text:
-                    return i
-        return fallback
-
-    if len(prs.slides) == 12:
-        # Insert slides for regression, panel inference, and group-level health statistics.
-        idx_s9_reg = len(prs.slides)
-        prs.slides.add_slide(blank_layout)
-        idx_s12_inf = len(prs.slides)
-        prs.slides.add_slide(blank_layout)
-        idx_s14_sys = len(prs.slides)
-        prs.slides.add_slide(blank_layout)
-        # Reorder 12 original slides + 3 new slides into clean 15-slide sequence:
-        # 0:S1, 1:S2, 2:S3, 3:S4(chart), 4:S5, 5:S6(chart), 6:S7(LangSon), 7:S8,
-        # 12:S9(RegDeep), 9:S10(HighDim), 8:S11(External), 13:S12(PanelInfCR1),
-        # 10:S13(Stats2024), 14:S14(System/Delivery), 11:S15(Conclusion)
-        _reorder_slides(prs, [0, 1, 2, 3, 4, 5, 6, 7, idx_s9_reg, 9, 8, idx_s12_inf, 10, idx_s14_sys, 11])
-    elif len(prs.slides) != 15:
-        raise ValueError(f"Expected 12 or 15 slides in template, found {len(prs.slides)}")
-
-    # Double-check indices match expected roles cleanly
-    assert _find_idx_by_title("lưới STING", 2) in (0, 2)
+    if len(prs.slides) == 15:
+        # Migrate the previous reviewed deck once, removing slide relationships too.
+        for idx in (12, 10, 7):
+            entry = prs.slides._sldIdLst[idx]
+            prs.part.drop_rel(entry.rId)
+            prs.slides._sldIdLst.remove(entry)
+    if len(prs.slides) != 12:
+        raise ValueError(f"Expected 12 slides in template, found {len(prs.slides)}")
 
     for slide in prs.slides:
         for shape in tuple(slide.shapes):
@@ -325,8 +280,8 @@ def build_detailed_deck(
         if sh.name == "goals" and sh.has_text_frame:
             paras = sh.text_frame.paragraphs
             goal_lines = [
-                "Thuật toán gốc: Wei Wang, Jiong Yang & Richard R. Muntz (VLDB 1997) · https://www.vldb.org/conf/1997/P186.PDF",
-                "Cải tiến số học STING · 8D Quantile/CLIQUE · Conformal 90% · Suy luận Bảng CR1/FDR",
+                "Thuật toán gốc: Wei Wang, Jiong Yang & Richard R. Muntz (VLDB 1997)",
+                "63 tỉnh, thành phố   ·   Dịch chuyển giữa các cụm   ·   Độ nhạy của lưới STING",
             ]
             for idx, txt in enumerate(goal_lines):
                 p = paras[idx] if idx < len(paras) else sh.text_frame.add_paragraph()
@@ -338,59 +293,18 @@ def build_detailed_deck(
     # ------------------------------------------------------------------
     s3 = prs.slides[2]
     _clear_slide_shapes(s3)
-    _add_chrome(s3, "Cơ chế, công thức và cải tiến thuật toán STING")
-    _add_text(s3, "steps-title", "Biến thể STING (Wang, Yang & Muntz, 1997)", 55, 130, 695, 32, size_px=22, color=COLORS["teal"], bold=True)
-    _add_text(
-        s3,
-        "steps-body",
-        "1. fit() dựng lưới phân cấp L tầng và lưu n, μ, s, min, max theo ô.\n"
-        "2. cluster() giữ ô có n ≥ min_count và dùng DFS nối các ô dày chung cạnh.\n"
-        "3. predict() tra ô của điểm mới. Ô thưa, ô rỗng và ngoài miền nhận nhãn −1.",
-        55,
-        166,
-        695,
-        110,
-        size_px=17.5,
-    )
-    _add_card_rect(s3, "math-box", 55, 251, 695, 200, COLORS["paleBlue"])
-    math = _add_text(
-        s3,
-        "math-body",
-        "Công thức chính\n"
-        "• Chỉ số ô   cⱼ(x) = clip(⌊(xⱼ − lⱼ)/Δⱼ⌋, 0, R − 1)\n"
-        "• Gộp ô cha   n = ∑ nᵢ,   μ = ∑ nᵢμᵢ / n\n"
-        "  s² = ∑ nᵢ[sᵢ² + (μᵢ − μ)²] / n\n"
-        "• Truy vấn   P₁ = ∏ Pⱼ,   p_any = −expm1(n·log1p(−P₁))\n"
-        "  Mở nhánh khi p_any ≥ 1 − confidence\n"
-        "• Kề d chiều   ‖c − c′‖∞ = 1 và ‖c − c′‖₁ ≤ k\n"
-        "  Số láng giềng nội miền   ∑ C(d, r) · 2ʳ với 1 ≤ r ≤ k",
-        70,
-        260,
-        665,
-        182,
-        size_px=19.5,
-        color=COLORS["ink"],
-    )
-    math.text_frame.paragraphs[0].runs[0].font.bold = True
-    _add_card_rect(s3, "custom-box", 55, 462, 695, 150, COLORS["paleTeal"])
-    contribution = _add_text(
-        s3,
-        "custom-body",
-        "Đóng góp của Nhóm 15\n"
-        "• Kẹp chỉ số ô để giữ điểm đúng cận trên bounds_max_.\n"
-        "• Dùng log1p và expm1 để tránh làm tròn xác suất về 0.\n"
-        "• Tra ô con bằng child_map, sinh ô kề bằng combinations.\n"
-        "• Tách fit, cluster và predict để gán trên lưới đã dựng.\n"
-        "• Mở rộng đa chiều với QuantileSTING và SubspaceCLIQUE.",
-        70,
-        470,
-        665,
-        135,
-        size_px=18.5,
-        color=COLORS["navy"],
-    )
-    contribution.text_frame.paragraphs[0].runs[0].font.bold = True
-    _add_text(s3, "toy-title", "Ví dụ lưới 3 × 3 (mc = 3, kề cạnh)", 775, 130, 445, 32, size_px=21.5, color=COLORS["teal"], bold=True)
+    _add_chrome(s3, "STING tạo cụm từ những ô nào?")
+    _add_text(s3, "steps-title", "Lưới thống kê của Wang, Yang & Muntz (1997)",
+              55, 133, 690, 45, 26, COLORS["teal"], True)
+    for i, (title, line) in enumerate([
+        ("1. Chia lưới", "fit() đếm số quan sát tỉnh–năm trong từng ô ở ba tầng 1 × 1, 4 × 4 và 16 × 16."),
+        ("2. Nối các ô dày", "cluster() giữ ô có ít nhất 5 quan sát lịch sử trên lưới PAPI và nối các ô dày chung cạnh bằng DFS."),
+        ("3. Gán nhãn năm 2024", "predict() tra vị trí của cặp điểm trên lưới đã dựng. Điểm ngoài vùng dày nhận nhãn −1."),
+    ]):
+        y = 204 + 126*i
+        _add_text(s3, f"step-{i}", title, 55, y, 670, 38, 26, COLORS["navy"], True)
+        _add_text(s3, f"details-{i}", line, 55, y+39, 655, 85, 23)
+    _add_text(s3, "toy-title", "Ví dụ 3 × 3 với ngưỡng 3 điểm", 765, 133, 465, 38, 24, COLORS["teal"], True)
     toy_tbl = _add_table(
         s3,
         "toy-grid",
@@ -414,42 +328,14 @@ def build_detailed_deck(
             run.font.bold = (is_a or is_b)
             run.font.size = _pt(28)
             run.font.color.rgb = COLORS["teal"] if is_a else (COLORS["blue"] if is_b else COLORS["gray"])
-    _add_text(
-        s3,
-        "toy-result",
-        "2 cụm × 7 điểm (A, B), 1 điểm nhãn −1\nKề góc chéo (0,1)−(1,2) không nối cụm",
-        775,
-        382,
-        445,
-        58,
-        size_px=17.5,
-    )
-    _add_text(
-        s3,
-        "implementation",
-        "PAPI 2D · Lưới 16 × 16 (L=3, f=4), min_count = 5.\n"
-        "Ánh xạ từng trục xⱼ về [0, R−1], giữ bất biến\n"
-        "z-score 869/869 ô và tắt mặc định significance_z.",
-        775,
-        456,
-        445,
-        142,
-        size_px=17.5,
-        color=COLORS["navy"],
-        bold=True,
-    )
-    _add_text(
-        s3,
-        "synthetic",
-        f"Giả lập 240 điểm: ARI = {_dec(evidence['synthetic_ari'])} · {evidence['synthetic_clusters']} cụm tách biệt · {evidence['synthetic_noise']}/240 điểm nhãn −1.",
-        55,
-        620,
-        1165,
-        36,
-        size_px=19.5,
-        color=COLORS["teal"],
-        bold=True,
-    )
+    _add_text(s3, "toy-result", "Hai vùng chỉ chạm góc nên tạo hai cụm, mỗi cụm 7 điểm. Điểm lẻ nhận nhãn −1.",
+              765, 396, 452, 132, 23)
+    _add_text(s3, "synthetic",
+              f"Kiểm chứng trên 240 điểm giả lập   ·   ARI = {_dec(evidence['synthetic_ari'])}   ·   {evidence['synthetic_noise']} điểm ngoài vùng dày",
+              55, 594, 1165, 43, 25, COLORS["teal"], True)
+    _add_text(s3, "implementation",
+              "Cài đặt giữ điểm ở cận trên bounds_max_, dùng expm1 khi truy vấn và thử lưới phân vị QuantileSTING.",
+              55, 650, 1170, 48, 20, COLORS["gray"])
     selection = evidence["min_count_comparison"]
     three, five, eight = selection["rows"]
     validation_n = selection["validation_n"]
@@ -479,21 +365,20 @@ def build_detailed_deck(
         if r["section"] == "common_sample_silhouette" and r["dataset"] == "2011-2023 (n=808)"
     }
     _uboot = {r["method"]: r for r in _unsup_rows if r["section"] == "province_bootstrap_200"}
-    _ugmm2 = next(r for r in _unsup_rows if r["section"] == "gmm_808" and r["method"] == "GMM full (k=2)")
 
     def _uf(val: str, d: int = 3) -> str:
         return _dec(float(val), d)
 
     s5 = prs.slides[4]
     _clear_slide_shapes(s5)
-    _add_chrome(s5, "Đối chứng 5 thuật toán & Bootstrap 200")
+    _add_chrome(s5, "So sánh STING với bốn cách phân cụm khác")
     _add_table(
         s5,
         "comparison",
         [
-            ["Phương pháp (trên 808 điểm ≤ 2023)", "Cụm", "Nhiễu −1", "Silh. / 631", "DB / CH", "Boot 200 (Giữ / ARI)"],
+            ["Phương pháp (808 điểm)", "Cụm", "Nhiễu −1", "Silh. / 631", "DB / CH", "200 lần (giữ nhãn / ARI)"],
             [
-                "STING (3/4/5/2)",
+                "STING (16 × 16)",
                 "3",
                 _pct(float(_u631["STING (3/4/5/2)"]["noise_ratio"])),
                 _uf(_u631["STING (3/4/5/2)"]["silhouette_common"]),
@@ -522,7 +407,7 @@ def build_detailed_deck(
                 "0,0%",
                 _uf(_u631["GMM full (k=3)"]["silhouette_common"]),
                 f"{_uf(_u631['GMM full (k=3)']['davies_bouldin'])} / {_uf(_u631['GMM full (k=3)']['calinski_harabasz'], 1)}",
-                f"BIC k=2: {float(_ugmm2['bic']):,.1f}".replace(",", "X").replace(".", ",").replace("X", "."),
+                "Chưa đo",
             ],
             [
                 "DBSCAN (ε = 0,2, MinPts = 5)",
@@ -536,7 +421,7 @@ def build_detailed_deck(
         55,
         142,
         [335, 76, 130, 150, 195, 284],
-        [54, 58, 58, 58, 58, 58],
+        [52, 49, 49, 49, 49, 49],
         font_px=19,
     )
     _add_text(
@@ -544,7 +429,7 @@ def build_detailed_deck(
         "shared",
         f"Silhouette dùng mẫu giao {evidence['shared_n']} điểm. DB và CH tính trên tập đã vào cụm của từng phương pháp.",
         55,
-        504,
+        459,
         1170,
         38,
         size_px=20.5,
@@ -553,65 +438,25 @@ def build_detailed_deck(
     )
     pc = evidence["post_clustering"]
 
-    def _ms(value: float) -> str:
-        return f"{value:,.1f}".replace(",", "X").replace(".", ",").replace("X", ".")
-
-    def _dot(size: str) -> str:
-        return f"{int(size):,}".replace(",", ".")
-
-    _add_text(
-        s5,
-        "post_cluster",
-        "Đánh giá sau phân cụm trên 808 điểm gốc, mỗi thuật toán chỉ tính trên số điểm nó gán vào cụm — Silhouette "
-        f"STING {_dec(pc['silhouette']['STING (đóng băng)'])} · K-Means k=2 {_dec(pc['silhouette']['K-Means k=2'])} · DBSCAN {_dec(pc['silhouette']['DBSCAN eps=0.2'])}; "
-        "ARI / NMI so với phân hoạch STING: "
-        f"K-Means k=2 {_dec(pc['ari']['K-Means k=2'])} / {_dec(pc['nmi']['K-Means k=2'])} · DBSCAN {_dec(pc['ari']['DBSCAN eps=0.2'])} / {_dec(pc['nmi']['DBSCAN eps=0.2'])}.",
-        55,
-        548,
-        1170,
-        56,
-        size_px=19,
-    )
-    _add_text(
-        s5,
-        "affine",
-        f"Thí nghiệm toàn kỳ: {evidence['same_cells']}/869 điểm giữ nguyên ô STING sau z-score · Truy vấn top-down giảm 79,6%–82,8% số ô thăm.",
-        55,
-        614,
-        1170,
-        36,
-        size_px=20,
-        color=COLORS["teal"],
-        bold=True,
-    )
-    fastest = pc["fastest"]
-    sting_fastest = [_dot(size) for size, algorithm in fastest.items() if algorithm == "STING"]
-    dbscan_fastest = [_dot(size) for size, algorithm in fastest.items() if algorithm == "DBSCAN"]
-
-    def _list(values: list[str]) -> str:
-        return values[0] if len(values) == 1 else ", ".join(values[:-1]) + " và " + values[-1]
-
-    _add_text(
-        s5,
-        "ablation_efficiency",
-        f"Ablation: hạ ngưỡng ô dày 5 → 3 điểm cho {pc['lower_threshold_in']}/{pc['holdout_n']} tỉnh vào cụm, dùng tầng 1 cho "
-        f"{pc['level_one_in']}/{pc['holdout_n']} (cấu hình đầy đủ {pc['baseline_in']}/{pc['holdout_n']}).\n"
-        f"Hiệu năng: DBSCAN nhanh nhất ở {_list(dbscan_fastest)} điểm "
-        f"({_ms(pc['total_ms']['808']['DBSCAN'])} ms so với {_ms(pc['total_ms']['808']['STING'])} ms của STING); "
-        f"STING nhanh nhất ở {_list(sting_fastest)} điểm.",
-        55,
-        656,
-        1170,
-        58,
-        size_px=17.5,
-        color=COLORS["navy"],
-    )
+    _add_text(s5, "post_cluster",
+              f"Đánh giá sau phân cụm trên các điểm được gán nhãn cụm. Silhouette của STING là "
+              f"{_dec(pc['silhouette']['STING (đóng băng)'])}, K-Means là {_dec(pc['silhouette']['K-Means k=2'])} "
+              f"và DBSCAN là {_dec(pc['silhouette']['DBSCAN eps=0.2'])}. "
+              f"Trong hai đối chứng này, DBSCAN gần STING hơn với ARI {_dec(pc['ari']['DBSCAN eps=0.2'])} và NMI {_dec(pc['nmi']['DBSCAN eps=0.2'])}.",
+              55, 505, 1170, 80, 21)
+    _add_text(s5, "affine",
+              f"Trên toàn kỳ, {evidence['same_cells']}/869 điểm giữ nguyên ô STING sau chuẩn hóa z-score.",
+              55, 585, 1170, 40, 22, COLORS["teal"], True)
+    _add_text(s5, "ablation_efficiency",
+              f"Ablation · Hạ ngưỡng từ 5 xuống 3 làm số tỉnh vào cụm tăng từ 48/61 lên {pc['lower_threshold_in']}/61.\n"
+              "Hiệu năng · DBSCAN nhanh nhất ở 808 điểm. STING nhanh nhất từ 10.000 điểm trong các lần đo.",
+              55, 630, 1170, 68, 20, COLORS["navy"])
     s2d = evidence.get("sting_2d_deep", {})
     if s2d:
         _set_notes(
             s5,
             f"Năm họ thuật toán fit cùng 808 quan sát chuẩn hóa. Mẫu giao 631 loại những điểm STING hoặc DBSCAN gán -1. "
-            f"STING giữ 0,874 nhãn qua 200 vòng bootstrap tỉnh (ARI = 0,637), vượt Ward (0,707 / 0,475); GMM full k=2 đạt BIC thấp nhất (4.300,3). "
+            f"Tỷ lệ giữ nhãn trung bình của STING là 0,874 qua 200 lần lấy mẫu lại theo tỉnh (ARI = 0,637), vượt Ward (0,707 / 0,475); GMM full k=2 đạt BIC thấp nhất (4.300,3). "
             f"Phân tích sâu 2D (sting_2d_deep_dive.py) xác nhận: dịch gốc lưới 15 pha giữ ARI TB = {_dec(s2d['gs_ari_mean'], 4)} "
             f"(đồng thuận nhị phân 2024 tối thiểu {_pct(s2d['gs_agree_min'])}); nới kề 4→8 hướng (mc=5) gộp k=3→1 (ARI={_dec(s2d['conn8_ari'], 4)}); "
             f"và Elip Mahalanobis 2D Conformal 90% phủ {_pct(s2d['mah_cov'])} (giảm {100 * (1 - s2d['mah_area_ratio']):.1f}% diện tích so với Bonferroni).\n"
@@ -633,16 +478,16 @@ def build_detailed_deck(
         )
 
     # ------------------------------------------------------------------
-    # SLIDE 02 / 15: Data, 6-step Preprocessing Audit & Sensitivity
+    # SLIDE 02 / 12: Data, 6-step Preprocessing Audit & Sensitivity
     # ------------------------------------------------------------------
     s2 = prs.slides[1]
     _clear_slide_shapes(s2)
-    _add_chrome(s2, "Dữ liệu PAPI, tiền xử lý 6 bước & kiểm chứng độ nhạy")
+    _add_chrome(s2, "Từ 882 quan sát PAPI đến lưới tham chiếu")
     _add_text(
         s2,
         "sample",
         f"{evidence['panel_rows']} dòng × {evidence['panel_columns']} cột · 63 tỉnh × 14 năm. "
-        f"Đủ hai chỉ tiêu: {evidence['all_complete_n']} dòng; thiếu: 13 dòng (22 ô).",
+        f"Có {evidence['all_complete_n']} dòng đủ cả hai điểm và 13 dòng thiếu điểm.",
         60,
         138,
         1160,
@@ -651,7 +496,7 @@ def build_detailed_deck(
         color=COLORS["teal"],
         bold=True,
     )
-    _add_text(s2, "feature-heading", "Hai chỉ tiêu & Tiền xử lý Test → Decide", 60, 190, 545, 34, size_px=23, color=COLORS["teal"], bold=True)
+    _add_text(s2, "feature-heading", "Hai chỉ tiêu dùng để phân cụm", 60, 190, 545, 34, size_px=23, color=COLORS["teal"], bold=True)
     _add_table(
         s2,
         "features",
@@ -673,9 +518,9 @@ def build_detailed_deck(
         "preproc-audit",
         [
             ["Bước kiểm định", "Quyết định bảo toàn dữ liệu"],
-            ["Dedup & mã 0", f"0/882 trùng · {pr['zero_to_nan']} ô 0→NaN · Giữ {missing_fmt} ô thiếu"],
-            ["Scale & |z|>3", f"{pr['scale_flagged']}/37 cờ nhảy · Giữ {pr['outliers_train2d']}/808 |z|>3 (xóa → nhiễu {pr['drop_outlier_noise']})"],
-            ["Độ nhạy B/C vs A", f"|Δ CV| ≤ {pr['max_abs_delta']} < cv_std(A) (Ridge, LR, GNB)"],
+            ["Khóa và mã 0", f"0 khóa trùng · {pr['zero_to_nan']} ô 0→NaN · Giữ {missing_fmt} ô thiếu"],
+            ["Điểm cực trị", f"Giữ {pr['outliers_train2d']} điểm có |z| > 3. Nếu bỏ, tỷ lệ ngoài vùng dày lên {pr['drop_outlier_noise']}"],
+            ["Thử điền thiếu", f"Chênh lệch khi kiểm định chéo không quá {pr['max_abs_delta']}"],
         ],
         60,
         434,
@@ -683,16 +528,16 @@ def build_detailed_deck(
         [46, 56, 58, 56],
         font_px=16.5,
     )
-    _add_text(s2, "protocol-heading", "Phân tách chặt theo thời gian", 640, 190, 580, 34, size_px=23, color=COLORS["teal"], bold=True)
+    _add_text(s2, "protocol-heading", "Chọn lưới theo thời gian", 640, 190, 580, 34, size_px=23, color=COLORS["teal"], bold=True)
     _add_table(
         s2,
         "protocol",
         [
-            ["Giai đoạn", "Vai trò trong pipeline"],
-            ["Đến 2020", "Sàng lọc đặc trưng, fit cấu hình ứng viên"],
-            ["2021–2022", "Chọn cấu hình STING & CV hồi quy/phân loại"],
-            ["2011–2023", "Fit lại lưới 808 dòng (và nhánh 8D ≤ 2023)"],
-            ["2024", "Giữ scaler & lưới; gán 61 dòng / đánh giá 59 tỉnh"],
+            ["Giai đoạn", "Cách sử dụng dữ liệu"],
+            ["Đến 2020", "Thử các cặp chỉ tiêu và lưới"],
+            ["2021–2022", "Chọn lưới 16 × 16, ngưỡng 5"],
+            ["2011–2023", "Dựng lại lưới trên 808 quan sát"],
+            ["2024", "Gán 61 tỉnh, đối chiếu 59 tỉnh đủ điểm cả hai năm"],
         ],
         640,
         240,
@@ -703,7 +548,7 @@ def build_detailed_deck(
     _add_text(
         s2,
         "train-only",
-        "StandardScaler chỉ fit trên tập huấn luyện ở từng bước; hoàn toàn không nội suy ô thiếu.",
+        "Điểm năm 2024 dùng lại tham số chuẩn hóa và biên lưới đến hết 2023.",
         640,
         594,
         580,
@@ -714,9 +559,9 @@ def build_detailed_deck(
     )
     _set_notes(
         s2,
-        "Slide 2 hợp nhất dữ liệu PAPI (882×41) với quy trình 6 bước PREPROCESSING_PIPELINE và bằng chứng kiểm định trong preprocessing_audit.csv & preprocessing_sensitivity.csv: "
+        "Bảng PAPI có 882 dòng và 41 cột. Điểm quan trọng là giữ nguyên các dòng thiếu trong bảng và chỉ dùng các cặp đủ điểm khi dựng lưới. "
         "0/882 dòng trùng khóa; 109 ô điểm 0 quy về NaN (giữ nguyên 4.649/32.634 ô thiếu); đối chiếu Mendeley 756 khóa / 5.118 giá trị có max |diff| = 0.0; "
-        "xóa 7 điểm |z|>3 trên train 2011–2023 làm co biên min/max của lưới đều STING khiến tỷ lệ nhiễu vọt từ 19,6% lên 24,6%, nên quyết định giữ nguyên. "
+        "Bỏ 7 điểm có |z| > 3 trên mẫu 2011–2023 làm co biên lưới và tăng tỷ lệ ngoài vùng dày từ 19,6% lên 24,6%. Nhóm giữ các điểm hợp lệ. "
         "Thử nghiệm thay dropna bằng SimpleImputer(median) (biến thể B) hay TrainFoldWinsorizer (C) chỉ tạo |Δ CV| ≤ 0,015 (< cv_std của A là 0,056–0,130).",
         [
             "data/processed/papi_panel_v1_LOCKED.csv",
@@ -730,343 +575,197 @@ def build_detailed_deck(
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 08 / 15: Forecast + Edge Misses + Balanced Classifiers
-    # ------------------------------------------------------------------
+    # Merge the four group shares into the observation slide.
+    s6 = prs.slides[5]
+    groups = next(sh.table for sh in s6.shapes if sh.name == "groups")
+    groups.columns[0].width = _px(228)
+    groups.columns[1].width = _px(120)
+    for col in (2, 3):
+        groups.columns[col].width = _px(116)
+    for i in range(5):
+        cell = groups.cell(i, 1)
+        run = cell.text_frame.paragraphs[0].runs[0]
+        if i == 0:
+            run.text = "Tỉnh (%)"
+        else:
+            n = int(run.text.split()[0])
+            run.text = f"{n} ({_pct(n / 63)})"
+        run.font.size = _pt(18)
+        cell.margin_left = cell.margin_right = _px(2)
+    _set_notes(s6,
+        "Nhận xét về 63 tỉnh. Tỷ lệ trong bảng tính trên 63 tỉnh. Trên 61 tỉnh đủ điểm có 48 tỉnh vào Cụm 2, "
+        "12 tỉnh ở ô thưa có điểm và Quảng Ninh ở ô rỗng. Vĩnh Phúc và Tiền Giang thiếu điểm. "
+        "Hai nhóm ngoài vùng dày cùng có nhãn −1. Mốc 1,8791 tính từ 48 tỉnh trong vùng dày năm 2024, chỉ để rà soát hồi cứu. "
+        "Cột 4.2 và 6.1 dùng thang điểm PAPI gốc. Hai nhóm ngoài vùng dày có trung vị 6.1 lần lượt là 1,963 và 1,787.",
+        ["results/papi_observed_grid_2024.csv", "results/stakeholder_province_summary_2024.csv"])
+
+    # Historical cluster profiles and year-paired comparisons.
+    stats = evidence["province_stats"]
+    s4, s7 = prs.slides[3], prs.slides[6]
+    for slide, name in ((s4, "meaning"), (s7, "transition-limit")):
+        shape = next(sh for sh in slide.shapes if sh.name == name)
+        shape.element.getparent().remove(shape.element)
+    _add_text(s4, "meaning", "Cả 63 tỉnh từng vào Cụm 2. Cụm 0 chỉ xuất hiện đến năm 2015, Cụm 1 đến năm 2018.",
+              60, 587, 1155, 84, 26, COLORS["navy"], True)
+    _set_notes(s4,
+        "Lưới tham chiếu dùng 808 quan sát từ 2011 đến 2023. Mỗi tỉnh có thể thuộc nhiều cụm qua các năm. "
+        "Cụm 0 có 5 quan sát từ 5 tỉnh trong 3 năm. Cụm 1 có 16 quan sát từ 12 tỉnh trong 6 năm. "
+        "Cụm 2 có 629 quan sát từ 63 tỉnh trong 13 năm. Vì vậy, mã cụm không xếp hạng tỉnh.",
+        ["results/predict_all_years.csv", "notebooks/Nhom15_STING_PAPI.ipynb"])
+    _add_text(s7, "transition-limit", "Một tỉnh có thể rời vùng dày ngay cả khi cả hai điểm PAPI đều tăng.",
+              60, 568, 604, 85, 24, COLORS["teal"], True)
+    _set_notes(prs.slides[0],
+        "Thưa thầy và các bạn, nếu cả hai điểm PAPI đều tốt lên thì một tỉnh có thể rời cụm hay không? "
+        "Nhóm 15 sẽ trả lời bằng cách truy vết từng ô, đối chiếu điểm qua hai năm và thử dịch lưới.",
+        ["reports/Nhom15_BaoCao_STING_PAPI.docx", "notebooks/Nhom15_STING_PAPI.ipynb"],
+        ["https://www.vldb.org/conf/1997/P186.PDF", "https://papi.org.vn/"])
+    forecast = evidence["forecast"]
+    ridge = next(row for row in forecast["grid"] if row["method"] == "forecast")
+    scores = [next(r["mae"] for r in forecast["scores"] if r["method"] == "forecast" and r["target"] == f)
+              for f in ("sd_4_2", "sd_6_1")]
     s8 = prs.slides[7]
     _clear_slide_shapes(s8)
-    _add_chrome(s8, "Dự báo điểm cải thiện MAE nhưng bỏ sót vùng rìa")
-    f_scores = evidence["forecast"]["scores"]
-    def _sc(tgt: str, mth: str):
-        return next(r for r in f_scores if r["target"] == tgt and r["method"] == mth)
-    _add_table(
-        s8,
-        "forecast-scores",
-        [
-            ["Chỉ tiêu", "MAE Ridge", "MAE giữ 2023", "RMSE Ridge", "RMSE giữ 2023"],
-            ["4.2", _dec(_sc("sd_4_2", "forecast")["mae"], 4), _dec(_sc("sd_4_2", "carry")["mae"], 4), _dec(_sc("sd_4_2", "forecast")["rmse"], 4), _dec(_sc("sd_4_2", "carry")["rmse"], 4)],
-            ["6.1", _dec(_sc("sd_6_1", "forecast")["mae"], 4), _dec(_sc("sd_6_1", "carry")["mae"], 4), _dec(_sc("sd_6_1", "forecast")["rmse"], 4), _dec(_sc("sd_6_1", "carry")["rmse"], 4)],
-        ],
-        60,
-        148,
-        [160, 250, 250, 250, 250],
-        [56, 62, 62],
-        font_px=24,
-    )
-    rg = evidence["rigor_summary"]
-    cb = {r["model"]: r for r in evidence["course_baselines"]}
-    nb = cb["gaussian naive bayes"]
-    sup = evidence["supervised_summary"]
-    forecast_grid = next(row for row in evidence["forecast"]["grid"] if row["method"] == "forecast")
-    outside = evidence["forecast"]["actual_outside"]
-    missed = forecast_grid["missed_out"]
-    total = forecast_grid["n"]
-    predicted_inside = total - forecast_grid["out_correct"] - forecast_grid["false_out"]
-    _add_text(s8, "recall-value", f"{forecast_grid['out_correct']} / {outside}", 60, 326, 520, 58, size_px=50, color=COLORS["orange"], bold=True)
-    _add_text(
-        s8,
-        "recall-label",
-        "tỉnh ngoài vùng dày được nhận diện.\n"
-        f"Bỏ sót {missed}/{outside} tỉnh. {predicted_inside}/{total} dự báo vào vùng dày.\n"
-        f"Độ đúng cân bằng {_dec(forecast_grid['balanced_zone_accuracy'], 3)}.",
-        60,
-        388,
-        560,
-        102,
-        size_px=19,
-    )
-    _add_text(s8, "auc-value", f"AUC {_dec(evidence['forecast']['scenario_auc'])}", 655, 326, 565, 58, size_px=50, color=COLORS["teal"], bold=True)
-    _add_text(
-        s8,
-        "auc-label",
-        f"Hồi cứu thăm dò từ {evidence['forecast']['scenario_count']} cặp phần dư Ridge.\n"
-        f"Mô hình phân loại C3 (Platt) đạt ROC-AUC {_dec(rg['cal_rf_ho_auc'], 3)}.",
-        655,
-        388,
-        565,
-        102,
-        size_px=19,
-    )
-    _add_card_rect(s8, "clf-panel", 55, 502, 1170, 156, COLORS["paleTeal"])
-    _add_text(
-        s8,
-        "classification-scope",
-        f"Phân loại vùng lưới STING (CV expanding 2017–2022; giữ holdout 2024 n=59 ngoài tuning):\n"
-        f"• Baseline học phần (6 model): GaussianNB CV {_dec(nb['value_cv'])} (HO F1 {_dec(nb['holdout_macro_f1'])}); "
-        f"KNN {_dec(cb['knn']['value_cv'])}; SVM-RBF {_dec(cb['svm (rbf)']['value_cv'])}; LR {_dec(cb['logistic regression']['value_cv'])}; "
-        f"DT {_dec(cb['decision tree']['value_cv'])}; RF gốc {_dec(cb['random forest']['value_cv'])}.\n"
-        f"• Cân bằng lớp: C3 RF (balanced) CV macro-F1 {_dec(sup['rf_bal_cv'])} (HO {_pct(sup['rf_bal_acc'])} / F1 {_dec(sup['rf_bal_f1'])}); "
-        f"C1 LR (balanced) {_dec(sup['lr_bal_cv'])} (HO {_pct(sup['lr_bal_acc'])} / {_dec(sup['lr_bal_f1'])}).\n"
-        f"• Nested CV 2018–2022 (Exp A): tinh chỉnh theo năm kéo RF cân bằng còn {_dec(rg['ncv_rf_f1'], 3)} (lạc quan +{_dec(rg['ncv_rf_opt'], 4)}), "
-        f"thấp hơn GaussianNB cố định ({_dec(rg['ncv_nb_f1'], 3)}).",
-        72,
-        510,
-        1136,
-        144,
-        size_px=18,
-        color=COLORS["navy"],
-        bold=False,
-    )
-    _set_notes(
-        s8,
-        f"Ridge dự báo hai chỉ tiêu cho {total} tỉnh có đủ dữ liệu đối chiếu. Khi đặt hai điểm dự báo lên lưới, mô hình nhận diện {forecast_grid['out_correct']}/{outside} tỉnh ngoài vùng dày và bỏ sót {missed}/{outside}. "
-        "Ridge hai đích α=1,0 (n=738) cho MAE 6.1 là 0,0641. Slide 9 trình bày bài toán đơn đích 6.1 với Ridge α=0,1 (n=740, MAE 0,0640). "
-        "AUC 0,816 thuộc phân tích kịch bản sai số của Ridge hai đích. ROC-AUC 0,705 thuộc mô hình phân loại C3 hiệu chỉnh Platt. C3/C1 đạt macro-F1 CV 0,524 / 0,486. Riêng Nested CV, RF cân bằng đạt 0,480 và GaussianNB đạt 0,556.",
-        [
-            "results/papi_forecast_2024.json",
-            "results/supervised_metrics.csv",
-            "results/course_supervised_baselines.csv",
-            "results/rigor_nested_cv.csv",
-            "results/rigor_classification_calibration.csv",
-        ],
-    )
+    _add_chrome(s8, "Rời Cụm 2 có đồng nghĩa với giảm điểm?")
+    left = stats["moves"][1]
+    _add_text(s8, "sample", "59 tỉnh có đủ hai chỉ tiêu trong cả năm 2023 và 2024", 60, 124, 1160, 46,
+              26, COLORS["teal"], True)
+    _add_table(s8, "changes", [
+        ["2023 → 2024", "Số tỉnh", "Trung vị Δ4.2", "Trung vị Δ6.1", "Cả hai tăng", "Cả hai giảm"],
+        *stats["moves"]], 60, 192, [267, 122, 205, 205, 177, 184], [55]*5, font_px=23)
+    _add_text(s8, "delta", "Δ là điểm năm 2024 trừ điểm năm 2023 của cùng tỉnh. “Ngoài” chỉ các tỉnh ngoài vùng dày.",
+              60, 483, 1160, 48, 20, COLORS["gray"])
+    _add_text(s8, "increases", f"{left[4]}/{left[1]}", 60, 539, 166, 109, 76, COLORS["teal"], True)
+    _add_text(s8, "interpretation", "tỉnh rời Cụm 2 tăng cả hai điểm PAPI.", 225, 550, 995, 52, 33, COLORS["navy"], True)
+    _add_text(s8, "counterexample", "Ở chiều ngược lại, một tỉnh vào Cụm 2 dù cả hai điểm giảm.",
+              225, 610, 995, 62, 25)
+    _set_notes(s8,
+        "Chúng ta vừa theo dõi Lạng Sơn đi vào Cụm 2. Bây giờ hãy đọc hàng thứ hai ở chiều ngược lại. Trong bảy tỉnh rời Cụm 2, bốn tỉnh tăng cả hai điểm và không tỉnh nào giảm cả hai. "
+        "Tính chênh lệch cho từng tỉnh trước khi lấy trung vị. Các trường hợp còn lại có hai chỉ tiêu trái chiều hoặc có điểm giữ nguyên. "
+        "STING cho biết cặp điểm có phổ biến trong lịch sử hay không. "
+        "Khi được hỏi về hồi quy, Ridge sai phân 6.1 có R² kiểm định chéo 0,2732. Khoảng Conformal 90% phủ 56/59 tỉnh (94,9%). "
+        "Rà soát theo cận dưới 1,7848 có độ chính xác dương 4/28 trong hồi kiểm.\n\n"
+        f"Hỏi đáp về dự báo. Ridge có MAE trên hai trục là {_dec(scores[0], 4)} và {_dec(scores[1], 4)}. "
+        f"{ridge['out_correct']} / {forecast['actual_outside']} tỉnh ngoài vùng dày được nhận diện. "
+        f"Bỏ sót {ridge['missed_out']}/{forecast['actual_outside']} tỉnh. Hồi cứu thăm dò theo kịch bản sai số đạt AUC {_dec(forecast['scenario_auc'])}. "
+        "Phân loại nhãn STING bằng rừng ngẫu nhiên cân bằng đạt macro-F1 kiểm định chéo 0,524. "
+        "Hồi quy logistic cân bằng khớp 74,6% nhãn năm 2024.",
+        ["results/predict_all_years.csv", "results/papi_forecast_2024.json", "results/supervised_metrics.csv",
+         "results/regression_deep_analysis.csv", "results/regression_conformal_2024.csv",
+         "notebooks/Nhom15_STING_PAPI.ipynb"])
 
-    # ------------------------------------------------------------------
-    # SLIDE 09 / 15 (NEW): Deep Regression (17 Configs), Conformal 90% & E3
+    # SLIDE 09 / 12 (UPGRADED): High-Dim Robustness -> QuantileSTING & CLIQUE
     # ------------------------------------------------------------------
     s9 = prs.slides[8]
     _clear_slide_shapes(s9)
-    _add_chrome(s9, "Hồi quy 17 cấu hình 6.1, Conformal 90% & Backtest E3")
-    reg = evidence["regression_deep"]
-    _add_text(s9, "reg-head", "17 cấu hình, 740 cặp huấn luyện (Ridge 8 biến α=0,1)", 55, 136, 580, 32, size_px=21, color=COLORS["teal"], bold=True)
-    _add_table(
-        s9,
-        "reg-table",
-        [
-            ["Cấu hình / Cơ chế", "CV R²", "Holdout MAE (R²)"],
-            ["Giữ nguyên năm trước (baseline)", _dec(reg["carry_cv_r2"], 4), f"{_dec(reg['carry_ho_mae'], 4)} ({_dec(reg['carry_ho_r2'], 3)})"],
-            ["AR(1) OLS (chỉ dùng 6.1 năm t)", _dec(reg["ar1_cv_r2"], 4), f"{_dec(reg['ar1_ho_mae'], 4)} ({_dec(reg['ar1_ho_r2'], 3)})"],
-            ["Ridge 8 đặc trưng (chính thức)", _dec(reg["ridge_cv_r2"], 4), f"{_dec(reg['ridge_ho_mae'], 4)} ({_dec(reg['ridge_ho_r2'], 3)})"],
-            ["Sai phân Δ6.1 = y(t+1)−y(t) Ridge", _dec(reg["delta_cv_r2"], 4), f"{_dec(reg['delta_ho_mae'], 4)} ({_dec(reg['delta_ho_r2'], 3)})"],
-            ["Panel FE (63 tỉnh, Ridge + OH)", _dec(reg["panel_fe_cv_r2"], 4), f"{_dec(reg['panel_fe_ho_mae'], 4)} ({_dec(reg['panel_fe_ho_r2'], 3)})"],
-            ["Ablation Ridge (7F, bỏ 6.1)", _dec(reg["ablation_cv_r2"], 4), f"{_dec(reg['ablation_ho_mae'], 4)} ({_dec(reg['ablation_ho_r2'], 3)})"],
-        ],
-        55,
-        172,
-        [295, 130, 155],
-        [40, 39, 39, 39, 39, 39, 41],
-        font_px=16.5,
-    )
-    _add_card_rect(s9, "reg-box", 55, 458, 580, 202, COLORS["paleTeal"])
-    _add_text(
-        s9,
-        "reg-findings",
-        f"Phát hiện cơ chế, suy luận cặp, Conformal & W7:\n"
-        f"• VIF 4.1–4.3 = 3,76–5,00 (κ = 5,09); Ridge vượt carry trên OOF (n=366, Wilcoxon p = {_dec(reg['wilcoxon_oof_p'], 4)}, CR1 63 tỉnh p = {_dec(rg['cr1_rc_p'], 4)}, WCR = {_dec(rg['wcr_rc_p'], 4)}); lag-1 r₁ = {_dec(rg['lag1_r'], 3)} (p = {_dec(rg['lag1_p'], 4)}).\n"
-        f"• Conformal 90% (±{_dec(reg['conf90_rad'], 4)}) phủ 56/59 (94,9%). Theo cận dưới <1,7848, 4/28 tỉnh được gắn cờ thuộc nhóm ngoài vùng dày có 6.1 thực <1,8791. W2 rộng {_dec(rg['rw2_w'], 4)}, phủ {_pct(rg['rw2_cov'])}.\n"
-        f"• Cửa sổ W7 (Exp E): MAE Ridge {_dec(rg['w7_ridge_mae'], 4)} (R² {_dec(rg['w7_ridge_r2'], 3)}) / EN {_dec(rg['w7_en_mae'], 4)} ({_dec(rg['w7_en_r2'], 3)}); E3 thắng 4/6 năm; Moran's I = {_dec(evidence['spatial']['resid_i'], 4)} (p = {_dec(evidence['spatial']['resid_p'], 4)}).",
-        70,
-        465,
-        552,
-        190,
-        size_px=14.8,
-        color=COLORS["ink"],
-    )
-    _fit_picture(s9, ROOT / "results/figs/regression_diagnostics_deep.png", 648, 138, 578, 520)
-    _set_notes(
-        s9,
-        "Slide 9 trình bày kết quả đối chiếu 17 mô hình hồi quy đơn chỉ tiêu 6.1: tín hiệu dự báo cốt lõi đến từ quán tính AR(1) (bỏ 6.1 R² sụp về −0,2637, holdout 0,0658 / R² 0,289), mô hình sai phân Δ6.1 Ridge α=50 đạt CV R² cao nhất 0,2732 (phi tuyến RF/KNN/HistGB chỉ đạt 0,168–0,197), Ridge vượt carry-forward có ý nghĩa cả theo Wilcoxon OOF (p=0,01939) lẫn cluster-robust CR1 63 tỉnh (p=0,00191; WCR=0,0040), dù phần dư OOF vẫn còn tự tương quan âm nhẹ lag-1 (r₁=−0,153, p=0,0108). Khoảng Conformal 90% dùng phần dư ngoài fold năm đích 2018–2023, bán kính ±0,1403 và độ phủ thực nghiệm 56/59 (94,9%) năm 2024. Cận dưới <1,7848 đánh dấu 28 tỉnh, gặp 4/4 tỉnh ngoài vùng dày có 6.1 thấp theo mốc nội bộ 2024 là 1,8791. Khi so điểm quan sát với mốc lịch sử 1,7848, danh sách bốn tỉnh thay đổi và precision vẫn là 4/28. W2 có bề rộng 0,2437, phủ 93,2%. Ở cửa sổ trượt 7 năm (Exp E), ElasticNet W7 đạt MAE 0,0589 (R² 0,438) và Backtest E3 Ridge thắng MAE 4/6 năm; Moran's I phần dư 2024 chưa phát hiện tự tương quan 5% (I = −0,0431, p = 0,7930).",
-        [
-            "scripts/supervised/regression_deep_analysis.py",
-            "results/regression_deep_analysis.csv",
-            "results/regression_conformal_2024.csv",
-            "results/figs/regression_diagnostics_deep.png",
-            "results/future_work_backtest.csv",
-            "results/rigor_regression_inference_conformal.csv",
-            "results/rigor_regime_and_sting_bench.csv",
-        ],
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 10 / 15 (UPGRADED): High-Dim Robustness -> QuantileSTING & CLIQUE
-    # ------------------------------------------------------------------
-    s10 = prs.slides[9]
-    _clear_slide_shapes(s10)
-    _add_chrome(s10, "Độ bền số chiều: Từ loãng lưới đến STING đa chiều")
+    _add_chrome(s9, "Vì sao nhóm giữ lưới đều hai chiều?")
     hd = evidence["high_dim"]
-    _add_text(s10, "hd-head", "Điểm nghẽn lưới đều & Giải pháp Quantile / CLIQUE", 55, 136, 575, 32, size_px=21.5, color=COLORS["teal"], bold=True)
-    _add_table(
-        s10,
-        "robustness",
-        [
-            ["Cấu hình đối chiếu", "k", "Nhiễu", "Silh.", "Phủ 2024"],
-            ["PCA(2) d1–d6 / 8D đều (gốc)", "1 / 3", "6,2 / 60,5%", "— / 0,297", "toàn kỳ"],
-            ["8D d1–d8 đều mc=2 (OFAT)", "2", "10,9%", "−0,089", "toàn kỳ"],
-            ["8D Quant. mc=4 (toàn kỳ)", str(hd["d8q4_k"]), _pct(hd["d8q4_noise"]), f"+{_dec(hd['d8q4_sil'], 3)}", "toàn kỳ"],
-            ["8D Quant. mc=5 (≤23→24)", str(hd["d8q5_k"]), _pct(hd["d8q5_noise"]), f"+{_dec(hd['d8q5_sil'], 3)}", _pct(hd["d8q5_ho"])],
-            ["8D sàng Quant. mc=7 (≤23→24)", str(hd["q7_k"]), _pct(hd["q7_noise"]), f"+{_dec(hd['q7_sil'], 3)}", _pct(hd["q7_ho"])],
-            ["CLIQUE 5D đều / 4D Quantile", f"{hd['cu5_k']} / {hd['cq4_k']}", f"{_pct(hd['cu5_noise'], 0)} / {_pct(hd['cq4_noise'])}", f"{_dec(hd['cu5_sil'], 3)} / {_dec(hd['cq4_sil'], 3)}", f"{_pct(hd['cu5_ho'], 0)} / {_pct(hd['cq4_ho'], 0)}"],
-        ],
-        55,
-        172,
-        [226, 48, 114, 102, 90],
-        [38, 40, 40, 40, 40, 40, 44],
-        font_px=15,
-    )
-    _add_card_rect(s10, "hd-box", 55, 474, 580, 186, COLORS["paleBlue"])
-    _add_text(
-        s10,
-        "hd-takeaway",
-        f"Vì sao lưới đều 8D thất bại, hiệu năng Top-Down & giữ chuẩn 2D:\n"
-        f"• Thang thưa 16ᵈ (f=4 lv=2 mc=5): ngoài vùng dày {_pct(hd['d2_f4_noise'])} ở 2D, {_pct(hd['d3_f4_noise'])} ở 3D và 100% ở 4D. Cụm lớn nhất vượt 90% số điểm đã vào cụm ở cả 28 cặp.\n"
-        f"• Truy vấn top-down (Exp E): giảm {_pct(rg['td_prune_lo'])}–{_pct(rg['td_prune_hi'])} số ô thăm ở hai hộp nhỏ, nhanh {_dec(rg['td_spd_lo'], 2)}–{_dec(rg['td_spd_hi'], 2)}×. significance_z tắt mặc định.\n"
-        f"• Giữ bản chính 2D (3/4/5/2): Quantile trên 2D 16×16 cắt nát vùng lõi lên {_pct(hd['q2d_noise'])} nhiễu (Silh. {_dec(hd['q2d_sil'], 3)}).",
-        70,
-        480,
-        552,
-        174,
-        size_px=16.5,
-        color=COLORS["navy"],
-        bold=False,
-    )
-    _fit_picture(s10, ROOT / "results/figs/high_dim_sting_analysis.png", 648, 138, 578, 520)
+    _add_text(s9, "axis", "Cùng 808 quan sát lịch sử, lưới 16 × 16 và ngưỡng 5 điểm",
+              60, 135, 1160, 52, 27, COLORS["teal"], True)
+    _add_table(s9, "robustness", [
+        ["Cách chia ô", "Ngoài vùng dày"],
+        ["STING chia đều", "19,6%"],
+        ["QuantileSTING theo phân vị", _pct(hd["q2d_noise"])],
+    ], 60, 217, [369, 222], [63, 80, 80], font_px=24)
+    _add_text(s9, "reason", "Chia theo phân vị làm tỷ lệ ngoài vùng dày tăng hơn gấp đôi trên cặp chỉ tiêu 4.2 và 6.1.",
+              60, 478, 586, 155, 25, COLORS["navy"], True)
+    _add_text(s9, "hd-head", "Khi tăng số chiều", 706, 216, 501, 51, 29, COLORS["navy"], True)
+    _add_text(s9, "hd-steps",
+              "Nếu mỗi trục có 16 khoảng, lưới hai chiều có 256 ô. Thêm một trục làm số ô tăng lên 4.096. "
+              "Với ít quan sát, nhiều ô không đủ 5 điểm.",
+              706, 282, 500, 183, 24)
+    _add_text(s9, "clique",
+              "CLIQUE tìm vùng dày trên các tập con của chỉ tiêu. Nhóm giữ hai trục PAPI để truy vết từng tỉnh.",
+              706, 484, 500, 171, 24)
     _set_notes(
-        s10,
-        "Slide 10 đặt cạnh nhau bảng robustness gốc (PCA k=1, 8D 60,5% nhiễu, mc=2 sil −0,089) với toàn bộ nghiên cứu STING đa chiều không rò rỉ 2024 (src/high_dim.py): "
+        s9,
+        "Trên 808 điểm, lưới đều tạo 3 cụm, lưới phân vị tạo 24 cụm. Giữ nguyên số khoảng trên mỗi trục làm số ô tăng nhanh theo số chiều. "
         "Rà 28 cặp và 56 bộ ba cho thấy một cụm thường chi phối số điểm được gán. Subspace CLIQUE ở 5D đều phủ 34% năm 2024, còn 4D phân vị phủ 21%. QuantileSTING 8D sàng lọc ở ngưỡng 7 cho bốn cụm và phủ 60,7% năm 2024. Exp E giảm 79,6–82,8% số ô thăm ở hai hộp nhỏ. Trên 2D 16 × 16, chia phân vị có 49,0% điểm ngoài vùng dày nên nhóm giữ cấu hình lưới đều 3/4/5/2.",
         ["results/robustness.csv", "src/high_dim.py", "scripts/analysis/high_dim_sting.py", "results/high_dim_sting.csv", "results/rigor_regime_and_sting_bench.csv"],
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 11 / 15 (UPGRADED SLIDE 9): External Validation + Naive vs CR1 Flag
+    # STING stability. Each bar is an editable PowerPoint shape on a common 0–16 scale.
+    pi = evidence["panel_inf"]
+    s10 = prs.slides[9]
+    _clear_slide_shapes(s10)
+    _add_chrome(s10, "Tỉnh nào đổi trạng thái khi dịch lưới?")
+    _add_text(s10, "measure", "Số lần vào vùng dày trong 16 vị trí lưới", 60, 127, 620, 42, 24, COLORS["navy"], True)
+    for i, (name, count, original) in enumerate(stats["border"]):
+        y = 185 + i * 35
+        color = COLORS["teal"] if original else COLORS["orange"]
+        _add_text(s10, "province-" + name, name, 60, y, 180, 32, 20)
+        bar = _add_card_rect(s10, "phase-" + name, 240, y+3, count*24, 18, color)
+        bar.line.fill.background()
+        _add_text(s10, "count-" + name, str(count), 250 + count*24, y-1, 52, 33, 20, color, True)
+    for x, label, color in [(60, "Trong vùng dày", "teal"), (306, "Ngoài vùng dày", "orange")]:
+        _add_text(s10, "key-"+color, label, x, 619, 225, 34, 21, COLORS[color], True)
+    _add_text(s10, "key", "Màu thể hiện trạng thái trên lưới gốc.", 60, 654, 575, 34, 18, COLORS["gray"])
+    _add_table(s10, "phase-summary", [
+        ["61 tỉnh đủ điểm năm 2024", "Số tỉnh"],
+        ["Luôn trong vùng dày", stats["always_in"]],
+        ["Luôn ngoài vùng dày", stats["always_out"]],
+        ["Đổi trạng thái", len(stats["border"])]],
+        670, 127, [405, 145], [56]*4, font_px=23)
+    _add_text(s10, "leave-one-out", "Bỏ lịch sử của từng tỉnh", 670, 391, 550, 50, 30, COLORS["navy"], True)
+    _add_text(s10, "kept", f"{stats['kept']}/61 tỉnh giữ trạng thái", 670, 448, 550, 55, 35, COLORS["teal"], True)
+    _add_text(s10, "example",
+              f"Chỉ Đồng Nai chuyển ra ngoài vùng dày khi dựng lại lưới từ 62 tỉnh còn lại. Đồng Nai vào vùng dày ở {stats['dong_nai']}/16 vị trí trong phép thử dịch lưới.",
+              670, 521, 540, 156, 24)
+    _set_notes(s10,
+        "Mỗi trục dịch 0, ¼, ½ hoặc ¾ bề rộng ô. Có 16 tổ hợp gồm cả gốc. 12 tỉnh đổi trạng thái gồm 7 trong và 5 ngoài ở lưới gốc. "
+        "Tần suất mô tả độ nhạy, không phải xác suất dự báo. Ở phép thử thứ hai, với mỗi tỉnh đủ điểm, loại lịch sử của tỉnh, "
+        "tính lại chuẩn hóa và biên lưới từ 62 tỉnh còn lại đến hết 2023, giữ cấu hình đã chọn rồi gán điểm năm 2024. "
+        "So trong và ngoài vùng dày vì mã cụm có thể đổi. "
+        f"\n\nHỏi đáp về PCI. Year-FE CR1 so sánh Cụm 2 so với −1 trên {pi['2d_pci_n_cr1']} dòng, p = {_p_str(pi['2d_pci_cr1'])}. "
+        f"Wald bốn nhóm sau hiệu chỉnh năm có F = {_dec(pi['2d_pci_waldf'], 4)}, p = {_p_str(pi['2d_pci_waldp'])}. "
+        "Cả hai chưa đủ bằng chứng về khác biệt PCI ở mức 5%. "
+        "Đối chiếu bổ sung khi hỏi đáp về PCI với lưới PAPI 8 chiều có p CR1 = 0,0156, Holm trong nhánh 0,047 và trên sáu phép 0,094. "
+        "Trong 383 phép thăm dò có 117 BH-FDR dưới 5%. Moran trên phần dư Ridge cho p = 0,7930.",
+        ["results/sting_stability_2024.csv", "results/sting_2d_deep_dive.csv", "notebooks/Nhom15_STING_PAPI_MoRong.ipynb",
+         "results/panel_inference.csv", "results/future_work_spatial.csv"])
+
+    # SLIDE 11 / 12 — Thống kê 4.2 và 6.1 theo nhóm tỉnh
     # ------------------------------------------------------------------
     s11 = prs.slides[10]
     _clear_slide_shapes(s11)
-    _add_chrome(s11, "Đối chiếu nguồn ngoài PAPI & Giới hạn gộp")
-    ext = evidence["external_checks"]
-    pi = evidence["panel_inf"]
-    _add_table(
-        s11,
-        "external",
-        [
-            ["Nguồn / giai đoạn", "n (KW / CR1)", "p gộp (Kruskal)", "p Year-FE CR1\n(Cụm 2 so với −1)", "Diễn giải mô tả"],
-            ["PCI 2011–2022", f"{ext['pci_n']} / {pi['2d_pci_n_cr1']}", _p_str(ext["pci_p"]), _p_str(pi["2d_pci_cr1"]), "Trung vị Cụm 2 / −1 là 62,16 / 59,16.\nChưa đủ bằng chứng sau hiệu chỉnh."],
-            ["GRDP/người 2018–2024", f"{ext['grdp_n']} / {pi['2d_grdp_n_cr1']}", _p_str(ext["grdp_p"]), _p_str(pi["2d_grdp_cr1"]), "Khác biệt mô tả giữa nhóm,\nchưa đạt ngưỡng 5% dưới CR1"],
-            ["Điểm y tế ODM 2020", f"{ext['odm_n']} / —", _p_str(ext["odm_p"]), "—", f"Chưa có bằng chứng khác biệt.\n{ext['odm_zero_count']} tỉnh không có điểm ODM ghi nhận."],
-            ["Nghèo GSO 2012–2024", f"{ext['poverty_n']} / {pi['2d_pov_n_cr1']}", f"{_dec(ext['poverty_raw_p'], 3)} (thô)", _p_str(pi["2d_pov_cr1"]), f"Trừ median năm KW p={_dec(ext['poverty_demeaned_p'], 6)}\nHiệu ứng ANOVA {ext['poverty_eta_note'].split(' (')[0].replace('.', ',').replace('eta²', 'η²')}"],
-        ],
-        55,
-        148,
-        [252, 118, 168, 224, 408],
-        [62, 86, 86, 88, 90],
-        font_px=20,
-    )
-    _add_text(
-        s11,
-        "external-limit",
-        f"PCI · Wald bốn nhóm sau hiệu chỉnh năm có F = {_dec(pi['2d_pci_waldf'], 4)}, p = {_p_str(pi['2d_pci_waldp'])}.\n"
-        "Kiểm định gộp xem các dòng tỉnh–năm như độc lập. CR1 tính đến các quan sát lặp theo tỉnh.",
-        55,
-        584,
-        1170,
-        74,
-        size_px=22,
-        color=COLORS["navy"],
-        bold=True,
-    )
-    _set_notes(
-        s11,
-        f"PCI có {ext['pci_n']} dòng trong Kruskal–Wallis bốn nhóm. Year-FE CR1 so sánh Cụm 2 với nhãn −1 trên {pi['2d_pci_n_cr1']} dòng và cho β = {_dec(pi['2d_pci_b'], 3)}, p = {_p_str(pi['2d_pci_cr1'])}. "
-        f"Kiểm định Wald đồng thời bốn nhóm sau hiệu chỉnh năm cho F = {_dec(pi['2d_pci_waldf'], 4)}, p = {_p_str(pi['2d_pci_waldp'])}. Cả hai phép kiểm định đã hiệu chỉnh đều chưa đủ bằng chứng về khác biệt PCI ở mức 5%. "
-        f"GRDP có p CR1 = {_p_str(pi['2d_grdp_cr1'])} và p TWFE = {_p_str(pi['2d_grdp_tw'])}. Nghèo có p CR1 = {_p_str(pi['2d_pov_cr1'])}.",
-        ["results/external_validation.csv", "results/poverty_validation.csv", "results/panel_inference.csv", "results/panel_inference.md"],
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 12 / 15 (NEW): Panel Inference (CR1/TWFE), Holm/BH/BY FDR & Spatial Moran's I
-    # ------------------------------------------------------------------
-    s12 = prs.slides[11]
-    _clear_slide_shapes(s12)
-    _add_chrome(s12, "Suy luận bảng CR1 / TWFE, FDR & Moran's I")
-    _add_text(s12, "inf-head", "Year-FE CR1 vs Two-Way FE & Kiểm soát đa kiểm định", 55, 136, 575, 32, size_px=21, color=COLORS["teal"], bold=True)
-    _add_table(
-        s12,
-        "panel-inf-table",
-        [
-            ["Nhánh · Biến ngoài", "Naive thô", "Year-FE CR1 (β, p)", "TWFE · Holm (3 / 6)"],
-            ["STING 2D · PCI (n=726)", _p_str(pi["2d_pci_raw"]), f"{_dec(pi['2d_pci_b'], 3)} ({_p_str(pi['2d_pci_cr1'])})", f"TW {_p_str(pi['2d_pci_tw'])}"],
-            ["8D Quant. mc=7 · PCI (411)", _p_str(pi["hd_pci_raw"]), f"{_dec(pi['hd_pci_b'], 3)} ({_p_str(pi['hd_pci_cr1'])})", f"{_dec(pi['hd_pci_tw'], 3)} · {_dec(pi['hd_pci_holm'], 3)} / {_dec(pi['hd_pci_holm_g'], 3)}"],
-            ["8D wy-z mc=7 · PCI (415)", _p_str(pi["wy_pci_raw"]), f"{_dec(pi['wy_pci_b'], 3)} ({_p_str(pi['wy_pci_cr1'])})", f"TW {_dec(pi['wy_pci_tw'], 4)}"],
-            [
-                "8D Quant. · GRDP (201) / Nghèo (393)",
-                f"{_dec(pi['hd_grdp_raw'], 3)} / {_p_str(pi['hd_pov_raw'])}",
-                f"{_dec(pi['hd_grdp_b'], 2)} ({_dec(pi['hd_grdp_cr1'], 3)})\n{_dec(pi['hd_pov_b'], 2)} ({_dec(pi['hd_pov_cr1'], 3)})",
-                f"TW {_dec(pi['hd_grdp_tw'], 3)} / {_dec(pi['hd_pov_tw'], 3)}\nHolm 6: {_dec(pi['hd_grdp_holm_g'], 3)}",
-            ],
-        ],
-        55,
-        174,
-        [212, 106, 134, 128],
-        [44, 52, 52, 52, 62],
-        font_px=15.5,
-    )
-    sp = evidence["spatial"]
-    _add_card_rect(s12, "inf-box", 55, 450, 580, 210, COLORS["paleTeal"])
-    _add_text(
-        s12,
-        "inf-notes",
-        f"Đối chiếu PCI và chẩn đoán không gian 2024\n"
-        f"• 383 phép Kruskal–Wallis trên 223 bộ đặc trưng PCI: {pi['sub_naive']} p thô <0,05 · {pi['sub_bh']} BH-FDR 5% · {pi['sub_by']} BY · {pi['sub_holm']} Holm.\n"
-        f"• PCI 8D mc=7 là đối chiếu thăm dò. p CR1 = {_p_str(pi['hd_pci_cr1'])}, WCR = {_dec(pi['hd_pci_wcr'], 4)}, Holm nhánh 8D = {_dec(pi['hd_pci_holm'], 4)}, Holm 6 phép = {_dec(pi['hd_pci_holm_g'], 4)} và p TWFE = {_dec(pi['hd_pci_tw'], 4)}.\n"
-        f"• Moran I theo kề Queen: 6.1 quan sát (61 tỉnh) I = +{_dec(sp['obs61_i'], 4)} (p = {_p_str(sp['obs61_p'])}). Trên 59 tỉnh, dự báo Ridge I = +{_dec(sp['pred_i'], 4)} (p = {_p_str(sp['pred_p'])}) và phần dư I = {_dec(sp['resid_i'], 4)} (p = {_p_str(sp['resid_p'])}).",
-        70,
-        456,
-        552,
-        198,
-        size_px=14.8,
-        color=COLORS["ink"],
-    )
-    _fit_picture(s12, ROOT / "results/figs/panel_inference_diagnostics.png", 648, 138, 578, 520)
-    _set_notes(
-        s12,
-        "Sau khi kiểm soát năm và tính sai số gộp theo tỉnh, so sánh PCI giữa Cụm 2 và nhãn −1 có p CR1 = 0,7007. Với nhánh 8D Quantile mc=7, GRDP và nghèo cũng chưa có bằng chứng ở mức 5% theo CR1. "
-        "Nhánh 8D xét hai cụm qua ngưỡng tối thiểu 50 điểm và đặt thứ tự cao–thấp theo trung vị cụm của PCI sau khi trừ trung vị năm. Đây là đối chiếu thăm dò. Holm họ 8D là 0,0468, Holm trên 6 phép là 0,0937 và p TWFE là 0,3420. "
-        "Trong 383 phép Kruskal–Wallis dùng các dòng lặp theo tỉnh, có 117 p hiệu chỉnh dưới 0,05 theo BH, 68 theo BY và 34 theo Holm. Kiểm định Moran trên phần dư Ridge năm 2024 cho I = −0,0431 và p = 0,7930, chưa phát hiện tự tương quan không gian ở mức 5%.",
-        ["scripts/analysis/panel_inference.py", "results/panel_inference.csv", "results/panel_inference.md", "results/figs/panel_inference_diagnostics.png", "tests/test_panel_inference.py"],
-    )
-
-    # ------------------------------------------------------------------
-    # SLIDE 14 / 15 — Thống kê 4.2 và 6.1 theo nhóm tỉnh
-    # ------------------------------------------------------------------
-    s14 = prs.slides[13]
-    _clear_slide_shapes(s14)
-    _add_chrome(s14, "Thống kê 4.2 và 6.1 theo nhóm tỉnh")
+    _add_chrome(s11, "Thống kê 4.2 và 6.1 theo nhóm tỉnh")
     zones = evidence["health_by_zone"]
     eligible = sum(group["n"] for group in zones)
     below = sum(group["below"] for group in zones)
     core_below = zones[0]["below"]
     threshold = _dec(evidence["threshold_61"], 4)
     _add_text(
-        s14, "Subtitle", f"PAPI 2024 trên {eligible}/{len(evidence['observed'])} tỉnh đủ điểm 4.2 và 6.1",
+        s11, "Subtitle", f"PAPI 2024 trên {eligible}/{len(evidence['observed'])} tỉnh đủ điểm 4.2 và 6.1",
         60, 117, 1160, 34, size_px=24, color=COLORS["gray"],
     )
     _add_table(
-        s14, "health-score-summary",
+        s11, "health-score-summary",
         [["Nhóm tỉnh", "Số tỉnh", "Trung vị 4.2", "Trung vị 6.1", "Q1–Q3 của 6.1"]]
         + [[g["label"], str(g["n"]), _dec(g["median_42"]), _dec(g["median"]), f"{_dec(g['q25'])}–{_dec(g['q75'])}"] for g in zones],
         60, 175, [355, 145, 220, 220, 220], [55, 62, 62], font_px=24,
     )
     _add_text(
-        s14, "health-below-title", f"Tỉ lệ tỉnh có điểm 6.1 dưới mốc nội bộ {threshold}",
+        s11, "health-below-title", f"Tỉ lệ tỉnh có điểm 6.1 dưới mốc nội bộ {threshold}",
         60, 393, 1160, 34, size_px=28, color=COLORS["navy"], bold=True,
     )
     for index, group in enumerate(zones):
         y = 447 + index * 61
         share = group["below"] / group["n"]
-        _add_text(s14, f"health-group-{index}", group["label"], 60, y, 263, 34, size_px=24, bold=True)
-        _add_card_rect(s14, f"health-total-{index}", 334, y + 4, 596, 24, COLORS["light"])
+        _add_text(s11, f"health-group-{index}", group["label"], 60, y, 263, 34, size_px=24, bold=True)
+        _add_card_rect(s11, f"health-total-{index}", 334, y + 4, 596, 24, COLORS["light"])
         color = COLORS["teal"] if index == 0 else COLORS["blue"]
-        _add_card_rect(s14, f"health-below-{index}", 334, y + 4, 596 * share, 24, color)
+        _add_card_rect(s11, f"health-below-{index}", 334, y + 4, 596 * share, 24, color)
         _add_text(
-            s14, f"health-share-{index}", f"{group['below']}/{group['n']} tỉnh ({_pct(share)})",
+            s11, f"health-share-{index}", f"{group['below']}/{group['n']} tỉnh ({_pct(share)})",
             957, y, 263, 34, size_px=24, bold=True,
         )
     _add_text(
-        s14, "health-takeaway",
+        s11, "health-takeaway",
         f"Ngoài vùng dày có trung vị 4.2 cao hơn và trung vị 6.1 thấp hơn.\nTrong {below} tỉnh dưới mốc 6.1, {core_below} tỉnh thuộc Cụm 2.",
         60, 590, 1160, 67, size_px=26, color=COLORS["teal"], bold=True,
     )
     _set_notes(
-        s14,
+        s11,
         "Chỉ tiêu 4.2 đo cảm nhận về kiểm soát tham nhũng trong cung ứng dịch vụ công, còn 6.1 là y tế công lập. "
         f"Trung vị 4.2 ngoài vùng dày cao hơn {_dec(zones[1]['median_42'] - zones[0]['median_42'], 8)} điểm. "
         f"Trung vị 6.1 thấp hơn {_dec(zones[0]['median'] - zones[1]['median'], 8)} điểm. Q1–Q3 là khoảng giữa hai tứ phân vị của 6.1. "
@@ -1077,78 +776,30 @@ def build_detailed_deck(
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 15 / 15 (UPGRADED CONCLUSION): Complete 15-slide Synthesis
-    # ------------------------------------------------------------------
-    s15 = prs.slides[14]
-    _clear_slide_shapes(s15)
-    _add_chrome(s15, "Kết luận, giới hạn và hướng phát triển")
-    _add_text(s15, "contribution-title", "1. Kết luận cốt lõi từ toàn bộ nghiên cứu", 60, 136, 1160, 34, size_px=24, color=COLORS["teal"], bold=True)
-    _add_text(
-        s15,
-        "contribution-body",
-        "• STING 2D (3/4/5/2) truy vết được từng ô. ARI giả lập là 0,950, z-score giữ 869/869 nhãn. Năm 2024 có 48 tỉnh Cụm 2, 12 ở ô thưa, 1 ở ô rỗng và 2 thiếu điểm. Exp E giảm 79,6–82,8% số ô thăm.\n"
-        "• Hồi quy 17 cấu hình đối chiếu AR(1) và Δ6.1. Sai phân đạt R² CV 0,2732. W7 ElasticNet có MAE 0,0589. Conformal 90% phủ 56/59. C3 đạt F1 CV 0,524 và F1 CV lồng 0,480. Phần dư Ridge có p Moran 0,7930.\n"
-        "• QuantileSTING 8D với ngưỡng 10 cho 4 cụm và phủ 33/61 tỉnh. Lưới đều cùng ngưỡng cho 1 cụm và phủ 47/61. Đối chiếu PCI ở ngưỡng 7 mang tính thăm dò (Holm 6 phép = 0,0937).",
-        60,
-        174,
-        1160,
-        152,
-        size_px=18.5,
-    )
-    _add_text(s15, "limits-title", "2. Giới hạn phương pháp luận", 60, 338, 1160, 34, size_px=24, color=COLORS["teal"], bold=True)
-    _add_text(
-        s15,
-        "limits-body",
-        "• Cụm 2 chiếm 96,8% điểm đã vào cụm STING. Với lưới 2D 16×16 và ngưỡng 5, tỷ lệ ngoài vùng dày là 49,0% khi chia phân vị và 19,6% khi chia đều.\n"
-        "• Phân loại học nhãn do STING sinh. Đối chiếu PCI 8D còn mang tính thăm dò (TWFE p = 0,342 và Holm 6 phép p = 0,0937). Hồi kiểm chính dùng năm 2024.",
-        60,
-        376,
-        1160,
-        96,
-        size_px=19,
-    )
-    _add_text(s15, "future-title", "3. Bước tiếp theo", 60, 484, 1160, 34, size_px=24, color=COLORS["teal"], bold=True)
-    _add_text(
-        s15,
-        "future-body",
-        "• Chuẩn bị lượt thẩm định 16 hồ sơ. Hai chuyên viên chấm độc lập khi đã ẩn nhãn STING.\n"
-        "• Đối chiếu địa giới 63 và 34 tỉnh cùng thang đo trước khi kiểm chứng trên kỳ PAPI tiếp theo.",
-        60,
-        522,
-        1160,
-        82,
-        size_px=19,
-    )
-    _add_text(
-        s15,
-        "thanks",
-        "Cảm ơn thầy và các bạn. Nhóm xin nhận câu hỏi.",
-        60,
-        622,
-        1160,
-        36,
-        size_px=25,
-        color=COLORS["teal"],
-        bold=True,
-    )
-    _set_notes(
-        s15,
-        "Tóm tắt kết quả STING 2D, hồi quy, lưới đa chiều và suy luận bảng. Nhánh PCI có 383 phép thử trên 223 bộ đặc trưng. Phần mở rộng mang tính thăm dò trên dữ liệu hiện có. Trước khi chấm ngoài mẫu kỳ sau, đối chiếu địa giới 63 và 34 tỉnh cùng tính tương đương của hai chỉ tiêu PAPI.",
-        [
-            "results/future_work.md",
-            "results/high_dim_sting.md",
-            "results/panel_inference.md",
-            "results/regression_deep_analysis.md",
-            "results/academic_rigor_summary.md",
-            "reports/Nhom15_BaoCao_STING_PAPI.docx",
-        ],
-        [
-            "https://www.vldb.org/conf/1997/P186.PDF",
-            "https://papi.org.vn/",
-            "https://doi.org/10.17632/wbk42j9wc8.1",
-            "https://otexts.com/fpp3/",
-        ],
-    )
+    s12 = prs.slides[11]
+    _clear_slide_shapes(s12)
+    _add_chrome(s12, "Kết luận từ lưới STING trên dữ liệu PAPI")
+    for i, (number, heading, detail) in enumerate([
+        ("48/61", "tỉnh đủ điểm thuộc Cụm 2 năm 2024",
+         "13 tỉnh ngoài vùng dày gồm 12 tỉnh ở ô thưa có điểm và một tỉnh ở ô rỗng. Hai tỉnh thiếu điểm được thống kê riêng."),
+        (f"{left[4]}/{left[1]}", "tỉnh rời Cụm 2 tăng cả hai chỉ tiêu",
+         "Để đánh giá chiều thay đổi, cần đọc điểm 4.2 và 6.1 của cùng tỉnh qua hai năm."),
+        (f"{stats['always_in'] + stats['always_out']}/61", "tỉnh giữ trạng thái qua 16 vị trí lưới",
+         "Với 12 tỉnh còn lại, nên đối chiếu số điểm trong ô và vị trí vạch chia trước khi giải thích nhãn."),
+    ]):
+        y = 149 + 150*i
+        _add_text(s12, f"metric-{i}", number, 60, y-7, 212, 90, 60, COLORS["teal"], True)
+        _add_text(s12, f"heading-{i}", heading, 290, y, 925, 43, 29, COLORS["navy"], True)
+        _add_text(s12, f"detail-{i}", detail, 290, y+48, 920, 88, 23)
+    _add_text(s12, "thanks", "Cảm ơn thầy và các bạn. Nhóm xin nhận câu hỏi.",
+              60, 627, 1160, 50, 27, COLORS["teal"], True)
+    _set_notes(s12,
+        "Kết quả trả lời câu hỏi mở đầu. Một tỉnh có thể rời cụm vì cả hai điểm đều tăng. "
+        "STING mô tả các vùng tập trung trong không gian điểm PAPI. Mã cụm không xếp hạng chất lượng quản trị. "
+        "Kỳ tiếp theo cần đối chiếu địa giới, thang đo và kiểm chứng trên dữ liệu mới.",
+        ["reports/Nhom15_BaoCao_STING_PAPI.docx", "results/papi_observed_grid_2024.csv",
+         "results/predict_all_years.csv", "results/sting_stability_2024.csv"],
+        ["https://www.vldb.org/conf/1997/P186.PDF", "https://papi.org.vn/"])
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out_path))
@@ -1165,7 +816,7 @@ def main() -> None:
     args = parser.parse_args()
     ev = build_evidence()
     out = build_detailed_deck(ev, args.output, TEMPLATE)
-    print(f"Authored 15 detailed slides to {out}")
+    print(f"Authored 12 detailed slides to {out}")
 
 
 if __name__ == "__main__":

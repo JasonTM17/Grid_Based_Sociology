@@ -1,4 +1,4 @@
-"""Gate artifact nộp bài thống nhất: báo cáo DOCX, slide 15 trang, notebook và provenance PAPI."""
+"""Gate artifact nộp bài thống nhất: báo cáo DOCX, slide 12 trang, notebook và provenance PAPI."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ PREPROCESSING_NB = ROOT / "notebooks" / "Nhom15_TienXuLy_PAPI.ipynb"
 PROVENANCE = ROOT / "data" / "raw" / "papi" / "PROVENANCE.md"
 PAPI_PDF = ROOT / "data" / "raw" / "papi" / "PAPI_2024_REPORT_VIE_final.pdf"
 EXPECTED_ARI_STR = "0.950"
-SLIDE_COUNT = 15
+SLIDE_COUNT = 12
 THANK_YOU = "Cảm ơn thầy và các bạn."
 # (Tên sheet, tệp CSV nguồn, tên bảng Excel) của phần đánh giá sau phân cụm trong KetQua_STING_PAPI.xlsx.
 EVALUATION_SHEETS = (
@@ -88,6 +88,7 @@ def test_report_embeds_current_notebook_figures(submission_notebook, extended_no
         (submission_notebook, "5.1"),
         (submission_notebook, "3.7"),
         (extended_notebook, "9.1"),
+        (extended_notebook, "sting-2d-deep-grid"),
         (submission_notebook, "3.6"),
         (submission_notebook, "6.2"),
         (submission_notebook, "3.8"),
@@ -105,6 +106,8 @@ def test_report_embeds_current_notebook_figures(submission_notebook, extended_no
         images = []
         for cell in notebook["cells"]:
             outputs = [out.get("data", {}) for out in cell.get("outputs", [])]
+            if label in cell.get("metadata", {}).get("tags", []):
+                images.extend(b64decode("".join(data["image/png"])) for data in outputs if "image/png" in data)
             for previous, current in zip(outputs, outputs[1:]):
                 markdown = "".join(previous.get("text/markdown", ()))
                 if markdown.startswith(f"**Hình {label}.** ") and "image/png" in current:
@@ -164,7 +167,7 @@ def test_report_uses_the_user_final_template_geometry():
         ".//{http://schemas.openxmlformats.org/officeDocument/2006/math}oMath"
     )
     assert not omml_nodes
-    assert len(report.tables) == 13  # Eleven numbered tables plus the roster and abbreviations.
+    assert len(report.tables) == 15  # Thirteen numbered tables plus the roster and abbreviations.
     body_xml_text = "".join(t.text or "" for t in report.element.body.findall(f".//{qn('w:t')}"))
     assert "Wei Wang, Jiong Yang" in body_xml_text and "Muntz" in body_xml_text
     assert "https://www.vldb.org/conf/1997/P186.PDF" in body_xml_text
@@ -181,7 +184,7 @@ def test_report_uses_the_user_final_template_geometry():
 
 
 def check_pptx_submission(prs: Presentation) -> list[str]:
-    """Kiểm tra 15 slide, kết luận gộp cảm ơn và ghi chú ở mọi trang."""
+    """Kiểm tra 12 slide, kết luận gộp cảm ơn và ghi chú ở mọi trang."""
     violations: list[str] = []
     count = len(prs.slides)
     if count != SLIDE_COUNT:
@@ -259,7 +262,7 @@ def test_report_and_notebook_explain_the_complete_grid_shift_design(extended_not
 
 def test_forecast_slide_and_script_agree_on_zero_outside_recall():
     slide = Presentation(SUBMISSION_PPTX).slides[7]
-    text = "\n".join(shape.text for shape in slide.shapes if shape.has_text_frame)
+    text = slide.notes_slide.notes_text_frame.text
     script = (ROOT / "reports/on-tap/presentation_script.md").read_text(encoding="utf-8")
     assert "0 / 11" in text
     assert "tỉnh ngoài vùng dày được nhận diện" in text
@@ -268,11 +271,8 @@ def test_forecast_slide_and_script_agree_on_zero_outside_recall():
 
 
 def test_pci_slide_separates_pairwise_cr1_from_four_group_wald():
-    slide = Presentation(SUBMISSION_PPTX).slides[10]
-    table = next(shape.table for shape in slide.shapes if shape.has_table)
-    assert "Cụm 2 so với −1" in table.cell(0, 3).text
-    assert table.cell(1, 3).text.strip() == "0,7007"
-    text = "\n".join(shape.text for shape in slide.shapes if shape.has_text_frame)
+    text = Presentation(SUBMISSION_PPTX).slides[9].notes_slide.notes_text_frame.text
+    assert "Cụm 2 so với −1" in text and "0,7007" in text
     assert "Wald bốn nhóm" in text
     assert "F = 0,1586, p = 0,9237" in text
 
@@ -382,26 +382,25 @@ def test_unified_pptx_exists_notes_and_content():
         "Lạng Sơn",
         "(13, 9)",
         "(12, 10)",
-        "0,0736",
-        "0,0641",
-        "0 / 11",
-        "AUC 0,816",
-        "Hồi cứu thăm dò",
         "Wei Wang, Jiong Yang & Richard R. Muntz (VLDB 1997)",
     ):
         assert required in full_text, f"Thiếu nội dung slide: {required}"
     assert "Nhiễu¹" not in full_text
     assert "(kèm Bạc Liêu, Huế" not in full_text
     assert "bứt phá vượt chuẩn" not in full_text.lower()
-    for required in ("Nhận xét", "76,2%", "12,7%", "7,9%", "3,2%", "2,235", "1,787"):
-        assert required in visible[12], f"Slide 13 thiếu thống kê hoặc nhận xét: {required}"
+    for required in ("Trong vùng dày", "76,2%", "12,7%", "7,9%", "3,2%", "2,235", "1,787"):
+        assert required in visible[5], f"Slide 6 thiếu thống kê hoặc nhận xét: {required}"
     assert all(term in visible[1] for term in ("109 ô 0→NaN", "0,015"))
     assert all(term in visible[6] for term in ("0,0738", "0,0488", "12 ≥ 5"))
-    assert all(term in visible[7] for term in ("0,524", "74,6%"))
-    assert all(term in visible[8] for term in ("0,2732", "Conformal 90%", "94,9%", "4/28"))
-    assert all(term in visible[9] for term in ("Quantile", "CLIQUE", "49,0%"))
-    assert all(term in visible[10] for term in ("Year-FE CR1", "0,7007"))
-    assert all(term in visible[11] for term in ("0,0156", "0,047", "0,094", "117 BH-FDR", "0,7930"))
+    assert "Nhận xét" in presentation.slides[5].notes_slide.notes_text_frame.text
+    assert all(term in visible[7] for term in ("59 tỉnh", "4/7", "+0,120", "+0,051", "Cả hai tăng"))
+    regression_notes = presentation.slides[7].notes_slide.notes_text_frame.text
+    assert all(term in regression_notes for term in ("0,524", "74,6%", "0,0736", "0,0641", "0 / 11", "AUC 0,816", "Hồi cứu thăm dò", "0,2732", "Conformal 90%", "94,9%", "4/28"))
+    assert all(term in visible[8] for term in ("Quantile", "CLIQUE", "49,0%"))
+    assert all(term in presentation.slides[9].notes_slide.notes_text_frame.text for term in ("Year-FE CR1", "0,7007"))
+    assert all(term in visible[9] for term in ("16 vị trí", "60/61", "Đồng Nai", "8/16", "Đổi trạng thái"))
+    inference_notes = presentation.slides[9].notes_slide.notes_text_frame.text
+    assert all(term in inference_notes for term in ("0,0156", "0,047", "0,094", "117 BH-FDR", "0,7930"))
     assert all(
         term in visible[2]
         for term in ("Wang, Yang & Muntz", "expm1", "bounds_max_", "QuantileSTING")
@@ -422,12 +421,12 @@ def test_unified_pptx_exists_notes_and_content():
     ]
     assert not missing, f"Slide 5 thiếu nội dung đánh giá sau phân cụm: {missing}"
     assert all(
-        term in visible[13]
+        term in visible[10]
         for term in (
             "Thống kê 4.2 và 6.1 theo nhóm tỉnh", "61/63 tỉnh", "1,8791", "7/48 tỉnh (14,6%)", "5/13 tỉnh (38,5%)",
         )
     )
-    zone_table, = [shape.table for shape in presentation.slides[13].shapes if shape.has_table]
+    zone_table, = [shape.table for shape in presentation.slides[10].shapes if shape.has_table]
     assert [[c.text for c in row.cells] for row in zone_table.rows] == [
         ["Nhóm tỉnh", "Số tỉnh", "Trung vị 4.2", "Trung vị 6.1", "Q1–Q3 của 6.1"],
         ["Cụm 2", "48", "2,032", "1,963", "1,923–2,011"],
@@ -1114,8 +1113,8 @@ def test_report_cites_all_figures_and_tables_in_prose():
             if len(nums) >= 2 and nums[0] >= nums[1]:
                 continue
             cited_refs.update(nums)
-    assert fig_caps == 17
-    assert tbl_caps == 11
+    assert fig_caps == 18
+    assert tbl_caps == 13
     assert prose_figs == set(range(1, fig_caps + 1)), f"Tham chiếu hình lệch: {sorted(prose_figs)}"
     assert prose_tbls == set(range(1, tbl_caps + 1)), f"Tham chiếu bảng lệch: {sorted(prose_tbls)}"
     assert ref_nums == set(range(1, 19)), f"Tài liệu tham khảo thiếu hoặc lệch: {sorted(ref_nums)}"
@@ -1298,6 +1297,53 @@ def test_report_explains_lang_son_using_verified_scores_and_labels():
             all(value in sentence for value in expected) and re.search(rf"\b{n_points} quan sát\b", sentence)
             for sentence in sentences
         ), (expected, n_points)
+
+def test_provincial_statistics_match_sting_results_across_office_files():
+    report = Document(REPORT_DOCX)
+    slides = Presentation(SUBMISSION_PPTX).slides
+    profiles = _report_table_rows(report, "Quy mô và điểm PAPI của các nhóm trên lưới tham chiếu 2011–2023")
+    labels = pd.read_csv(ROOT / "results/predict_all_years.csv")
+    for label, profile in zip([0, 1, 2, -1], profiles, strict=True):
+        group = labels[labels.pred_cluster.eq(label) & labels.year.lt(2024)]
+        assert profile[1:] == [
+            str(len(group)), str(group.province_code.nunique()), str(group.year.nunique()), str(group.year.max()),
+            _vi(group.sd_4_2.median()), _vi(group.sd_6_1.median()),
+        ]
+
+    moves = _report_table_rows(report, "Biến động điểm PAPI của 59 tỉnh theo hướng chuyển nhóm")
+    chart = next(sh.table for sh in slides[7].shapes if sh.name == "changes")
+    assert moves == [[c.text for c in row.cells] for row in list(chart.rows)[1:]]
+    paired = labels[labels.year.isin([2023, 2024])].pivot(
+        index="province_code", columns="year", values=["pred_cluster", "sd_4_2", "sd_6_1"]
+    ).dropna()
+    for (start, end), row in zip([(2, 2), (2, -1), (-1, 2), (-1, -1)], moves, strict=True):
+        group = paired[paired.pred_cluster[2023].eq(start) & paired.pred_cluster[2024].eq(end)]
+        diffs = group.xs(2024, level=1, axis=1) - group.xs(2023, level=1, axis=1)
+        values = diffs[["sd_4_2", "sd_6_1"]]
+        assert row[1:] == [
+            str(len(group)), *(("+" if v > 0 else "") + _vi(v) for v in values.median()),
+            str(values.gt(0).all(axis=1).sum()), str(values.lt(0).all(axis=1).sum()),
+        ]
+
+    audit = pd.read_csv(ROOT / "results/sting_stability_2024.csv").dropna(subset=["reference_cluster"])
+    phases = audit.filter(regex="^phase_")
+    counts = phases.sum(axis=1)
+    border = audit[counts.between(1, 15)]
+    shapes = {sh.name: sh for sh in slides[9].shapes}
+    summary = shapes["phase-summary"].table
+    assert [int(summary.cell(i, 1).text) for i in (1, 2, 3)] == [
+        counts.eq(16).sum(), counts.eq(0).sum(), len(border),
+    ]
+    assert {key[6:] for key in shapes if key.startswith("phase-") and key != "phase-summary"} == set(border.province_vi)
+    for idx, row in border.iterrows():
+        assert int(shapes["count-" + row.province_vi].text) == counts[idx]
+        bar = shapes["phase-" + row.province_vi]
+        assert bar.width == int(counts[idx]) * 24 * 9525
+        assert str(bar.fill.fore_color.rgb) == ("146F78" if row.reference_cluster >= 0 else "B9562A")
+    details = _report_section_text(report, "6.4")
+    for phrase in ("41 tỉnh", "8 tỉnh", "12 tỉnh", "60/61", "Đồng Nai", "8/16"):
+        assert phrase in details
+
 
 def test_report_cluster_summary_matches_a_fresh_sting_fit():
     from sklearn.preprocessing import StandardScaler
@@ -1494,3 +1540,33 @@ def test_report_code_excerpts_match_the_implementation(chapter, source_file, exp
             source_lines[offset:offset + len(lines)] == lines
             for offset in range(len(source_lines) - len(lines) + 1)
         ), excerpt
+
+
+def test_historical_silhouette_uses_same_period_across_deliverables():
+    """The 680-point intersection includes 2024 and cannot replace the historical sample."""
+    scores = pd.read_csv(ROOT / "results/rigor_unsupervised_baselines.csv")
+    rows = scores.loc[
+        scores.section.eq("common_sample_silhouette") & scores.dataset.eq("2011-2023 (n=808)")
+    ].set_index("method", verify_integrity=True)
+    assert set(rows.n_common) == {631}
+    report = Document(REPORT_DOCX)
+    paragraph, = [p.text for p in report.paragraphs if "631 điểm được cả STING" in p.text]
+    assert "2011–2023" in paragraph and "680 điểm chung" in paragraph
+    slide = Presentation(SUBMISSION_PPTX).slides[4]
+    table, = [shape.table for shape in slide.shapes if shape.has_table]
+    assert "631" in table.cell(0, 3).text
+    nb = json.loads(SUBMISSION_NB.read_text(encoding="utf-8"))
+    outputs = [
+        "".join(out.get("data", {}).get("text/markdown", []))
+        for cell in nb["cells"] for out in cell.get("outputs", [])
+    ]
+    comparison, = [value for value in outputs if "Silhouette trên 631 điểm chung" in value]
+    for i, method in enumerate((
+        "STING (3/4/5/2)", "KMeans (k=2)", "Agglomerative Ward (k=3)",
+        "GMM full (k=3)", "DBSCAN (eps=0.2, min_samples=5)",
+    ), start=1):
+        expected = f"{rows.loc[method, 'silhouette_common']:.3f}"
+        line, = [line for line in comparison.splitlines() if method in line]
+        assert line.strip("| ").split("|")[-1].strip() == expected
+        assert table.cell(i, 3).text == expected.replace(".", ",")
+        assert expected.replace(".", ",") in paragraph

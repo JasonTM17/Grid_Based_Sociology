@@ -1,10 +1,6 @@
-# Kịch bản thuyết trình 15 slide STING và PAPI
+# Kịch bản thuyết trình 12 slide STING và PAPI
 
-Bộ slide chính là [`slides/Nhom15_STING_PAPI.pptx`](../../slides/Nhom15_STING_PAPI.pptx). Nội dung đi từ bài toán và cơ chế thuật toán đến kết quả PAPI, mở rộng hồi quy/đa chiều/suy luận bảng, hệ thống bàn giao 63 tỉnh và giới hạn ứng dụng. Bộ trình chiếu có **15 slide**, dành khoảng **15 phút trình bày và 5 phút hỏi đáp**. Bảng thời gian dưới đây là kế hoạch luyện tập, chưa phải thời gian đã đo. Nội dung trên màn hình giữ các kết quả và giới hạn cần thiết; ghi chú slide cung cấp chi tiết để trả lời phản biện, không cần đọc nguyên văn.
-
-Mạch bài nói đi từ **phân cụm**, qua **dự báo & mở rộng học thuật**, đến **suy luận thống kê & hệ thống bàn giao**.
-Slide 3–5 giải thích cách dựng lưới, tạo cụm và đối chứng. Slide 6–7 đọc số liệu
-quan sát và tính thử một ô thật. Slide 8–12 trình bày dự báo 6.1, 17 cấu hình hồi quy + Conformal 90%, STING đa chiều (`QuantileSTING`/`CLIQUE`) và suy luận bảng CR1/TWFE/FDR/Moran's I. Slide 13–15 tổng hợp 63 tỉnh, sản phẩm tích hợp và kết luận.
+Dùng [PowerPoint cuối kỳ](../../slides/Nhom15_STING_PAPI.pptx) cho 15 phút trình bày và 5 phút hỏi đáp. Ghi chú trang 8 và 10 có kết quả mở rộng để trả lời khi cần.
 
 Các kết quả chính cần phân biệt xuyên suốt bài nói:
 
@@ -17,35 +13,55 @@ Các kết quả chính cần phân biệt xuyên suốt bài nói:
 | Mẫu giao 2023–2024 / đánh giá dự báo | 59 | Có dữ liệu đối chiếu, gồm 11 tỉnh ngoài vùng dày |
 | Bảng mô tả bàn giao | 63 | Bao gồm cả 2 tỉnh thiếu dữ liệu, không gán thiếu thành nhiễu |
 
-## Lời mở đầu
+## Lời trình bày theo slide
 
-> Thưa thầy và các bạn, nhóm 15 áp dụng STING lên hai chỉ tiêu PAPI giai đoạn 2011–2024. Nhóm sẽ giải thích cách STING gán một tỉnh vào ô lưới, thống kê vị trí của các tỉnh năm 2024, rồi đối chiếu số liệu để nhận xét các nhóm.
+**1 · Mở đầu (0:00–0:30)**
 
-## Thời lượng và trọng tâm từng slide
+Thưa thầy và các bạn, nhóm 15 dùng STING để tìm những vùng tập trung nhiều quan sát PAPI. Nhóm đặt một câu hỏi cụ thể. Khi một tỉnh rời vùng dày, liệu cả hai điểm quản trị có giảm?
 
-| Slide | Thời gian | Nội dung cần nói |
-|---|---|---|
-| 1 | 0:00–0:40 | Giới thiệu nhóm, đề tài và mạch phân cụm → hồi quy/đa chiều → suy luận → bàn giao. |
-| 2 | 0:40–1:40 | Hai chỉ tiêu 4.2/6.1 trên panel 882 × 41; tiền xử lý 6 bước `Test → Decide` (0/882 trùng, 109 ô 0→NaN, giữ 7/808 `|z|>3`, `|Δ CV| ≤ 0,015 < cv_std(A)`). Phân tách thời gian fit đến 2023 và giữ nguyên khi gán 2024. |
-| 3 | 1:40–3:10 | Cơ chế `fit → cluster → predict`, 5 công thức STING cốt lõi & 4 điểm custom (`bounds_max_`, `expm1/log1p`, `child_map + combinations`, `QuantileSTING 8D`) trên ví dụ 3 × 3 và lưới PAPI 16 × 16, ngưỡng 5; giả lập 240 điểm đạt ARI 0,950. |
-| 4 | 3:10–3:50 | Lưới 808 dòng: 629/650 điểm vào cụm thuộc Cụm 2 (96,8%) và 158 nhãn `−1`; nêu rõ hạn chế một cụm chi phối. |
-| 5 | 3:50–4:35 | Đối chứng 5 thuật toán (STING/K-Means/Ward/GMM/DBSCAN) trên 631 điểm giao (`0,366 / 0,457 / 0,372 / 0,340 / 0,258`), Bootstrap 200 tỉnh (`0,874` vs Ward `0,707`) và bất biến z-score 869/869 ô. Hai dòng dưới bảng là phần đánh giá sau phân cụm, ablation và hiệu năng tính toán (lời nói ở mục kế tiếp). |
-| 6 | 4:35–5:55 | Biểu đồ & bảng 63 tỉnh năm 2024: 48 Cụm 2, 8 rìa điểm cao, 5 rìa 6.1 thấp (`< 1,8791`), 2 thiếu dữ liệu. |
-| 7 | 5:55–7:15 | Dịch chuyển 59 tỉnh (7 rời, 5 vào) và truy vết phép chia ô cho Lạng Sơn năm 2023 `(13, 9)` → 2024 `(12, 10)` với 12 ≥ 5. |
-| 8 | 7:15–8:20 | Ridge hai đích giảm MAE trên 59 tỉnh. Khi đặt dự báo lên lưới, mô hình nhận diện 0/11 tỉnh ngoài vùng dày và bỏ sót cả 11. AUC 0,816 thuộc phân tích kịch bản sai số. Nếu thầy hỏi về phân loại, nêu macro-F1 CV 0,524 của C3 và 0,486 của C1, rồi giải thích giới hạn của nhãn STING. |
-| 9 | 8:20–9:30 | Hồi quy 17 cấu hình `6.1`: cơ chế AR(1) (0,2679), sai phân `Δ6.1` Ridge (CV `0,2732`), `VIF = 3,76–5,00`, `Wilcoxon p = 0,01939` & `CR1 63 tỉnh p = 0,00191` (`lag-1 r₁ = −0,153, p = 0,0108`), `Conformal 90%` phủ `94,9%` (giả định hoán đổi, precision `4/28`, `Rolling W2` thu hẹp `0,2437`), `W7 EN 0,0589` & `E3` thắng 4/6 năm. |
-| 10 | 9:30–10:40 | Điểm nghẽn lưới đều (`PCA k=1`, `8D 60,5%`, `16^d` `24,1%→100%`, `0/28` cặp `≤90%`); `QuantileSTING` hạ nhiễu 8D còn `44,7%` (`Silh +0,161`, tách riêng `mc=5` time-split phủ `42,6%`), `8D sàng lọc mc=7` tách `k=4` phủ `60,7%` 2024, `CLIQUE 5D/4D` (`59% / 87,4%`), `Exp E query_top_down` (cắt `79,6–82,8%` lá) và lý do giữ `2D 3/4/5/2`. |
-| 11 | 10:40–11:25 | PCI có 747 dòng trong kiểm định Kruskal–Wallis bốn nhóm và 726 dòng trong so sánh Cụm 2 với nhãn `−1` (Year-FE CR1, `p = 0,7007`). Wald đồng thời bốn nhóm sau hiệu chỉnh năm cho `F = 0,1586`, `p = 0,9237`. Hai kết quả đã hiệu chỉnh đều chưa đủ bằng chứng khác biệt PCI ở mức 5%. |
-| 12 | 11:25–12:35 | Suy luận bảng `FWL + CR1 + WCR Bootstrap (B=1.999) + TWFE`: `8D Quantile mc=7` đạt CR1 trên PCI (`β=+1,561, p=0,0156, WCR=0,0185`), Holm nội họ `0,0468`, Holm 6 phép `0,0937` (chưa đạt 5%), TWFE `p=0,3420` chưa bác bỏ 0; GRDP (`p=0,075`) & Nghèo (`p=0,104`); thăm dò `117/383 BH-FDR`; `residual_ridge` chưa phát hiện tự tương quan 5% (`I = −0,0431, p = 0,7930`). |
-| 13 | 12:35–13:30 | Thống kê & nhận xét 63 tỉnh (76,2%, 12,7%, 7,9%, 3,2%), đối chiếu `2,235` vs `2,032` và `1,787` vs `1,963`, cùng `7` tỉnh trong Cụm 2 dưới mốc `6.1`. |
-| 14 | 13:30–14:20 | So sánh 48 tỉnh Cụm 2 với 13 tỉnh ngoài vùng dày. Trung vị 4.2 lần lượt là 2,032 và 2,177, còn trung vị 6.1 là 1,963 và 1,889. Dưới mốc y tế nội bộ 1,8791 có 7/48 tỉnh trong Cụm 2 và 5/13 tỉnh ngoài vùng dày. Tỷ lệ dưới mốc cao hơn ở ngoài vùng dày. Xét số tỉnh, 7 trong 12 ca vẫn ở Cụm 2. Hai chênh lệch mô tả mẫu quan sát năm 2024. |
-| 15 | 14:20–15:00 | Tổng kết STING 2D, dự báo, lưới đa chiều và suy luận bảng. Nêu kế hoạch chấm độc lập 16 hồ sơ đã chuẩn bị và đối chiếu địa giới, thang đo trước khi kiểm chứng trên kỳ PAPI tiếp theo. |
+**2 · Dữ liệu (0:30–1:45)**
 
-## Lời thuyết trình cho hai dòng mới ở slide 5
+Mỗi dòng là một tỉnh trong một năm. Trục ngang đo kiểm soát tham nhũng trong cung ứng dịch vụ công, trục dọc đo y tế công lập. Trong 882 dòng, 869 dòng đủ hai điểm. Nhóm dùng 808 dòng đến hết 2023 để dựng lưới rồi đặt 61 quan sát năm 2024 lên lưới đó.
 
-Hai dòng nằm dưới bảng đối chứng của slide 5: một dòng về đánh giá sau phân cụm, một dòng về ablation và hiệu năng. Thời lượng của phần thêm này chưa được bấm giờ. Bảng thời gian ở trên là kế hoạch luyện tập, chưa phải thời gian đã đo, nên hãy bấm giờ lại cả slide 5 và lược bớt phần Bootstrap 200 nếu cần giữ tổng 15 phút. Số liệu lấy từ `results/cluster_evaluation_metrics.csv`, `results/cluster_label_crosstab.csv`, `results/sting_ablation.csv` và `results/sting_efficiency.csv`; thời gian là số đo trên máy của nhóm.
+**3 · Cách tạo cụm (1:45–3:15)**
 
-> Dưới bảng là phần nhóm đánh giá sau khi đã phân cụm, với mỗi thuật toán được chấm trên số điểm mà chính nó gán vào cụm: Silhouette của STING là 0,361, của K-Means k = 2 là 0,445 và của DBSCAN là 0,218, khác cột Silh./631 ở trên vì cột đó tính trên cùng tập giao 631 điểm. ARI và NMI đo mức khớp với phân hoạch của STING chứ không đo độ đúng: K-Means k = 2 chỉ khớp ở ARI 0,166 và NMI 0,122, còn DBSCAN khớp ở 0,647 và 0,457 vì cả hai đều có nhãn nhiễu, với 96 trong 158 điểm ngoài vùng dày của STING cũng là nhiễu của DBSCAN. Dòng ablation cho thấy hạ ngưỡng ô dày từ 5 xuống 3 điểm đưa 50 trên 61 tỉnh vào cụm thay vì 48, còn dùng tầng 1 thì cả 61 tỉnh vào cụm nhưng 802 trong 808 quan sát lịch sử gộp thành một cụm. Về hiệu năng, trên máy của nhóm DBSCAN nhanh nhất ở mẫu nhỏ, khoảng 4,0 mili giây so với khoảng 5,4 mili giây của STING ở 808 điểm, nhưng từ 10.000 điểm STING nhanh nhất: ở một triệu điểm STING khoảng 1,2 giây còn K-Means khoảng 2,3 giây.
+Xin nhìn vào hai ô 4 và 3 trên hàng đầu. Với ngưỡng minh họa là 3, hai ô này đủ dày và chung cạnh nên thuộc cùng cụm. Cặp bên phải chỉ chạm góc với cụm đầu nên tách riêng. Trên PAPI, nhóm dùng lưới 16 × 16 và ngưỡng 5. Nhãn −1 chỉ quan sát nằm ngoài vùng dày.
+
+**4 · Phân bố lịch sử (3:15–4:15)**
+
+Trong 808 quan sát có 158 điểm ngoài vùng dày. Cụm 2 chiếm 629 trên 650 điểm được gán cụm. Tỷ lệ 96,8% dùng mẫu số 650. Một tỉnh có thể xuất hiện nhiều năm, nên đây là số lượt quan sát.
+
+**5 · Đối chứng (4:15–5:45)**
+
+Để so sánh công bằng, nhóm tính Silhouette trên 631 điểm chung. K-Means đạt 0,457 và STING đạt 0,366. Điểm mạnh của STING trong bài này là có thể chỉ ra ô nào chứa một tỉnh và có bao nhiêu quan sát lịch sử ở đó. Khi hạ ngưỡng từ 5 xuống 3, số tỉnh vào vùng dày tăng từ 48 lên 50. Điều này dẫn đến câu hỏi về độ nhạy.
+
+**6 · Năm 2024 (5:45–7:00)**
+
+Biểu đồ có 61 điểm, còn bảng giữ cả 63 tỉnh. Trong 13 tỉnh ngoài vùng dày, 8 tỉnh ở phía điểm cao và 5 tỉnh có điểm y tế dưới mốc nội bộ. Hai tỉnh thiếu dữ liệu được ghi riêng. Bốn dòng trong bảng là nhóm mô tả sau phân cụm.
+
+**7 · Lạng Sơn (7:00–8:30)**
+
+Trong 59 tỉnh có đủ hai năm, 7 tỉnh đi ra và 5 tỉnh đi vào vùng dày. Lạng Sơn chuyển từ ô có 2 quan sát sang ô có 12 quan sát. Chỉ tiêu 4.2 giảm từ 2,140 xuống 2,073 trong khi 6.1 tăng từ 1,892 lên 1,960. Trạng thái đổi vì ô mới vượt ngưỡng 5.
+
+**8 · Thay đổi điểm (8:30–10:00)**
+
+Nhóm lấy điểm 2024 trừ điểm 2023 của từng tỉnh rồi mới tính trung vị theo nhóm. Trong 7 tỉnh rời Cụm 2, có 4 tỉnh tăng cả hai điểm. Theo chiều ngược lại, một tỉnh vào cụm dù cả hai điểm giảm. Vì vậy, muốn biết chiều thay đổi, ta phải đọc điểm gốc.
+
+**9 · Cách chia ô (10:00–11:00)**
+
+Giữ cùng dữ liệu và ngưỡng 5, tỷ lệ ngoài vùng dày tăng từ 19,6% lên 49,0% khi chia theo phân vị. Nhóm giữ lưới đều để có thể giải thích trực tiếp khoảng điểm từng ô trên hai trục PAPI.
+
+**10 · Độ nhạy theo tỉnh (11:00–12:45)**
+
+Khi thử 16 vị trí lưới, 41 tỉnh luôn ở trong và 8 tỉnh luôn ở ngoài. Biểu đồ chỉ vẽ 12 tỉnh đổi trạng thái. Ví dụ, Đồng Nai ở trong 8 lần. Ở phép thử riêng, nhóm bỏ toàn bộ lịch sử từng tỉnh rồi dựng lại lưới với cùng cấu hình. Chỉ Đồng Nai đổi trạng thái. Hai phép thử tác động vào hai yếu tố khác nhau là vị trí đường chia và dữ liệu dựng lưới.
+
+**11 · Thống kê PAPI (12:45–14:00)**
+
+Nhóm ngoài vùng dày có trung vị 4.2 cao hơn nhưng trung vị 6.1 thấp hơn. Tỷ lệ dưới mốc y tế nội bộ là 5/13 so với 7/48. Dù tỷ lệ trong Cụm 2 thấp hơn, cụm này vẫn có 7 trong 12 tỉnh dưới mốc. Chỉ nhìn nhãn −1 sẽ bỏ qua cả 7 tỉnh đó.
+
+**12 · Kết luận (14:00–15:00)**
+
+Có 48 trong 61 tỉnh đủ điểm thuộc Cụm 2. Có 4 trong 7 tỉnh rời cụm vẫn tăng cả hai điểm. Có 49 trong 61 tỉnh giữ trạng thái ở cả 16 vị trí lưới. STING giúp tìm vùng tập trung. Để hiểu một tỉnh cụ thể, nhóm đối chiếu thêm điểm từng năm và độ nhạy của ô. Nhóm cảm ơn thầy và các bạn, xin nhận câu hỏi.
 
 ## Chuẩn bị demo
 
@@ -73,12 +89,12 @@ và các ma trận nhầm lẫn, với cùng dữ liệu đầu vào và các fo
 - Naive Bayes có macro-F1 CV 0,514 và KNN 0,486. Khoảng cách 0,028 nhỏ hơn độ lệch
   fold của Naive Bayes 0,120, nên thứ hạng này chưa chứng minh mô hình vượt trội.
 - Đọc macro-F1, recall từng lớp và ma trận nhầm lẫn; accuracy cao vẫn có thể bỏ
-  sót toàn bộ lớp ít, như dự báo điểm Ridge ở slide 8.
+  sót toàn bộ lớp ít, như dự báo điểm Ridge trong ghi chú slide 8.
 - Đây là nhãn tham chiếu của mô hình, chưa phải đánh giá chất lượng quản trị do
   chuyên gia xác nhận. Hai fold cuối trùng một phần các năm đã dùng để chọn
   cấu hình STING, nên kết quả CV phân loại chưa độc lập hoàn toàn với lựa chọn nhãn.
 
-Nhánh Ridge trên slide 8 chọn theo MAE qua sáu lượt kiểm định có đích
+Mô hình dự báo nhận diện 0/11 tỉnh ngoài vùng dày. Nhánh Ridge trong ghi chú slide 8 chọn theo MAE qua sáu lượt kiểm định có đích
 2018–2023. Mục 6.1 báo cáo trình bày đúng thí nghiệm hai chỉ tiêu. Kết quả
 hồi quy một chỉ tiêu xem trong `results/regression_deep_analysis.md`.
 

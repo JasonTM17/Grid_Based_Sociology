@@ -31,18 +31,7 @@ Nguyễn Tiến Sơn (`24110054`) · Trần Thị Ngọc Quyên (`24110051`) · 
 
 Nhóm chuẩn bị hai chỉ tiêu **4.2 — Kiểm soát tham nhũng trong cung ứng dịch vụ công** và **6.1 — Y tế công lập** để dựng lưới STING. Bảng tỉnh–năm giữ dòng thiếu điểm. Lưới tham chiếu dùng các dòng đủ cả hai điểm từ 2011 đến 2023 để gán điểm năm 2024.
 
-| Mục | Nội dung |
-|---|---|
-| 1 | Đọc 14 bảng tính PAPI gốc |
-| 2 | Kiểm tra trùng, thiếu, thang đo và điểm cực trị |
-| 3 | Ghép bảng tỉnh–năm và tách năm 2024 |
-| 4 | Chuẩn hóa và kiểm tra ảnh hưởng lên lưới STING |
-| 5 | Chạy lại toàn bộ quy trình |
-| 6 | Kết quả đầu vào dùng cho STING |
-
-Giải nén gói nộp, cài thư viện theo `HUONG_DAN.txt` rồi chọn **Restart Kernel → Run All**. [Notebook phân tích chính](Nhom15_STING_PAPI.ipynb)
-
-[Bài báo STING của Wang, Yang & Muntz](https://www.vldb.org/conf/1997/P186.PDF) · [Dữ liệu PAPI](https://papi.org.vn/du-lieu-papi/) · [Dữ liệu đối chiếu trên Mendeley](https://doi.org/10.17632/wbk42j9wc8.1)"""))
+[Notebook phân tích chính](Nhom15_STING_PAPI.ipynb) · [Bài báo STING của Wang, Yang & Muntz](https://www.vldb.org/conf/1997/P186.PDF) · [Dữ liệu PAPI](https://papi.org.vn/du-lieu-papi/) · [Dữ liệu đối chiếu trên Mendeley](https://doi.org/10.17632/wbk42j9wc8.1)"""))
 
     md(nbf.v4.new_markdown_cell(r"""## 1. Đọc 14 bảng tính PAPI gốc
 
@@ -122,7 +111,7 @@ display(diagnostics.set_index("year").T)"""))
 
 ### 2.1 Kiểm tra từng dòng và từng chỉ tiêu
 
-Nhóm bỏ các bản sao toàn dòng và báo lỗi nếu một khóa tỉnh–năm còn nhiều dòng khác nhau. Trong các cột điểm, 109 ô mã hóa bằng 0.0 được chuyển thành giá trị thiếu theo quy ước nguồn. Nhóm đối chiếu miền điểm với bảng thang đo và gắn cờ các giá trị xa trung bình hơn ba độ lệch chuẩn. Các giá trị cực trị hợp lệ được giữ khi dựng lưới."""))
+Nhóm kiểm tra khóa tỉnh–năm, chuyển 109 ô mã hóa bằng 0 thành giá trị thiếu và giữ các điểm cực trị hợp lệ."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 2.1] Làm sạch và kiểm tra tính nhất quán của dữ liệu
 crosswalk_path = (
@@ -184,9 +173,7 @@ print(f"[2d. Ngoại lai (cuối cùng)] Toàn panel 37 chỉ tiêu: {out_st['pa
 
     md(nbf.v4.new_markdown_cell(r"""### 2.2 Nhìn vào dữ liệu thiếu và bước nhảy theo năm
 
-Hình 2.1 tách **4.284 ô thiếu ngoài kỳ thu thập** và **365 ô thiếu trong kỳ** trên 37 cột điểm. Bảng thang đo ghi `sd_5_4` đổi từ 0,25–2,50 sang 0,33–3,33 năm 2021. Với `sd_2_1`, mức giảm trung bình khoảng 1,355 điểm năm 2018 là cờ để đối chiếu thêm. Hai trục 4.2 và 6.1 giữ thang danh nghĩa 0,25–2,50.
-
-Cờ bước nhảy quá 0,25 điểm trên toàn kỳ phục vụ kiểm tra chất lượng dữ liệu. Bước chọn cấu hình kiểm tra điều kiện trên dữ liệu đến hết 2020."""))
+Tách ô thiếu ngoài kỳ thu thập khỏi ô thiếu trong kỳ. Với các chỉ tiêu có trung bình năm thay đổi mạnh, cần đối chiếu thang điểm trong bảng gốc."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 2.2] Trực quan hóa giá trị thiếu và biến động trung bình năm
 by_year = miss["by_year"]
@@ -288,15 +275,11 @@ show_md(pd.DataFrame(phase_rows, columns=[
 
 ### 4.1 Chọn hai chỉ tiêu và chuẩn hóa
 
-Nhóm rà soát tám chỉ tiêu ứng viên trên dữ liệu đến hết 2020. Cặp 4.2–6.1 giữ thang danh nghĩa 0,25–2,50 và hai trục có thể đọc trực tiếp theo từng nội dung PAPI. Trong 224 tổ hợp cặp chỉ tiêu và lưới, bốn tổ hợp đạt các điều kiện về số cụm, tỷ lệ ngoài vùng dày, tỷ trọng cụm lớn nhất và độ phủ.
+Trong 224 tổ hợp, bốn tổ hợp đạt điều kiện. Lưới `16×16` với ngưỡng 5 và kề cạnh đạt điểm cao nhất (0,6213). Lưới thử dựng đến 2020 bao phủ 103/121 điểm của 2021–2022. Xem `results/predict_config_search.csv`.
 
-Cấu hình được chọn, lưới `16×16`, ngưỡng 5 và kề cạnh, đạt điểm tổng hợp cao nhất trong số đạt điều kiện (**0,6213**). Dựng thử trên 626 dòng đủ điểm đến hết 2020, lưới gán **103/121** dòng của 2021–2022 vào cụm. Độ phủ này đo tỷ lệ vào vùng dày. Bảng kết quả quét nằm trong `results/predict_config_search.csv`.
+Nhóm dùng trung bình và độ lệch chuẩn của 808 dòng đủ điểm đến 2023 để chuẩn hóa cả 61 tỉnh đủ điểm năm 2024.
 
-Bảng 4.1 rà soát lại các chỉ tiêu trên dữ liệu đến hết 2023. Sau khi đã chốt cấu hình, nhóm tính trung bình và độ lệch chuẩn từ 808 dòng đủ điểm giai đoạn 2011–2023 để dựng lưới. Áp dụng chính tham số đó cho 61 tỉnh đủ điểm năm 2024.
-
-$$z_j(x)=\frac{x_j-\mu_{j,\;2011\text{–}2023}}{\sigma_{j,\;2011\text{–}2023}}.$$
-
-Bảng 4.2 liệt kê bảy quan sát lịch sử có ít nhất một z-score ngoài khoảng từ −3 đến 3. Năm 2024, cả 61 tỉnh đủ điểm đều ở trong khoảng này trên hai trục. STING vẫn gán 13 tỉnh ngoài vùng dày vì tiêu chí của lưới dựa vào mật độ ô."""))
+$$z_j(x)=\frac{x_j-\mu_{j,\;2011\text{–}2023}}{\sigma_{j,\;2011\text{–}2023}}.$$"""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 4.1] Rà soát đặc trưng và kiểm tra chuẩn hóa z-score
 # 1. Tính phương sai và tương quan cho tám chỉ tiêu ứng viên trên dữ liệu đến năm 2023.
@@ -388,11 +371,7 @@ with style_context():
 
     md(nbf.v4.new_markdown_cell(r"""### 4.3 So sánh các phương án tiền xử lý
 
-Bảng 4.3 dùng lưới `16×16` trên dữ liệu 2011–2023. Phương án giữ đủ 808 điểm có **158/808 (19,6%)** ngoài vùng dày. Nếu bỏ bảy điểm cực trị rồi dựng lại lưới, số này tăng lên **197/801 (24,6%)**.
-
-Điền trung vị đưa thêm 11 dòng thiếu vào mẫu, cho **160/819 (19,5%)** ngoài vùng dày. Đây là tỷ lệ trên mẫu đã đổi. Điểm gốc, z-score và Min–Max cho cùng 808 vị trí ô khi dựng lại lưới đều trên cùng mẫu. Biến đổi theo phân vị làm kết quả đổi từ 3 lên 24 cụm và có **403/808 (49,9%)** ngoài vùng dày. Nhóm chọn z-score, giữ cực trị hợp lệ và dựng lưới trên các dòng đủ hai điểm.
-
-Bảng 4.4 đối chiếu độ nhạy của dự báo và phân loại trên các năm gốc 2017–2022."""))
+Bỏ bảy điểm cực trị làm tỷ lệ ngoài vùng dày tăng từ **19,6% lên 24,6%**. Nhóm giữ các điểm hợp lệ và dùng z-score. Với cùng 808 điểm, dữ liệu gốc, z-score và Min–Max cho cùng vị trí ô trên lưới đều."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 4.3] Kiểm tra độ nhạy theo phương án tiền xử lý
 # 1. Đối chiếu sáu phương án trên dữ liệu huấn luyện với cùng độ phân giải lưới 16×16.

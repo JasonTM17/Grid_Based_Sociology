@@ -5,44 +5,44 @@
   "files": [
     {
       "path": "DEMO.md",
-      "bytes": 16009,
-      "sha256": "b56edb9d5fd564c5dc1c673e99efec9754dc43a0664fa9baccf819b611c3ee8e",
+      "bytes": 15661,
+      "sha256": "4b1fc219fec21227b92dfc5874089845a6329015fe7f0fb7db28a5e077c59bd3",
       "role": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt"
     },
     {
       "path": "HUONG_DAN.txt",
-      "bytes": 10432,
-      "sha256": "60994b86df055743358654b48cdd276472ec1e9549d67b392e011e2c78c9828b",
+      "bytes": 10458,
+      "sha256": "52b0f1b73c8f9ac7d319e358a6b4de3f257c429d2d13d7335b5331a0bf9c4176",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 4519065,
-      "sha256": "3064b7884c1e8ea94493d10d8f686db66e66c2467da931c65128448971fe035a",
+      "bytes": 4572505,
+      "sha256": "402d8eaac72fbea8842af693444ba944d61557185ebcd49a3882acb94988fc5e",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 5101095,
-      "sha256": "f00180cfc81a8171e645932544057cac1d2dd77cdba38dc9989d567e59b4ae66",
+      "bytes": 5097224,
+      "sha256": "538239489ce1b4186e931853db26b39199100f5832b288b77832dfa86c1e7f63",
       "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
       "path": "Nhom15_STING_PAPI.pptx",
-      "bytes": 1636906,
-      "sha256": "077f7dda9eae56958880093b93479f7db98ad4dfade26b44331401a1677e7617",
-      "role": "Slide trình bày thống nhất (15 trang 16:9 kèm ghi chú)"
+      "bytes": 82187,
+      "sha256": "7c5d54488748752da2a13c222ea5e686e6e287ffd43bc3dbc4e64554fd5e3486",
+      "role": "Slide trình bày thống nhất (12 trang 16:9 kèm ghi chú)"
     },
     {
       "path": "Nhom15_STING_PAPI_MoRong.ipynb",
-      "bytes": 2055375,
-      "sha256": "170d0cb3c86734c3fd015f434772c41eb4bc1e960a30e7289a6587c1537a79b9",
+      "bytes": 2113077,
+      "sha256": "55618d34a7c3f2faca689343728c371f8a7cf7f13dfa5a23c3291f71f629f693",
       "role": "Notebook phân tích mở rộng STING × PAPI"
     },
     {
       "path": "Nhom15_TienXuLy_PAPI.ipynb",
-      "bytes": 856683,
-      "sha256": "8373318b9fbb4f5449ce1564a241912de0967349e7c9da8d51e02ff750a6c57a",
+      "bytes": 853749,
+      "sha256": "9601b13ca215864d249db18d08acddf20ad14e2dd313c3836d6f8c7c39a7f460",
       "role": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả"
     },
     {
@@ -946,6 +946,12 @@
       "role": "Thời gian trả lời truy vấn vùng bằng thống kê ô, bằng duyệt từ trên xuống và bằng quét từng điểm theo số điểm"
     },
     {
+      "path": "results/sting_stability_2024.csv",
+      "bytes": 5959,
+      "sha256": "9490c09041196c23da935f5cfa66b6759e986770592bde735bd8aa188d90c702",
+      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
+    },
+    {
       "path": "results/supervised_depth.csv",
       "bytes": 12203,
       "sha256": "1d6bec508c68d679235125e51ca55ac2ff8f23d061d411596444d05bb289924e",
@@ -1067,8 +1073,8 @@
     },
     {
       "path": "scripts/analysis/sting_2d_deep_dive.py",
-      "bytes": 64417,
-      "sha256": "4e7f804895ccbedd874029802206a2c7a2a11e92ee4662cb64a4cf8b6e73ad88",
+      "bytes": 66819,
+      "sha256": "170620c10b57a30baefc29b19edc4d0696c38727e94fec402a1229905fe991bc",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1164,7 +1170,7 @@
     {
       "path": "scripts/deliverables/demo_smoke.py",
       "bytes": 7996,
-      "sha256": "10794d1b77c750ec13974b55bebb23cd07cd77f1cfb7f85536e980954c90b93c",
+      "sha256": "48dc4d2b7488819f54c1c68f7b0cad5005c8ebf11e9e8ae1ef45f720467cbf60",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {

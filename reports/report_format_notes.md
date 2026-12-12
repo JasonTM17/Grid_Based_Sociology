@@ -56,7 +56,7 @@ LibreOffice là ứng dụng hệ thống cài riêng khi dùng nhánh Linux/mac
 
 ## Kiểm tra bản nộp
 
-Bộ đóng gói đối chiếu danh mục với chú thích trong thân bài. Báo cáo có bảy chương, 17 hình từ ba notebook và 11 bảng đánh số. Mục 2.3 đối chiếu cài đặt của nhóm với STING gốc. Mục 2.5–2.8 giải thích các khối mã dựng lưới, duyệt ô, gán nhãn và truy vấn. Mục 5.1 trình bày các ca kiểm chứng. Chương 3–4 trình bày tiền xử lý và cách chọn cặp 4.2–6.1. Chương 5 trình bày gán nhãn, thống kê theo nhóm, chuyển trạng thái và ví dụ Lạng Sơn. Chương 6 kiểm tra độ nhạy của lưới tham chiếu, kèm ablation từng thành phần và hiệu năng tính toán; chương 5 có mục đánh giá sau phân cụm. Bảng nhóm thực hiện và danh mục chữ viết tắt nằm ở phần đầu. Danh mục 18 tài liệu tham khảo hiển thị URL hoặc DOI và liên kết mở trực tiếp.
+Bộ đóng gói đối chiếu danh mục với chú thích trong thân bài. Báo cáo có bảy chương, 18 hình từ ba notebook và 13 bảng đánh số. Mục 2.3 đối chiếu cài đặt của nhóm với STING gốc. Mục 2.5–2.8 giải thích các khối mã dựng lưới, duyệt ô, gán nhãn và truy vấn. Mục 5.1 trình bày các ca kiểm chứng. Chương 3–4 trình bày tiền xử lý và cách chọn cặp 4.2–6.1. Chương 5 trình bày gán nhãn, thống kê theo nhóm, chuyển trạng thái và ví dụ Lạng Sơn. Chương 6 kiểm tra độ nhạy của lưới tham chiếu, kèm ablation từng thành phần và hiệu năng tính toán; chương 5 có mục đánh giá sau phân cụm. Bảng nhóm thực hiện và danh mục chữ viết tắt nằm ở phần đầu. Danh mục 18 tài liệu tham khảo hiển thị URL hoặc DOI và liên kết mở trực tiếp.
 Chương 6 tóm tắt độ nhạy của lưới và các phép đối chiếu. Chương 7 ghi đường dẫn tái lập và hướng kiểm tra kết quả theo tỉnh.
 
 Đối chiếu mục lục với trang nội dung sau mỗi lần thay đổi bố cục. Số trang có

@@ -4,7 +4,7 @@
 
 | Tệp | Vai trò |
 |---|---|
-| `Nhom15_BaoCao_STING_PAPI.docx` | Báo cáo đồ án thống nhất (gộp giữa kỳ, cuối kỳ & thống kê bàn giao 63 tỉnh), có mục lục và danh mục hình, bảng tự động. Mục 4.5 trình bày quy trình thí nghiệm và các loại đánh giá; mục 5.9 trình bày đánh giá sau phân cụm (chỉ số trong: WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz; chỉ số ngoài: Rand index đếm theo cặp, ARI, NMI so với phân hoạch STING đóng băng); mục 6.8 trình bày ablation từng thành phần của STING; mục 6.9 trình bày hiệu năng tính toán và truy vấn vùng. Báo cáo có 17 hình, 11 bảng và 18 tài liệu tham khảo, trong đó [15]–[18] bổ sung cho phần đánh giá |
+| `Nhom15_BaoCao_STING_PAPI.docx` | Báo cáo đồ án thống nhất (gộp giữa kỳ, cuối kỳ & thống kê bàn giao 63 tỉnh), có mục lục và danh mục hình, bảng tự động. Mục 4.5 trình bày quy trình thí nghiệm và các loại đánh giá; mục 5.9 trình bày đánh giá sau phân cụm (chỉ số trong: WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz; chỉ số ngoài: Rand index đếm theo cặp, ARI, NMI so với phân hoạch STING đóng băng); mục 6.8 trình bày ablation từng thành phần của STING; mục 6.9 trình bày hiệu năng tính toán và truy vấn vùng. Báo cáo có 18 hình, 13 bảng và 18 tài liệu tham khảo, trong đó [15]–[18] bổ sung cho phần đánh giá |
 | [Thống kê kết quả phân cụm STING–PAPI năm 2024](thong-ke-63-tinh-2024.md) | Trung vị hai điểm, tỷ lệ dưới mốc 6.1, dịch chuyển nhãn và giới hạn hồi kiểm |
 | [Hướng dẫn sử dụng dashboard & phiếu tỉnh](huong-dan-dashboard-papi.md) | Cách cài đặt, lọc 63 tỉnh, đọc nhãn hiển thị, xuất CSV và in HTML Phiếu rà soát tỉnh |
 | [Ứng dụng và phát triển STING–PAPI](ung-dung-va-phat-trien-sting-papi.md) | Hồi kiểm ba cách chọn ca, độ ổn định theo năm và quy trình thẩm định độc lập |
@@ -23,7 +23,7 @@
 - `qa_midterm.md` — 24 câu hỏi đáp đánh số cùng phần tổng hợp phản biện giữa kỳ (đã hoàn thành giữa kỳ và hợp nhất mạch vào bộ thống nhất).
 - `qa_final.md` — 55 câu hỏi đáp đánh số cùng 4 câu trọng tâm dự báo (+ mở rộng dự báo, STING đa chiều, hồi quy chuyên sâu, suy luận bảng CR1/FDR/Moran's I và đánh giá sau phân cụm: câu 51–55).
 - `qa_course_concepts.md` — 66 câu hỏi đáp về các phương pháp học máy, 6 câu chuyên sâu về nhãn nhiễu STING, mở rộng STING đa chiều (`QuantileSTING` / `Subspace CLIQUE`), suy luận bảng CR1/TWFE/FDR & 3 câu về đánh giá sau phân cụm, ablation và hiệu năng tính toán (câu 64–66).
-- `presentation_script.md` — Kịch bản trình bày 15 slide (15 phút nói + 5 phút Q&A), kèm lời thuyết trình cho hai dòng đánh giá sau phân cụm ở slide 5.
+- `presentation_script.md` — Kịch bản trình bày 12 slide (15 phút nói + 5 phút Q&A), kèm lời thuyết trình cho hai dòng đánh giá sau phân cụm ở slide 5.
 - `rehearsal_log.md`, `midterm_feedback.md`, `mock_defense_log.md` — Nhật ký luyện tập và ghi nhận góp ý.
 
 Danh sách tệp gửi giảng viên và hướng dẫn chạy lại nằm trong [thư mục nộp bài](../submissions/).
