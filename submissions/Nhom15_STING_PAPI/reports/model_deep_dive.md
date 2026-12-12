@@ -416,3 +416,17 @@ git status --porcelain             # → 0 tracked modified (trước và sau py
 | (4) GRDP n=1 trong test | 3.1 ghi rõ giới hạn + phương án loại n=1 là phân tích mới (NOT_RUN); thêm (a).5 |
 | (4) Ablation sd_6_1 nên ưu tiên cao nhất | (b).1 nâng lên đầu với lý do giá trị thông tin |
 | (4) Median-split post hoc đưa vào "báo cáo chính thức" | 4.3 gắn nhãn post hoc (n=30/29, 1 năm); (a).4 thu về tài liệu nội bộ, công bố qua (b).3 |
+
+---
+
+## 7. Mức độ trung thành với STING gốc
+
+Phần này tóm tắt mức độ bám sát bài báo gốc Wang, Yang & Muntz (VLDB 1997) trong `src/sting.py` và các phần mở rộng/rút gọn đi kèm của nhóm:
+
+1. **Tổng hợp thống kê từ dưới lên (bottom-up):** Trong `_build_grid()` (`src/sting.py`), tầng lá (`n_levels - 1`) tính `count`, `mean`, `std`, `min_`, `max_` trực tiếp từ dữ liệu bằng một lượt nhóm điểm (`_accumulate()`, độ phức tạp \(O(n)\)), còn các tầng trên (`level < n_levels - 1`) gộp thống kê trực tiếp từ các ô con qua `_aggregate_children()` và `_merge_cells()` (\(O(\text{số ô})\)).
+2. **Phần mở rộng phân cụm trên khung truy vấn STING:** Bài báo STING gốc định nghĩa cấu trúc lưới thống kê phân cấp để trả lời truy vấn vùng từ trên xuống (`query_top_down()`). Bước gom thành phần liên thông của các ô dày (`count >= min_count`, kèm `connectivity`) trong `cluster()` là phần mở rộng phân cụm dựa trên lưới của nhóm, cùng họ tư duy với CLIQUE và WaveCluster.
+3. **Giả định phân phối rút gọn:** Mỗi `Cell` lưu thêm thuộc tính `distribution: str = "normal"` (các model pickle cũ thiếu trường này vẫn tương thích mặc định). Khác với bài báo gốc cho phép gán kiểu phân phối `normal`, `uniform`, `exponential` hoặc `none` cho từng ô, phiên bản rút gọn luôn dùng phân phối chuẩn theo từng trục trong `_cell_rect_prob()`.
+4. **Mật độ theo `count` và ngưỡng mặc định:** Do mọi ô ở cùng một tầng có kích thước bằng nhau, điều kiện `count >= min_count` tương đương kiểm tra mật độ điểm trên mỗi đơn vị thể tích ô. Khi `min_count=None`, mặc định chọn `max(1, round(0.02 * n))`.
+5. **Giới hạn chiều cao và độ nhạy tham số:** Số ô tối đa tăng theo hàm mũ $\text{factor}^{\text{level} \cdot d}$, nên lưới đều không chịu được nhiều chiều (khi kiểm thử 8 chiều giai đoạn 2018–2024 với $n=430$, cấu hình gốc cho $k=3$, tỉ lệ nhiễu $0{,}605$; đổi `factor=3` cho $k=1$, nhiễu $0{,}919$; đổi `level=2` cho $k=0$, nhiễu $1{,}0$ — toàn bộ thành nhiễu). Vì vậy `src/high_dim.py` bổ sung lưới thích nghi phân vị (`QuantileSTING`) và khai phá không gian con (`SubspaceCLIQUE`).
+6. **Bản chất đồng nhất của dữ liệu PAPI:** Kết quả trong `results/analysis_summary.md` cho thấy phân bố cấp tỉnh/năm rất đồng nhất: theo từng năm STING thường chỉ cho 1 vùng dày; trên mẫu gộp 2011–2023, ARI so với K-Means chỉ đạt khoảng $0{,}070\text{–}0{,}166$, trong khi đồng thuận với DBSCAN ($\varepsilon = 0{,}2$) cao hơn rõ rệt (ARI $= 0{,}647$) vì cùng thuộc họ mật độ–lưới có tách nhiễu.
+

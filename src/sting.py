@@ -6,8 +6,16 @@ International Conference on Very Large Data Bases (VLDB '97), tr. 186–195,
 Morgan Kaufmann. Liên kết toàn văn: https://www.vldb.org/conf/1997/P186.PDF
 
 Lưới phân cấp: mức ``l`` chia mỗi chiều thành ``factor ** l`` đoạn bằng nhau.
-Mỗi ô lưu count, mean, std, min, max theo từng chiều. Cụm là thành phần liên
-thông của các ô dày (count >= min_count); điểm ở ô không dày nhận nhãn -1.
+Tầng lá thống kê trực tiếp từ dữ liệu (một lượt quét ``O(n)``), các tầng trên gộp
+từ dưới lên từ ô con (``O(số ô)``) theo đúng tinh thần Wang et al. (1997).
+Mỗi ô lưu count, mean, std, min, max theo từng chiều và giả định rút gọn phân phối
+chuẩn theo từng trục (``distribution="normal"``, thay vì tự nhận dạng
+normal/uniform/exponential/none như bài báo gốc).
+
+Phần phân cụm (gom các thành phần liên thông của ô dày ``count >= min_count``, điểm
+ngoài ô dày nhận ``-1``) là phần mở rộng của nhóm xây trên khung truy vấn thống kê
+STING (tương tự CLIQUE/WaveCluster). Vì các ô cùng mức có thể tích bằng nhau,
+``count`` tương đương mật độ; mặc định ``min_count = max(1, round(0.02 * n))``.
 
 >>> import numpy as np
 >>> from sting import STING
@@ -52,6 +60,7 @@ class Cell:
     std: np.ndarray | None = None
     min_: np.ndarray | None = None
     max_: np.ndarray | None = None
+    distribution: str = "normal"
 
 
 class STING:
@@ -128,12 +137,30 @@ class STING:
                 f"giảm n_levels, factor hoặc số chiều (giới hạn {_MAX_GRID_CELLS} ô)"
             )
 
+        leaf_level = self.n_levels - 1
         for level in range(self.n_levels):
             res = self.factor ** level
             idx, flat = self._assign(X, res)
             self._point_idx_[level] = idx
             self._flat_[level] = flat
-            self.cells_[level] = self._accumulate(X, flat, res, level)
+
+        leaf_res = self.factor ** leaf_level
+        self.cells_[leaf_level] = self._accumulate(
+            X, self._flat_[leaf_level], leaf_res, leaf_level
+        )
+        for level in range(leaf_level - 1, -1, -1):
+            res = self.factor ** level
+            step = (self.bounds_max_ - self.bounds_min_) / res
+            by_parent: dict[tuple[int, ...], list[Cell]] = {}
+            for child_key, child in self.cells_[level + 1].items():
+                parent_key = tuple(c // self.factor for c in child_key)
+                by_parent.setdefault(parent_key, []).append(child)
+            self.cells_[level] = {
+                parent_key: self._aggregate_children(
+                    children, level, parent_key, res, step=step
+                )
+                for parent_key, children in by_parent.items()
+            }
 
     @classmethod
     def _fit_on_bounds(
@@ -463,12 +490,46 @@ class STING:
         )
         return idx, flat
 
+    def _cell_bounds(
+        self, key: tuple[int, ...], res: int, step: np.ndarray | None = None
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Biên chính xác của ô ``key`` ở độ phân giải ``res`` (khóa biên đầu/cuối)."""
+        if step is None:
+            step = (self.bounds_max_ - self.bounds_min_) / res
+        key_arr = np.asarray(key, dtype=float)
+        # Khóa chính xác biên đầu (key=0) và biên cuối (key=res-1) tránh sai số ULP vượt bounds_max_
+        bmin = np.where(key_arr == 0, self.bounds_min_, self.bounds_min_ + key_arr * step)
+        bmax = np.where(key_arr == res - 1, self.bounds_max_, self.bounds_min_ + (key_arr + 1) * step)
+        return bmin, bmax
+
+    def _aggregate_children(
+        self,
+        children: Sequence[Cell],
+        level: int,
+        key: tuple[int, ...],
+        res: int,
+        step: np.ndarray | None = None,
+    ) -> Cell:
+        """Gộp thống kê ô cha từ các ô con trực tiếp thay vì quét lại dữ liệu."""
+        bmin, bmax = self._cell_bounds(key, res, step=step)
+        merged = self._merge_cells(children)
+        return Cell(
+            level=level,
+            index=key,
+            bounds_min=bmin,
+            bounds_max=bmax,
+            count=int(merged["count"]),
+            mean=merged["mean"],
+            std=merged["std"],
+            min_=merged["min"],
+            max_=merged["max"],
+        )
+
     def _accumulate(
         self, X: np.ndarray, flat: np.ndarray, res: int, level: int
     ) -> dict[tuple[int, ...], Cell]:
         """Thống kê từng ô bằng một lượt nhóm điểm theo ``flat``."""
-        span = self.bounds_max_ - self.bounds_min_
-        step = span / res
+        step = (self.bounds_max_ - self.bounds_min_) / res
         cells: dict[tuple[int, ...], Cell] = {}
 
         order = np.argsort(flat, kind="stable")
@@ -477,10 +538,7 @@ class STING:
         for group in np.split(order, boundaries):
             key = tuple(int(m) for m in np.unravel_index(int(flat[group[0]]), (res,) * self.n_dims_))
             pts = X[group]
-            key_arr = np.asarray(key, dtype=float)
-            # Khóa chính xác biên đầu (key=0) và biên cuối (key=res-1) tránh sai số ULP vượt bounds_max_
-            bmin = np.where(key_arr == 0, self.bounds_min_, self.bounds_min_ + key_arr * step)
-            bmax = np.where(key_arr == res - 1, self.bounds_max_, self.bounds_min_ + (key_arr + 1) * step)
+            bmin, bmax = self._cell_bounds(key, res, step=step)
             cells[key] = Cell(
                 level=level,
                 index=key,

@@ -17,8 +17,8 @@
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 4517320,
-      "sha256": "67a368a1c613a1b6da8db7c5d92f811295fbcced943a09dbd5d111bcfc569b49",
+      "bytes": 4517288,
+      "sha256": "55a9a4598fc75f391c1dcfea7c1340287ca45c3507462d4c879b53a30b29a433",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
@@ -353,8 +353,8 @@
     },
     {
       "path": "reports/model_deep_dive.md",
-      "bytes": 56843,
-      "sha256": "95c83241413a03a5f4c2946047498a3a9b6b5110f30d4bbc1ea274c5db064bc4",
+      "bytes": 59823,
+      "sha256": "072fae8049812d1302321d01ca76191f14510b1ccba138aced6c57cbd3e6ebba",
       "role": "Minh chứng các phép phân tích bổ sung trong báo cáo"
     },
     {
@@ -935,8 +935,8 @@
     },
     {
       "path": "results/sting_grid_anatomy.csv",
-      "bytes": 5057,
-      "sha256": "b09cb70efb91581517d59ff71e4fc036a4f1e3b5071e5fd2809ae3722949684b",
+      "bytes": 5018,
+      "sha256": "0d82f809d7452ecd7d92696cc550f30a3da4fbe65954cf743f0e4128a8b65ab4",
       "role": "Bảy nhóm dòng level_stats, cell_example, confidence_tradeoff, growth_order, merge_invariants, pruning_recall, step_growth của lưới đóng băng; đọc ở Mục 12 notebook phân tích mở rộng"
     },
     {
@@ -1223,8 +1223,8 @@
     },
     {
       "path": "src/sting.py",
-      "bytes": 22889,
-      "sha256": "d7cc8ddfc2887c35f0d461691b79c85f5ef222704ac988f339c44b1203c7ce27",
+      "bytes": 25492,
+      "sha256": "541fb2857e3409fed6b83164e1dada55ec953858ad1a3c128d0ff16fe570663d",
       "role": "Mã nguồn thuật toán STING cài đặt từ đầu"
     }
   ]

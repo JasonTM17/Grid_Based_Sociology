@@ -626,21 +626,22 @@ body(
     "Mục 3.1–3.2 của Wang, Yang và Muntz [1] mô tả lưới chữ nhật phân cấp. Bài báo tính số "
     "đối tượng, trung bình, độ lệch chuẩn và cực trị trực tiếp ở ô lá rồi tổng hợp lên ô cha. "
     "Mỗi thuộc tính số còn có thông tin về dạng phân phối để phục vụ truy vấn. Trong mã của nhóm, "
-    "`fit()` xác định cận theo dữ liệu đầu vào, rồi `_build_grid()` xét lại chính những điểm đó "
-    "ở từng tầng. Cách làm này cho phép kiểm tra riêng việc gán ô và thống kê ở từng độ phân giải."
+    "`fit()` xác định cận theo dữ liệu đầu vào. `_build_grid()` gán ô cho mọi tầng, "
+    "tính thống kê tầng lá trực tiếp từ dữ liệu bằng một lượt quét, rồi gộp các tầng trên "
+    "từ ô con qua `_aggregate_children()`, đúng cơ chế tổng hợp từ dưới lên của bài báo."
 )
 code_excerpt(
-    "res = self.factor ** level\n"
-    "idx, flat = self._assign(X, res)\n"
-    "self._point_idx_[level] = idx\n"
-    "self._flat_[level] = flat\n"
-    "self.cells_[level] = self._accumulate(X, flat, res, level)"
+    "leaf_res = self.factor ** leaf_level\n"
+    "self.cells_[leaf_level] = self._accumulate(\n"
+    "X, self._flat_[leaf_level], leaf_res, leaf_level\n"
+    ")\n"
+    "for level in range(leaf_level - 1, -1, -1):"
 )
 body(
     "`_assign()` xác định ô theo từng trục. Khi điểm nằm đúng cận trên, phép lấy "
     "phần nguyên có thể cho chỉ số bằng số khoảng. `np.clip()` đưa chỉ số đó về ô cuối, "
     "nên điểm cực đại được tính đúng một lần. Sau đó, `np.ravel_multi_index()` đổi bộ chỉ số "
-    "thành một khóa số nguyên để nhóm các điểm cùng ô. `_accumulate()` sắp theo khóa, chia "
+    "thành một khóa số nguyên để nhóm các điểm cùng ô. `_accumulate()` ở tầng lá sắp theo khóa, chia "
     "ở vị trí khóa đổi rồi tính trực tiếp `count`, `mean`, `std`, `min_` và `max_`. "
     "Độ lệch chuẩn dùng mẫu số là số điểm trong ô. Từ điển chỉ chứa những ô có quan sát."
 )
@@ -771,7 +772,7 @@ body(
 body(
     "Mục 6 của bài báo [1] phân tích chi phí truy vấn O(K) khi cấu trúc phân cấp "
     "đã có sẵn, với K là số ô ở tầng đáy và các giả thiết về lân cận. Mã nhóm "
-    "còn có chi phí dựng lưới. `fit()` gán rồi nhóm các quan sát theo khóa ở từng tầng. "
+    "còn có chi phí dựng lưới. `fit()` gán ô ở các tầng, nhóm quan sát ở tầng lá rồi gộp thống kê từ dưới lên cho các tầng trên. "
     "`cluster()` duyệt các ô có điểm, sắp thứ tự ô dày và tra tối đa bốn ô kề mỗi ô "
     "trong cấu hình hai chiều chính, sau đó gán nhãn cho các dòng lịch sử. "
     "`query_rect()` quét các ô có điểm của tầng đích. Số ô duyệt trong `query_top_down()` "
