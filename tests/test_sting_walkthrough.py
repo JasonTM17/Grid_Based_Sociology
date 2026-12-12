@@ -2,13 +2,59 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 from docx import Document
 from pptx import Presentation
 
 from scripts.analysis.sting_walkthrough import walkthrough_evidence
+from scripts.analysis import sting_walkthrough as walk
+from sting import STING
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_diagonal_experiment_preserves_the_reference_partition():
+    points = np.repeat([[0., 0.], [1., 1.]], 5, axis=0)
+    grid = STING(n_levels=3, factor=2, min_count=5).fit(
+        np.vstack([points, [3., 3.]])
+    )
+    labels = grid.cluster(level=2, connectivity=1)
+    ids, links, merged = walk.connectivity(grid)
+    assert links == [((0, 0), (1, 1))] and merged == 1
+    assert grid.label_of_ == ids and grid.n_clusters_ == 2
+    np.testing.assert_array_equal(grid.predict(points), labels[:len(points)])
+
+
+@pytest.mark.parametrize("level", [0, 1, 2])
+def test_refinement_matches_direct_count_on_closed_edges_and_empty_boxes(level):
+    points = np.array([[0., 0.], [.5, .5], [.5, .5], [.55, .55], [.6, .52], [1., 1.]])
+    model = STING(n_levels=3, factor=2).fit(points)
+    index = walk.BoundaryCounter(model, points, level)
+    assert index.count([(0, 1), (0, 1)]) == (len(points), 0)
+    assert index.count([(2, 3), (2, 3)]) == (0, 0)
+    for lo, hi in [(0, .5), (.5, .5), (.5, 1), (.51, .54), (.55, .6), (1, 1)]:
+        count, checked = index.count([(lo, hi)] * 2)
+        assert count == sum(lo <= x <= hi and lo <= y <= hi for x, y in points)
+        assert 0 <= checked <= len(points)
+    with pytest.raises(ValueError):
+        index.count([(0, 1), (.7, .6)])
+    with pytest.raises(ValueError):
+        index.count([(0, 1), (np.nan, 1)])
+
+
+def test_refinement_rechecks_only_ambiguous_points_on_the_reference_grid():
+    model, points = walk.frozen_model(walk.load_config())
+    index = walk.BoundaryCounter(model, points)
+    assert index.count(walk.cell_aligned_box(model, 2, 6.5, 10.5)) == (190, 166)
+    with pytest.raises(ValueError):
+        walk.BoundaryCounter(model, points[::-1])
+    # Lượt kiểm độc lập, không chọn hộp theo số điểm.
+    rng = np.random.default_rng(2024)
+    for _ in range(100):
+        bounds = np.sort(rng.uniform(-4, 4, (2, 2)), axis=1)
+        expected = sum(all(lo <= x <= hi for x, (lo, hi) in zip(p, bounds, strict=True)) for p in points)
+        assert index.count(bounds)[0] == expected
 
 
 def notebook(suffix):
