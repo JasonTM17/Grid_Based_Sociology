@@ -209,6 +209,7 @@ def run_grid_shift_sensitivity(
     rows: list[dict[str, Any]] = []
     shift_records: list[dict[str, Any]] = []
 
+    phase_membership = {}
     for dx in SHIFT_FRACTIONS:
         for dy in SHIFT_FRACTIONS:
             origin = lo - np.array([dx, dy], dtype=float) * h
@@ -285,6 +286,7 @@ def run_grid_shift_sensitivity(
                     f"train_bin_agree={bin_agree_tr:.4f}; ari_nn={ari_nn:.4f}"
                 ),
             }
+            phase_membership[f"phase_{dx:.2f}_{dy:.2f}"] = (labels_ho >= 0).astype(int)
             rows.append(rec)
             shift_records.append(
                 {
@@ -339,7 +341,45 @@ def run_grid_shift_sensitivity(
         "base_tr": base_tr,
         "base_ho": base_ho,
         "shift_records": shift_records,
+        "phase_membership": pd.DataFrame(phase_membership, index=ho.index),
     }
+
+
+def province_stability(panel: pd.DataFrame, cfg: dict[str, Any], grid_ctx: dict[str, Any]) -> pd.DataFrame:
+    """So trạng thái năm 2024 khi dịch lưới và khi loại lịch sử của từng tỉnh.
+
+    Giữ cấu hình đã chọn. Mỗi lần loại tỉnh đều ước lượng lại cả chuẩn hóa
+    và biên lưới, nên chỉ so trong/ngoài vùng dày, không so số hiệu cụm.
+    """
+    cfg = _unwrap_cfg(cfg)
+    features = cfg["features"]
+    if not panel.index.is_unique or panel.duplicated(["province_code", "year"]).any():
+        raise ValueError("Cần chỉ mục duy nhất và một dòng cho mỗi tỉnh–năm")
+    history = panel.loc[panel.year <= 2023].dropna(subset=features)
+    current = panel.loc[panel.year == 2024, ["province_code", "province_vi", *features]]
+    complete = current.dropna(subset=features)
+    phases = grid_ctx["phase_membership"]
+    if not phases.index.equals(complete.index):
+        raise ValueError("Các pha phải dùng cùng mẫu năm 2024")
+    base = np.asarray(grid_ctx["base_ho"])
+    if not np.array_equal(phases["phase_0.00_0.00"], base >= 0):
+        raise ValueError("Pha gốc khác trạng thái trên lưới tham chiếu")
+    refits = []
+    for idx, code in complete.province_code.items():
+        other = history.loc[history.province_code != code, features]
+        scaler = StandardScaler().fit(other)
+        model = STING(n_levels=cfg["n_levels"], factor=cfg["factor"], min_count=cfg["min_count"])
+        model.fit(scaler.transform(other))
+        model.cluster(level=cfg["cluster_level"], connectivity=cfg["connectivity"])
+        label = model.predict(scaler.transform(complete.loc[[idx], features]))[0]
+        refits.append(int(label >= 0))
+
+    stats = pd.DataFrame({
+        "reference_cluster": base,
+        "phases_inside": phases.sum(axis=1),
+        "inside_without_history": refits,
+    }, index=complete.index)
+    return current.join(stats.join(phases).astype("Int64")).sort_values("province_code").reset_index(drop=True)
 
 
 def run_connectivity_and_mc_sweep(
@@ -1300,6 +1340,9 @@ def run_all(root: Path = ROOT, *, write_outputs: bool = True) -> dict[str, Any]:
     if write_outputs:
         res_dir.mkdir(parents=True, exist_ok=True)
         summary_df.to_csv(res_dir / "sting_2d_deep_dive.csv", index=False, encoding="utf-8-sig", lineterminator="\n")
+        province_stability(panel, cfg, grid_ctx).to_csv(
+            res_dir / "sting_stability_2024.csv", index=False, encoding="utf-8-sig", lineterminator="\n"
+        )
         traj_df.to_csv(res_dir / "sting_2d_trajectories_63.csv", index=False, encoding="utf-8-sig", lineterminator="\n")
         _plot_deep_2d_figure(grid_ctx, df_conn, conf_ctx, traj_df, res_dir / "figs" / "sting_2d_deep_dive.png")
         _write_summary_markdown(summary_df, traj_df, res_dir / "sting_2d_deep_dive.md")
