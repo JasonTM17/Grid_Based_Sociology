@@ -1,4 +1,4 @@
-"""Build assets/social_preview.png — banner 2560×1280 px cho GitHub social preview.
+"""Build results/figs/social_preview.png — banner 2560×1280 px cho GitHub social preview.
 
 Vẽ hoàn toàn bằng matplotlib (không cần dịch vụ ngoài) — tái tạo được:
     python scripts/figures/build_banner.py
@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.common.fig_style import apply_style, save_png  # noqa: E402
 
-OUT = ROOT / "assets" / "social_preview.png"
+OUT = ROOT / "results" / "figs" / "social_preview.png"
 
 NAVY = "#0F2B46"
 CELL_DARK = "#16324F"

@@ -24,35 +24,31 @@ def _build_notebook() -> nbf.NotebookNode:
     md = cells.append
     cd = cells.append
 
-    md(nbf.v4.new_markdown_cell("""# Tiền xử lý dữ liệu PAPI (2011–2024) cho Phân cụm Dựa trên Lưới STING
+    md(nbf.v4.new_markdown_cell(r"""# Tiền xử lý dữ liệu PAPI cho STING (2011–2024)
 
-**Học phần:** Học máy (`MALE431984`) · **Nhóm 15** · **Chủ đề 6:** *Grid-based clustering (STING)*<br>
-**Thành viên:** Nguyễn Tiến Sơn (`24110054`) · Trần Thị Ngọc Quyên (`24110051`) · **GVHD:** ThS. Lê Minh Tân<br>
-**Thuật toán nền tảng:** [STING — Wei Wang, Jiong Yang & Richard R. Muntz (VLDB 1997)](https://www.vldb.org/conf/1997/P186.PDF) · [CLIQUE — Agrawal et al. (SIGMOD 1998)](https://doi.org/10.1145/276305.276314)<br>
-**Nguồn dữ liệu:** [CECODES–UNDP PAPI](https://papi.org.vn/du-lieu-papi/) · [Mendeley Data (DOI 10.17632/wbk42j9wc8.1)](https://doi.org/10.17632/wbk42j9wc8.1)
+**Đồ án môn Học máy (`MALE431984`) · Nhóm 15 · Chủ đề 6: Phân cụm dựa trên lưới**<br>
+Nguyễn Tiến Sơn (`24110054`) · Trần Thị Ngọc Quyên (`24110051`) · GVHD ThS. Lê Minh Tân
 
-**Mục tiêu tiền xử lý.** STING chia không gian đặc trưng theo biên từng trục rồi đếm quan sát trong từng ô. Quy trình kiểm tra khóa tỉnh–năm, phân biệt các dạng thiếu dữ liệu, đối chiếu thang đo theo năm và gắn cờ các quan sát cực trị. Các giá trị hợp lệ được giữ để bảo toàn biên lưới. Tham số chuẩn hóa của lưới tham chiếu được ước lượng trên giai đoạn `2011–2023` và dùng để biến đổi quan sát `2024`. Tài liệu đi kèm gồm [notebook phân tích chính](Nhom15_STING_PAPI.ipynb) và báo cáo Word `Nhom15_BaoCao_STING_PAPI.docx`.
+Nhóm chuẩn bị hai chỉ tiêu **4.2 — Kiểm soát tham nhũng trong cung ứng dịch vụ công** và **6.1 — Y tế công lập** để dựng lưới STING. Bảng tỉnh–năm giữ dòng thiếu điểm. Lưới tham chiếu dùng các dòng đủ cả hai điểm từ 2011 đến 2023 để gán điểm năm 2024.
 
-| Mục | Nội dung kiểm tra và chuẩn hóa | Ô mã |
-|---|---|---|
-| **Mục 1** | Đọc trực tiếp 14 workbook PAPI (`parse_old` 2011–2019, `parse_new` 2020–2024) | Cell `#01` |
-| **Mục 2.1** | Làm sạch theo bốn bước gồm khử trùng, xử lý mã thiếu, kiểm tra thang đo và gắn cờ ngoại lai | Cell `#02` |
-| **Mục 2.2** | Phân bố giá trị thiếu và bước nhảy trung bình theo năm | Cell `#03` |
-| **Mục 3** | Tích hợp bảng `882×41`, kiểm tra khóa 1–1 và tách mốc huấn luyện `2011–2023` với năm `2024` | Cell `#04` |
-| **Mục 4.1** | Rà soát tám chỉ tiêu ứng viên và kiểm tra tham số `StandardScaler` | Cell `#05` |
-| **Mục 4.2** | Ma trận tương quan và ảnh hưởng của các điểm cực trị lên biên lưới | Cell `#06` |
-| **Mục 4.3** | Thử độ nhạy của STING và các mô hình có giám sát theo phương án tiền xử lý | Cell `#07` |
-| **Mục 4.4** | Biểu diễn lưới STING `16×16` dưới bốn phương án tiền xử lý | Cell `#08` |
-| **Mục 5** | Chạy lại quy trình sáu bước và đối chiếu với dữ liệu đã công bố | Cell `#09` |
-| **Mục 6** | Kết luận (Danh sách các bước tiền xử lý đã chọn & tài liệu tham khảo) | Tổng hợp |"""))
+| Mục | Nội dung |
+|---|---|
+| 1 | Đọc 14 bảng tính PAPI gốc |
+| 2 | Kiểm tra trùng, thiếu, thang đo và điểm cực trị |
+| 3 | Ghép bảng tỉnh–năm và tách năm 2024 |
+| 4 | Chuẩn hóa và kiểm tra ảnh hưởng lên lưới STING |
+| 5 | Chạy lại toàn bộ quy trình |
+| 6 | Kết quả đầu vào dùng cho STING |
 
-    md(nbf.v4.new_markdown_cell("""## 1. Đọc 14 workbook PAPI gốc
+Giải nén gói nộp, cài thư viện theo `HUONG_DAN.txt` rồi chọn **Restart Kernel → Run All**. [Notebook phân tích chính](Nhom15_STING_PAPI.ipynb)
 
-Dữ liệu thô gồm hai định dạng bảng tính Excel tải trực tiếp từ [Cổng dữ liệu PAPI](https://papi.org.vn/du-lieu-papi/):
-- **2011–2019** (`parse_old`): mỗi hàng là một tỉnh (nhận diện bằng tên ASCII), mỗi cột là một chỉ số (6 chiều giai đoạn 2011–2017; 8 chiều từ 2018).
-- **2020–2024** (`parse_new`): ma trận chuyển vị trên sheet `<năm>…VIE_ENG` (header 2 dòng: mã tỉnh và tên tỉnh), chọn block chính đầu tiên để không cộng dồn sheet trùng."""))
+[Bài báo STING của Wang, Yang & Muntz](https://www.vldb.org/conf/1997/P186.PDF) · [Dữ liệu PAPI](https://papi.org.vn/du-lieu-papi/) · [Dữ liệu đối chiếu trên Mendeley](https://doi.org/10.17632/wbk42j9wc8.1)"""))
 
-    cd(nbf.v4.new_code_cell("""# [Bước 1/9 — Mục 1] Khởi tạo môi trường và đọc 14 bảng tính PAPI gốc
+    md(nbf.v4.new_markdown_cell(r"""## 1. Đọc 14 bảng tính PAPI gốc
+
+Tệp 2011–2019 trình bày mỗi tỉnh theo hàng và dùng tên tỉnh để đối chiếu mã. Tệp 2020–2024 trình bày mỗi tỉnh theo cột và có hàng mã tỉnh trong trang VIE_ENG. Nhóm đưa hai dạng về cùng đơn vị quan sát, một tỉnh trong một năm. Hai chiều tổng hợp bổ sung bắt đầu từ năm 2018."""))
+
+    cd(nbf.v4.new_code_cell("""# [Mục 1] Khởi tạo môi trường và đọc 14 bảng tính PAPI gốc
 import json
 import sys
 from pathlib import Path
@@ -122,15 +118,13 @@ print(f"Đã đọc {len(OLD_FILES) + len(NEW_FILES)} workbook: {len(raw)} dòng
 show_md("**Bảng 1.1.** Tóm tắt kiểm tra từng năm trong 14 workbook PAPI gốc (`2011–2024`).")
 display(diagnostics.set_index("year").T)"""))
 
-    md(nbf.v4.new_markdown_cell(r"""## 2. Giai đoạn 1 — Làm sạch (Cleaning)
+    md(nbf.v4.new_markdown_cell(r"""## 2. Làm sạch và kiểm tra dữ liệu
 
-### 2.1 Khử trùng lặp, phân loại giá trị thiếu, kiểm tra thang đo và gắn cờ ngoại lai
+### 2.1 Kiểm tra từng dòng và từng chỉ tiêu
 
-Thực hiện đúng thứ tự bắt buộc trong `src/preprocessing.py`: **(a) khử trùng lặp khóa đầu tiên → (b) giá trị thiếu & quy ước `0.0 → NaN` khớp [Mendeley Data](https://doi.org/10.17632/wbk42j9wc8.1) → (c) tính nhất quán & rà soát thang đo `scale_audit` (`|\Delta\bar{x}_t| > 0{,}25`) → (d) gắn cờ ngoại lai cuối cùng** để giữ toàn bộ điểm khảo sát hợp lệ:
+Nhóm bỏ các bản sao toàn dòng và báo lỗi nếu một khóa tỉnh–năm còn nhiều dòng khác nhau. Trong các cột điểm, 109 ô mã hóa bằng 0.0 được chuyển thành giá trị thiếu theo quy ước nguồn. Nhóm đối chiếu miền điểm với bảng thang đo và gắn cờ các giá trị xa trung bình hơn ba độ lệch chuẩn. Các giá trị cực trị hợp lệ được giữ khi dựng lưới."""))
 
-$$|z_{i,t}^{(j)}| = \frac{\left|x_{i,t}^{(j)} - \hat{\mu}_j\right|}{\hat{\sigma}_j} > 3 \quad \text{(chỉ đánh dấu, không xóa khỏi panel)}$$"""))
-
-    cd(nbf.v4.new_code_cell("""# [Bước 2/9 — Mục 2.1] Làm sạch và kiểm tra tính nhất quán của dữ liệu
+    cd(nbf.v4.new_code_cell("""# [Mục 2.1] Làm sạch và kiểm tra tính nhất quán của dữ liệu
 crosswalk_path = (
     root / "data" / "raw" / "mendeley" / "Replication_package" / "data" / "province_crosswalk_63.csv"
 )
@@ -166,7 +160,7 @@ print(f"[2b. Giá trị thiếu] {miss['total_zeros']} ô 0.0 → NaN | "
       f"Tổng {miss['total_missing']}/{miss['total_cells']} ô thiếu: "
       f"{miss['structural_missing']} ô ngoài giai đoạn khảo sát + "
       f"{miss['in_window_missing']} ô trong giai đoạn khảo sát trên {miss['in_window_rows']} dòng.")
-show_md("**Bảng 2.1.** Phân tách giá trị thiếu cấu trúc và thiếu trong giai đoạn cho cặp chỉ tiêu chính & toàn bộ 37 cột.")
+show_md("**Bảng 2.1.** Số ô mã hóa bằng 0, số ô thiếu trước và sau khi xử lý, và tỷ lệ thiếu của hai chỉ tiêu chính và toàn bộ 37 cột điểm.")
 display(miss["per_column"].loc[[*features, "Toàn bộ 37 cột chỉ tiêu"]])
 
 # 3. Đối chiếu mã tỉnh, miền giá trị và gắn cờ khi trung bình năm đổi quá 0,25 điểm.
@@ -179,7 +173,7 @@ print(f"[2c. Nhất quán & thang đo] Lệch mã tỉnh crosswalk: {cons['code_
       f"Ô ngoài khoảng metadata: {cons['range_violations']} | "
       f"Cờ biến động TB năm > 0.25: {cons['scale_flagged_count']}/37 cột.")
 print("  Chỉ tiêu trong allowlist có cờ trên tập huấn luyện", [c for c in ALLOWLIST_FEATURES if c in training_flags])
-show_md("**Bảng 2.2.** Top 8 chỉ tiêu có bước nhảy trung bình năm lớn nhất theo kiểm định `scale_audit`.")
+show_md("**Bảng 2.2.** Tám chỉ tiêu có bước nhảy trung bình năm lớn nhất.")
 display(pd.DataFrame(jump_flags, columns=["Chỉ tiêu", "Bước nhảy |Δmean| lớn nhất", "Tại năm"]).head(8))
 
 # 4. Gắn cờ các giá trị có |z| > 3 và giữ các quan sát hợp lệ để bảo toàn biên lưới.
@@ -188,11 +182,13 @@ out_st = ctx["outlier_stats"]
 print(f"[2d. Ngoại lai (cuối cùng)] Toàn panel 37 chỉ tiêu: {out_st['panel_cells']} ô |z| > 3 "
       f"trên {out_st['panel_rows']} dòng / {out_st['panel_cols']} cột → GIỮ (chỉ đánh dấu, không xóa).")"""))
 
-    md(nbf.v4.new_markdown_cell("""### 2.2 Trực quan hóa phân tách ô thiếu & bước nhảy thang đo theo năm
+    md(nbf.v4.new_markdown_cell(r"""### 2.2 Nhìn vào dữ liệu thiếu và bước nhảy theo năm
 
-Biểu đồ giữ riêng **4.284 ô thiếu ngoài kỳ thu thập**, chủ yếu ở Chiều 7 và Chiều 8 bắt đầu từ 2018. Khung phải cho thấy `sd_5_4` tăng 0,576 điểm năm 2021 và `sd_2_1` giảm 1,355 điểm năm 2018. Hai cờ này là căn cứ kiểm tra thang đo trước khi chọn `sd_4_2` và `sd_6_1` cho phân tích xuyên năm."""))
+Hình 2.1 tách **4.284 ô thiếu ngoài kỳ thu thập** và **365 ô thiếu trong kỳ** trên 37 cột điểm. Bảng thang đo ghi `sd_5_4` đổi từ 0,25–2,50 sang 0,33–3,33 năm 2021. Với `sd_2_1`, mức giảm trung bình khoảng 1,355 điểm năm 2018 là cờ để đối chiếu thêm. Hai trục 4.2 và 6.1 giữ thang danh nghĩa 0,25–2,50.
 
-    cd(nbf.v4.new_code_cell("""# [Bước 3/9 — Mục 2.2] Trực quan hóa giá trị thiếu và biến động trung bình năm
+Cờ bước nhảy quá 0,25 điểm trên toàn kỳ phục vụ kiểm tra chất lượng dữ liệu. Bước chọn cấu hình kiểm tra điều kiện trên dữ liệu đến hết 2020."""))
+
+    cd(nbf.v4.new_code_cell("""# [Mục 2.2] Trực quan hóa giá trị thiếu và biến động trung bình năm
 by_year = miss["by_year"]
 clean_df = ctx["clean"]
 yearly_means = clean_df.groupby("year")[["sd_5_4", "sd_2_1", "sd_4_2", "sd_6_1"]].mean()
@@ -217,28 +213,26 @@ with style_context():
     ax_s.plot(yearly_means.index, yearly_means["sd_5_4"], "o-", color="#D55E00", lw=1.8,
               label="sd_5_4 (đổi thang 2021: +0.576)")
     ax_s.plot(yearly_means.index, yearly_means["sd_2_1"], "s--", color=PALETTE["purple"], lw=1.6,
-              label="sd_2_1 (2018: −1.355)")
+              label="sd_2_1 (bước nhảy 2018: −1.355)")
     ax_s.plot(yearly_means.index, yearly_means["sd_4_2"], "o-", color=PALETTE["blue"], lw=2.0,
               label="sd_4_2 (chọn — ổn định 0.25–2.5)")
     ax_s.plot(yearly_means.index, yearly_means["sd_6_1"], "^-", color=PALETTE["green"], lw=2.0,
               label="sd_6_1 (chọn — ổn định 0.25–2.5)")
     ax_s.axvline(2021, color="#94A3B8", linestyle=":", lw=1.1)
-    ax_s.set_title("2. Kiểm tra bước nhảy trung bình năm (scale_audit > 0.25)", fontsize=10.5)
+    ax_s.set_title("2. Bước nhảy trung bình năm", fontsize=10.5)
     ax_s.set_xlabel("Năm")
     ax_s.set_ylabel("Trung bình các tỉnh có điểm")
     ax_s.set_xticks(yrs[::2])
     ax_s.grid(alpha=0.18)
     ax_s.legend(loc="upper left", fontsize=8.0, framealpha=0.92)
-    show_md("**Hình 2.1.** Phân tách ô thiếu theo năm (trái) và quỹ đạo kiểm định bước nhảy thang đo `scale_audit` (phải).")
+    show_md("**Hình 2.1.** Ô thiếu trên 37 cột điểm, tách theo kỳ thu thập (trái), và trung bình năm của bốn chỉ tiêu (phải).")
     plt.show()"""))
 
-    md(nbf.v4.new_markdown_cell("""## 3. Giai đoạn 2 — Tích hợp & Kiểm chứng chống rò rỉ (Integration)
+    md(nbf.v4.new_markdown_cell(r"""## 3. Ghép bảng tỉnh–năm và tách năm 2024
 
-Ghép bảng tên tỉnh chuẩn (`many_to_one` theo `province_code`, kiểm tra không nhân dòng), sắp xếp theo khóa `(province_code, year)` và đối chiếu từng ô với file `papi_panel_63_2011_2024.csv` đã khóa. Khi có bảng tổng hợp ngoại lai `external_master_63_2011_2024.csv`, kiểm chứng thêm phép nối `one_to_one` và các cột mask thiếu tường minh; đồng thời tách rõ giai đoạn huấn luyện `2011–2023` với năm kiểm định `2024` trước khi biến đổi.
+Bảng tích hợp có 882 dòng và 41 cột. Nhóm kiểm tra mỗi cặp mã tỉnh–năm chỉ có một dòng. Bảng 3.2 đếm số dòng đủ cả 4.2 và 6.1 ở từng mốc chọn chỉ tiêu và dựng lưới. Bộ chuẩn hóa học từ các dòng đủ điểm đến hết 2023 rồi dùng lại để biến đổi điểm năm 2024."""))
 
-Panel CSV dùng UTF-8, dấu phẩy giữa các cột và dấu chấm thập phân. Các ô điểm thiếu để trống. Cột `province_code` và `year` là số nguyên."""))
-
-    cd(nbf.v4.new_code_cell("""# [Bước 4/9 — Mục 3] Tích hợp bảng tỉnh–năm và tách hai giai đoạn phân tích
+    cd(nbf.v4.new_code_cell("""# [Mục 3] Tích hợp bảng tỉnh–năm và tách hai giai đoạn phân tích
 # 1. Chuẩn hóa tên tỉnh và đối chiếu bảng 882×41 với bản công bố trong dung sai số.
 reference = pd.read_csv(root / "data" / "processed" / "papi_panel_63_2011_2024.csv")
 ctx["column_order"] = list(reference.columns)
@@ -271,21 +265,40 @@ if master_path.is_file():
 else:
     print("Phiên chạy dùng dữ liệu PAPI độc lập. Bảng tỉnh–năm đã được kiểm tra với kích thước 882×41.")
 
-# 4. Minh họa cấu trúc bảng bằng năm dòng đầu theo khóa tỉnh–năm.
-show_md("**Bảng 3.2.** Năm dòng đầu của bảng tích hợp PAPI (`882 × 41`) trên hai chỉ tiêu chính.")
-display(panel[["province_code", "year", "province_vi", *features]].head())"""))
+# 4. Đếm số dòng đủ cặp chỉ tiêu chính ở từng giai đoạn chọn cấu hình.
+has_both = panel[features].notna().all(axis=1)
+periods = [
+    ("2011–2020", 2011, 2020, "Thử cặp chỉ tiêu và cấu hình"),
+    ("2021–2022", 2021, 2022, "Chấm cấu hình trên các năm sau"),
+    ("2023", 2023, 2023, "Bổ sung khi dựng lưới cuối"),
+    ("2011–2023 (cộng ba dòng trên)", 2011, 2023, "Ước lượng bộ chuẩn hóa và lưới tham chiếu"),
+    ("2024", 2024, 2024, "Gán điểm quan sát lên lưới cố định"),
+]
+phase_rows = []
+for label, start, end, purpose in periods:
+    in_period = panel["year"].between(start, end)
+    phase_rows.append((label, int(in_period.sum()), int((in_period & has_both).sum()),
+                       int((in_period & ~has_both).sum()), purpose))
+show_md("**Bảng 3.2.** Số dòng tỉnh–năm đủ hai điểm 4.2 và 6.1 theo từng giai đoạn.")
+show_md(pd.DataFrame(phase_rows, columns=[
+    "Giai đoạn", "Tổng dòng", "Đủ hai điểm", "Thiếu điểm", "Vai trò",
+]).to_markdown(index=False))"""))
 
-    md(nbf.v4.new_markdown_cell(r"""## 4. Giai đoạn 3 — Chọn đặc trưng, Chuẩn hóa & Thử nghiệm tiền xử lý
+    md(nbf.v4.new_markdown_cell(r"""## 4. Chuẩn hóa và kiểm tra ảnh hưởng lên lưới
 
-### 4.1 Sàng lọc đặc trưng và chuẩn hóa z-score (`StandardScaler` fit chỉ trên 2011–2023)
+### 4.1 Chọn hai chỉ tiêu và chuẩn hóa
 
-Nhóm sử dụng danh sách 8 tiểu chỉ tiêu ổn định thang đo trong `ALLOWLIST_FEATURES`, lựa chọn cặp chính `(sd_4_2, sd_6_1)` từ giao thức chọn trước năm 2020 và khóa cố định bộ tham số chuẩn hóa trên tập huấn luyện $t \le 2023$ để tránh rò rỉ dữ liệu năm 2024:
+Nhóm rà soát tám chỉ tiêu ứng viên trên dữ liệu đến hết 2020. Cặp 4.2–6.1 giữ thang danh nghĩa 0,25–2,50 và hai trục có thể đọc trực tiếp theo từng nội dung PAPI. Trong 224 tổ hợp cặp chỉ tiêu và lưới, bốn tổ hợp đạt các điều kiện về số cụm, tỷ lệ ngoài vùng dày, tỷ trọng cụm lớn nhất và độ phủ.
 
-$$z_j(x_j) = \frac{x_j - \mu_{j,\le 2023}}{\sigma_{j,\le 2023}}, \qquad \frac{z_j(x_j) - z_j(l_j)}{z_j(u_j) - z_j(l_j)} = \frac{x_j - l_j}{u_j - l_j} \implies c_j^{\text{scaled}}(x) = c_j^{\text{raw}}(x)$$
+Cấu hình được chọn, lưới `16×16`, ngưỡng 5 và kề cạnh, đạt điểm tổng hợp cao nhất trong số đạt điều kiện (**0,6213**). Dựng thử trên 626 dòng đủ điểm đến hết 2020, lưới gán **103/121** dòng của 2021–2022 vào cụm. Độ phủ này đo tỷ lệ vào vùng dày. Bảng kết quả quét nằm trong `results/predict_config_search.csv`.
 
-Phép chuẩn hóa z-score độc lập từng trục hoàn toàn **bảo toàn bất biến affine** chỉ số ô lưới đều của STING khi dựng lại trên cùng biên $[l_j, u_j]$."""))
+Bảng 4.1 rà soát lại các chỉ tiêu trên dữ liệu đến hết 2023. Sau khi đã chốt cấu hình, nhóm tính trung bình và độ lệch chuẩn từ 808 dòng đủ điểm giai đoạn 2011–2023 để dựng lưới. Áp dụng chính tham số đó cho 61 tỉnh đủ điểm năm 2024.
 
-    cd(nbf.v4.new_code_cell("""# [Bước 5/9 — Mục 4.1] Rà soát đặc trưng và kiểm tra chuẩn hóa z-score
+$$z_j(x)=\frac{x_j-\mu_{j,\;2011\text{–}2023}}{\sigma_{j,\;2011\text{–}2023}}.$$
+
+Bảng 4.2 liệt kê bảy quan sát lịch sử có ít nhất một z-score ngoài khoảng từ −3 đến 3. Năm 2024, cả 61 tỉnh đủ điểm đều ở trong khoảng này trên hai trục. STING vẫn gán 13 tỉnh ngoài vùng dày vì tiêu chí của lưới dựa vào mật độ ô."""))
+
+    cd(nbf.v4.new_code_cell("""# [Mục 4.1] Rà soát đặc trưng và kiểm tra chuẩn hóa z-score
 # 1. Tính phương sai và tương quan cho tám chỉ tiêu ứng viên trên dữ liệu đến năm 2023.
 fs_summary, corr_8 = feature_selection_summary(
     panel, s_cols, candidate_features=ALLOWLIST_FEATURES, cutoff_year=DEFAULT_CUTOFF_YEAR, flagged_names=training_flags
@@ -293,11 +306,11 @@ fs_summary, corr_8 = feature_selection_summary(
 variances = fs_summary["Phương sai (ddof=0)"]
 assert (variances > 0.01).all(), "Phát hiện đặc trưng gần hằng số."
 corr_42_61 = float(corr_8.loc["sd_4_2", "sd_6_1"])
-print(f"Loại {len(s_cols) - len(ALLOWLIST_FEATURES)}/37 cột điểm → giữ {len(ALLOWLIST_FEATURES)} chỉ tiêu sạch (2011–2023):")
+print(f"Rà soát {len(ALLOWLIST_FEATURES)}/{len(s_cols)} chỉ tiêu trong danh sách ứng viên (2011–2023).")
 print(f"  min var = {variances.min():.4f} > 0.01 | max |r| cặp bất kỳ = {fs_summary['|r| max với biến khác'].max():.4f} | "
       f"Pearson r(sd_4_2, sd_6_1) = {corr_42_61:.4f}.")
-show_md("**Bảng 4.1.** Bảng sàng lọc 8 tiểu chỉ tiêu sạch theo phương sai, tương quan và cờ `scale_audit` (`2011–2023`).")
-display(fs_summary.round(4))
+show_md("**Bảng 4.1.** Phương sai, tương quan và cờ bước nhảy của tám chỉ tiêu ứng viên (`2011–2023`).")
+display(fs_summary.drop(columns=["Loại khỏi 37 cột"]).round(4))
 
 # 2. Kiểm tra trung bình, độ lệch chuẩn sau biến đổi và đối chiếu tham số đã lưu.
 #    Tập năm 2024 dùng cùng tham số với tập huấn luyện.
@@ -328,11 +341,11 @@ display(
     .reset_index(drop=True)
 )"""))
 
-    md(nbf.v4.new_markdown_cell("""### 4.2 Trực quan hóa ma trận tương quan 8 chỉ tiêu & biên ngoại lai `|z| > 3`
+    md(nbf.v4.new_markdown_cell(r"""### 4.2 Tương quan và biên của lưới
 
-Khung trái kiểm tra mức đa cộng tuyến cặp giữa 8 tiểu chỉ tiêu sạch trong `ALLOWLIST_FEATURES` (`r(4.2, 6.1)` mức vừa phải); khung phải minh họa hộp biên hình học của lưới STING bị **thu hẹp đáng kể** nếu cắt bỏ 7 điểm ngoại lai thật `|z| > 3`."""))
+Khung trái cho thấy tương quan của tám chỉ tiêu ứng viên. Khung phải cho thấy biên lưới sẽ co lại thế nào nếu bỏ bảy quan sát cực trị."""))
 
-    cd(nbf.v4.new_code_cell("""# [Bước 6/9 — Mục 4.2] Trực quan hóa tương quan và ảnh hưởng của điểm cực trị
+    cd(nbf.v4.new_code_cell("""# [Mục 4.2] Trực quan hóa tương quan và ảnh hưởng của điểm cực trị
 with style_context():
     fig, (ax_h, ax_o) = plt.subplots(1, 2, figsize=(12.6, 4.6), dpi=140, layout="constrained")
 
@@ -347,7 +360,7 @@ with style_context():
             ax_h.text(j, i, f"{val:.2f}", ha="center", va="center", fontsize=8,
                       color="white" if abs(val) > 0.6 else "#1A1A1A")
     fig.colorbar(im, ax=ax_h, fraction=0.046, pad=0.04, label="Hệ số Pearson r")
-    ax_h.set_title("1. Tương quan Pearson 8 chỉ tiêu sạch (≤2023)", fontsize=10.5)
+    ax_h.set_title("1. Tương quan của tám chỉ tiêu ứng viên", fontsize=10.5)
 
     # 2. Minh họa biên lưới giả định nếu loại bảy quan sát có |z| > 3.
     X_z_tr = train_scaled.to_numpy()
@@ -370,17 +383,19 @@ with style_context():
     ax_o.set_ylabel("6.1 Y tế công lập (z-score)")
     ax_o.grid(alpha=0.16)
     ax_o.legend(loc="upper left", fontsize=8.0, framealpha=0.92)
-    show_md("**Hình 4.1.** Heatmap tương quan 8 chỉ tiêu (trái) và ảnh hưởng của việc xóa `|z| > 3` lên khung biên STING (phải).")
+    show_md("**Hình 4.1.** Khung trái trình bày tương quan Pearson của tám chỉ tiêu ứng viên đến hết 2023. Khung phải thể hiện 808 quan sát, ngưỡng `|z| = 3` (cam) và biên lưới giả định sau khi bỏ bảy điểm cực trị (xanh lá).")
     plt.show()"""))
 
-    md(nbf.v4.new_markdown_cell("""### 4.3 Thử nghiệm Làm sạch & Biến đổi trên dữ liệu huấn luyện (2011–2023)
+    md(nbf.v4.new_markdown_cell(r"""### 4.3 So sánh các phương án tiền xử lý
 
-Kiểm chứng định lượng bằng **chính lưới STING (`n_levels=3, factor=4, min_count=5, level=2`)** qua `run_sting_preprocessing_experiments` để giải thích vì sao chọn `dropna` + giữ `|z| > 3` + `StandardScaler`:
-1. **Thử nghiệm Cleaning (giữ vs xóa `|z| > 3`, và `dropna` vs điền `SimpleImputer(median)`)**: xóa 7 điểm `|z| > 3` làm co biên `[min, max]` của lưới 16×16 và khiến tỷ lệ nhiễu STING **tăng `19.6% → 24.6%`**; còn điền median đẩy nhân tạo 11 dòng thiếu về trung vị `sd_4_2` (làm điểm nhiễu tăng `158 → 160`).
-2. **Thử nghiệm biến đổi và rời rạc hóa.** Lưới STING mức 2 chia đều mỗi trục thành 16 đoạn. `StandardScaler` và `MinMaxScaler` giữ nguyên **808/808** chỉ số ô khi dựng lại lưới theo biên mới. Với `QuantileTransformer`, mật độ ô thay đổi và số cụm tăng từ 3 lên 24 trong phép thử này."""))
+Bảng 4.3 dùng lưới `16×16` trên dữ liệu 2011–2023. Phương án giữ đủ 808 điểm có **158/808 (19,6%)** ngoài vùng dày. Nếu bỏ bảy điểm cực trị rồi dựng lại lưới, số này tăng lên **197/801 (24,6%)**.
 
-    cd(nbf.v4.new_code_cell("""# [Bước 7/9 — Mục 4.3] Kiểm tra độ nhạy theo phương án tiền xử lý
-# 1. Đối chiếu năm phương án trên dữ liệu huấn luyện với cùng độ phân giải lưới 16×16.
+Điền trung vị đưa thêm 11 dòng thiếu vào mẫu, cho **160/819 (19,5%)** ngoài vùng dày. Đây là tỷ lệ trên mẫu đã đổi. Điểm gốc, z-score và Min–Max cho cùng 808 vị trí ô khi dựng lại lưới đều trên cùng mẫu. Biến đổi theo phân vị làm kết quả đổi từ 3 lên 24 cụm và có **403/808 (49,9%)** ngoài vùng dày. Nhóm chọn z-score, giữ cực trị hợp lệ và dựng lưới trên các dòng đủ hai điểm.
+
+Bảng 4.4 đối chiếu độ nhạy của dự báo và phân loại trên các năm gốc 2017–2022."""))
+
+    cd(nbf.v4.new_code_cell("""# [Mục 4.3] Kiểm tra độ nhạy theo phương án tiền xử lý
+# 1. Đối chiếu sáu phương án trên dữ liệu huấn luyện với cùng độ phân giải lưới 16×16.
 exp_df, exp_arts = run_sting_preprocessing_experiments(
     panel, sting_cfg=cfg["sting"], features=features, cutoff_year=DEFAULT_CUTOFF_YEAR
 )
@@ -392,13 +407,15 @@ sens_path = root / "results" / "preprocessing_sensitivity.csv"
 if sens_path.is_file():
     print("Đối chiếu độ nhạy mở rộng trên học có giám sát (results/preprocessing_sensitivity.csv):")
     show_md("**Bảng 4.4.** So sánh độ nhạy CV (2017–2022) giữa biến thể chọn A (`dropna`) với điền thiếu B và winsorize C.")
-    display(pd.read_csv(sens_path)[["task", "model", "variant", "n_train_pairs", "value_cv", "delta_vs_A", "verdict"]])"""))
+    display(pd.read_csv(sens_path)[[
+        "task", "model", "variant", "n_train_pairs", "metric_cv", "value_cv", "delta_vs_A", "verdict",
+    ]].rename(columns={"metric_cv": "Thước đo CV", "value_cv": "Điểm CV", "delta_vs_A": "Chênh so với A"}))"""))
 
-    md(nbf.v4.new_markdown_cell("""### 4.4 So sánh hình học lưới STING `16×16` dưới 4 kịch bản làm sạch & biến đổi
+    md(nbf.v4.new_markdown_cell(r"""### 4.4 Nhìn vào bốn lưới
 
-Bảng 2×2 bên dưới trực quan hóa trực tiếp sự dịch chuyển biên lưới và phân mảnh cụm tương ứng với 4 kịch bản định lượng ở Bảng 4.3: `(1)` phương án chọn (`dropna + giữ |z|>3 + StandardScaler`), `(2)` loại `|z|>3`, `(3)` điền trung vị, và `(4)` biến đổi phân vị `QuantileTransformer`."""))
+Hình 4.2 đặt cạnh nhau phương án nhóm dùng, phương án bỏ cực trị, điền giá trị thiếu bằng trung vị và biến đổi điểm theo phân vị. Ba khung đầu dùng tọa độ z-score. Khung cuối biến đổi giá trị đầu vào bằng `QuantileTransformer`, rồi vẫn dùng STING chia đều trên tọa độ đã biến đổi."""))
 
-    cd(nbf.v4.new_code_cell(r"""# [Bước 8/9 — Mục 4.4] Đối chiếu lưới STING dưới bốn phương án tiền xử lý
+    cd(nbf.v4.new_code_cell(r"""# [Mục 4.4] Đối chiếu lưới STING dưới bốn phương án tiền xử lý
 # Mỗi phương án dùng biên và thang tọa độ của tập dữ liệu sau biến đổi tương ứng.
 panels = [
     ("standard", "1. Phương án chọn: dropna + giữ |z|>3 + z-score", "z (4.2)", "z (6.1)"),
@@ -434,14 +451,14 @@ with style_context():
         ax.set_ylabel(ylab)
         ax.legend(loc="upper left", fontsize=8.0, framealpha=0.92)
     fig.suptitle("Ảnh hưởng của phương án Làm sạch & Biến đổi lên lưới STING 16×16", fontsize=12.5)
-    show_md("**Hình 4.2.** Đối chiếu hình học lưới STING `16×16` trên 4 kịch bản làm sạch & biến đổi (`2011–2023`).")
+    show_md("**Hình 4.2.** Lưới STING `16×16` dựng đến 2023 theo bốn cách tiền xử lý. Đọc từ trái sang phải và từ trên xuống, mẫu có 808, 801, 819 và 808 điểm.")
     plt.show()"""))
 
-    md(nbf.v4.new_markdown_cell("""## 5. Đóng gói Pipeline (`PREPROCESSING_PIPELINE`) & Nhật ký kiểm chứng
+    md(nbf.v4.new_markdown_cell(r"""## 5. Chạy lại quy trình
 
-Chạy trọn vẹn `run_preprocessing_pipeline(root)` để tái lập từ 14 bảng tính gốc và đối chiếu từng điểm được gắn cờ, hai ma trận chuẩn hóa (`X_train`, `X_holdout`) và panel `882 × 41` trong dung sai `1e-12`."""))
+Phần kiểm chứng chạy đủ sáu bước từ 14 bảng tính gốc. Bảng 5.1 ghi nhật ký đối chiếu số cờ cực trị, hai ma trận chuẩn hóa và bảng dữ liệu đã công bố."""))
 
-    cd(nbf.v4.new_code_cell("""# [Bước 9/9 — Mục 5] Tái lập quy trình tiền xử lý từ 14 bảng tính gốc
+    cd(nbf.v4.new_code_cell("""# [Mục 5] Tái lập quy trình tiền xử lý từ 14 bảng tính gốc
 # 1. Hiển thị thứ tự các hàm trong quy trình sáu bước.
 print("Các bước trong src/preprocessing.py::PREPROCESSING_PIPELINE:")
 for idx, (step_name, fn) in enumerate(PREPROCESSING_PIPELINE, start=1):
@@ -462,16 +479,9 @@ print("Số cờ ngoại lai trùng khớp. Các ma trận chuẩn hóa và bả
 show_md("**Bảng 5.1.** Nhật ký kiểm chứng 6 bước thực thi trong `PREPROCESSING_PIPELINE`.")
 display(pd.DataFrame(state["log"], columns=["Bước trong pipeline", "Kết quả thực thi"]))"""))
 
-    md(nbf.v4.new_markdown_cell("""## 6. Kết luận (Danh sách các bước tiền xử lý đã chọn)
+    md(nbf.v4.new_markdown_cell(r"""## 6. Kết quả đầu vào dùng cho STING
 
-1. **Đọc & hợp nhất định dạng nguồn**: đọc 14 workbook PAPI (`2011–2019` hàng là tỉnh và `2020–2024` ma trận chuyển vị), thu `882` dòng thô.
-2. **Khử trùng lặp đầu tiên**: kiểm tra trùng toàn dòng (`0`) và trùng khóa `(province_code, year)` (`0`) sau khi quy đổi mã tỉnh qua `province_crosswalk_63.csv`.
-3. **Làm sạch giá trị thiếu theo ngữ cảnh**: chuyển `109` ô điểm `0.0` (quy ước tỉnh không xếp hạng) về `NaN`; phân tách `4.284` ô thiếu cấu trúc ngoài giai đoạn khảo sát và `365` ô thiếu trong giai đoạn (`13` dòng thiếu `sd_4_2`/`sd_6_1`); **không nội suy**, chỉ `dropna` khi dựng ma trận đặc trưng.
-4. **Kiểm tra nhất quán và thang đo:** Có `0` sai khác mã tỉnh và `0` điểm vượt miền theo metadata. Cờ `23/37` cột từ `scale_audit` hỗ trợ đối chiếu workbook; phân cụm chính dùng cặp `(sd_4_2, sd_6_1)` đã chốt ổn định trên toàn kỳ.
-5. **Đánh dấu ngoại lai cuối cùng**: gắn cờ `7/808` dòng huấn luyện có `|z| > 3` nhưng **giữ nguyên** vì đều là điểm khảo sát hợp lệ và thực nghiệm chứng minh xóa cực trị làm co biên lưới và tăng tỷ lệ nhiễu STING từ `19,6%` lên `24,6%`.
-6. **Tích hợp và chuẩn hóa:** Nối tên tỉnh chuẩn theo quan hệ `many_to_one`. Bảng `882 × 41` khớp về giá trị với bảng đối chiếu khi dùng `rtol=atol=1e-12` cho giá trị số. Fit `StandardScaler` trên `808` dòng giai đoạn `2011–2023`, sau đó `transform` `61` dòng năm `2024`.
-
-**Tài liệu & nguồn dữ liệu tham chiếu:** [Wang, Yang & Muntz (VLDB 1997)](https://www.vldb.org/conf/1997/P186.PDF) · [CECODES–UNDP PAPI](https://papi.org.vn/du-lieu-papi/) · [Mendeley Data (Le et al., 2026, CC BY 4.0)](https://doi.org/10.17632/wbk42j9wc8.1)."""))
+Bảng tích hợp giữ cả **13 dòng thiếu ít nhất một trong hai điểm**. Có **869 dòng đủ 4.2 và 6.1** để mô tả toàn kỳ. Nhóm dùng **808 dòng 2011–2023** để tính tham số chuẩn hóa và dựng lưới. Cùng bộ chuẩn hóa được áp dụng cho **61 tỉnh đủ điểm năm 2024**. [Xem cách dựng lưới, gán nhãn và thống kê theo nhóm STING](Nhom15_STING_PAPI.ipynb)"""))
 
     nb["cells"] = cells
     nb.metadata.kernelspec = {"display_name": "Python 3", "language": "python", "name": "python3"}

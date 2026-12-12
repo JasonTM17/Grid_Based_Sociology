@@ -135,7 +135,15 @@ def test_stakeholder_excel_sheet_and_toc_table_are_consistent():
     }
 
     ws_toc = wb["Mục lục"]
-    assert ws_toc.cell(6, 6).value == "stakeholder_province_summary_2024.csv"
-    assert ws_toc["B6"].value == '=HYPERLINK("#\'Thống kê 63 tỉnh 2024\'!A2","Thống kê 63 tỉnh 2024")'
+    # Năm sheet đánh giá sau phân cụm đứng ở đầu Mục lục, nên tìm dòng của sheet thống kê theo tên tệp CSV
+    # thay vì ghim số dòng.
+    stakeholder_rows = [
+        r for r in range(6, ws_toc.max_row + 1)
+        if ws_toc.cell(r, 6).value == "stakeholder_province_summary_2024.csv"
+    ]
+    assert len(stakeholder_rows) == 1
+    assert ws_toc.cell(stakeholder_rows[0], 2).value == (
+        '=HYPERLINK("#\'Thống kê 63 tỉnh 2024\'!A2","Thống kê 63 tỉnh 2024")'
+    )
     assert "PapiDanhMuc" in ws_toc.tables
     assert ws_toc.tables["PapiDanhMuc"].ref == f"A5:F{ws_toc.max_row}"

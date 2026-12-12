@@ -335,6 +335,41 @@ def build_evidence() -> dict:
         "resid_p": float(pi_df.loc["residual_ridge_2024", "p_cr1_yrfe"]),
     }
 
+    # Đánh giá sau phân cụm, ablation và hiệu năng tính toán của lưới STING đóng băng.
+    post_df = pd.read_csv(ROOT / "results/cluster_evaluation_metrics.csv").set_index("method")
+    abl_df = pd.read_csv(ROOT / "results/sting_ablation.csv")
+    eff_df = pd.read_csv(ROOT / "results/sting_efficiency.csv")
+    totals_ms = (
+        eff_df.loc[eff_df["step"].str.startswith("Tổng")]
+        .pivot(index="n", columns="algorithm", values="seconds_median") * 1000
+    )
+
+    def _abl(option: str, column: str) -> float:
+        return float(abl_df.loc[abl_df["option"].eq(option), column].iat[0])
+
+    post_clustering = {
+        "silhouette": {name: float(post_df.loc[name, "silhouette"]) for name in ("STING (đóng băng)", "K-Means k=2", "DBSCAN eps=0.2")},
+        "wcss": {name: float(post_df.loc[name, "wcss"]) for name in ("STING (đóng băng)", "K-Means k=2", "DBSCAN eps=0.2")},
+        "ari": {name: float(post_df.loc[name, "ari_vs_sting"]) for name in ("K-Means k=2", "DBSCAN eps=0.2")},
+        "nmi": {name: float(post_df.loc[name, "nmi_vs_sting"]) for name in ("K-Means k=2", "DBSCAN eps=0.2")},
+        "kmeans_max_ari": float(post_df.loc[[f"K-Means k={k}" for k in (2, 3, 4, 5)], "ari_vs_sting"].max()),
+        "sting_noise": int(post_df.loc["STING (đóng băng)", "n_noise"]),
+        "shared_noise": int(
+            pd.read_csv(ROOT / "results/cluster_label_crosstab.csv")
+            .loc[lambda frame: frame["method"].eq("DBSCAN eps=0.2") & frame["sting_label"].eq(-1) & frame["label"].eq(-1), "n"]
+            .sum()
+        ),
+        "holdout_n": int(_abl("3 điểm", "holdout_n")),
+        "baseline_in": int(_abl("Tầng 2 · ngưỡng 5 · kề 4 hướng · không lọc", "holdout_in_cluster")),
+        "lower_threshold_in": int(_abl("3 điểm", "holdout_in_cluster")),
+        "level_one_in": int(_abl("Tầng 1 (lưới 4×4)", "holdout_in_cluster")),
+        "total_ms": {
+            str(int(size)): {str(algorithm): float(value) for algorithm, value in row.items() if not pd.isna(value)}
+            for size, row in totals_ms.iterrows()
+        },
+        "fastest": {str(int(size)): str(row.idxmin()) for size, row in totals_ms.iterrows()},
+    }
+
     source_paths = [
         "scripts/deliverables/build_slides.py", "scripts/deliverables/slides_author.py",
         "scripts/deliverables/slides_chart_workbooks.py",
@@ -353,6 +388,9 @@ def build_evidence() -> dict:
         "results/rigor_nested_cv.csv", "results/rigor_classification_calibration.csv",
         "results/rigor_regression_inference_conformal.csv", "results/rigor_regime_and_sting_bench.csv",
         "results/sting_2d_deep_dive.csv", "results/sting_2d_trajectories_63.csv",
+        "results/cluster_evaluation_metrics.csv", "results/sting_ablation.csv", "results/sting_efficiency.csv",
+        "results/cluster_label_crosstab.csv",
+        "scripts/analysis/cluster_evaluation.py", "scripts/common/cluster_evaluation.py",
         "results/figs/regression_diagnostics_deep.png", "results/figs/high_dim_sting_analysis.png",
         "results/figs/panel_inference_diagnostics.png",
         "results/figs/sting_2d_deep_dive.png",
@@ -376,6 +414,7 @@ def build_evidence() -> dict:
                "preprocessing": preprocessing, "supervised_summary": supervised_summary,
                "regression_deep": regression_deep, "high_dim": high_dim,
                "panel_inf": panel_inf, "rigor_summary": rigor_summary, "sting_2d_deep": sting_2d_deep, "spatial": spatial,
+               "post_clustering": post_clustering,
                "source_sha256": source_sha256,
                "panel_rows": len(panel), "panel_columns": len(panel.columns),
                "reference_n": len(ref), "all_complete_n": len(all_raw),

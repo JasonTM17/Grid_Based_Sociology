@@ -8,6 +8,8 @@ import pytest
 from scripts.common.papi_pred_common import ROOT, load_config
 from scripts.supervised import regression_deep_analysis as study
 
+pytestmark = pytest.mark.slow
+
 
 def test_conformal_quantile_finite_sample_and_validation():
     errs = np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0])

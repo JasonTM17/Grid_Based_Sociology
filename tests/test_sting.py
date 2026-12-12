@@ -749,3 +749,14 @@ def test_query_top_down_prunes_zero_probability_branch():
     res = model.query_top_down([(0.90, 1.0), (0.90, 1.0)], confidence=0.95, level=2)
     assert res["count"] == 0
     assert res["pruned_cells"] >= 1
+
+
+def test_query_top_down_can_miss_a_rare_cell():
+    """A small occupied cell can be skipped by probabilistic pruning."""
+    points = np.vstack([np.zeros((100, 2)), [[0.95, 0.95], [1.0, 1.0]]])
+    model = STING(n_levels=3, factor=2, min_count=1).fit(points)
+    rect = [(0.75, 1.0), (0.75, 1.0)]
+
+    assert model.query_rect(rect, level=2)["count"] == 2
+    assert model.query_top_down(rect, confidence=0.95, level=2)["count"] == 0
+    assert model.query_top_down(rect, confidence=1.0, level=2)["count"] == 2

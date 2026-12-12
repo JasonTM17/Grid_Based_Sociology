@@ -26,6 +26,8 @@ from scripts.supervised.course_supervised_baselines import (
 from scripts.common.papi_pred_common import REGRESSION_FEATURES, load_config, load_panel
 from scripts.supervised.predict_supervised import HOLDOUT_YEAR, expanding_year_splits
 
+pytestmark = pytest.mark.slow
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT_CSV = ROOT / "results" / "classifier_label_baselines.csv"
 

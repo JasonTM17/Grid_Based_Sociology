@@ -19,8 +19,9 @@ import zipfile
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE = ROOT / "assets/sting_papi_slides_template.pptx"
-SNAPSHOT = ROOT / "assets/sting_papi_slides_evidence.json"
+RESOURCES = Path(__file__).resolve().parent / "resources"
+TEMPLATE = RESOURCES / "sting_papi_slides_template.pptx"
+SNAPSHOT = RESOURCES / "sting_papi_slides_evidence.json"
 AUTHORING_SOURCE = ROOT / "scripts/deliverables/build_slides.mjs"
 
 

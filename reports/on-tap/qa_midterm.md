@@ -71,4 +71,4 @@
 
 ## Mở tài liệu thống nhất
 
-24. **Mở file nào khi tập và khi nộp?** Toàn bộ sản phẩm thống nhất nằm trong `submissions/Nhom15_STING_PAPI/` (và gói ZIP `submissions/Nhom15_STING_PAPI.zip`). Giải nén gói để chạy lại đầy đủ trên máy khác. [Hướng dẫn demo](../../DEMO.md)
+24. **Mở file nào khi tập và khi nộp?** Toàn bộ sản phẩm thống nhất nằm trong `submissions/Nhom15_STING_PAPI/` (và gói ZIP `submissions/Nhom15_STING_PAPI.zip`). Giải nén gói để chạy lại đầy đủ trên máy khác. [Hướng dẫn demo](../../submissions/Nhom15_STING_PAPI/DEMO.md)

@@ -174,8 +174,14 @@ function chart(s, type, name, config) {
   const s = slide('Đối chứng 5 thuật toán & Bootstrap 200');
   table(s, 'comparison', [['Phương pháp', 'Số cụm', 'Nhãn −1 / 808', 'Silhouette / 631'], ...d.comparison.map(r => [r.method, r.clusters, `${dec(r.noise_pct, 1)}%`, dec(r.silhouette)])], 55, 142, [440, 170, 260, 290], [66, 73, 73, 73], 24);
   text(s, 'shared', `Silhouette dùng mẫu giao ${d.shared_n} điểm. DB và CH tính trên tập đã vào cụm của từng phương pháp.`, 55, 504, 1170, 38, 20.5, C.navy, true);
-  text(s, 'warning', 'K-Means k = 2 có Silhouette cao nhất trên mẫu giao. Qua 200 lần bootstrap theo tỉnh, STING giữ 0,874 nhãn và Ward giữ 0,707.', 55, 548, 1170, 52, 19);
+  const pc = d.post_clustering;
+  const ms = v => Number(v).toFixed(1).replace('.', ',');
+  const dot = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const list = values => (values.length === 1 ? values[0] : values.slice(0, -1).join(', ') + ' và ' + values[values.length - 1]);
+  const fastestBy = algo => Object.entries(pc.fastest).filter(([, a]) => a === algo).map(([n]) => dot(n));
+  text(s, 'post_cluster', `Đánh giá sau phân cụm trên 808 điểm gốc, mỗi thuật toán chỉ tính trên số điểm nó gán vào cụm — Silhouette STING ${dec(pc.silhouette['STING (đóng băng)'])} · K-Means k=2 ${dec(pc.silhouette['K-Means k=2'])} · DBSCAN ${dec(pc.silhouette['DBSCAN eps=0.2'])}; ARI / NMI so với phân hoạch STING: K-Means k=2 ${dec(pc.ari['K-Means k=2'])} / ${dec(pc.nmi['K-Means k=2'])} · DBSCAN ${dec(pc.ari['DBSCAN eps=0.2'])} / ${dec(pc.nmi['DBSCAN eps=0.2'])}.`, 55, 548, 1170, 56, 19);
   text(s, 'affine', `Thí nghiệm toàn kỳ: ${d.same_cells}/869 điểm giữ nguyên ô STING sau z-score · Truy vấn top-down giảm 79,6%–82,8% số ô thăm.`, 55, 614, 1170, 36, 20, C.teal, true);
+  text(s, 'ablation_efficiency', `Ablation: hạ ngưỡng ô dày 5 → 3 điểm cho ${pc.lower_threshold_in}/${pc.holdout_n} tỉnh vào cụm, dùng tầng 1 cho ${pc.level_one_in}/${pc.holdout_n} (cấu hình đầy đủ ${pc.baseline_in}/${pc.holdout_n}).\nHiệu năng: DBSCAN nhanh nhất ở ${list(fastestBy('DBSCAN'))} điểm (${ms(pc.total_ms['808'].DBSCAN)} ms so với ${ms(pc.total_ms['808'].STING)} ms của STING); STING nhanh nhất ở ${list(fastestBy('STING'))} điểm.`, 55, 656, 1170, 58, 17.5, C.navy);
   notes(s, `Ba thuật toán fit cùng 808 quan sát chuẩn hóa. Mẫu giao ${d.shared_n} loại những điểm STING hoặc DBSCAN gán -1. Phân tích sâu 2D (sting_2d_deep_dive.py) xác nhận: dịch pha lưới 16×16 giữ ARI TB = 0,6565 (đồng thuận 2024 >= 88,5%); kề 8 hướng gộp k=3→1 (ARI=0,9087) còn Elip Mahalanobis 2D Conformal phủ 98,3% (thu gọn 23,5% diện tích vs Bonferroni).`, ['src/sting.py', 'scripts/common/midterm_clustering.py', 'scripts/analysis/sting_2d_deep_dive.py', 'results/sting_2d_deep_dive.csv', 'results/metrics.csv']);
 }
 // 06. Observed 2024 coordinates and the complete descriptive handoff table.

@@ -12,11 +12,11 @@ Nhóm 15 · Môn Học máy · Chủ đề 6 — Grid-based clustering · Sociol
 Luồng chính của cài đặt dựa trên STING gồm ba bước. `fit()` dựng lưới nhiều mức và đếm điểm theo ô.
 `cluster()` giữ các ô đủ điểm ở mức được chọn, rồi dùng DFS nối các ô dày chung cạnh.
 `predict()` tra ô và nhãn trên lưới đã học. Trong cấu hình PAPI, hai trục là chỉ tiêu 4.2
-và 6.1, lưới có 16 × 16 ô và ngưỡng là 5 quan sát mỗi ô. Bài báo gốc trình bày
-cấu trúc lưới thống kê và phép truy vấn phân cấp; đồ án bổ sung 6 nhóm cải tiến tái lập
-(kẹp ULP biên trên, xác suất `expm1/log1p`, danh sách kề tổng quát `d` chiều, tách `fit/cluster/predict`,
-mở rộng `QuantileSTING` & `CLIQUE Apriori`) được đối chiếu chi tiết tại Mục 2.3 và Bảng 1 của
-[Báo cáo Word (`11 hình, 24 bảng phân tích, 20 công thức OMML, 43 tài liệu có DOI/URL`)](reports/Nhom15_BaoCao_STING_PAPI.docx).
+và 6.1, lưới có 16 × 16 ô và ngưỡng là 5 quan sát mỗi ô. Chương 2 của báo cáo giải thích mã dựng lưới,
+chọn ô dày, nối ô, gán nhãn và truy vấn, đồng thời đối chiếu với STING gốc.
+Mục 5.1 trình bày các ca kiểm chứng. Mục 5.9, 6.8 và 6.9 trình bày đánh giá sau phân cụm,
+việc thay từng thành phần của STING và hiệu năng tính toán.
+[Báo cáo Word](submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx)
 Tham khảo: [STING — Wang, Yang & Muntz (VLDB 1997)](https://www.vldb.org/conf/1997/P186.PDF) · [CLIQUE — Agrawal et al. (SIGMOD 1998)](https://doi.org/10.1145/276304.276314).
 
 ## Hồ sơ nộp và thống kê kết quả phân cụm
@@ -25,7 +25,7 @@ Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 15 slid
 
 | Thành phần | Tệp chuẩn trong repo | Bản đồng bộ đóng gói & chạy lại |
 |---|---|---|
-| Báo cáo Word (DOCX) | [`reports/Nhom15_BaoCao_STING_PAPI.docx`](reports/Nhom15_BaoCao_STING_PAPI.docx) | [`submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx`](submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx) |
+| Báo cáo Word (DOCX) | [Báo cáo chính thức](submissions/Nhom15_STING_PAPI/Nhom15_BaoCao_STING_PAPI.docx) | Có trong gói ZIP bên dưới |
 | Slide trình bày (15 trang) | [`slides/Nhom15_STING_PAPI.pptx`](slides/Nhom15_STING_PAPI.pptx) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.pptx) |
 | Notebook phân tích chính | [`notebooks/Nhom15_STING_PAPI.ipynb`](notebooks/Nhom15_STING_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb) |
 | Notebook phân tích mở rộng | [`notebooks/Nhom15_STING_PAPI_MoRong.ipynb`](notebooks/Nhom15_STING_PAPI_MoRong.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_MoRong.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_MoRong.ipynb) |
@@ -53,7 +53,7 @@ outputs đã lưu và checksum; dùng `nbconvert --execute` để thực thi l�
 
 CSV nguồn giữ các tên nhóm lịch sử để tái lập. Bảng Excel tổng hợp 63 tỉnh, dashboard và phiếu dùng cùng tên mô tả ở trên. Mốc `6.1 = 1.8791` phục vụ rà soát hồi cứu và được tính từ 48 tỉnh trong vùng dày năm 2024.
 
-Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ liệu và tiền xử lý 6 bước cùng kiểm tra độ nhạy (2), cơ chế STING và kiểm chứng giả lập (3), kết quả lịch sử (4), đối chứng thuật toán và z-score (5), quan sát 2024 (6), dịch chuyển và phép tính ô cho Lạng Sơn (7), dự báo và phân loại cân bằng `C3/C1` (8), hồi quy 17 cấu hình với `Conformal 90%` và `E3` (9), STING đa chiều `QuantileSTING` và `CLIQUE` (10), đối chiếu nguồn ngoài với cột `Year-FE CR1` (11), suy luận bảng `CR1/TWFE/FDR` và `Moran's I` (12), thống kê và nhận xét 63 tỉnh (13), so sánh trung vị 4.2, 6.1 và tỷ lệ dưới mốc y tế theo nhóm tỉnh (14), kết luận và hỏi đáp (15). Kịch bản dự kiến 15 phút trình bày, thêm 5 phút hỏi đáp.
+Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ liệu và tiền xử lý 6 bước cùng kiểm tra độ nhạy (2), cơ chế STING và kiểm chứng giả lập (3), kết quả lịch sử (4), đối chứng thuật toán và z-score kèm hai dòng đánh giá sau phân cụm, ablation và hiệu năng (5), quan sát 2024 (6), dịch chuyển và phép tính ô cho Lạng Sơn (7), dự báo và phân loại cân bằng `C3/C1` (8), hồi quy 17 cấu hình với `Conformal 90%` và `E3` (9), STING đa chiều `QuantileSTING` và `CLIQUE` (10), đối chiếu nguồn ngoài với cột `Year-FE CR1` (11), suy luận bảng `CR1/TWFE/FDR` và `Moran's I` (12), thống kê và nhận xét 63 tỉnh (13), so sánh trung vị 4.2, 6.1 và tỷ lệ dưới mốc y tế theo nhóm tỉnh (14), kết luận và hỏi đáp (15). Kịch bản dự kiến 15 phút trình bày, thêm 5 phút hỏi đáp.
 
 ### Hướng dẫn cho người nhận bàn giao
 
@@ -71,7 +71,22 @@ Bộ trình bày gồm **15 slide** về đề tài và mục tiêu (1), dữ li
 
 Nguồn: [panel đã kiểm tra](data/processed/papi_panel_63_2011_2024.csv), [gán lưới quan sát 2024](results/papi_observed_grid_2024.csv), [kết quả dự báo](results/papi_forecast_2024.json). Nhãn do STING sinh là nhãn tham chiếu của mô hình, chưa phải nhãn xã hội do chuyên gia xác nhận. Các phân tích bổ sung trên năm 2024 mang tính hồi cứu; một năm đánh giá không đủ kết luận khả năng tổng quát hóa.
 
-Tài liệu ôn tập hỏi đáp, kịch bản thuyết trình và ghi nhận phản biện nằm trong `reports/on-tap/`: [`qa_midterm.md`](reports/on-tap/qa_midterm.md), [`qa_final.md`](reports/on-tap/qa_final.md), [`qa_course_concepts.md`](reports/on-tap/qa_course_concepts.md) và [`presentation_script.md`](reports/on-tap/presentation_script.md). Có thể mở [Hướng dẫn demo](DEMO.md) để chạy kiểm tra trước khi trình bày.
+Tài liệu ôn tập hỏi đáp, kịch bản thuyết trình và ghi nhận phản biện nằm trong `reports/on-tap/`: [`qa_midterm.md`](reports/on-tap/qa_midterm.md), [`qa_final.md`](reports/on-tap/qa_final.md), [`qa_course_concepts.md`](reports/on-tap/qa_course_concepts.md) và [`presentation_script.md`](reports/on-tap/presentation_script.md). Có thể mở [Hướng dẫn demo](submissions/Nhom15_STING_PAPI/DEMO.md) để chạy kiểm tra trước khi trình bày.
+
+### Đánh giá sau phân cụm
+
+Phần này kiểm tra kết quả của lưới tham chiếu sau khi đã phân cụm. Mã tính nằm ở
+`scripts/common/cluster_evaluation.py` (Silhouette từng điểm, Rand index đếm theo cặp, ARI, đồng hồ bấm giờ)
+và `scripts/analysis/cluster_evaluation.py`. Bảng tổng hợp đọc được ở
+[`results/cluster_evaluation.md`](results/cluster_evaluation.md); hình bốn khung ở
+[`results/figs/cluster_evaluation.png`](results/figs/cluster_evaluation.png).
+
+- **Chỉ số trong** (WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz): bốn chỉ số chỉ tính trên các điểm đã vào cụm. Trên 808 quan sát 2011–2023, STING cho 3 cụm `[629, 16, 5]` và 158 điểm ngoài vùng dày; WCSS 686,8, Silhouette 0,361, Davies–Bouldin 0,472 (thấp nhất trong sáu phân hoạch) và Calinski–Harabasz 62,0. K-Means k=2 có Silhouette 0,445 và Calinski–Harabasz 812,3 cao hơn. Nguồn: [`cluster_evaluation_metrics.csv`](results/cluster_evaluation_metrics.csv), [`cluster_silhouette_by_cluster.csv`](results/cluster_silhouette_by_cluster.csv).
+- **Chỉ số ngoài** (Rand index đếm theo cặp, ARI, NMI): so K-Means k=2–5 và DBSCAN (ε = 0,2) với phân hoạch STING đóng băng; 808 điểm có 326.028 cặp. K-Means k=2 đạt ARI 0,166 và NMI 0,122. DBSCAN đạt ARI 0,647 và NMI 0,457 vì có nhãn nhiễu như STING: 96 trong 158 điểm ngoài vùng dày của STING cũng là nhiễu của DBSCAN. ARI và NMI đo mức khớp với phân hoạch STING dùng làm chuẩn đối chiếu, không đo độ đúng. Nguồn: [`cluster_label_crosstab.csv`](results/cluster_label_crosstab.csv).
+- **Ablation từng thành phần** (ngưỡng ô dày, tầng lưới, quy tắc nối ô, bộ lọc ô cha–con): cấu hình đầy đủ đưa 48/61 tỉnh năm 2024 vào cụm. Hạ ngưỡng ô dày từ 5 xuống 3 điểm: 50/61. Dùng tầng 1 (lưới 4×4): 61/61 nhưng 802 trong 808 quan sát lịch sử gộp thành một cụm. Bật bộ lọc ô cha–con với z = 2,0: 40/61 và 31,8% điểm rơi ra ngoài vùng dày. Nguồn: [`sting_ablation.csv`](results/sting_ablation.csv).
+- **Hiệu năng tính toán** của STING, K-Means k=3 và DBSCAN theo số điểm, cùng thời gian trả lời truy vấn vùng. Trên máy của nhóm, ở 808 điểm DBSCAN khoảng 4,0 ms, STING khoảng 5,4 ms và K-Means khoảng 32,5 ms (DBSCAN nhanh nhất ở mẫu nhỏ); từ 10.000 điểm STING nhanh nhất (10⁶ điểm: khoảng 1,2 giây so với 2,3 giây của K-Means; DBSCAN không đo ở 10⁶ điểm vì giữ ε cố định khiến chi phí tăng nhanh theo mật độ điểm). Truy vấn vùng 4 × 4 ô bằng thống kê ô mất 0,70–2,31 ms tùy cỡ mẫu, quét từng điểm tới khoảng 51,0 ms ở 10⁶ điểm; ở 808 đến 10.000 điểm quét điểm vẫn nhanh hơn. Thời gian phụ thuộc máy, chỉ dùng để so tốc độ tăng theo số điểm. Nguồn: [`sting_efficiency.csv`](results/sting_efficiency.csv), [`sting_query_benchmark.csv`](results/sting_query_benchmark.csv).
+
+Nội dung này có trong Phần 3.3–3.4 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 10–12 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb`, mục 4.5, 5.9, 6.8, 6.9 của báo cáo, hai dòng đánh giá ở slide 5 và năm sheet trong Excel: `Đánh giá phân cụm`, `Silhouette từng cụm`, `Ablation STING`, `Hiệu năng STING`, `Truy vấn vùng STING`.
 
 ## Cấu trúc dự án
 
@@ -81,12 +96,12 @@ Grid_Based_Sociology/
 ├── src/                       # Cài đặt lõi STING (sting.py) & tiền xử lý PAPI (preprocessing.py)
 ├── scripts/                   # Mã tái lập pipeline (chi tiết trong scripts/README.md)
 │   ├── data/                  #   Dựng panel, đối chiếu Mendeley, kiểm tra tiền xử lý
-│   ├── analysis/              #   Sweep cấu hình, gán cụm, thống kê 63 tỉnh, PCI/GRDP/nghèo
+│   ├── analysis/              #   Sweep cấu hình, gán cụm, thống kê 63 tỉnh, PCI/GRDP/nghèo, đánh giá sau phân cụm
 │   ├── supervised/            #   Hồi quy & phân loại đối chứng theo nội dung môn học
 │   ├── figures/               #   Sinh hình phân tích & sơ đồ lưới
 │   ├── notebooks/             #   Sinh notebook phân tích chính, phân tích mở rộng và tiền xử lý
 │   ├── deliverables/          #   Sinh báo cáo Word, slide PPTX 15 trang, ZIP thống nhất & smoke test
-│   └── common/                #   Hàm dùng chung (fig_style, midterm_clustering, ...)
+│   └── common/                #   Hàm dùng chung (fig_style, midterm_clustering, cluster_evaluation, ...)
 ├── notebooks/                 # Notebook phân tích chính, phân tích mở rộng và tiền xử lý
 ├── slides/                    # Slide PowerPoint thống nhất (Nhom15_STING_PAPI.pptx — 15 trang)
 ├── reports/                   # Báo cáo Word thống nhất (Nhom15_BaoCao_STING_PAPI.docx) & hồ sơ kỹ thuật
@@ -98,9 +113,8 @@ Grid_Based_Sociology/
 │   ├── raw/                   #   Dữ liệu gốc & PROVENANCE.md từng nguồn (course/ lưu local)
 │   └── processed/             #   Panel PAPI 882×41 & các bảng dữ liệu ngoài đã làm sạch
 ├── models/                             # Model STING (.pkl), scaler JSON và joblib hồi quy/phân loại
-├── results/                            # Kết quả CSV/MD/JSON, KetQua_STING_PAPI.xlsx (30 sheet) & figs/
-├── tests/                              # Bộ kiểm thử pytest toàn dự án
-└── assets/                    # Ảnh bìa repo & mẫu XML trang bìa báo cáo
+├── results/                            # Kết quả CSV/MD/JSON, KetQua_STING_PAPI.xlsx (35 sheet) & figs/
+└── tests/                              # Bộ kiểm thử pytest toàn dự án
 ```
 
 | Khi cần | Mở thư mục |
@@ -110,8 +124,8 @@ Grid_Based_Sociology/
 | Xem thống kê 63 tỉnh | `python scripts/analysis/stakeholder_summary.py`, bảng `results/stakeholder_province_summary_2024.csv` hoặc phần thống kê trên `app.py` (kèm bản đồ Choropleth 63 tỉnh và Phiếu rà soát tỉnh từ `scripts/analysis/client_product.py`). |
 | Tìm dữ liệu | [`data/`](data/README.md): `data/raw/` chứa workbook và nguồn tham chiếu; `data/processed/` chứa panel PAPI và dữ liệu đã xử lý. |
 | Xem kết quả đã lưu | `models/` chứa model và cấu hình. [`results/`](results/README.md) chứa bảng CSV/MD/JSON, Excel và hình `figs/`. |
-| Tái tạo bài nộp & ôn tập | [`notebooks/`](notebooks/README.md), `slides/` và [`reports/`](reports/README.md) chứa ba notebook, slide, báo cáo nguồn và tài liệu ôn tập. |
-| Kiểm tra hoặc chỉnh tài liệu | `tests/` có bộ kiểm thử. `assets/` chứa ảnh bìa repo và mẫu bìa báo cáo. |
+| Tái tạo bài nộp & ôn tập | [`notebooks/`](notebooks/), `slides/` và [`reports/`](reports/README.md) chứa ba notebook, slide, báo cáo nguồn và tài liệu ôn tập. |
+| Kiểm tra hoặc chỉnh tài liệu | `tests/` có bộ kiểm thử. `scripts/deliverables/resources/` chứa các mẫu dựng bài nộp. |
 
 Tư liệu bài giảng của giảng viên được lưu cục bộ trong `data/raw/course/` để nhóm ôn tập.
 
@@ -144,7 +158,7 @@ python -c "import pandas, openpyxl, plotly, sklearn, streamlit; print('ok')"
 # Chạy bộ kiểm thử
 python -m pytest tests -q
 
-# Lint (tùy chọn): python -m pip install -r requirements-dev.txt
+# Lint (tùy chọn): python -m pip install -r scripts/requirements-dev.txt
 python -m ruff check .
 
 # Kiểm tra panel PAPI đã lưu
@@ -168,6 +182,7 @@ Bảng liên kết các nội dung học máy với mã nguồn, kết quả và
 | Tiền xử lý PAPI (làm sạch, tích hợp và chuẩn hóa) | Mô-đun `src/preprocessing.py` (`PREPROCESSING_PIPELINE` 6 bước, đọc trực tiếp 14 workbook PAPI + thử nghiệm Cleaning/Transformation) được nhập trực tiếp vào `notebooks/Nhom15_TienXuLy_PAPI.ipynb` và `notebooks/Nhom15_STING_PAPI.ipynb` (§2). `scripts/data/preprocessing_audit.py` và `scripts/data/preprocessing_sensitivity.py` tạo bảng kiểm tra và đối chiếu độ nhạy. |
 | Hồi quy, phân loại có giám sát & Nested CV / Calibration | Mục 2 và 5 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb` (Ridge `6.1`, Logistic BCE & balanced `C3/C1`), `scripts/supervised/regression_deep_analysis.py` (17 cấu hình, `AR(1)` vs `Δ6.1`, Conformal `90%`) và `scripts/analysis/academic_rigor_experiments.py` (`Exp A–C`: Nested CV, hiệu chỉnh Platt/Isotonic, CR1 OOF & Conformal thích nghi) |
 | K-Means, TRAP, Phân cụm phân cấp (HC/Linkage) & GMM vs STING | Mục 1–3 của `notebooks/Nhom15_STING_PAPI.ipynb` (lưới `3×3`, phản biện nhãn `−1`, đối chứng K-Means/DBSCAN), `scripts/analysis/academic_rigor_experiments.py` (`Exp D`: Agglomerative Ward/Average/Complete/Single, GMM BIC/AIC & `200` bootstrap cụm tỉnh) và `hc_linkage_and_dendrogram_figure()` (`scripts/common/midterm_clustering.py`). Đối chiếu nghèo GSO `V14.47` nằm ở Mục 3 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb`. |
+| Đánh giá sau phân cụm: chỉ số trong, chỉ số ngoài, ablation, hiệu năng tính toán | Chỉ số trong (WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz) và chỉ số ngoài (Rand index đếm theo cặp, ARI, NMI so với phân hoạch STING đóng băng) ở Phần 3.3, hiệu năng của STING/K-Means/DBSCAN và truy vấn vùng ở Phần 3.4 của `notebooks/Nhom15_STING_PAPI.ipynb`; ablation từng thành phần ở Mục 10, quy trình thí nghiệm và các loại đánh giá ở Mục 11, giải phẫu lưới STING (thống kê ô, tầng lưới, độ tin cậy truy vấn từ trên xuống, bậc tăng trưởng) ở Mục 12 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb`. Mã: `scripts/analysis/cluster_evaluation.py`, `scripts/common/cluster_evaluation.py` và `scripts/analysis/sting_grid_anatomy.py` → `results/cluster_evaluation_metrics.csv`, `results/cluster_silhouette_by_cluster.csv`, `results/cluster_label_crosstab.csv`, `results/sting_ablation.csv`, `results/sting_efficiency.csv`, `results/sting_query_benchmark.csv`, `results/cluster_evaluation.md`, `results/figs/cluster_evaluation.png`, `results/sting_grid_anatomy.csv`. Báo cáo: mục 4.5, 5.9, 6.8, 6.9. |
 | Thống kê trên 63 tỉnh năm 2024 | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.3–5.4 báo cáo Word và Slide 6–7, 13 |
 | Q&A thi / vấn đáp theo slide | `reports/on-tap/qa_course_concepts.md`, `reports/on-tap/qa_midterm.md`, `reports/on-tap/qa_final.md` |
 
@@ -178,11 +193,12 @@ python scripts/data/preprocessing_audit.py
 python scripts/supervised/course_supervised_baselines.py
 python scripts/supervised/classifier_label_baselines.py   # tùy chọn — sàn hoán vị / drift thời gian
 python scripts/analysis/academic_rigor_experiments.py     # tạo results/rigor_*.csv và 2 hình rigor_*.png
+python scripts/analysis/cluster_evaluation.py             # đánh giá sau phân cụm, ablation, hiệu năng -> results/cluster_evaluation*.{csv,md}
 ```
 
 ## Tái tạo bộ hồ sơ nộp và ZIP thống nhất
 
-Cài thêm công cụ phát triển bằng `python -m pip install -r requirements-dev.txt`.
+Cài thêm công cụ phát triển bằng `python -m pip install -r scripts/requirements-dev.txt`.
 Để cập nhật phân trang và mục lục Word, máy cần Microsoft Word trên Windows hoặc
 LibreOffice trên Linux/macOS; xem [hướng dẫn dựng báo cáo](reports/report_format_notes.md).
 Các tệp Word và slide đã có sẵn trong repo để mở trực tiếp.
@@ -191,6 +207,7 @@ Các tệp Word và slide đã có sẵn trong repo để mở trực tiếp.
 # Tiền xử lý, thống kê kết quả phân cụm và dự báo lưới
 python scripts/notebooks/gen_preprocessing_notebook.py
 python scripts/analysis/stakeholder_summary.py --with-excel
+python scripts/analysis/cluster_evaluation.py --with-excel
 python scripts/figures/forecast_papi_grid.py
 python scripts/notebooks/gen_final_analysis.py
 
@@ -207,7 +224,7 @@ python scripts/deliverables/build_submission_packages.py --verify
 Lệnh dựng slide mặc định tái tạo bản đã duyệt sau khi kiểm tra lại dữ liệu. Khi đổi dữ liệu hoặc bố cục, xem [hướng dẫn tái sinh slide](slides/README.md). Trình cập nhật trường Word hỗ trợ Word trên Windows và đường LibreOffice trên Linux; không cần tự điền số trang.
 
 ZIP lấy các bản gốc trong `notebooks/`, `slides/` và `reports/`, đồng thời đồng bộ 1-1 ra thư mục `submissions/Nhom15_STING_PAPI/`.
-Slide 6–7, 13 và mục 4–5 của `Nhom15_STING_PAPI.ipynb` cùng đọc kết quả quan sát 2024, ví dụ Lạng Sơn và thống kê 63 tỉnh; slide 15 gộp kết luận, giới hạn và hướng phát triển. Khi cập nhật panel, chạy `python scripts/analysis/predict_demo.py` và `python scripts/analysis/stakeholder_summary.py --with-excel` trước khi tạo lại notebook, báo cáo và slide.
+Slide 6–7, 13 và mục 4–5 của `Nhom15_STING_PAPI.ipynb` cùng đọc kết quả quan sát 2024, ví dụ Lạng Sơn và thống kê 63 tỉnh; slide 15 gộp kết luận, giới hạn và hướng phát triển. Khi cập nhật panel, chạy `python scripts/analysis/predict_demo.py`, `python scripts/analysis/stakeholder_summary.py --with-excel` và `python scripts/analysis/cluster_evaluation.py --with-excel` trước khi tạo lại notebook, báo cáo và slide. Notebook chính, báo cáo và slide đọc chỉ số đánh giá, ablation và hiệu năng từ các bảng do `cluster_evaluation.py` ghi ra.
 
 Gói mặc định có đủ Word, slide, ba notebook, mã nguồn, 14 workbook PAPI và dữ liệu để chạy lại. ZIP Mendeley được kèm nếu có sẵn. [PDF báo cáo PAPI gốc](data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf) vẫn được giữ trong repo; để giảm dung lượng nộp bài, tài liệu tham khảo này chỉ được đưa vào ZIP khi chọn:
 
@@ -287,7 +304,7 @@ python scripts/supervised/predict_supervised.py   # 3) model ML có giám sát (
      (iii) 13 cấu hình hồi quy `sd_4_2` (`Δ4.2 Ridge α=50 CV R² = -0,2299, p_CR1 = 0,00015`, `HistGB HO MAE = 0,0697`);
      (iv) `Joint 2D Conformal 90%` (`Elip Mahalanobis` phủ `98,3%`, giảm `23,5%` diện tích vs Bonferroni) và
      quỹ đạo 63 tỉnh (`53` cải thiện kép `(+,+)`). Nguồn: `results/sting_2d_deep_dive.{csv,md}`,
-     `results/sting_2d_trajectories_63.csv`, `results/figs/sting_2d_deep_dive.png` và sheet `STING 2D chuyên sâu`.
+     `results/sting_2d_trajectories_63.csv`, `results/figs/sting_2d_deep_dive.png` và sheet `Phân tích sâu 2D (4.2×6.1)`.
    - **Phân loại phụ:** dự báo pseudo-label STING cutoff-local cho năm sau, với expanding
      CV theo origin 2017–2022 (warm-up 2011–2016). CV chọn **`random forest (balanced)`**
      (`macro-F1 0.524`, so với `logistic regression (balanced)` `0.486`, `logistic regression` `0.434`,

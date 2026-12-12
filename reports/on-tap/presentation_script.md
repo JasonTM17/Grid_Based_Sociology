@@ -29,7 +29,7 @@ Các kết quả chính cần phân biệt xuyên suốt bài nói:
 | 2 | 0:40–1:40 | Hai chỉ tiêu 4.2/6.1 trên panel 882 × 41; tiền xử lý 6 bước `Test → Decide` (0/882 trùng, 109 ô 0→NaN, giữ 7/808 `|z|>3`, `|Δ CV| ≤ 0,015 < cv_std(A)`). Phân tách thời gian fit đến 2023 và giữ nguyên khi gán 2024. |
 | 3 | 1:40–3:10 | Cơ chế `fit → cluster → predict`, 5 công thức STING cốt lõi & 4 điểm custom (`bounds_max_`, `expm1/log1p`, `child_map + combinations`, `QuantileSTING 8D`) trên ví dụ 3 × 3 và lưới PAPI 16 × 16, ngưỡng 5; giả lập 240 điểm đạt ARI 0,950. |
 | 4 | 3:10–3:50 | Lưới 808 dòng: 629/650 điểm vào cụm thuộc Cụm 2 (96,8%) và 158 nhãn `−1`; nêu rõ hạn chế một cụm chi phối. |
-| 5 | 3:50–4:35 | Đối chứng 5 thuật toán (STING/K-Means/Ward/GMM/DBSCAN) trên 631 điểm giao (`0,366 / 0,457 / 0,372 / 0,340 / 0,258`), Bootstrap 200 tỉnh (`0,874` vs Ward `0,707`) và bất biến z-score 869/869 ô. |
+| 5 | 3:50–4:35 | Đối chứng 5 thuật toán (STING/K-Means/Ward/GMM/DBSCAN) trên 631 điểm giao (`0,366 / 0,457 / 0,372 / 0,340 / 0,258`), Bootstrap 200 tỉnh (`0,874` vs Ward `0,707`) và bất biến z-score 869/869 ô. Hai dòng dưới bảng là phần đánh giá sau phân cụm, ablation và hiệu năng tính toán (lời nói ở mục kế tiếp). |
 | 6 | 4:35–5:55 | Biểu đồ & bảng 63 tỉnh năm 2024: 48 Cụm 2, 8 rìa điểm cao, 5 rìa 6.1 thấp (`< 1,8791`), 2 thiếu dữ liệu. |
 | 7 | 5:55–7:15 | Dịch chuyển 59 tỉnh (7 rời, 5 vào) và truy vết phép chia ô cho Lạng Sơn năm 2023 `(13, 9)` → 2024 `(12, 10)` với 12 ≥ 5. |
 | 8 | 7:15–8:20 | Ridge hai đích giảm MAE trên 59 tỉnh. Khi đặt dự báo lên lưới, mô hình nhận diện 0/11 tỉnh ngoài vùng dày và bỏ sót cả 11. AUC 0,816 thuộc phân tích kịch bản sai số. Nếu thầy hỏi về phân loại, nêu macro-F1 CV 0,524 của C3 và 0,486 của C1, rồi giải thích giới hạn của nhãn STING. |
@@ -40,6 +40,12 @@ Các kết quả chính cần phân biệt xuyên suốt bài nói:
 | 13 | 12:35–13:30 | Thống kê & nhận xét 63 tỉnh (76,2%, 12,7%, 7,9%, 3,2%), đối chiếu `2,235` vs `2,032` và `1,787` vs `1,963`, cùng `7` tỉnh trong Cụm 2 dưới mốc `6.1`. |
 | 14 | 13:30–14:20 | So sánh 48 tỉnh Cụm 2 với 13 tỉnh ngoài vùng dày. Trung vị 4.2 lần lượt là 2,032 và 2,177, còn trung vị 6.1 là 1,963 và 1,889. Dưới mốc y tế nội bộ 1,8791 có 7/48 tỉnh trong Cụm 2 và 5/13 tỉnh ngoài vùng dày. Tỷ lệ dưới mốc cao hơn ở ngoài vùng dày. Xét số tỉnh, 7 trong 12 ca vẫn ở Cụm 2. Hai chênh lệch mô tả mẫu quan sát năm 2024. |
 | 15 | 14:20–15:00 | Tổng kết STING 2D, dự báo, lưới đa chiều và suy luận bảng. Nêu kế hoạch chấm độc lập 16 hồ sơ đã chuẩn bị và đối chiếu địa giới, thang đo trước khi kiểm chứng trên kỳ PAPI tiếp theo. |
+
+## Lời thuyết trình cho hai dòng mới ở slide 5
+
+Hai dòng nằm dưới bảng đối chứng của slide 5: một dòng về đánh giá sau phân cụm, một dòng về ablation và hiệu năng. Thời lượng của phần thêm này chưa được bấm giờ. Bảng thời gian ở trên là kế hoạch luyện tập, chưa phải thời gian đã đo, nên hãy bấm giờ lại cả slide 5 và lược bớt phần Bootstrap 200 nếu cần giữ tổng 15 phút. Số liệu lấy từ `results/cluster_evaluation_metrics.csv`, `results/cluster_label_crosstab.csv`, `results/sting_ablation.csv` và `results/sting_efficiency.csv`; thời gian là số đo trên máy của nhóm.
+
+> Dưới bảng là phần nhóm đánh giá sau khi đã phân cụm, với mỗi thuật toán được chấm trên số điểm mà chính nó gán vào cụm: Silhouette của STING là 0,361, của K-Means k = 2 là 0,445 và của DBSCAN là 0,218, khác cột Silh./631 ở trên vì cột đó tính trên cùng tập giao 631 điểm. ARI và NMI đo mức khớp với phân hoạch của STING chứ không đo độ đúng: K-Means k = 2 chỉ khớp ở ARI 0,166 và NMI 0,122, còn DBSCAN khớp ở 0,647 và 0,457 vì cả hai đều có nhãn nhiễu, với 96 trong 158 điểm ngoài vùng dày của STING cũng là nhiễu của DBSCAN. Dòng ablation cho thấy hạ ngưỡng ô dày từ 5 xuống 3 điểm đưa 50 trên 61 tỉnh vào cụm thay vì 48, còn dùng tầng 1 thì cả 61 tỉnh vào cụm nhưng 802 trong 808 quan sát lịch sử gộp thành một cụm. Về hiệu năng, trên máy của nhóm DBSCAN nhanh nhất ở mẫu nhỏ, khoảng 4,0 mili giây so với khoảng 5,4 mili giây của STING ở 808 điểm, nhưng từ 10.000 điểm STING nhanh nhất: ở một triệu điểm STING khoảng 1,2 giây còn K-Means khoảng 2,3 giây.
 
 ## Chuẩn bị demo
 
@@ -52,7 +58,7 @@ python -m streamlit run app.py
 
 Nếu cần kiểm tra một dòng khi hỏi đáp, mở sẵn bảng năm 2024 trên dashboard. Lọc Hà Nội để đối chiếu ô (10, 5), 3 điểm tham chiếu và điểm 6.1 = 1,686. Phiếu HTML có thể in thành một trang A4. [Hướng dẫn sử dụng](../huong-dan-dashboard-papi.md)
 
-Nếu không chạy được ứng dụng tại phòng trình chiếu, mở [`results/stakeholder_province_summary_2024.csv`](../../results/stakeholder_province_summary_2024.csv) và [`notebooks/Nhom15_STING_PAPI.ipynb`](../../notebooks/Nhom15_STING_PAPI.ipynb) với outputs đã lưu. Không chạy lại toàn bộ pipeline khi đang thuyết trình. Xem thêm [hướng dẫn demo](../../DEMO.md).
+Nếu không chạy được ứng dụng tại phòng trình chiếu, mở [`results/stakeholder_province_summary_2024.csv`](../../results/stakeholder_province_summary_2024.csv) và [`notebooks/Nhom15_STING_PAPI.ipynb`](../../notebooks/Nhom15_STING_PAPI.ipynb) với outputs đã lưu. Không chạy lại toàn bộ pipeline khi đang thuyết trình. Xem thêm [hướng dẫn demo](../../submissions/Nhom15_STING_PAPI/DEMO.md).
 
 ## Nội dung học có giám sát dùng khi hỏi đáp slide 8
 
@@ -100,7 +106,7 @@ Không. AUC đo khả năng xếp hạng giữa trường hợp ngoài và trong
 
 **STING có tốt hơn K-means không?**
 
-Chưa có cơ sở kết luận tổng quát. K-means k = 2 có silhouette cao hơn trên cùng 631 điểm giao. STING có ưu điểm truy vết qua ô và ngưỡng đếm, nhưng hình học cụm và ý nghĩa sử dụng cần đánh giá riêng. ARI 0,950 chỉ là kiểm chứng trên bộ giả lập có nhãn tham chiếu.
+Chưa có cơ sở kết luận tổng quát. K-means k = 2 có silhouette cao hơn trên cùng 631 điểm giao. Trên 808 điểm gốc, K-means k = 2 có Silhouette 0,445 so với 0,361 của STING nhưng ARI với phân hoạch STING chỉ 0,166 và NMI 0,122, vì K-means không có nhãn nhiễu. DBSCAN có ARI 0,647 và NMI 0,457 vì 96 trong 158 điểm ngoài vùng dày của STING cũng là nhiễu của DBSCAN. ARI và NMI ở đây đo mức khớp với phân hoạch STING dùng làm chuẩn đối chiếu, không đo độ đúng. STING có ưu điểm truy vết qua ô và ngưỡng đếm, nhưng hình học cụm và ý nghĩa sử dụng cần đánh giá riêng. ARI 0,950 chỉ là kiểm chứng trên bộ giả lập có nhãn tham chiếu.
 
 **Kiểm định nguồn ngoài có chứng minh quan hệ nhân quả không?**
 

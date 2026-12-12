@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "slide_count": 15,
-  "evidence_sha256": "f6914a69c7b104576faf46c9a20a4339f8e7648a314d06b6d57dcc0f6b039e78",
-  "template_sha256": "1df48dd71315b787f1223137063d49ba4bf2aa80996b4f8f4fbc39f8b755dd7c",
-  "authoring_source_sha256": "46bc31e679c700d7cbf5116873ffb21ac701de86440c0839e62d71f9797815fd",
+  "evidence_sha256": "d576cb18ed1ca09bf205de9028ff1672602c06d6a8fde90b53475aea0e3f427c",
+  "template_sha256": "077f7dda9eae56958880093b93479f7db98ad4dfade26b44331401a1677e7617",
+  "authoring_source_sha256": "091e3083db1b6594bb1d152434b839931910465a517403932eb8f3be20189cc2",
   "evidence": {
     "slide_count": 15,
     "config": {
@@ -189,9 +189,69 @@
       "resid_i": -0.0430698296,
       "resid_p": 0.793
     },
+    "post_clustering": {
+      "silhouette": {
+        "STING (đóng băng)": 0.361066677,
+        "K-Means k=2": 0.4447158692,
+        "DBSCAN eps=0.2": 0.2181500154
+      },
+      "wcss": {
+        "STING (đóng băng)": 686.8373917446,
+        "K-Means k=2": 804.8434904588,
+        "DBSCAN eps=0.2": 784.5387909987
+      },
+      "ari": {
+        "K-Means k=2": 0.1656602263,
+        "DBSCAN eps=0.2": 0.6472920249
+      },
+      "nmi": {
+        "K-Means k=2": 0.1220942272,
+        "DBSCAN eps=0.2": 0.4574243776
+      },
+      "kmeans_max_ari": 0.1656602263,
+      "sting_noise": 158,
+      "shared_noise": 96,
+      "holdout_n": 61,
+      "baseline_in": 48,
+      "lower_threshold_in": 50,
+      "level_one_in": 61,
+      "total_ms": {
+        "808": {
+          "DBSCAN": 3.9711999998,
+          "K-Means k=3": 32.5016999996,
+          "STING": 5.3836000006
+        },
+        "1000": {
+          "DBSCAN": 4.511600011,
+          "K-Means k=3": 31.8429999897,
+          "STING": 9.2022000026
+        },
+        "10000": {
+          "DBSCAN": 125.9925000049,
+          "K-Means k=3": 47.5417999987,
+          "STING": 19.2976000108
+        },
+        "100000": {
+          "DBSCAN": 5162.4496000004,
+          "K-Means k=3": 210.8456999995,
+          "STING": 93.8612000027
+        },
+        "1000000": {
+          "K-Means k=3": 2312.4349999998,
+          "STING": 1237.2790999943
+        }
+      },
+      "fastest": {
+        "808": "DBSCAN",
+        "1000": "DBSCAN",
+        "10000": "STING",
+        "100000": "STING",
+        "1000000": "STING"
+      }
+    },
     "source_sha256": {
-      "scripts/deliverables/build_slides.py": "a766a23390e0e4a1a32a482798df6ce2116c4a84bcce4724bb566f2a333a8e01",
-      "scripts/deliverables/slides_author.py": "be8ef046c99a2a8f904ecc5ed6ef7112ef6cd870e5e453b13ee1a63b49e1b25c",
+      "scripts/deliverables/build_slides.py": "923fb324b0c8347073038f1ba093a1d438f11497beda8f76a46cb14f892f4827",
+      "scripts/deliverables/slides_author.py": "09f11e7c059557526986b13315f7cd8ba25adfd24cf355ae09fee1da23db9d43",
       "scripts/deliverables/slides_chart_workbooks.py": "67f39e5eb1f459ac31fadb777e2e04351265c07cb4de1c2e90219126cd2d54a7",
       "src/sting.py": "d7cc8ddfc2887c35f0d461691b79c85f5ef222704ac988f339c44b1203c7ce27",
       "src/preprocessing.py": "fc116ead71ad26ac906aee37553f76626f8ebd774a3700dccb8166624afe9675",
@@ -227,6 +287,12 @@
       "results/rigor_regime_and_sting_bench.csv": "8bd38f93e0bf366e7b085510d17b88aa64232f3a561d7e854be566c3c2bc8047",
       "results/sting_2d_deep_dive.csv": "d390426ab92c8cffa78882033d928dc52557a081705b60cda8a58c320b93c210",
       "results/sting_2d_trajectories_63.csv": "e2d6dfca0b7c2a005b167cd45c68a726d43faa2a6b40c9b9df506dcca04f62a6",
+      "results/cluster_evaluation_metrics.csv": "9d7d7ea80d5638dc9552fc4cf77241c470e13d848521583c97b4c38286ca2ca7",
+      "results/sting_ablation.csv": "69e77e9741329f565e1b29c2737078b3bd068b442b351a1394e3687b8ec3a8a7",
+      "results/sting_efficiency.csv": "521b5fad64198e8a8f37fd0300ff845a8b9e237d7169af566812ad247ad73aeb",
+      "results/cluster_label_crosstab.csv": "451a987ce146cbbac0ed217b135dba5eb6708984e5c183ce4b6af4a2c88c4f55",
+      "scripts/analysis/cluster_evaluation.py": "995eebe10eb7ae481bfe11bd542fef82b44c1a1a088395fd37120b1620f434ab",
+      "scripts/common/cluster_evaluation.py": "31cdca52918d1600496fdaebe40c13430cea7eaedb215f7d87358617cd117a89",
       "results/figs/regression_diagnostics_deep.png": "36e59c8ec49a1d9235e691cc00e234715218710bc8aeba2a5f8597a34c562b73",
       "results/figs/high_dim_sting_analysis.png": "496d9ee600763e8d2094a4e1bede6a6006ec3f1a7d60056ec57975075e0f9fb4",
       "results/figs/panel_inference_diagnostics.png": "2d35c1f3870716cdb8300b0e7e184a46e413b188a99a2d142556cae624d5c490",

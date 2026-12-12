@@ -5,44 +5,44 @@
   "files": [
     {
       "path": "DEMO.md",
-      "bytes": 15796,
-      "sha256": "813eef6fa77c0edf588fb54dd3c6487fd4f3da5ece5c781ab6739bd61ac7bb49",
+      "bytes": 16009,
+      "sha256": "b56edb9d5fd564c5dc1c673e99efec9754dc43a0664fa9baccf819b611c3ee8e",
       "role": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt"
     },
     {
       "path": "HUONG_DAN.txt",
-      "bytes": 8061,
-      "sha256": "d885d25f56981b4b87c0b330f1521d18082f3ed4eae3eb4c8b1492eb6af809ce",
+      "bytes": 10432,
+      "sha256": "60994b86df055743358654b48cdd276472ec1e9549d67b392e011e2c78c9828b",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 5118638,
-      "sha256": "e5b352223817a3f9e3a79635a256c91d239ef10fa5fdcb2e59de2b179d76d133",
+      "bytes": 4516803,
+      "sha256": "88b35769a06eb4e99368b651a4509afbbcf6ae9527b909cd2d64ccce41bf3772",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 6108893,
-      "sha256": "f31374c271b138811a4aadbe877291e8bf4810344d011db1148fa55dcb319ce9",
+      "bytes": 5101009,
+      "sha256": "be027f15a0d6575fed3b0b3f9231c0695d5760ce8991b78bdee68348c34e05b2",
       "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
       "path": "Nhom15_STING_PAPI.pptx",
-      "bytes": 1622680,
-      "sha256": "1df48dd71315b787f1223137063d49ba4bf2aa80996b4f8f4fbc39f8b755dd7c",
+      "bytes": 1636906,
+      "sha256": "077f7dda9eae56958880093b93479f7db98ad4dfade26b44331401a1677e7617",
       "role": "Slide trình bày thống nhất (15 trang 16:9 kèm ghi chú)"
     },
     {
       "path": "Nhom15_STING_PAPI_MoRong.ipynb",
-      "bytes": 7016820,
-      "sha256": "51e8e917a96a8a559a6177f696ba4e6b748c81a335ba1215b5565b9af5b57165",
+      "bytes": 2046509,
+      "sha256": "18d5ef64f4424e8775597d1a6e7ddf580de99b42468b26e38b9f3a14f9c45440",
       "role": "Notebook phân tích mở rộng STING × PAPI"
     },
     {
       "path": "Nhom15_TienXuLy_PAPI.ipynb",
-      "bytes": 862880,
-      "sha256": "dde7a3f7c593a50135121de0513fc26d62595d9e57e5c269d23e10a96b730166",
+      "bytes": 856683,
+      "sha256": "8373318b9fbb4f5449ce1564a241912de0967349e7c9da8d51e02ff750a6c57a",
       "role": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả"
     },
     {
@@ -365,8 +365,8 @@
     },
     {
       "path": "reports/thong-ke-63-tinh-2024.md",
-      "bytes": 7779,
-      "sha256": "578c8e0e8efbe2eaddf42fb843e48f6f3a0091a55ef7de21217283584d048a61",
+      "bytes": 7896,
+      "sha256": "7419483ec1d1c9f9230bb230a2759b755fae2e38b2aa4c1545a874e5e3ca990f",
       "role": "Thống kê điểm và cách diễn giải kết quả phân cụm 63 tỉnh"
     },
     {
@@ -377,8 +377,8 @@
     },
     {
       "path": "results/KetQua_STING_PAPI.xlsx",
-      "bytes": 239615,
-      "sha256": "35348594cf55e170b661150c0b4417536ee56a283cc1733d221974696bf5bff5",
+      "bytes": 259022,
+      "sha256": "679dcbaf1f0ec8a6d04e155a6ab98731124a9d859c432bafad9d27f17f633a50",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -406,6 +406,24 @@
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
+      "path": "results/cluster_evaluation.md",
+      "bytes": 10508,
+      "sha256": "cc86f916e8325e6af0d7589f773630e5c11c19cf3c1cab390c3265212ea05f05",
+      "role": "Bản tóm tắt đọc được của bốn phần đánh giá sau phân cụm, số liệu lấy từ các CSV cùng nhóm"
+    },
+    {
+      "path": "results/cluster_evaluation_metrics.csv",
+      "bytes": 1674,
+      "sha256": "9d7d7ea80d5638dc9552fc4cf77241c470e13d848521583c97b4c38286ca2ca7",
+      "role": "Chỉ số trong (WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz) và chỉ số ngoài (Rand index, ARI, NMI) của STING, K-Means và DBSCAN trên 808 quan sát 2011–2023"
+    },
+    {
+      "path": "results/cluster_label_crosstab.csv",
+      "bytes": 1003,
+      "sha256": "451a987ce146cbbac0ed217b135dba5eb6708984e5c183ce4b6af4a2c88c4f55",
+      "role": "Số quan sát của từng cặp nhãn STING × nhãn phương pháp đối chứng, kể cả nhãn ngoài vùng dày"
+    },
+    {
       "path": "results/cluster_labels.csv",
       "bytes": 19091,
       "sha256": "b425fefd0da75db0c1c195a3efdaf555242f1f007ec7527d420265c8eb84c68c",
@@ -422,6 +440,12 @@
       "bytes": 10753,
       "sha256": "5f0d400c03b0d9d09540c675e4b0d25f6a33aade087dee9b81d808e1d1a56a24",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
+    },
+    {
+      "path": "results/cluster_silhouette_by_cluster.csv",
+      "bytes": 1807,
+      "sha256": "a7951319b0b3eb3f6c10c6fc3625493abb3529a1a71b7f6ea83ba2a5e14c4b4c",
+      "role": "Silhouette theo từng cụm: số điểm, s(i) trung bình, nhỏ nhất, lớn nhất và số điểm âm của từng phương pháp"
     },
     {
       "path": "results/course_supervised_baselines.csv",
@@ -464,6 +488,12 @@
       "bytes": 124078,
       "sha256": "1c40c2bd28aec6cfaf2d47c20b683ea049b6e3100589e371f68577ec0db34fbc",
       "role": "Hình minh họa trong báo cáo, slide và notebook"
+    },
+    {
+      "path": "results/figs/cluster_evaluation.png",
+      "bytes": 259516,
+      "sha256": "4058808d01009db551475ac4b4bee049064d81d85b14c771a6359cd39de5ed0b",
+      "role": "Hình đánh giá sau phân cụm: Silhouette từng cụm của STING và K-Means k = 2, ARI/NMI so với STING và thời gian chạy theo số điểm"
     },
     {
       "path": "results/figs/course_confusion_matrix.png",
@@ -892,6 +922,30 @@
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
+      "path": "results/sting_ablation.csv",
+      "bytes": 2082,
+      "sha256": "69e77e9741329f565e1b29c2737078b3bd068b442b351a1394e3687b8ec3a8a7",
+      "role": "Ablation từng thành phần của STING: số cụm, tỷ lệ ngoài vùng dày, ARI so với cấu hình đầy đủ và số tỉnh vào cụm năm 2024"
+    },
+    {
+      "path": "results/sting_efficiency.csv",
+      "bytes": 4994,
+      "sha256": "521b5fad64198e8a8f37fd0300ff845a8b9e237d7169af566812ad247ad73aeb",
+      "role": "Thời gian dựng lưới, tạo cụm, gán nhãn của STING, K-Means và DBSCAN theo số điểm; trung vị các lần lặp, phụ thuộc máy đo"
+    },
+    {
+      "path": "results/sting_grid_anatomy.csv",
+      "bytes": 3689,
+      "sha256": "3d3fffd1310b45f3721de2e4fb46e4af1c9fc89576e0180d962de10399de83b4",
+      "role": "Bốn nhóm dòng level_stats, cell_example, confidence_tradeoff, growth_order của lưới đóng băng; đọc ở Mục 12 notebook phân tích mở rộng"
+    },
+    {
+      "path": "results/sting_query_benchmark.csv",
+      "bytes": 4422,
+      "sha256": "46299db2942ce711808443372fa123cd3e9164085cfba03638c458dbad47ce6e",
+      "role": "Thời gian trả lời truy vấn vùng bằng thống kê ô, bằng duyệt từ trên xuống và bằng quét từng điểm theo số điểm"
+    },
+    {
       "path": "results/supervised_depth.csv",
       "bytes": 12203,
       "sha256": "1d6bec508c68d679235125e51ca55ac2ff8f23d061d411596444d05bb289924e",
@@ -926,6 +980,12 @@
       "bytes": 21303,
       "sha256": "37a237cec502b4fad13acfe9a6695f289c194dd8e6fc82771f75bc9a12436c52",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
+    },
+    {
+      "path": "scripts/analysis/cluster_evaluation.py",
+      "bytes": 40009,
+      "sha256": "995eebe10eb7ae481bfe11bd542fef82b44c1a1a088395fd37120b1620f434ab",
+      "role": "Mã tái lập phần đánh giá sau phân cụm: chỉ số trong, chỉ số ngoài, ablation từng thành phần của STING, hiệu năng tính toán và truy vấn vùng"
     },
     {
       "path": "scripts/analysis/cluster_profile.py",
@@ -1012,6 +1072,18 @@
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
+      "path": "scripts/analysis/sting_grid_anatomy.py",
+      "bytes": 10740,
+      "sha256": "e04aa1054213068460920830b655252a4cf227d9faa99acc7608d0459e4a1520",
+      "role": "Giải phẫu lưới STING đóng băng: thống kê ô và tầng lưới, độ tin cậy của truy vấn từ trên xuống, hệ số góc log–log của thời gian theo số điểm"
+    },
+    {
+      "path": "scripts/common/cluster_evaluation.py",
+      "bytes": 10713,
+      "sha256": "31cdca52918d1600496fdaebe40c13430cea7eaedb215f7d87358617cd117a89",
+      "role": "Mã tính dùng chung của phần đánh giá sau phân cụm: Silhouette từng điểm và từng cụm, Rand index đếm theo cặp, ARI và đồng hồ đo thời gian"
+    },
+    {
       "path": "scripts/common/csv_checks.py",
       "bytes": 1454,
       "sha256": "8d4583a209c09eb3139c583418593a3c187d40d399d021a1c0090cfc8553161c",
@@ -1091,8 +1163,8 @@
     },
     {
       "path": "scripts/deliverables/demo_smoke.py",
-      "bytes": 7668,
-      "sha256": "6dac162a5ed0a3a5428a2617484d237d54b63ef10175c507ec32551afa25043d",
+      "bytes": 7996,
+      "sha256": "10794d1b77c750ec13974b55bebb23cd07cd77f1cfb7f85536e980954c90b93c",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {

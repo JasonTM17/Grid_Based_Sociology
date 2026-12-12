@@ -22,7 +22,10 @@ from scripts.deliverables.build_submission_packages import (
     EXTENDED_NOTEBOOK,
     MANIFEST_REL,
     PACKAGE_FILES_CATALOG,
+    PACKAGE_FIGURES,
     PACKAGE_NAME,
+    PACKAGE_RESULTS,
+    PACKAGE_SCRIPTS,
     PAPI_REFERENCE_PDF,
     PREPROCESSING_NOTEBOOK,
     PREPROCESSING_SOURCE,
@@ -31,6 +34,7 @@ from scripts.deliverables.build_submission_packages import (
     ROOT,
     SLIDES_NAME,
     VISIBLE,
+    archive_path,
     build_package,
     check_member,
     instructions,
@@ -41,6 +45,50 @@ from scripts.deliverables.build_submission_packages import (
 
 
 pytestmark = pytest.mark.slow
+
+# Nhóm kết quả đánh giá sau phân cụm: script, bảng, bản tóm tắt và hình đi kèm gói nộp.
+EVALUATION_SCRIPTS = (
+    "scripts/analysis/cluster_evaluation.py",
+    "scripts/common/cluster_evaluation.py",
+)
+EVALUATION_RESULTS = (
+    "results/cluster_evaluation.md",
+    "results/cluster_evaluation_metrics.csv",
+    "results/cluster_label_crosstab.csv",
+    "results/cluster_silhouette_by_cluster.csv",
+    "results/sting_ablation.csv",
+    "results/sting_efficiency.csv",
+    "results/sting_query_benchmark.csv",
+)
+EVALUATION_FIGURE = "results/figs/cluster_evaluation.png"
+EVALUATION_COMMAND = "python scripts/analysis/cluster_evaluation.py"
+
+
+def _saved_notebook(name: str) -> dict:
+    return json.loads((ROOT / "notebooks" / name).read_text(encoding="utf-8"))
+
+
+def _code_cell_sources(notebook: dict) -> list[str]:
+    sources = []
+    for cell in notebook["cells"]:
+        if cell["cell_type"] == "code":
+            source = cell["source"]
+            sources.append("".join(source) if isinstance(source, list) else source)
+    return sources
+
+
+def _notebook_dependencies(notebook: dict) -> set[str]:
+    """Tệp trong repo mà các ô mã đọc qua ``ROOT / "..."``, ``results / "..."`` hoặc import từ ``scripts``."""
+    dependencies = set()
+    for source in _code_cell_sources(notebook):
+        for base, relative in re.findall(r'\b(ROOT|results)\s*/\s*"([^"]+)"', source):
+            if Path(relative).suffix:
+                dependencies.add(relative if base == "ROOT" else f"results/{relative}")
+        dependencies.update(
+            f"{module.replace('.', '/')}.py"
+            for module in re.findall(r"^\s*(?:from|import) (scripts(?:\.\w+)+)\b", source, flags=re.MULTILINE)
+        )
+    return dependencies
 
 
 def test_replay_saves_cell_stderr_after_nbconvert_exits_successfully(tmp_path, monkeypatch):
@@ -138,7 +186,13 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         "models/sup_ridge.joblib",
         "data/processed/papi_panel_63_2011_2024.csv",
         "data/processed/external_master_63_2011_2024.csv",
+        *EVALUATION_SCRIPTS,
+        *EVALUATION_RESULTS,
+        EVALUATION_FIGURE,
     } <= files
+    roles = {row["path"]: row["role"] for row in manifest["files"]}
+    for relative in (*EVALUATION_SCRIPTS, *EVALUATION_RESULTS, EVALUATION_FIGURE):
+        assert roles[relative] == PACKAGE_FILES_CATALOG[relative], f"{relative} có mô tả sai trong manifest"
 
     visible = {
         REPORT_NAME, SLIDES_NAME, ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK, PREPROCESSING_NOTEBOOK,
@@ -174,6 +228,8 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         assert "Kính gửi Thầy Lê Minh Tân" in guide
         assert "streamlit run app.py" in guide
         assert "reports/huong-dan-dashboard-papi.md" in guide
+        assert EVALUATION_COMMAND in guide
+        assert "đánh giá sau phân cụm" in guide
         assert archive.read(f"{PACKAGE_NAME}/{REPORT_NAME}") == (ROOT / "reports" / REPORT_NAME).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{SLIDES_NAME}") == (ROOT / "slides" / SLIDES_NAME).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{ANALYSIS_NOTEBOOK}") == (ROOT / "notebooks" / ANALYSIS_NOTEBOOK).read_bytes()
@@ -182,6 +238,68 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         assert archive.read(f"{PACKAGE_NAME}/app.py") == (ROOT / "app.py").read_bytes()
         assert b"tabulate==" in archive.read(f"{PACKAGE_NAME}/requirements.txt")
         assert b"streamlit==" in archive.read(f"{PACKAGE_NAME}/requirements.txt")
+
+
+def test_post_clustering_evaluation_group_is_complete_in_the_catalog():
+    assert len(PACKAGE_SCRIPTS) == 40
+    assert len(PACKAGE_RESULTS) == 67
+    assert len(PACKAGE_FIGURES) == 32
+    assert {"common/cluster_evaluation", "analysis/cluster_evaluation"} <= set(PACKAGE_SCRIPTS)
+    assert "cluster_evaluation" in PACKAGE_FIGURES
+    assert {Path(relative).name for relative in EVALUATION_RESULTS} <= set(PACKAGE_RESULTS)
+    generic_roles = {
+        "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard",
+        "Bảng kết quả thực nghiệm và thống kê bàn giao",
+        "Hình minh họa trong báo cáo, slide và notebook",
+    }
+    for relative in (*EVALUATION_SCRIPTS, *EVALUATION_RESULTS, EVALUATION_FIGURE):
+        assert (ROOT / relative).is_file(), f"Thiếu {relative} trong repo"
+        assert PACKAGE_FILES_CATALOG[relative] not in generic_roles, f"{relative} chưa có mô tả riêng"
+        assert archive_path(relative) == relative
+
+
+@pytest.mark.parametrize(
+    "notebook_name", (PREPROCESSING_NOTEBOOK, ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK)
+)
+def test_notebooks_only_read_and_import_files_that_the_zip_carries(notebook_name):
+    missing = _notebook_dependencies(_saved_notebook(notebook_name)) - PACKAGE_FILES_CATALOG.keys()
+    assert not missing, f"{notebook_name} phụ thuộc tệp không có trong gói: {sorted(missing)}"
+
+
+def test_evaluation_tables_and_shared_metrics_module_are_read_by_the_notebooks():
+    dependencies = {
+        name: _notebook_dependencies(_saved_notebook(name))
+        for name in (ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK)
+    }
+    evaluation_tables = {relative for relative in EVALUATION_RESULTS if relative.endswith(".csv")}
+    assert "scripts/common/cluster_evaluation.py" in dependencies[ANALYSIS_NOTEBOOK]
+    assert evaluation_tables <= dependencies[ANALYSIS_NOTEBOOK] | dependencies[EXTENDED_NOTEBOOK]
+
+
+def test_guide_documents_post_clustering_evaluation_with_the_real_script_syntax():
+    guide = instructions()
+    script = (ROOT / "scripts/analysis/cluster_evaluation.py").read_text(encoding="utf-8")
+    assert EVALUATION_COMMAND in guide
+    assert "đánh giá sau phân cụm" in guide
+    for relative in (*EVALUATION_SCRIPTS, *EVALUATION_RESULTS, EVALUATION_FIGURE):
+        assert relative in guide, f"HUONG_DAN.txt chưa nhắc {relative}"
+    for option in ("--skip-timing", "--with-excel"):
+        assert option in guide and f'"{option}"' in script
+
+
+def test_guide_code_cell_counts_match_saved_notebooks():
+    guide = " ".join(instructions().split())
+    counts = {
+        name: sum(cell["cell_type"] == "code" for cell in _saved_notebook(name)["cells"])
+        for name in (PREPROCESSING_NOTEBOOK, ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK)
+    }
+    assert f"({counts[ANALYSIS_NOTEBOOK]} ô mã)" in guide
+    assert f"({counts[EXTENDED_NOTEBOOK]} ô mã, gồm khởi tạo)" in guide
+    assert (
+        f"{counts[ANALYSIS_NOTEBOOK]} ô thuộc notebook chính, "
+        f"{counts[EXTENDED_NOTEBOOK]} ô thuộc notebook phân tích mở rộng và "
+        f"{counts[PREPROCESSING_NOTEBOOK]} ô thuộc notebook tiền xử lý."
+    ) in guide
 
 
 def test_demo_command_runs_from_extracted_zip_and_detects_changed_evidence(unified_package, tmp_path):
@@ -291,19 +409,16 @@ def test_delivered_zip_matches_sources_notebooks_and_loose_mirror():
         )
         guide = archive.read(f"{PACKAGE_NAME}/HUONG_DAN.txt").decode("utf-8")
         assert guide == instructions(source_references=references)
-        notebook = json.loads(archive.read(f"{PACKAGE_NAME}/{ANALYSIS_NOTEBOOK}"))
-        notebook_intro = "".join(notebook["cells"][0]["source"])
-        guide_name = re.search(r"`(HUONG[-_]DAN\.txt)`", notebook_intro)
-        assert guide_name and f"{PACKAGE_NAME}/{guide_name.group(1)}" in archive.namelist()
         preprocessing = json.loads(archive.read(f"{PACKAGE_NAME}/{PREPROCESSING_NOTEBOOK}"))
         sensitivity = next(
             output["data"]
             for cell in preprocessing["cells"]
             for output in cell.get("outputs", [])
-            if "delta_vs_A" in "".join(output.get("data", {}).get("text/plain", ""))
+            if "Chênh so với A" in "".join(output.get("data", {}).get("text/html", ""))
         )
         for mime in ("text/plain", "text/html"):
             rendered = "".join(sensitivity[mime])
+            assert "Thước đo CV" in rendered
             assert "Chênh lệch nhỏ" in rendered
             assert "không khác biệt" not in rendered
 

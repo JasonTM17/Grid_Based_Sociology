@@ -2,7 +2,7 @@
 
 **Mã học phần:** `MALE431984` (Nhập môn Học máy) · **Nhóm 15** · **Mốc hoàn thành:** M1 → M4 + Rà soát hoàn thiện trước khi nộp
 
-**Bản nộp hiện hành.** Báo cáo Word có 7 chương, 24 bảng đánh số, 11 hình, 20 công thức OMML và 43 tài liệu tham khảo có DOI hoặc URL. Slide 14 so sánh điểm y tế công lập theo nhóm tỉnh. Xem danh mục hiện hành trong [hướng dẫn demo](../DEMO.md).
+**Bản nộp hiện hành.** Báo cáo Word có bảy chương, 6 bảng, 15 hình và phần phân tích mã STING. Slide 14 so sánh điểm y tế công lập theo nhóm tỉnh. Các mục kiểm toán dưới đây ghi nhận phiên bản trước khi rút gọn báo cáo. Xem danh mục hiện hành trong [hướng dẫn demo](../submissions/Nhom15_STING_PAPI/DEMO.md).
 
 **Mốc rà soát M4.** Các bảng rà soát bên dưới ghi nhận cấu trúc và số liệu tại thời điểm M4, khi Word có 14 bảng phân tích và Slide 14 trình bày hệ thống tích hợp.
 
@@ -182,7 +182,7 @@ Toàn bộ thí nghiệm được triển khai tại `scripts/analysis/academic_
 - **Cho M3 (`slides/Nhom15_STING_PAPI.pptx`):**
   1. Chỉnh sửa `scripts/deliverables/slides_author.py` (giữ nguyên Slides 1, 3, 4 bar chart Excel, 5, 6 scatter chart Excel, 7, 13; tái dựng Slides 2, 8, 9, 10, 11, 12, 14, 15; chuẩn hóa tiêu đề `31.5 pt` hoặc `33.0 pt` trên toàn deck và đồng bộ `build_slides.mjs` nếu cần).
   2. Chạy `python scripts/deliverables/slides_author.py` và kiểm tra trực quan từng trang PNG qua `python scripts/deliverables/render_check.py`.
-  3. **Bắt buộc đóng băng snapshot:** chạy `python scripts/deliverables/slides_portable.py --freeze slides/Nhom15_STING_PAPI.pptx` để cập nhật `assets/sting_papi_slides_template.pptx` và `assets/sting_papi_slides_evidence.json` (nếu không chạy bước này, `tests/test_slides_portable.py` sẽ báo lỗi!).
+  3. **Bắt buộc đóng băng snapshot:** chạy `python scripts/deliverables/slides_portable.py --freeze slides/Nhom15_STING_PAPI.pptx` để cập nhật `sting_papi_slides_template.pptx` và `sting_papi_slides_evidence.json` trong `scripts/deliverables/resources/` (nếu không chạy bước này, `tests/test_slides_portable.py` sẽ báo lỗi!).
   4. Cập nhật các chuỗi kiểm tra cứng trong `tests/test_submission_artifacts.py` (ví dụ độ phủ, chữ trên Slide 3–15 khớp với Excel `30 sheet`, `25 & 9 code cell`).
   5. Chạy lại `python scripts/deliverables/build_submission_packages.py` + `--verify` ở bước cuối (M4/M3) để `submissions/Nhom15_STING_PAPI.zip` đồng bộ `1-1`.
 
