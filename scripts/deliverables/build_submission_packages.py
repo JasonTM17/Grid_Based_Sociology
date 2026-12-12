@@ -64,6 +64,7 @@ PACKAGE_SCRIPTS = (
     "common/papi_forecast",
     "common/csv_checks",
     "common/papi_pred_common",
+    "common/papi_quality",
     "data/build_external_master",
     "data/build_panel",
     "data/build_scale_metadata",
@@ -246,6 +247,7 @@ PACKAGE_FILES_CATALOG = {
             "papi_panel_63_2011_2024",
             "papi_panel_v1_LOCKED",
             "papi_panel_scale_metadata",
+            "papi_sting_coverage",
             "external_master_63_2011_2024",
             "external_poverty_63",
             "external_pci_63_full",
@@ -448,6 +450,10 @@ notebook tiền xử lý.
 Hướng dẫn sử dụng dashboard: reports/huong-dan-dashboard-papi.md.
 Ý nghĩa các nhóm, mẫu số và giới hạn: reports/thong-ke-63-tinh-2024.md.
 Hai tài liệu này đi kèm trong ZIP; có thể đọc trước khi mở ứng dụng.
+
+Bảng data/processed/papi_sting_coverage.csv ghi số tỉnh đủ hai điểm theo năm
+và tên các tỉnh thiếu điểm. Có 9 dòng thiếu cả hai và 4 dòng chỉ thiếu 4.2.
+Dùng python scripts/data/check_data.py --write-coverage để tạo lại bảng này.
 
 3. TÁI LẬP SỐ LIỆU VÀ THỐNG KÊ KẾT QUẢ PHÂN CỤM
 --------------------------------------------------------------------------------

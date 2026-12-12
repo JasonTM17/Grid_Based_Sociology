@@ -17,6 +17,8 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.common.notebook_checks import notebook_issues  # noqa: E402
 
+from scripts.common.papi_quality import check_sting_exports, load_checked_panel  # noqa: E402
+
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
@@ -52,10 +54,12 @@ check(
     "panel 882x41, >=500x10",
     (ROOT / "data" / "processed" / "papi_panel_63_2011_2024.csv").is_file(),
 )
-import pandas as pd  # noqa: E402
 
 try:
-    df = pd.read_csv(ROOT / "data" / "processed" / "papi_panel_63_2011_2024.csv")
+    df, coverage = load_checked_panel(ROOT)
+    stability = check_sting_exports(df, ROOT)
+    check("STING: 869 cap diem va 61 tinh du diem 2024",
+          coverage.complete_pair.sum() == 869 and stability.reference_cluster.count() == 61)
     check("panel shape 882x41", df.shape == (882, 41), f"{df.shape[0]}x{df.shape[1]}")
     check("63 tinh x 14 nam", df.province_code.nunique() == 63 and df.year.nunique() == 14)
     n_num = df.select_dtypes("number").shape[1]

@@ -174,6 +174,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         "reports/huong-dan-dashboard-papi.md",
         "reports/thong-ke-63-tinh-2024.md",
         "data/processed/papi_panel_v1_LOCKED.csv",
+        "data/processed/papi_sting_coverage.csv",
         "results/figs/stakeholder_quadrants_2024.png",
         "results/figs/00_synthetic_sting.png",
         "results/figs/papi_zscore_comparison.png",
@@ -241,7 +242,8 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
 
 
 def test_post_clustering_evaluation_group_is_complete_in_the_catalog():
-    assert len(PACKAGE_SCRIPTS) == 40
+    assert len(PACKAGE_SCRIPTS) == 41
+    assert "common/papi_quality" in PACKAGE_SCRIPTS
     assert len(PACKAGE_RESULTS) == 68
     assert "sting_stability_2024.csv" in PACKAGE_RESULTS
     stability = "results/sting_stability_2024.csv"

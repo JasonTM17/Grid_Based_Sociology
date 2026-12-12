@@ -11,8 +11,8 @@
     },
     {
       "path": "HUONG_DAN.txt",
-      "bytes": 10458,
-      "sha256": "52b0f1b73c8f9ac7d319e358a6b4de3f257c429d2d13d7335b5331a0bf9c4176",
+      "bytes": 10735,
+      "sha256": "a49acdc011e84f9dd42349a9b0940697a342e22bcd4449d274439423e1d51c7a",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
@@ -23,8 +23,8 @@
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 5097224,
-      "sha256": "538239489ce1b4186e931853db26b39199100f5832b288b77832dfa86c1e7f63",
+      "bytes": 5099951,
+      "sha256": "ec98c81399409192e2390f09a25bd5feb872507b40e00af8e40917609626dd88",
       "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
@@ -35,14 +35,14 @@
     },
     {
       "path": "Nhom15_STING_PAPI_MoRong.ipynb",
-      "bytes": 2113077,
-      "sha256": "55618d34a7c3f2faca689343728c371f8a7cf7f13dfa5a23c3291f71f629f693",
+      "bytes": 2113146,
+      "sha256": "d223c3bb57ffa8bbe6361fa6ddbcb22e2b87cb8a5e8238de9313934dbfbbc835",
       "role": "Notebook phân tích mở rộng STING × PAPI"
     },
     {
       "path": "Nhom15_TienXuLy_PAPI.ipynb",
-      "bytes": 853749,
-      "sha256": "9601b13ca215864d249db18d08acddf20ad14e2dd313c3836d6f8c7c39a7f460",
+      "bytes": 854852,
+      "sha256": "db2851e97dfecfa7c453dd8dcca632f0cd3dcdcdf53bb5ca09bfd6a1f4e34b37",
       "role": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả"
     },
     {
@@ -121,6 +121,12 @@
       "path": "data/processed/papi_panel_v1_LOCKED.csv",
       "bytes": 484183,
       "sha256": "35d3476b5ca3c2bb1a6d244933e40b4fa22b176759de6c5a4e28d4329d11f7c2",
+      "role": "Dữ liệu đã chuẩn hóa để chạy lại"
+    },
+    {
+      "path": "data/processed/papi_sting_coverage.csv",
+      "bytes": 527,
+      "sha256": "930220bf006b4e0177fa9d4f6ea77372d5ef6f8a82fa41f10c899e828506c2bd",
       "role": "Dữ liệu đã chuẩn hóa để chạy lại"
     },
     {
@@ -1126,6 +1132,12 @@
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
+      "path": "scripts/common/papi_quality.py",
+      "bytes": 8065,
+      "sha256": "b0f2ff4a573a42dc810f493930116a1a0467d8a2d608d5c419c1b647e0d3ecb0",
+      "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
+    },
+    {
       "path": "scripts/data/build_external_master.py",
       "bytes": 13342,
       "sha256": "9484607d4fab2898ba09aa4875359ccf3bfd459cf58a044bb81050867bc68e0f",
@@ -1145,8 +1157,8 @@
     },
     {
       "path": "scripts/data/check_data.py",
-      "bytes": 4529,
-      "sha256": "eb6e5373e69a9646d8c92e32a979ddae8e1a1499969364410b756c59f7b38e5b",
+      "bytes": 4968,
+      "sha256": "fd3bd5c6ad1d2a652073d1d8070446e56d8357368b32db13289fc9ee1d63a9aa",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1169,8 +1181,8 @@
     },
     {
       "path": "scripts/deliverables/demo_smoke.py",
-      "bytes": 7996,
-      "sha256": "48dc4d2b7488819f54c1c68f7b0cad5005c8ebf11e9e8ae1ef45f720467cbf60",
+      "bytes": 8215,
+      "sha256": "985d4a1d13f0c9d883d341aaded43bc82da5c738d2abff1ccda4a479560afc24",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {

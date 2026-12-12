@@ -27,6 +27,14 @@ Trong [phân tích STING trên PAPI](notebooks/Nhom15_STING_PAPI.ipynb#cum-papi)
 
 Trong [CSV của 63 tỉnh](results/sting_stability_2024.csv), các cột `phase_*` và `inside_without_history` dùng `1` cho trong vùng dày, `0` cho ngoài vùng dày và để trống khi thiếu điểm. Số lần vào vùng dày phản ánh độ nhạy với các vị trí lưới đã thử, không dùng để ước lượng xác suất dự báo.
 
+### Kiểm tra dữ liệu trước khi chạy STING
+
+[Bảng số tỉnh đủ điểm theo năm](data/processed/papi_sting_coverage.csv) ghi số tỉnh có đủ cặp 4.2 và 6.1, số tỉnh thiếu từng chỉ tiêu và tên tỉnh bị loại khỏi phân cụm. Trong 882 dòng tỉnh–năm, 9 dòng thiếu cả hai điểm, 4 dòng chỉ thiếu 4.2. Còn 869 dòng dùng được, gồm 808 dòng đến hết 2023 và 61 dòng năm 2024. Vĩnh Phúc và Tiền Giang thiếu điểm năm 2024 nên vẫn có dòng trong bảng 63 tỉnh và để trống nhãn.
+
+Chạy `python scripts/data/check_data.py` để kiểm tra khóa tỉnh–năm, tên tỉnh, 37 cột điểm, bản khóa và các bảng kết quả STING. Chương trình cũng kiểm tra 16 vị trí lưới và đối chiếu nhãn 2024 theo mã tỉnh. Các năm bị ngắt quãng không được dùng để tính bước nhảy trung bình liền năm.
+
+Để tạo lại riêng bảng số tỉnh, chạy `python scripts/data/check_data.py --write-coverage`. Lệnh này chỉ ghi bảng dẫn xuất sau khi đối chiếu dữ liệu với bản khóa. Nếu có sai khác, kiểm tra workbook và quy trình tiền xử lý trước khi thay đổi dữ liệu.
+
 ## Hồ sơ nộp và thống kê kết quả phân cụm
 
 Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 12 slide, ba notebook và các tệp dữ liệu, mã nguồn cần để chạy lại. Các notebook đã lưu kết quả để mở xem và đối chiếu với báo cáo.

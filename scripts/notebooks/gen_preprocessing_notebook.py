@@ -67,6 +67,7 @@ if root is None:
 sys.path.insert(0, str(root / "src"))
 sys.path.insert(0, str(root))
 
+from scripts.common.papi_quality import load_checked_panel
 from preprocessing import (
     ALLOWLIST_FEATURES,
     DEFAULT_CUTOFF_YEAR,
@@ -221,13 +222,15 @@ Bảng tích hợp có 882 dòng và 41 cột. Nhóm kiểm tra mỗi cặp mã 
 
     cd(nbf.v4.new_code_cell("""# [Mục 3] Tích hợp bảng tỉnh–năm và tách hai giai đoạn phân tích
 # 1. Chuẩn hóa tên tỉnh và đối chiếu bảng 882×41 với bản công bố trong dung sai số.
-reference = pd.read_csv(root / "data" / "processed" / "papi_panel_63_2011_2024.csv")
+reference, coverage = load_checked_panel(root)
 ctx["column_order"] = list(reference.columns)
 ctx = step_integrate_panel(ctx)
 panel = ctx["panel"]
 
-reference_sorted = reference.sort_values(["province_code", "year"]).reset_index(drop=True)
-pd.testing.assert_frame_equal(panel, reference_sorted, check_dtype=False, check_exact=False, rtol=1e-12, atol=1e-12)
+# Bảng đã được sắp theo mã tỉnh và năm, đối chiếu cả ô trống với bản khóa.
+print(f"Thiếu cả hai điểm: {coverage.missing_both.sum()} dòng. "
+      f"Chỉ thiếu 4.2: {coverage.missing_4_2_only.sum()}. Chỉ thiếu 6.1: {coverage.missing_6_1_only.sum()}.")
+pd.testing.assert_frame_equal(panel, reference, check_dtype=False, check_exact=False, rtol=1e-12, atol=1e-12)
 
 n_rows, n_cols = panel.shape
 n_num = panel.select_dtypes("number").shape[1]
@@ -451,7 +454,7 @@ assert int(state["panel_outlier_mask"].sum().sum()) == int(ctx["panel_outlier_ma
 assert int(state["train_outlier_mask"].sum()) == int(extreme.sum())
 np.testing.assert_allclose(state["X_train"], train_scaled.to_numpy(), rtol=0, atol=1e-12)
 np.testing.assert_allclose(state["X_holdout"], holdout_scaled.to_numpy(), rtol=0, atol=1e-12)
-pd.testing.assert_frame_equal(state["panel"], reference_sorted, check_dtype=False, check_exact=False, rtol=1e-12, atol=1e-12)
+pd.testing.assert_frame_equal(state["panel"], reference, check_dtype=False, check_exact=False, rtol=1e-12, atol=1e-12)
 
 # 3. Hiển thị nhật ký để đối chiếu kết quả và thứ tự thực thi.
 print("Số cờ ngoại lai trùng khớp. Các ma trận chuẩn hóa và bảng CSV khớp trong dung sai 1e-12.")

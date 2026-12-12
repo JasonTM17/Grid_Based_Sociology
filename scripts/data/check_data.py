@@ -1,74 +1,69 @@
-"""Kiểm tra tuân thủ dataset cuối kỳ: >= 500 hàng và >= 10 cột (theo yêu cầu môn).
+"""Kiểm tra bảng PAPI, CSV kết quả STING và ngưỡng kích thước của môn học.
 
-Cách dùng (chạy từ thư mục gốc dự án):
-    python scripts/data/check_data.py [duong_dan_csv_hoac_parquet]
-
-Mặc định: data/processed/papi_panel_63_2011_2024.csv
-Kết quả: in shape, số cột số, tỷ lệ thiếu, số tỉnh, khoảng năm, coverage 8 feature
-dự đoán theo năm → PASS/FAIL (PASS chỉ xác nhận shape — xem dòng ghi chú cuối).
+python scripts/data/check_data.py
+python scripts/data/check_data.py --write-coverage
+python scripts/data/check_data.py [duong_dan_csv_hoac_parquet]
 """
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
 import pandas as pd
 
+ROOT = Path(__file__).resolve().parents[2]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+
+from scripts.common.papi_pred_common import REGRESSION_FEATURES as PRED_FEATURES_8  # noqa: E402
+from scripts.common.papi_quality import (  # noqa: E402
+    COVERAGE, PANEL, check_panel, check_sting_exports, load_checked_panel, read_table, yearly_coverage,
+)
+from src.preprocessing import scale_audit  # noqa: E402
+
 MIN_ROWS = 500
 MIN_COLS = 10
-
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from scripts.common.papi_pred_common import REGRESSION_FEATURES  # noqa: E402
-
-PRED_FEATURES_8 = REGRESSION_FEATURES
 
 
 def load(path: Path) -> pd.DataFrame:
     if path.suffix.lower() == ".parquet":
         return pd.read_parquet(path)
-    return pd.read_csv(path)
-
-
-def scale_audit(df: pd.DataFrame) -> list[tuple[str, float, int]]:
-    """Cột có bước nhảy trung bình năm > 0.25 điểm cần được kiểm tra thêm.
-
-    Đây là heuristic từ dữ liệu, không tự chứng minh gãy thang đo: thay đổi
-    điểm trung bình có thể là biến động thực. Một ví dụ đã được đối chiếu với
-    workbook gốc là sd_5_4 (0.25–2.5 đến 2020, 0.33–3.33 từ 2021).
-    """
-    num = [
-        c for c in df.columns
-        if (c.startswith("d") or c.startswith("sd_")) and df[c].dtype.kind in "fi"
-    ]
-    if "year" not in df.columns or not num:
-        return []
-    means = df.groupby("year")[num].mean()
-    flags = []
-    for c in num:
-        m = means[c].dropna()
-        if len(m) < 5:
-            continue
-        jumps = m.diff().abs()
-        j = float(jumps.max())
-        if j > 0.25:
-            flags.append((c, round(j, 3), int(jumps.idxmax())))
-    flags.sort(key=lambda t: -t[1])
-    return flags
+    return read_table(path)
 
 
 def main(argv: list[str]) -> int:
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
-    path = Path(argv[1]) if len(argv) > 1 else Path("data/processed/papi_panel_63_2011_2024.csv")
-    if not path.exists():
-        print(f"[SKIP] Chưa có file {path} — panel sẽ được tạo ở Phase 2.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", nargs="?", type=Path)
+    parser.add_argument("--write-coverage", action="store_true", help="Tạo lại bảng số tỉnh theo năm")
+    args = parser.parse_args(argv[1:])
+    if args.path and args.write_coverage:
+        parser.error("--write-coverage chỉ dùng với bảng PAPI của dự án")
+    folder = ROOT / "data/processed"
+    path = args.path or folder / PANEL
+    if not path.is_file():
+        print(f"FAIL: không tìm thấy {path.name}")
         return 2
+    try:
+        project_panel = path.resolve() == (folder / PANEL).resolve()
+        if project_panel:
+            if args.write_coverage:
+                checked = check_panel(load(path), ROOT)
+                yearly_coverage(checked).to_csv(folder / COVERAGE, index=False, encoding="utf-8-sig", lineterminator="\n")
+            df, coverage = load_checked_panel(ROOT)
+            stability = check_sting_exports(df, ROOT)
+            print(f"Khớp bản khóa, danh mục tỉnh và metadata. {coverage.complete_pair.sum()}/{len(df)} dòng đủ điểm.")
+            print(coverage.to_string(index=False))
+            print(f"Đối chiếu kết quả STING 2024: {stability.reference_cluster.count()}/{len(stability)} tỉnh có nhãn.")
+        else:
+            df = load(path)
+            if path.name == PANEL or {"d1", "d8", "sd_4_2", "sd_6_1"} <= set(df):
+                df = check_panel(df, ROOT)
+                print("Bảng PAPI khớp bản khóa.")
+    except (AssertionError, KeyError, ValueError, OSError) as exc:
+        print(f"FAIL: {exc}")
+        return 1
 
-    df = load(path)
     n_rows, n_cols = df.shape
     n_numeric = df.select_dtypes("number").shape[1]
 
@@ -78,7 +73,7 @@ def main(argv: list[str]) -> int:
     key = "province" if "province" in df.columns else ("province_code" if "province_code" in df.columns else None)
     if key:
         print(f"Số tỉnh ({key}): {df[key].nunique()}")
-    if "year" in df.columns:
+    if "year" in df.columns and df["year"].notna().any():
         years = sorted(df["year"].dropna().unique())
         print(f"Năm: {years[0]}–{years[-1]} ({len(years)} năm)")
 
@@ -106,9 +101,11 @@ def main(argv: list[str]) -> int:
     ok_numeric = n_numeric >= MIN_COLS
     verdict = "PASS" if (ok_rows and ok_cols and ok_numeric) else "FAIL"
     print(f"Yêu cầu: >= {MIN_ROWS} hàng, >= {MIN_COLS} cột tổng, >= {MIN_COLS} cột số -> {verdict}")
-    print("PASS chỉ xác nhận shape theo yêu cầu môn; tương đương thang đo xem scale_audit + workbook.")
+    print("Đối chiếu workbook trước khi kết luận các thang đo tương đương giữa các năm.")
     return 0 if verdict == "PASS" else 1
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     raise SystemExit(main(sys.argv))

@@ -289,8 +289,8 @@ from scripts.common.papi_forecast import (
 from scripts.common.papi_pred_common import (
     GRID_ASSIGNMENT_LABELS,
     describe_grid_assignment,
-    load_panel,
 )
+from scripts.common.papi_quality import check_sting_exports, load_checked_panel
 from sting import STING
 
 apply_style()
@@ -301,9 +301,7 @@ def show_md(text: str) -> None:
 
 
 # Kiểm tra kích thước và tính duy nhất của khóa tỉnh–năm trước khi dùng bảng.
-panel = load_panel()
-assert panel.shape == (882, 41)
-assert not panel.duplicated(["province_code", "year"]).any()
+panel, coverage = load_checked_panel(ROOT)
 print(f"Bảng PAPI có {len(panel)} quan sát tỉnh–năm và {panel.shape[1]} cột.")
 print(
     f"Phạm vi gồm {panel.province_code.nunique()} tỉnh, thành phố giai đoạn "
@@ -508,6 +506,14 @@ display(exp_df)"""))
 
     cd(nbf.v4.new_code_cell(r"""# [Phần 2.1b] Minh họa dữ liệu thiếu, bước nhảy và độ nhạy tiền xử lý
 sens = pd.read_csv(ROOT / "results/preprocessing_sensitivity.csv")
+# Tách thiếu một trục khỏi thiếu cả cặp để giải thích mẫu số của STING.
+excluded = coverage.loc[coverage.complete_pair.lt(coverage.provinces)]
+show_md(f"**Các năm có tỉnh thiếu điểm.** {coverage.complete_pair.sum()}/{len(panel)} dòng đủ cặp 4.2 và 6.1. "
+        "Các dòng còn lại được giữ trong bảng PAPI và không gán nhãn −1.")
+show_md(excluded.drop(columns="provinces").rename(columns={
+    "year": "Năm", "complete_pair": "Đủ cặp", "missing_4_2_only": "Chỉ thiếu 4.2",
+    "missing_6_1_only": "Chỉ thiếu 6.1", "missing_both": "Thiếu cả hai", "excluded_provinces": "Tỉnh thiếu điểm",
+}).to_markdown(index=False))
 by_year = prep_state["missing_summary"]["by_year"]
 yearly_means = panel.groupby("year")[["sd_5_4", "sd_2_1", "sd_4_2", "sd_6_1"]].mean()
 
@@ -1229,7 +1235,11 @@ Lưới riêng từng năm có `60–63` điểm/năm. Để so sánh 59 tỉnh 
 
     cd(nbf.v4.new_code_cell("""# [Phần 4] Đối chiếu dịch chuyển theo năm và truy vết Lạng Sơn
 # 1. Đọc kết quả phân cụm đã lưu trên các lưới 3×3 được dựng riêng cho từng năm.
-per_year = pd.read_csv(ROOT / "results/per_year.csv")
+per_year = pd.read_csv(ROOT / "results/per_year.csv").sort_values("year")
+pd.testing.assert_series_equal(
+    per_year.set_index("year", verify_integrity=True)["n"],
+    coverage.set_index("year")["complete_pair"], check_names=False,
+)
 show_md("**Bảng 4.1.** Kết quả phân cụm STING độc lập từng năm giai đoạn `2011–2024` (`lưới 3×3`, `min_count = 3`).")
 show_md(per_year.to_markdown(index=False))
 single_cluster_years = int(per_year["k"].eq(1).sum())
@@ -1462,7 +1472,7 @@ show_md(
 display(Image(filename=str(ROOT / "results/figs/stakeholder_quadrants_2024.png")))
 
 # So trạng thái nhị phân vì mã cụm có thể thay đổi giữa các lưới.
-audit = pd.read_csv(ROOT / "results/sting_stability_2024.csv").set_index("province_code")
+audit = check_sting_exports(panel, ROOT)
 observed = observed_grid.set_index("province_code").cluster.sort_index()
 pd.testing.assert_series_equal(audit.reference_cluster.astype("Int64"), observed, check_names=False)
 valid = audit.dropna(subset=["reference_cluster"])
@@ -1502,7 +1512,8 @@ observed_2024 = panel.loc[panel.year == ORIGIN_YEAR + 1].copy()
 scored_fc, errors_fc, zones_fc = score_forecast(run_fc, observed_2024)
 archive_fc = pd.read_csv(ROOT / "results/papi_forecast_provinces_2024.csv")
 pd.testing.assert_frame_equal(
-    scored_fc.astype({"actual_cluster": "float64"}), archive_fc,
+    scored_fc.astype({"actual_cluster": "float64"}).set_index(["province_code", "target_year"], verify_integrity=True).sort_index(),
+    archive_fc.set_index(["province_code", "target_year"], verify_integrity=True).sort_index(),
     check_dtype=False, check_exact=False, atol=1e-9, rtol=1e-9,
 )
 
@@ -1596,18 +1607,18 @@ from sklearn.metrics import f1_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from scripts.common.papi_pred_common import REGRESSION_FEATURES, load_config, load_panel
+from scripts.common.papi_pred_common import REGRESSION_FEATURES, load_config
+from scripts.common.papi_quality import check_sting_exports, load_checked_panel
 from scripts.supervised.predict_supervised import build_classification_pairs
 
 def show_md(text: str) -> None:
     display(Markdown(text))
 
 # Mỗi dòng tương ứng với một tỉnh ở một năm khảo sát.
-panel = load_panel()
-assert panel.shape == (882, 41)
-assert not panel.duplicated(["province_code", "year"]).any()
+panel, coverage = load_checked_panel(ROOT)
 config = load_config()
 results = ROOT / "results"
+saved_stability = check_sting_exports(panel, ROOT)
 print(f"Đã nạp {len(panel)} dòng PAPI của {panel.province_code.nunique()} tỉnh giai đoạn {panel.year.min()}–{panel.year.max()}.")"""))
 
     md(nbf.v4.new_markdown_cell("""## 1. STING thay đổi thế nào khi dùng nhiều chỉ tiêu?
@@ -1925,8 +1936,10 @@ show_md(
 # Tái lập 16 pha và kiểm tra từng tỉnh bằng dữ liệu gốc.
 _, context = run_grid_shift_sensitivity(panel, config)
 sensitivity = province_stability(panel, config, context)
-saved_stability = pd.read_csv(results / "sting_stability_2024.csv")
-pd.testing.assert_frame_equal(sensitivity, saved_stability, check_dtype=False)
+pd.testing.assert_frame_equal(
+    sensitivity.set_index("province_code", verify_integrity=True).sort_index(),
+    saved_stability, rtol=0, atol=1e-14,
+)
 scored = sensitivity.dropna(subset=["reference_cluster"]).copy()
 phase_cols = scored.filter(regex="^phase_").columns
 assert len(scored) == holdout_n and len(phase_cols) == len(shifts)

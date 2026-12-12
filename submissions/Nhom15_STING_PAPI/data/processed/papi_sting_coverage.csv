@@ -1,0 +1,15 @@
+﻿year,provinces,complete_pair,missing_4_2_only,missing_6_1_only,missing_both,excluded_provinces
+2011,63,63,0,0,0,
+2012,63,63,0,0,0,
+2013,63,63,0,0,0,
+2014,63,61,0,0,2,"Bắc Giang, Đồng Tháp"
+2015,63,63,0,0,0,
+2016,63,63,0,0,0,
+2017,63,63,0,0,0,
+2018,63,61,2,0,0,"Quảng Ninh, Đồng Tháp"
+2019,63,63,0,0,0,
+2020,63,63,0,0,0,
+2021,63,60,0,0,3,"Quảng Ninh, Bắc Giang, Bắc Ninh"
+2022,63,61,2,0,0,"Bắc Giang, Bắc Ninh"
+2023,63,61,0,0,2,"Quảng Ninh, Bình Dương"
+2024,63,61,0,0,2,"Vĩnh Phúc, Tiền Giang"
