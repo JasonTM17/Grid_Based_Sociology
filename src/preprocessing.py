@@ -451,8 +451,12 @@ def scale_audit(
     threshold: float = SCALE_JUMP_THRESHOLD,
     *,
     min_years: int = 5,
+    standardized: bool = False,
 ) -> list[tuple[str, float, int]]:
-    """Heuristic đánh dấu cột có bước nhảy |Δmean| giữa hai năm liên tiếp > threshold."""
+    """Heuristic đánh dấu cột có bước nhảy ``|Δmean|`` giữa hai năm liên tiếp > threshold.
+
+    Khi ``standardized=True``, chuẩn hóa bước nhảy theo độ lệch chuẩn gộp năm kề (Cohen's d).
+    """
     cols = [
         c
         for c in df.columns
@@ -460,13 +464,22 @@ def scale_audit(
     ]
     if "year" not in df.columns or not cols:
         return []
-    means = df.groupby("year")[cols].mean()
+    grouped = df.groupby("year")[cols]
+    means = grouped.mean()
+    stds = grouped.std(ddof=0) if standardized else None
     flags: list[tuple[str, float, int]] = []
     for c in cols:
         m = means[c].dropna()
         if len(m) < min_years:
             continue
         jumps = m.diff().abs()
+        if standardized and stds is not None:
+            s = stds[c].reindex(m.index)
+            pooled = np.sqrt(0.5 * (s.pow(2) + s.shift(1).pow(2)))
+            jumps = pd.Series(
+                np.where(pooled > 0.0, jumps / pooled, np.where(jumps > 0.0, np.inf, 0.0)),
+                index=m.index,
+            )
         j = float(jumps.max())
         if j > threshold:
             flags.append((c, round(j, 3), int(jumps.idxmax())))

@@ -108,3 +108,98 @@ def test_single_level_grid_bottom_up() -> None:
     assert root.distribution == "normal"
     np.testing.assert_allclose(root.mean, X.mean(axis=0), rtol=1e-12, atol=1e-12)
     np.testing.assert_allclose(root.std, X.std(axis=0), rtol=1e-12, atol=1e-12)
+
+
+def test_odd_factor_boundary_indexing_consistent_between_cluster_and_predict() -> None:
+    """Với factor lẻ (3), điểm đúng 1/3 và 2/3 phải nhất quán giữa cluster(level) và predict()."""
+    X = np.array([
+        [0.0, 0.0],
+        [1.0 / 3.0, 1.0 / 3.0],
+        [1.0 / 3.0 - 1e-16, 2.0 / 3.0],
+        [2.0 / 3.0, 1.0 / 3.0 + 1e-16],
+        [1.0, 1.0],
+    ])
+    model = STING(n_levels=3, factor=3, min_count=1).fit(X)
+    for level in (0, 1, 2):
+        labels = model.cluster(level=level, connectivity=1)
+        np.testing.assert_array_equal(model.predict(X), labels)
+        idx = model.point_cell_index(level)
+        total = 0
+        for key, cell in model.cells_[level].items():
+            mask = np.all(idx == np.asarray(key), axis=1)
+            assert cell.count == int(mask.sum())
+            total += cell.count
+        assert total == len(X)
+
+
+def test_query_top_down_include_partial_recovers_straddling_cells() -> None:
+    """include_partial=True ước lượng đóng góp ô cắt biên thay vì bỏ sạch như include_partial=False."""
+    rng = np.random.default_rng(42)
+    X = rng.uniform(0.0, 1.0, size=(800, 2))
+    model = STING(n_levels=3, factor=4, min_count=5).fit(X)
+
+    # Hộp lệch nửa ô (bên trong [0, 1]^2 nhưng không trùng vạch 1/16)
+    step = (model.bounds_max_ - model.bounds_min_) / 16.0
+    lo = model.bounds_min_ + 4.5 * step
+    hi = model.bounds_min_ + 11.5 * step
+    rect = list(zip(lo, hi, strict=True))
+    exact_mask = ((X >= lo) & (X <= hi)).all(axis=1)
+    exact_count = int(exact_mask.sum())
+
+    strict = model.query_top_down(rect, confidence=0.95, level=2, include_partial=False)
+    partial = model.query_top_down(rect, confidence=0.95, level=2, include_partial=True)
+
+    assert strict["count"] < exact_count * 0.8
+    assert partial["partial_cells_matched"] > 0
+    assert partial["estimated_count"] > strict["count"]
+    assert abs(partial["estimated_count"] - exact_count) / exact_count < 0.15
+    assert np.all(partial["min"] >= lo) and np.all(partial["max"] <= hi)
+    # include_partial=False giữ nguyên cấu trúc khóa cũ
+    assert "estimated_count" not in strict and "partial_cells_matched" not in strict
+
+
+def test_significance_mode_complement_matches_direct_two_sample_z() -> None:
+    """significance_mode='complement' loại chính ô con khỏi tham chiếu ô cha và không làm rỗng cụm đơn tâm."""
+    rng = np.random.default_rng(9)
+    # Tạo 1 ô con chiếm 90/100 điểm của ô cha tại (0.1, 0.1) và 10 điểm xa tại (0.9, 0.9)
+    c_dominant = rng.normal(loc=[0.1, 0.1], scale=0.02, size=(90, 2))
+    c_far = rng.normal(loc=[0.9, 0.9], scale=0.02, size=(10, 2))
+    X = np.vstack([c_dominant, c_far, [[0.0, 0.0], [2.0, 2.0]]])
+
+    with pytest.raises(ValueError, match="significance_mode"):
+        STING(significance_mode="invalid")
+
+    m_comp = STING(
+        n_levels=2, factor=2, min_count=5, significance_z=2.0, significance_mode="complement"
+    ).fit(X)
+    # Kiểm chứng trực tiếp công thức complement trên từng ô cấp 1
+    for cell in m_comp.cell_stats(1):
+        parent = m_comp._parent_of(cell)
+        assert parent is not None
+        p_idx = m_comp.point_cell_index(1)
+        in_cell = np.all(p_idx == np.asarray(cell.index), axis=1)
+        pts_c = X[in_cell]
+        pts_o = X[~in_cell]
+        if cell.count >= 5 and len(pts_o) > 0:
+            se_ref = np.sqrt(pts_c.var(axis=0) / len(pts_c) + pts_o.var(axis=0) / len(pts_o))
+            diff_ref = np.abs(pts_c.mean(axis=0) - pts_o.mean(axis=0))
+            expected = bool(np.any(diff_ref > 2.0 * se_ref))
+            assert m_comp._is_dense(cell, 1) == expected
+
+    # Với một ô con giữ 96/102 điểm của ô cha và 6 điểm xa ở góc đối diện,
+    # mode='parent' tự kìm hãm diff của ô lõi (~0), trong khi 'complement' giữ được ô lõi
+    X_split = np.vstack([
+        rng.normal(loc=[0.1, 0.1], scale=0.02, size=(95, 2)),
+        rng.normal(loc=[0.7, 0.7], scale=0.02, size=(5, 2)),
+        [[0.0, 0.0], [1.0, 1.0]],
+    ])
+    m_parent = STING(n_levels=2, factor=2, min_count=5, significance_z=3.0, significance_mode="parent").fit(X_split)
+    m_two = STING(n_levels=2, factor=2, min_count=5, significance_z=3.0, significance_mode="complement").fit(X_split)
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        parent_labels = m_parent.cluster(1)
+    two_labels = m_two.cluster(1)
+    assert (two_labels >= 0).sum() > (parent_labels >= 0).sum()
+    assert (two_labels >= 0).sum() >= 95
+

@@ -72,8 +72,13 @@ class STING:
         factor: int = 2,
         min_count: int | None = None,
         significance_z: float | None = None,
+        significance_mode: str = "parent",
     ) -> None:
-        """``min_count=None`` -> ``max(1, round(0.02 * n))``; ``significance_z=None`` tắt kiểm định z."""
+        """``min_count=None`` -> ``max(1, round(0.02 * n))``; ``significance_z=None`` tắt kiểm định z.
+
+        ``significance_mode``: ``"parent"`` (so trực tiếp với ô cha) hoặc ``"complement"``
+        (kiểm định hai mẫu giữa ô con và phần còn lại của ô cha, loại chính ô con).
+        """
         self.n_levels = _integer_parameter(n_levels, "n_levels", 1)
         self.factor = _integer_parameter(factor, "factor", 2)
         self.min_count = (
@@ -89,6 +94,11 @@ class STING:
                 raise ValueError("significance_z phải là số hữu hạn >= 0 hoặc None")
             significance_z = float(significance_z)
         self.significance_z = significance_z
+        if significance_mode not in ("parent", "complement"):
+            raise ValueError(
+                f"significance_mode phải là 'parent' hoặc 'complement', nhận {significance_mode!r}"
+            )
+        self.significance_mode = significance_mode
 
     def fit(self, X: np.ndarray) -> STING:
         """Xây lưới và thống kê từng ô; gọi lại cluster() trước predict()."""
@@ -138,18 +148,21 @@ class STING:
             )
 
         leaf_level = self.n_levels - 1
-        for level in range(self.n_levels):
-            res = self.factor ** level
-            idx, flat = self._assign(X, res)
-            self._point_idx_[level] = idx
-            self._flat_[level] = flat
-
         leaf_res = self.factor ** leaf_level
+        leaf_idx, leaf_flat = self._assign(X, leaf_res)
+        self._point_idx_[leaf_level] = leaf_idx
+        self._flat_[leaf_level] = leaf_flat
         self.cells_[leaf_level] = self._accumulate(
-            X, self._flat_[leaf_level], leaf_res, leaf_level
+            X, leaf_flat, leaf_res, leaf_level
         )
         for level in range(leaf_level - 1, -1, -1):
             res = self.factor ** level
+            idx = self._point_idx_[level + 1] // self.factor
+            flat = np.ravel_multi_index(
+                tuple(idx[:, k] for k in range(self.n_dims_)), (res,) * self.n_dims_
+            )
+            self._point_idx_[level] = idx
+            self._flat_[level] = flat
             step = (self.bounds_max_ - self.bounds_min_) / res
             by_parent: dict[tuple[int, ...], list[Cell]] = {}
             for child_key, child in self.cells_[level + 1].items():
@@ -269,10 +282,9 @@ class STING:
         if X.ndim != 2 or X.shape[1] != self.n_dims_:
             raise ValueError(f"X cần đúng {self.n_dims_} chiều, nhận shape={X.shape}")
         in_support = self._in_training_support(X)
-        res = self.factor ** self.cluster_level_
         preds = np.full(X.shape[0], -1, dtype=int)
         if np.any(in_support):
-            _, flat = self._assign(X[in_support], res)
+            _, flat = self._assign_for_level(X[in_support], self.cluster_level_)
             preds[in_support] = [
                 self._cell_comp_.get(int(f), -1) for f in flat
             ]
@@ -311,16 +323,23 @@ class STING:
         rect: Sequence[Sequence[float]] | np.ndarray,
         confidence: float = 0.95,
         level: int | None = None,
-    ) -> dict[str, int | np.ndarray | None]:
-        """Truy vấn vùng từ trên xuống (Wang 1997), tỉa nhánh có xác suất nằm trong ``rect`` thấp."""
+        include_partial: bool = False,
+    ) -> dict[str, int | float | np.ndarray | None]:
+        """Truy vấn vùng từ trên xuống (Wang 1997), tỉa nhánh có xác suất nằm trong ``rect`` thấp.
+
+        Khi ``include_partial=True``, các ô lá cắt biên không bị loại bỏ hoàn toàn mà được
+        cộng góp ước lượng ``cell.count * p_one`` theo tinh thần bài báo gốc.
+        """
         lo, hi, target_level = self._validate_query(rect, level, caller="query_top_down()")
         if not (0.0 < confidence <= 1.0):
             raise ValueError(f"confidence phải thuộc (0, 1], nhận {confidence}")
 
         root = self.cells_[0].get((0,) * self.n_dims_)
         frontier: list[Cell] = [root] if root is not None else []
+        matched_entries: list[tuple[Cell, float, np.ndarray | None, np.ndarray | None]] = []
         visited_cells = 0
         pruned_cells = 0
+        partial_cells = 0
 
         n_branch = self.factor ** self.n_dims_
         for lvl in range(target_level + 1):
@@ -351,7 +370,22 @@ class STING:
                         continue
                     expand_parents.append(cell)
                 elif inside:
-                    next_frontier.append(cell)
+                    matched_entries.append((cell, float(cell.count), None, None))
+                elif include_partial:
+                    p_one = self._cell_rect_prob(cell, lo, hi)
+                    p_any = self._any_in_rect_prob(p_one, cell.count)
+                    if p_one <= 0.0 or p_any < (1.0 - confidence):
+                        pruned_cells += 1
+                        continue
+                    partial_cells += 1
+                    matched_entries.append(
+                        (
+                            cell,
+                            float(cell.count) * p_one,
+                            np.maximum(cell.min_, lo),
+                            np.minimum(cell.max_, hi),
+                        )
+                    )
                 else:
                     pruned_cells += 1
             if lvl < target_level and expand_parents:
@@ -375,10 +409,16 @@ class STING:
                                 next_frontier.append(child)
             frontier = next_frontier
 
-        stats = self._merge_cells(frontier)
+        total_weight, stats = self._merge_weighted_cells(matched_entries)
+        if include_partial:
+            stats["count"] = int(round(total_weight)) if total_weight > 0.0 else 0
+            stats["estimated_count"] = float(total_weight)
+            stats["partial_cells_matched"] = partial_cells
+        else:
+            stats["count"] = sum(cell.count for cell, *_ in matched_entries)
         stats["visited_cells"] = visited_cells
         stats["pruned_cells"] = pruned_cells
-        stats["leaf_cells_matched"] = len(frontier)
+        stats["leaf_cells_matched"] = len(matched_entries)
         return stats
 
     def _validate_query(
@@ -406,36 +446,58 @@ class STING:
             raise ValueError("rect không được chứa NaN và phải có cận dưới <= cận trên")
         return rect_arr[:, 0], rect_arr[:, 1], level
 
-    def _merge_cells(self, cells: Sequence[Cell]) -> dict[str, int | np.ndarray | None]:
-        total = 0
+    @staticmethod
+    def _any_in_rect_prob(p_one: float, count: int) -> float:
+        """Xác suất có ít nhất 1 trong ``count`` điểm rơi vào vùng (tránh triệt tiêu float64)."""
+        if p_one >= 1.0:
+            return 1.0
+        if p_one <= 0.0 or count <= 0:
+            return 0.0
+        return float(-math.expm1(count * math.log1p(-p_one)))
+
+    def _merge_weighted_cells(
+        self,
+        entries: Sequence[tuple[Cell, float, np.ndarray | None, np.ndarray | None]],
+    ) -> tuple[float, dict[str, int | float | np.ndarray | None]]:
+        """Gộp thống kê các ô theo trọng số dương, tái dùng cho ô trọn và ô cắt biên."""
+        total = 0.0
         origin = np.zeros(self.n_dims_)
         mean_offset = np.zeros(self.n_dims_)
         m2 = np.zeros(self.n_dims_)
         mins = np.full(self.n_dims_, np.inf)
         maxs = np.full(self.n_dims_, -np.inf)
 
-        for cell in cells:
-            if total == 0:
+        for cell, w, min_override, max_override in entries:
+            if w <= 0.0:
+                continue
+            if total == 0.0:
                 origin = cell.mean
-            new_total = total + cell.count
-            weight = cell.count / new_total
+            new_total = total + w
+            weight = w / new_total
 
             delta = (cell.mean - origin) - mean_offset
-            m2 += cell.count * cell.std ** 2 + total * weight * delta ** 2
+            m2 += w * cell.std ** 2 + total * weight * delta ** 2
             mean_offset += weight * delta
             total = new_total
-            mins = np.minimum(mins, cell.min_)
-            maxs = np.maximum(maxs, cell.max_)
+            mins = np.minimum(mins, cell.min_ if min_override is None else min_override)
+            maxs = np.maximum(maxs, cell.max_ if max_override is None else max_override)
 
-        if total == 0:
-            return {"count": 0, "mean": None, "std": None, "min": None, "max": None}
-        return {
-            "count": total,
+        if total <= 0.0:
+            return 0.0, {"count": 0, "mean": None, "std": None, "min": None, "max": None}
+        return total, {
+            "count": int(round(total)),
             "mean": origin + mean_offset,
-            "std": np.sqrt(m2 / total),
+            "std": np.sqrt(np.maximum(0.0, m2) / total),
             "min": mins,
             "max": maxs,
         }
+
+    def _merge_cells(self, cells: Sequence[Cell]) -> dict[str, int | np.ndarray | None]:
+        _, stats = self._merge_weighted_cells(
+            [(cell, float(cell.count), None, None) for cell in cells]
+        )
+        stats["count"] = sum(cell.count for cell in cells)
+        return stats
 
     @staticmethod
     def _cell_rect_prob(cell: Cell, lo: np.ndarray, hi: np.ndarray) -> float:
@@ -478,6 +540,19 @@ class STING:
         """Kiểm tra cực trị đã quan sát từ ô gốc, kể cả model lưu trước đây."""
         root = self.cells_[0][(0,) * self.n_dims_]
         return np.isfinite(X).all(axis=1) & ((X >= root.min_) & (X <= root.max_)).all(axis=1)
+
+    def _assign_for_level(self, X: np.ndarray, level: int) -> tuple[np.ndarray, np.ndarray]:
+        """Gán chỉ số ô tại ``level`` nhất quán với phân cấp từ tầng lá."""
+        if level == self.n_levels - 1:
+            return self._assign(X, self.factor ** level)
+        leaf_res = self.factor ** (self.n_levels - 1)
+        idx, _ = self._assign(X, leaf_res)
+        idx = idx // (self.factor ** (self.n_levels - 1 - level))
+        res = self.factor ** level
+        flat = np.ravel_multi_index(
+            tuple(idx[:, k] for k in range(self.n_dims_)), (res,) * self.n_dims_
+        )
+        return idx, flat
 
     def _assign(self, X: np.ndarray, res: int) -> tuple[np.ndarray, np.ndarray]:
         """Chỉ số ô (theo chiều và phẳng) của từng điểm trên lưới ``res`` ô/chiều."""
@@ -553,7 +628,7 @@ class STING:
         return cells
 
     def _is_dense(self, cell: Cell, level: int) -> bool:
-        """``count >= min_count``; nếu có ``significance_z`` thì thêm kiểm định z so với ô cha."""
+        """``count >= min_count``; nếu có ``significance_z`` thì thêm kiểm định z theo ``significance_mode``."""
         if cell.count < self.min_count_:
             return False
         if self.significance_z is None or level == 0:
@@ -561,6 +636,21 @@ class STING:
         parent = self._parent_of(cell)
         if parent is None or parent.count == 0:
             return True
+        if getattr(self, "significance_mode", "parent") == "complement":
+            n_other = parent.count - cell.count
+            if n_other <= 0:
+                return True
+            other_mean = (parent.count * parent.mean - cell.count * cell.mean) / n_other
+            other_m2 = np.maximum(
+                0.0,
+                parent.count * (parent.std ** 2)
+                - cell.count * (cell.std ** 2)
+                - (cell.count * parent.count / n_other) * ((cell.mean - parent.mean) ** 2),
+            )
+            other_var = other_m2 / n_other
+            se = np.sqrt((cell.std ** 2) / cell.count + other_var / n_other)
+            diff = np.abs(cell.mean - other_mean)
+            return bool(np.any(diff > self.significance_z * se))
         se = parent.std / np.sqrt(cell.count)
         diff = np.abs(cell.mean - parent.mean)
         return bool(np.any(diff > self.significance_z * se))

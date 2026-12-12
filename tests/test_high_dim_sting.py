@@ -340,3 +340,44 @@ def test_quantile_sting_and_clique_accept_1d_single_sample():
     sub_1d = clq.predict_subspace((0, 1), X[0])
     assert sub_1d.shape == (1,)
     np.testing.assert_array_equal(sub_1d, clq.predict_subspace((0, 1), X[:1]))
+
+
+def test_subspace_clique_minimal_descriptions_and_mdl_pruning():
+    """CLIQUE minimal_descriptions phủ 100% ô dày không dư thừa và prune_subspaces_mdl tách subspace tín hiệu."""
+    rng = np.random.default_rng(101)
+    # Tạo cụm hình chữ L trên các trục (0, 1) với n_bins=4: (0,0), (1,0), (2,0), (0,1), (0,2)
+    # và nhiễu phân tán trên các trục (2, 3)
+    pts_per_cell = 20
+    cells_l = [(0, 0), (1, 0), (2, 0), (0, 1), (0, 2)]
+    blocks = []
+    for cx, cy in cells_l:
+        x0 = rng.uniform(cx * 0.25 + 0.02, (cx + 1) * 0.25 - 0.02, size=pts_per_cell)
+        x1 = rng.uniform(cy * 0.25 + 0.02, (cy + 1) * 0.25 - 0.02, size=pts_per_cell)
+        x2 = rng.uniform(0.0, 1.0, size=pts_per_cell)
+        x3 = rng.uniform(0.0, 1.0, size=pts_per_cell)
+        blocks.append(np.column_stack([x0, x1, x2, x3]))
+    # Neo đủ biên [0, 1]^4 để chia ô đúng 0.25
+    X = np.vstack([*blocks, [0.0, 0.0, 0.0, 0.0], [1.0, 1.0, 1.0, 1.0]])
+
+    clq = SubspaceCLIQUE(n_bins=4, min_points=15, adaptive=False).fit(X)
+    desc = clq.minimal_descriptions((0, 1))
+    # Chữ L gồm đúng 2 hình chữ nhật tối đại không dư thừa: [0..2]x[0..0] và [0..0]x[0..2]
+    assert len(desc) == 2
+    covered_cells = set()
+    for reg in desc:
+        (x_lo, x_hi), (y_lo, y_hi) = reg["cell_bounds"]
+        for ix in range(x_lo, x_hi + 1):
+            for iy in range(y_lo, y_hi + 1):
+                covered_cells.add((ix, iy))
+        assert reg["n_points"] >= 3 * pts_per_cell
+        assert reg["value_bounds"][0][0] < reg["value_bounds"][0][1]
+    assert covered_cells == set(cells_l)
+    assert clq.minimal_descriptions((2, 3)) == []
+
+    # Kiểm tra MDL pruning tách subspace có độ phủ cao (0,1) khỏi các subspace nền độ phủ thấp
+    clq_mdl = SubspaceCLIQUE(n_bins=4, min_points=5, adaptive=False).fit(X)
+    mdl = clq_mdl.prune_subspaces_mdl(min_dim=2)
+    assert (0, 1) in mdl["selected"]
+    assert 2 in mdl["by_dim"]
+    assert mdl["by_dim"][2]["cut_index"] < len(mdl["by_dim"][2]["ranked"])
+

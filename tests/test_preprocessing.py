@@ -418,3 +418,28 @@ def test_preprocessing_validation_guards_and_edge_cases(tmp_path):
     master_dup = pd.concat([master_one, master_one], ignore_index=True)
     master_dup.to_csv(m_path, index=False)
     assert check_external_integration(p_dup, m_path)["cardinality"] == "many_to_many"
+
+
+def test_scale_audit_standardized_cohens_d_is_scale_invariant():
+    """scale_audit(standardized=True) bất biến khi nhân hệ số thang đo và tách được nhảy chuẩn hóa."""
+    rng = np.random.default_rng(17)
+    rows = []
+    for yr in range(2016, 2021):
+        shift = 2.0 if yr >= 2019 else 0.0
+        for p in range(1, 21):
+            v = rng.normal(loc=5.0 + shift, scale=0.5)
+            rows.append({
+                "province_code": p,
+                "year": yr,
+                "sd_4_2": v,
+                "sd_6_1": v * 10.0,
+            })
+    df = pd.DataFrame(rows)
+    raw_flags = dict((col, (val, yr)) for col, val, yr in scale_audit(df, threshold=0.25))
+    std_flags = dict((col, (val, yr)) for col, val, yr in scale_audit(df, threshold=0.5, standardized=True))
+
+    # Bước nhảy thô khác nhau gấp 10 lần, nhưng Cohen's d phải bằng nhau ở cả hai cột
+    assert raw_flags["sd_6_1"][0] > raw_flags["sd_4_2"][0] * 5.0
+    assert std_flags["sd_4_2"][1] == std_flags["sd_6_1"][1] == 2019
+    assert std_flags["sd_4_2"][0] == pytest.approx(std_flags["sd_6_1"][0], rel=1e-6)
+

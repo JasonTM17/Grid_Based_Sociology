@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "slide_count": 15,
-  "evidence_sha256": "e009a92fa4b4024fe8b92b883aaa0211c31c142abc4668ab51ccbd413bb81839",
+  "evidence_sha256": "a59663d9cb882e96f1bbe47992a9c2d363e28024cbd2d3150912ea2da8bb85e4",
   "template_sha256": "077f7dda9eae56958880093b93479f7db98ad4dfade26b44331401a1677e7617",
   "authoring_source_sha256": "091e3083db1b6594bb1d152434b839931910465a517403932eb8f3be20189cc2",
   "evidence": {
@@ -253,9 +253,9 @@
       "scripts/deliverables/build_slides.py": "923fb324b0c8347073038f1ba093a1d438f11497beda8f76a46cb14f892f4827",
       "scripts/deliverables/slides_author.py": "09f11e7c059557526986b13315f7cd8ba25adfd24cf355ae09fee1da23db9d43",
       "scripts/deliverables/slides_chart_workbooks.py": "67f39e5eb1f459ac31fadb777e2e04351265c07cb4de1c2e90219126cd2d54a7",
-      "src/sting.py": "541fb2857e3409fed6b83164e1dada55ec953858ad1a3c128d0ff16fe570663d",
-      "src/preprocessing.py": "fc116ead71ad26ac906aee37553f76626f8ebd774a3700dccb8166624afe9675",
-      "src/high_dim.py": "bec35b2033e015d32843311d9256abfd1ff754e4370f0c52bc8ce0997802fd87",
+      "src/sting.py": "7f8a37e9ca2f9069f0150bab0ba24e733dfd7a22f42cbbe0aa1cfd9ed83eb5c2",
+      "src/preprocessing.py": "f122a5c71a052c7fa798c91534fb1b7fd65161e3f2269c5e771ad6709f4d53b1",
+      "src/high_dim.py": "53022c0ed01260898992a9bcf23f2922b89eee4cb63b552d5fa3fbf3f520d160",
       "models/predict_config.json": "079e31096207acb5fade158ad9315e6f8a3385124a26b77094780a8054f7fa84",
       "data/processed/papi_panel_v1_LOCKED.csv": "35d3476b5ca3c2bb1a6d244933e40b4fa22b176759de6c5a4e28d4329d11f7c2",
       "data/processed/papi_panel_63_2011_2024.csv": "35d3476b5ca3c2bb1a6d244933e40b4fa22b176759de6c5a4e28d4329d11f7c2",

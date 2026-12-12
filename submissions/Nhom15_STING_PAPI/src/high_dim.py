@@ -14,6 +14,8 @@ Các lớp và hàm dùng chung được tách khỏi `src/sting.py` để giữ
 """
 from __future__ import annotations
 
+import itertools
+import math
 from collections import deque
 from dataclasses import dataclass
 from typing import Iterable
@@ -479,6 +481,148 @@ class SubspaceCLIQUE:
             coords = bins[rows][:, list(dims_t)].tolist()
             out[rows] = [c2lbl.get(tuple(coord), -1) for coord in coords]
         return out
+
+    def minimal_descriptions(self, dims: tuple[int, ...] | Iterable[int]) -> list[dict]:
+        """Sinh phủ hình hộp chữ nhật tối đại không dư thừa cho từng cụm (Agrawal 1998 §3.3)."""
+        if not hasattr(self, "dense_by_dims_"):
+            raise RuntimeError("Hãy gọi fit(X) trước khi minimal_descriptions()")
+        dims_t = self._normalize_dims(dims)
+        info = self.extract_subspace(dims_t)
+        cmap = self.dense_by_dims_.get(dims_t, {})
+        if not cmap:
+            return []
+
+        clusters: dict[int, set[tuple[int, ...]]] = {}
+        for coord, cid in info["coord_to_cluster"].items():
+            clusters.setdefault(cid, set()).add(coord)
+
+        dim_k = len(dims_t)
+        results: list[dict] = []
+        for cid in sorted(clusters):
+            comp_cells = clusters[cid]
+            uncovered = set(comp_cells)
+            candidates: list[tuple[tuple[int, ...], tuple[int, ...], set[tuple[int, ...]]]] = []
+            while uncovered:
+                seed = min(uncovered)
+                lo = list(seed)
+                hi = list(seed)
+                changed = True
+                while changed:
+                    changed = False
+                    for ax in range(dim_k):
+                        other_ranges = [range(lo[m], hi[m] + 1) for m in range(dim_k)]
+                        while lo[ax] > 0:
+                            other_ranges[ax] = [lo[ax] - 1]
+                            if all(coord in comp_cells for coord in itertools.product(*other_ranges)):
+                                lo[ax] -= 1
+                                changed = True
+                            else:
+                                break
+                        other_ranges[ax] = range(lo[ax], hi[ax] + 1)
+                        while hi[ax] + 1 < self.n_bins:
+                            other_ranges[ax] = [hi[ax] + 1]
+                            if all(coord in comp_cells for coord in itertools.product(*other_ranges)):
+                                hi[ax] += 1
+                                changed = True
+                            else:
+                                break
+                rect_cells = set(
+                    itertools.product(*(range(lo[m], hi[m] + 1) for m in range(dim_k)))
+                )
+                uncovered -= rect_cells
+                candidates.append((tuple(lo), tuple(hi), rect_cells))
+
+            order = sorted(
+                range(len(candidates)),
+                key=lambda i: (len(candidates[i][2]), candidates[i][0], candidates[i][1]),
+            )
+            keep = [True] * len(candidates)
+            for idx in order:
+                other_union: set[tuple[int, ...]] = set()
+                for j, (_, _, cells_j) in enumerate(candidates):
+                    if j != idx and keep[j]:
+                        other_union |= cells_j
+                if candidates[idx][2] <= other_union:
+                    keep[idx] = False
+
+            for idx, (lo_t, hi_t, rect_cells) in enumerate(candidates):
+                if not keep[idx]:
+                    continue
+                pts: set[int] = set()
+                for cell_coord in rect_cells:
+                    pts |= cmap[cell_coord]
+                value_bounds = tuple(
+                    (
+                        float(self.edges_[ax][2][lo_t[m]]),
+                        float(self.edges_[ax][2][hi_t[m] + 1]),
+                    )
+                    for m, ax in enumerate(dims_t)
+                )
+                results.append(
+                    {
+                        "cluster_id": cid,
+                        "dims": dims_t,
+                        "cell_bounds": tuple(
+                            (int(lo_t[m]), int(hi_t[m])) for m in range(dim_k)
+                        ),
+                        "value_bounds": value_bounds,
+                        "n_cells": len(rect_cells),
+                        "n_points": len(pts),
+                    }
+                )
+
+        results.sort(key=lambda item: (item["cluster_id"], -item["n_points"], item["cell_bounds"]))
+        return results
+
+    def prune_subspaces_mdl(self, min_dim: int = 2) -> dict:
+        """Tỉa bớt không gian con theo nguyên lý MDL (Agrawal 1998 §3.2) theo độ phủ điểm."""
+        if not hasattr(self, "dense_by_dims_"):
+            raise RuntimeError("Hãy gọi fit(X) trước khi prune_subspaces_mdl()")
+        grouped: dict[int, list[tuple[tuple[int, ...], int]]] = {}
+        for dims_t, cmap in self.dense_by_dims_.items():
+            if len(dims_t) < min_dim:
+                continue
+            cov_count = sum(len(pts) for pts in cmap.values())
+            grouped.setdefault(len(dims_t), []).append((dims_t, cov_count))
+
+        selected: list[tuple[int, ...]] = []
+        pruned: list[tuple[int, ...]] = []
+        by_dim: dict[int, dict] = {}
+        for k_dim in sorted(grouped):
+            ranked = sorted(grouped[k_dim], key=lambda item: (-item[1], item[0]))
+            coverages = [cov for _, cov in ranked]
+            m = len(coverages)
+            if m <= 1:
+                best_cut = m
+                best_cl = math.log2(max(1, coverages[0])) if coverages else 0.0
+            else:
+                best_cut = m
+                best_cl = float("inf")
+                for cut in range(1, m + 1):
+                    mu_i = max(1, round(sum(coverages[:cut]) / cut))
+                    cl = math.log2(mu_i) + sum(
+                        math.log2(max(1, abs(v - mu_i))) for v in coverages[:cut]
+                    )
+                    if cut < m:
+                        mu_d = max(1, round(sum(coverages[cut:]) / (m - cut)))
+                        cl += math.log2(mu_d) + sum(
+                            math.log2(max(1, abs(v - mu_d))) for v in coverages[cut:]
+                        )
+                    if cl < best_cl:
+                        best_cl = cl
+                        best_cut = cut
+            sel_k = [dims for dims, _ in ranked[:best_cut]]
+            prn_k = [dims for dims, _ in ranked[best_cut:]]
+            selected.extend(sel_k)
+            pruned.extend(prn_k)
+            by_dim[k_dim] = {
+                "ranked": ranked,
+                "cut_index": best_cut,
+                "mdl_bits": float(best_cl),
+                "selected": sel_k,
+                "pruned": prn_k,
+            }
+        return {"selected": selected, "pruned": pruned, "by_dim": by_dim}
 
 
 def high_dim_sparsity_grid(

@@ -631,11 +631,12 @@ body(
     "từ ô con qua `_aggregate_children()`, đúng cơ chế tổng hợp từ dưới lên của bài báo."
 )
 code_excerpt(
-    "leaf_res = self.factor ** leaf_level\n"
     "self.cells_[leaf_level] = self._accumulate(\n"
-    "X, self._flat_[leaf_level], leaf_res, leaf_level\n"
+    "    X, leaf_flat, leaf_res, leaf_level\n"
     ")\n"
-    "for level in range(leaf_level - 1, -1, -1):"
+    "for level in range(leaf_level - 1, -1, -1):\n"
+    "    res = self.factor ** level\n"
+    "    idx = self._point_idx_[level + 1] // self.factor"
 )
 body(
     "`_assign()` xác định ô theo từng trục. Khi điểm nằm đúng cận trên, phép lấy "
@@ -706,10 +707,9 @@ body(
 h2("2.7. Tra nhãn trên lưới đã dựng và xử lý điểm ngoài miền")
 code_excerpt(
     "in_support = self._in_training_support(X)\n"
-    "res = self.factor ** self.cluster_level_\n"
     "preds = np.full(X.shape[0], -1, dtype=int)\n"
     "if np.any(in_support):\n"
-    "    _, flat = self._assign(X[in_support], res)\n"
+    "    _, flat = self._assign_for_level(X[in_support], self.cluster_level_)\n"
     "    preds[in_support] = [\n"
     "        self._cell_comp_.get(int(f), -1) for f in flat\n"
     "    ]"
@@ -717,7 +717,7 @@ code_excerpt(
 body(
     "`predict()` kiểm tra số chiều và yêu cầu lưới đã qua `cluster()`. "
     "`_in_training_support()` lấy cực trị đã quan sát trong ô gốc và kiểm tra các tọa độ "
-    "hữu hạn. Chỉ những điểm đạt điều kiện mới được đưa vào `_assign()`. Nhờ thứ tự này, "
+    "hữu hạn. Chỉ những điểm đạt điều kiện mới được đưa vào `_assign_for_level()`. Nhờ thứ tự này, "
     "điểm ở ngoài miền không bị kẹp nhầm vào ô cuối. Với trục hằng, phép kiểm tra vẫn dùng "
     "giá trị đã quan sát dù cận hình học có thể đã được nới khi dựng lưới."
 )
