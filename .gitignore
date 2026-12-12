@@ -6,9 +6,29 @@ __pycache__/
 .ruff_cache/
 .coverage
 .coverage.*
+htmlcov/
 submissions/replay-*.log
 .venv/
 venv/
+
+# Biến môi trường cục bộ. Giữ các tệp mẫu để hướng dẫn cấu hình.
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Bản chạy thử bằng nbconvert và thư mục tạm khi dựng notebook, gói nộp
+*_chay_lai.ipynb
+*.replay-input.ipynb
+*.replayed.ipynb
+/notebooks/.sting-papi-*/
+/submissions/.sting-papi-zip-*/
+/submissions/.sting-papi-mirror-*/
+
+# Ảnh xem trước và bản ghi trung gian của PowerPoint
+/slide-previews/
+/slides/*.tmp.pptx
 
 # AgentKit & công cụ agent (theo quy định: không commit)
 .agentkit/
@@ -49,9 +69,11 @@ data/raw/course/
 # Hệ điều hành
 Thumbs.db
 Desktop.ini
+.DS_Store
 
-# Tệp khóa tạm của Microsoft Office
+# Tệp khóa tạm của Microsoft Office và LibreOffice
 ~$*
+.~lock.*#
 
 # Bản nháp báo cáo cũ (giữ local, không track)
 reports/Nhom15_BaoCao_STING_PAPI_*.docx
