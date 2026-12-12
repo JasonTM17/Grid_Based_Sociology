@@ -5,6 +5,7 @@ Cách dùng:
 """
 from __future__ import annotations
 
+import ast
 import json
 import os
 import shutil
@@ -112,6 +113,57 @@ def _performance_facts() -> dict[str, str]:
         "tight_speed": tight_low if tight_low == tight_high else f"{tight_low} đến {tight_high}",
     }
     return facts
+
+
+def _ablation_facts() -> dict[str, str]:
+    """Đọc bảng ablation đã lưu để dựng markdown Mục 10; không hardcode số phân hoạch."""
+    frame = pd.read_csv(ROOT / "results/sting_ablation.csv").set_index("option")
+    base = frame.loc["Tầng 2 · ngưỡng 5 · kề 4 hướng · không lọc"]
+    mc3, mc6, mc7 = frame.loc["3 điểm"], frame.loc["6 điểm"], frame.loc["7 điểm"]
+    lv1 = frame.loc["Tầng 1 (lưới 4×4)"]
+    cn8 = frame.loc["Kề 8 hướng (thêm ô chạm góc)"]
+    zf = frame.loc["Bật với z = 2,0"]
+
+    def sizes(row) -> list[int]:
+        return ast.literal_eval(row["cluster_sizes"])
+
+    def pct(value: float) -> str:
+        return f"{value:.1%}".replace(".", ",")
+
+    return {
+        "base_clusters": str(int(base["n_clusters"])),
+        "base_dense": str(int(base["n_dense_cells"])),
+        "base_noise": pct(base["noise_ratio"]),
+        "base_sil": _vn(base["silhouette"], 2),
+        "holdout_n": str(int(base["holdout_n"])),
+        "mc3_dense": str(int(mc3["n_dense_cells"])),
+        "mc3_noise": pct(mc3["noise_ratio"]),
+        "mc3_in": str(int(mc3["train_moved_in"])),
+        "mc6_clusters": str(int(mc6["n_clusters"])),
+        "mc6_clustered": str(sum(sizes(mc6))),
+        "mc6_sil": _vn(mc6["silhouette"], 2),
+        "mc6_out": str(int(mc6["train_moved_out"])),
+        "mc6_out_sil": _vn(mc6["moved_out_baseline_silhouette"], 2),
+        "mc678_in": str(int(mc6["holdout_in_cluster"])),
+        "gap": str(int(base["holdout_in_cluster"]) - int(mc6["holdout_in_cluster"])),
+        "mc7_clusters": str(int(mc7["n_clusters"])),
+        "mc7_largest": str(max(sizes(mc7))),
+        "mc7_out": str(int(mc7["train_moved_out"])),
+        "lv1_largest": str(max(sizes(lv1))),
+        "lv1_ari": _vn(lv1["ari_vs_full"], 3),
+        "lv1_in": str(int(lv1["train_moved_in"])),
+        "lv1_in_holdout": str(int(lv1["holdout_in_cluster"])),
+        "lv1_kept": str(int(lv1["holdout_status_kept"])),
+        "cn8_clusters": str(int(cn8["n_clusters"])),
+        "cn8_largest": str(max(sizes(cn8))),
+        "cn8_changed": str(int(cn8["train_status_changed"])),
+        "cn8_in": str(int(cn8["holdout_in_cluster"])),
+        "z_removed": str(int(base["n_dense_cells"]) - int(zf["n_dense_cells"])),
+        "z_noise": pct(zf["noise_ratio"]),
+        "z_out": str(int(zf["train_moved_out"])),
+        "z_in": str(int(zf["holdout_in_cluster"])),
+        "z_kept": str(int(zf["holdout_status_kept"])),
+    }
 
 
 @contextmanager
@@ -1512,6 +1564,7 @@ def build_extended_notebook() -> nbf.NotebookNode:
     cells: list = []
     md = cells.append
     cd = cells.append
+    abl = _ablation_facts()
 
     md(nbf.v4.new_markdown_cell("""# Phân tích mở rộng STING–PAPI (2011–2024)
 
@@ -1979,13 +2032,13 @@ print(
     f"so với {baseline['silhouette']:.3f} của cả phân hoạch đầy đủ. Còn {six_clustered} điểm trong {int(six['n_clusters'])} cụm."
 )"""))
 
-    md(nbf.v4.new_markdown_cell("""**Đọc bảng ablation.** Ngưỡng số điểm của ô dày quyết định ô nào được giữ lại, nên đổi ngưỡng làm đổi cả số cụm lẫn độ phủ. Hạ ngưỡng từ 5 xuống 3 điểm làm số ô dày tăng từ 56 lên 76, tỷ lệ ngoài vùng dày giảm từ 19,6% còn 10,8% và 71 quan sát lịch sử mới vào cụm. Nâng ngưỡng lên 7 điểm thì chỉ còn một cụm với 575 điểm và 75 quan sát bị đưa ra ngoài vùng dày. Ở các ngưỡng 6, 7 và 8, có 43 trên 61 tỉnh năm 2024 vào cụm, ít hơn 5 tỉnh so với cấu hình đầy đủ.
+    md(nbf.v4.new_markdown_cell(rf"""**Đọc bảng ablation.** Ngưỡng số điểm của ô dày quyết định ô nào được giữ lại, nên đổi ngưỡng làm đổi cả số cụm lẫn độ phủ. Hạ ngưỡng từ 5 xuống 3 điểm làm số ô dày tăng từ {abl['base_dense']} lên {abl['mc3_dense']}, tỷ lệ ngoài vùng dày giảm từ {abl['base_noise']} còn {abl['mc3_noise']} và {abl['mc3_in']} quan sát lịch sử mới vào cụm. Nâng ngưỡng lên 7 điểm thì chỉ còn {abl['mc7_clusters']} cụm với {abl['mc7_largest']} điểm và {abl['mc7_out']} quan sát bị đưa ra ngoài vùng dày. Ở các ngưỡng 6, 7 và 8, có {abl['mc678_in']} trên {abl['holdout_n']} tỉnh năm 2024 vào cụm, ít hơn {abl['gap']} tỉnh so với cấu hình đầy đủ.
 
-Silhouette tính trên các điểm còn lại tăng từ 0,36 lên 0,43 khi ngưỡng lên 6 điểm, nhưng khi đó chỉ còn 605 điểm trong hai cụm nên giá trị này không so trực tiếp được với cấu hình đầy đủ. Các điểm bị đưa ra cũng không phải là những điểm kém gọn: s(i) trung bình của 45 điểm này trong cấu hình đầy đủ là 0,54, cao hơn mức 0,36 của cả phân hoạch.
+Silhouette tính trên các điểm còn lại tăng từ {abl['base_sil']} lên {abl['mc6_sil']} khi ngưỡng lên 6 điểm, nhưng khi đó chỉ còn {abl['mc6_clustered']} điểm trong {abl['mc6_clusters']} cụm nên giá trị này không so trực tiếp được với cấu hình đầy đủ. Các điểm bị đưa ra cũng không phải là những điểm kém gọn: s(i) trung bình của {abl['mc6_out']} điểm này trong cấu hình đầy đủ là {abl['mc6_out_sil']}, cao hơn mức {abl['base_sil']} của cả phân hoạch.
 
-Dùng tầng 1 (lưới `4×4`) để gán nhãn là phép đổi làm phân hoạch khác xa cấu hình đầy đủ nhất: gần hết dữ liệu gộp thành một cụm 802 điểm, ARI còn 0,037 và 152 quan sát mới vào cụm. Cả 61 tỉnh năm 2024 đều vào cụm, nhưng chỉ 48 tỉnh giữ nguyên trạng thái.
+Dùng tầng 1 (lưới `4×4`) để gán nhãn là phép đổi làm phân hoạch khác xa cấu hình đầy đủ nhất: gần hết dữ liệu gộp thành một cụm {abl['lv1_largest']} điểm, ARI còn {abl['lv1_ari']} và {abl['lv1_in']} quan sát mới vào cụm. Cả {abl['lv1_in_holdout']} tỉnh năm 2024 đều vào cụm, nhưng chỉ {abl['lv1_kept']} tỉnh giữ nguyên trạng thái.
 
-Nối thêm ô chạm góc gộp ba cụm thành một cụm 650 điểm và không quan sát nào đổi trạng thái. Trên 61 tỉnh năm 2024 vẫn có 48 tỉnh vào cụm. Bộ lọc ô cha–con với `z = 2,0` loại 9 ô dày, đưa tỷ lệ ngoài vùng dày lên 31,8% và làm 99 quan sát lịch sử bị đưa ra ngoài vùng dày. Cấu hình này cho 40 trên 61 tỉnh năm 2024 vào cụm và giữ trạng thái của 53 tỉnh.
+Nối thêm ô chạm góc gộp {abl['base_clusters']} cụm thành {abl['cn8_clusters']} cụm {abl['cn8_largest']} điểm và {abl['cn8_changed']} quan sát đổi trạng thái. Trên {abl['holdout_n']} tỉnh năm 2024 vẫn có {abl['cn8_in']} tỉnh vào cụm. Bộ lọc ô cha–con với `z = 2,0` loại {abl['z_removed']} ô dày, đưa tỷ lệ ngoài vùng dày lên {abl['z_noise']} và làm {abl['z_out']} quan sát lịch sử bị đưa ra ngoài vùng dày. Cấu hình này cho {abl['z_in']} trên {abl['holdout_n']} tỉnh năm 2024 vào cụm và giữ trạng thái của {abl['z_kept']} tỉnh.
 
 Bảng đầy đủ trong `results/sting_ablation.csv` còn có kích thước từng cụm, Silhouette và mức ngưỡng của từng cấu hình."""))
 
@@ -2018,7 +2071,7 @@ Bảng 11.2 xếp các thí nghiệm của đồ án theo năm loại: ablation,
 
 STING không giữ điểm gốc sau khi dựng lưới: mỗi ô chỉ giữ `count`, `mean`, `std`, `min`, `max` theo từng chiều. Ô được đánh dấu dày khi `count >= min_count` (và vượt kiểm định z so với ô cha nếu bật bộ lọc); cụm là thành phần liên thông của các ô dày ở tầng gán nhãn. Truy vấn vùng từ trên xuống đi từ ô gốc xuống ô lá, tỉa nhánh khi xác suất có ít nhất một điểm của ô rơi vào vùng hỏi nhỏ hơn `1 - confidence`; xác suất đó xấp xỉ bằng phân phối chuẩn của từng chiều ô rồi gộp theo `1 - (1 - p)^count`.
 
-Bảng 12.1 đếm ô và điểm theo từng tầng của lưới đóng băng. Bảng 12.2 mở ba ô dày đại diện để xem đúng những thống kê STING giữ thay cho điểm. Bảng 12.3 đổi độ tin cậy của truy vấn từ trên xuống trên năm vùng hỏi và đối chiếu với cách quét từng điểm. Bảng 12.4 ước lượng hệ số góc log–log của thời gian theo số điểm từ `results/sting_efficiency.csv`; góc riêng cho dải từ `10⁴` điểm phản ánh bậc tăng trưởng khi chi phí cố định đã loãng."""))
+Bảng 12.1 đếm ô và điểm theo từng tầng của lưới đóng băng. Bảng 12.2 mở ba ô dày đại diện để xem đúng những thống kê STING giữ thay cho điểm. Bảng 12.3 đổi độ tin cậy của truy vấn từ trên xuống trên năm vùng hỏi và đối chiếu với cách quét từng điểm. Bảng 12.4 ước lượng hệ số góc log–log của thời gian theo số điểm từ `results/sting_efficiency.csv`; góc riêng cho dải từ `10⁴` điểm phản ánh bậc tăng trưởng khi chi phí cố định đã loãng. Bảng 12.5 kiểm chứng thống kê ô cha bằng đúng phép gộp của các ô con. Bảng 12.6 đo recall của tỉa nhánh trên 200 hộp ngẫu nhiên lệch vạch ô. Bảng 12.7 tách hệ số góc tăng trưởng theo từng bước của STING."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 12] Giải phẫu lưới STING: ô thống kê, tầng lưới, độ tin cậy truy vấn và bậc tăng trưởng
 # 1. Đọc bảng giải phẫu đã lưu và kiểm tra các bất biến của lưới đóng băng.
@@ -2078,6 +2131,54 @@ show_md(growth_view.rename(columns={
     "algorithm": "Thuật toán", "n_sizes": "Số cỡ mẫu", "slope": "Góc toàn dải", "r2": "R²",
     "slope_tail": "Góc dải từ 10⁴ điểm",
 }).to_markdown(index=False, floatfmt=".3f"))
+# 3. Bất biến gộp thống kê ô cha/con, recall tỉa nhánh và góc tăng trưởng từng bước.
+merge = anatomy.loc[anatomy["section"].eq("merge_invariants")]
+recall = anatomy.loc[anatomy["section"].eq("pruning_recall")]
+steps = anatomy.loc[anatomy["section"].eq("step_growth")]
+assert (merge["max_count_diff"] == 0).all()
+assert (merge["max_mean_diff"] < 1e-9).all() and (merge["max_std_diff"] < 1e-9).all()
+assert recall["mean_recall"].is_monotonic_increasing
+assert recall["mean_share_of_conf1"].is_monotonic_increasing
+# Trên hộp ngẫu nhiên, độ tin cậy thấp nhất đã đạt mức trần hình học của confidence=1.
+assert recall["mean_share_of_conf1"].iloc[0] >= 0.95
+step_tail = steps.set_index("step")["slope_tail"]
+assert 0.8 <= step_tail["Dựng lưới (fit)"] <= 1.2
+assert 0.5 <= step_tail["Tạo cụm (cluster)"] <= 1.2
+assert 0.8 <= step_tail["Gán nhãn (predict)"] <= 1.3
+show_md("**Bảng 12.5.** Thống kê ô cha so với phép gộp Chan của các ô con: sai lệch lớn nhất mỗi tầng.")
+merge_view = merge[[
+    "level", "parents_checked", "max_count_diff", "max_mean_diff", "max_std_diff",
+]].copy()
+for column in ("level", "parents_checked", "max_count_diff"):
+    merge_view[column] = merge_view[column].astype(int)
+show_md(merge_view.rename(columns={
+    "level": "Tầng", "parents_checked": "Ô cha kiểm tra", "max_count_diff": "Lệch count",
+    "max_mean_diff": "Lệch mean", "max_std_diff": "Lệch std",
+    # floatfmt dạng chuỗi áp lên cả cột số nguyên khi bảng toàn số; dùng list theo cột.
+}).to_markdown(index=False, floatfmt=[".0f", ".0f", ".0f", ".2e", ".2e"]))
+show_md("**Bảng 12.6.** Recall của truy vấn tỉa nhánh trên 200 hộp ngẫu nhiên lệch vạch ô; mức trần hình học là đáp số ở confidence=1.")
+show_md(recall[[
+    "confidence", "n_boxes", "mean_recall", "min_recall", "mean_share_of_conf1", "mean_visited",
+]].rename(columns={
+    "confidence": "Độ tin cậy", "n_boxes": "Số hộp", "mean_recall": "Recall trung bình",
+    "min_recall": "Recall thấp nhất", "mean_share_of_conf1": "So với trần confidence=1",
+    "mean_visited": "Ô thăm trung bình",
+}).to_markdown(index=False, floatfmt=["g", ".0f", ".3f", ".3f", ".3f", ".1f"]))
+show_md("**Bảng 12.7.** Hệ số góc log–log theo từng bước của STING: bước nào tăng theo số điểm.")
+steps_view = steps[["step", "n_sizes", "slope", "slope_tail"]].copy()
+steps_view["n_sizes"] = steps_view["n_sizes"].astype(int)
+show_md(steps_view.rename(columns={
+    "step": "Bước", "n_sizes": "Số cỡ mẫu", "slope": "Góc toàn dải", "slope_tail": "Góc dải từ 10⁴ điểm",
+}).to_markdown(index=False, floatfmt=".3f"))
+print(
+    f"Gộp ô cha từ ô con lệch lớn nhất {merge['max_mean_diff'].max():.2e} (mean) và "
+    f"{merge['max_std_diff'].max():.2e} (std): thống kê tầng trên đúng bằng gộp tầng dưới."
+)
+print(
+    f"Recall trung bình trên {int(recall['n_boxes'].iloc[0])} hộp ngẫu nhiên: "
+    f"{recall['mean_recall'].iloc[0]:.3f} ở confidence 0,90 và {recall['mean_recall'].iloc[-1]:.3f} ở 1,00; "
+    "trần recall là hình học ô lá nằm trọn, không phải độ tin cậy."
+)
 print(
     f"Vùng thưa lệch ô: độ tin cậy 0,90–0,99 chỉ thăm {sparse_low} ô vì tỉa cả nhánh ngay ở gốc; "
     f"độ tin cậy 1,00 phải thăm {sparse_one} ô để chứng minh vùng không có điểm."
@@ -2091,7 +2192,9 @@ print(
 
 Ở Bảng 12.3, ba vùng trùng vạch ô trả đúng số điểm quét được ở mọi độ tin cậy, vì mọi ô lá hoặc nằm trọn hoặc nằm ngoài vùng. Vùng thưa lệch ô cho thấy tác dụng thật của độ tin cậy: ở 0,90–0,99 thuật toán tỉa cả nhánh ngay ở ô gốc nên chỉ thăm một ô, còn ở 1,00 nó phải đi hết các ô có điểm để chứng minh vùng rỗng. Hộp lệch nửa ô ở tâm trả thiếu điểm vì ô lá bị cắt đôi không nằm trọn trong vùng hỏi — giới hạn cố hữu của cách trả lời theo ô, không phải lỗi của độ tin cậy.
 
-Ở Bảng 12.4, góc log–log toàn dải nhỏ hơn 1 với STING và K-Means vì chi phí cố định còn đáng kể ở cỡ mẫu nhỏ; trên dải từ `10⁴` điểm góc của STING gần 1 hơn, nghĩa là thời gian tăng gần tuyến tính theo số điểm. DBSCAN có góc lớn hơn 1 rõ rệt ở cả hai dải vì giữ `ε` cố định nên số láng giềng mỗi điểm tăng theo mật độ. Các góc này đọc từ số đo đã lưu nên đổi khi đo lại trên máy khác; thứ tự giữa ba thuật toán thì ổn định."""))
+Ở Bảng 12.4, góc log–log toàn dải nhỏ hơn 1 với STING và K-Means vì chi phí cố định còn đáng kể ở cỡ mẫu nhỏ; trên dải từ `10⁴` điểm góc của STING gần 1 hơn, nghĩa là thời gian tăng gần tuyến tính theo số điểm. DBSCAN có góc lớn hơn 1 rõ rệt ở cả hai dải vì giữ `ε` cố định nên số láng giềng mỗi điểm tăng theo mật độ. Các góc này đọc từ số đo đã lưu nên đổi khi đo lại trên máy khác; thứ tự giữa ba thuật toán thì ổn định.
+
+**Đọc bảng kiểm chứng.** Bảng 12.5 cho thấy thống kê ô cha bằng đúng phép gộp Chan của các ô con, sai lệch chỉ cỡ sai số dấu phẩy động: đi lên tầng không mất thông tin thống kê, đó là nền tảng để truy vấn trả lời bằng ô thay vì bằng điểm. Bảng 12.6 cho thấy trên hộp ngẫu nhiên lệch vạch ô, recall bị chặn bởi hình học (chỉ ô lá nằm trọn trong vùng hỏi được trả) chứ không bởi độ tin cậy: ngay ở 0,90 thuật toán đã đạt mức trần của confidence 1,00 với số ô thăm ít hơn; độ tin cậy chỉ thật sự tiết kiệm việc ở vùng thưa hoặc rỗng như Bảng 12.3. Bảng 12.7 tách chi phí STING theo bước: dựng lưới chiếm phần lớn thời gian và tăng gần tuyến tính theo số điểm; tạo cụm và gán nhãn cũng gần tuyến tính vì còn phải gán nhãn cho từng điểm — phần chi phí độc lập với số điểm là truy vấn vùng bằng thống kê ô ở Bảng 3.10 notebook chính."""))
 
     return nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": KERNELSPEC})
 

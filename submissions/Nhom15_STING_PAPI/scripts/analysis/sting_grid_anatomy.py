@@ -12,6 +12,12 @@ Bốn nhóm dòng trong ``results/sting_grid_anatomy.csv``:
   số ô thăm và số ô bị tỉa cho thấy cơ chế tỉa nhánh xác suất của Wang (1997).
 - ``growth_order``: hệ số góc log–log của thời gian theo số điểm, đọc từ
   ``results/sting_efficiency.csv`` đã lưu; góc gần 1 nghĩa là tăng gần tuyến tính.
+- ``merge_invariants``: thống kê ô cha phải bằng phép gộp Chan của các ô con
+  (count, mean, std); sai lệch lớn nhất theo từng tầng là bằng chứng số của tính đúng đắn.
+- ``pruning_recall``: trên các hộp ngẫu nhiên không trùng vạch ô, tỷ lệ điểm trả về
+  so với quét điểm (recall) và so với mức trần hình học ở confidence=1, theo từng độ tin cậy.
+- ``step_growth``: hệ số góc log–log riêng cho từng bước của STING (dựng lưới, tạo cụm,
+  gán nhãn) để tách phần chi phí tăng theo số điểm và phần tăng theo số ô.
 
 Chạy từ gốc repo: python scripts/analysis/sting_grid_anatomy.py
 """
@@ -188,16 +194,110 @@ def growth_table(efficiency: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def merge_invariants(model: STING) -> pd.DataFrame:
+    """Ô cha phải bằng phép gộp thống kê của các ô con; ghi sai lệch lớn nhất mỗi tầng."""
+    rows = []
+    for level in range(1, model.n_levels):
+        by_parent: dict[tuple[int, ...], list] = {}
+        for cell in model.cell_stats(level):
+            by_parent.setdefault(tuple(i // model.factor for i in cell.index), []).append(cell)
+        checked, count_diff, mean_diff, std_diff = 0, 0, 0.0, 0.0
+        for parent in model.cell_stats(level - 1):
+            children = by_parent.get(parent.index)
+            if not children:
+                continue
+            merged = model._merge_cells(children)
+            checked += 1
+            count_diff = max(count_diff, abs(int(merged["count"]) - parent.count))
+            mean_diff = max(mean_diff, float(np.abs(merged["mean"] - parent.mean).max()))
+            std_diff = max(std_diff, float(np.abs(merged["std"] - parent.std).max()))
+        rows.append({
+            "section": "merge_invariants",
+            "level": level,
+            "parents_checked": checked,
+            "max_count_diff": count_diff,
+            "max_mean_diff": mean_diff,
+            "max_std_diff": std_diff,
+        })
+    return pd.DataFrame(rows)
+
+
+def pruning_recall(
+    model: STING, points: np.ndarray, level: int, n_boxes: int = 200, seed: int = 42,
+) -> pd.DataFrame:
+    """Recall của truy vấn tỉa nhánh trên hộp ngẫu nhiên lệch vạch ô, theo độ tin cậy.
+
+    ``mean_recall`` là tỷ lệ điểm trả về so với quét điểm; ``mean_share_of_conf1`` là
+    tỷ lệ so với mức trần hình học (confidence=1, chỉ ô lá nằm trọn được trả).
+    """
+    rng = np.random.default_rng(seed)
+    boxes = []
+    while len(boxes) < n_boxes:
+        a = rng.uniform(model.bounds_min_, model.bounds_max_)
+        b = rng.uniform(model.bounds_min_, model.bounds_max_)
+        lo, hi = np.minimum(a, b), np.maximum(a, b)
+        exact = int(((points >= lo) & (points <= hi)).all(axis=1).sum())
+        if exact == 0:
+            continue
+        rect = list(zip(lo, hi, strict=True))
+        ceiling = int(model.query_top_down(rect, confidence=1.0, level=level)["count"])
+        boxes.append((rect, exact, ceiling))
+    rows = []
+    for confidence in CONFIDENCES:
+        recalls, shares, visits = [], [], []
+        for rect, exact, ceiling in boxes:
+            answer = model.query_top_down(rect, confidence=confidence, level=level)
+            returned = int(answer["count"])
+            recalls.append(returned / exact)
+            shares.append(returned / ceiling if ceiling else 1.0)
+            visits.append(int(answer["visited_cells"]))
+        rows.append({
+            "section": "pruning_recall",
+            "confidence": confidence,
+            "n_boxes": len(boxes),
+            "mean_recall": float(np.mean(recalls)),
+            "min_recall": float(np.min(recalls)),
+            "mean_share_of_conf1": float(np.mean(shares)),
+            "mean_visited": float(np.mean(visits)),
+        })
+    return pd.DataFrame(rows)
+
+
+def step_growth(efficiency: pd.DataFrame) -> pd.DataFrame:
+    """Góc log–log riêng cho từng bước của STING: bước nào tăng theo điểm, bước nào theo ô."""
+    rows = []
+    sting = efficiency.loc[efficiency["algorithm"].eq("STING")]
+    for step in ("Dựng lưới (fit)", "Tạo cụm (cluster)", "Gán nhãn (predict)"):
+        frame = sting.loc[sting["step"].eq(step)].dropna(subset=["seconds_median"]).sort_values("n")
+        x = np.log(frame["n"].to_numpy(dtype=float))
+        y = np.log(frame["seconds_median"].to_numpy(dtype=float))
+        tail = frame.loc[frame["n"] >= 10_000]
+        xt = np.log(tail["n"].to_numpy(dtype=float))
+        yt = np.log(tail["seconds_median"].to_numpy(dtype=float))
+        rows.append({
+            "section": "step_growth",
+            "step": step,
+            "n_sizes": int(len(frame)),
+            "slope": float(np.polyfit(x, y, 1)[0]),
+            "slope_tail": float(np.polyfit(xt, yt, 1)[0]) if len(tail) >= 2 else float("nan"),
+        })
+    return pd.DataFrame(rows)
+
+
 def main() -> int:
     cfg = load_config()
     model, points = frozen_model(cfg)
     level = cfg["sting"]["cluster_level"]
+    efficiency = pd.read_csv(EFFICIENCY)
     table = pd.concat(
         [
             level_table(model),
             cell_examples(model, level),
             confidence_table(model, points, level),
-            growth_table(pd.read_csv(EFFICIENCY)),
+            growth_table(efficiency),
+            merge_invariants(model),
+            pruning_recall(model, points, level),
+            step_growth(efficiency),
         ],
         ignore_index=True,
     )
@@ -219,6 +319,19 @@ def main() -> int:
             f"{row.algorithm}: góc log–log {row.slope:.3f} (R² {row.r2:.3f}) trên {row.n_sizes} cỡ mẫu; "
             f"góc dải từ 10⁴ điểm: {row.slope_tail:.3f}."
         )
+    for row in table.loc[table["section"].eq("merge_invariants")].itertuples():
+        print(
+            f"Tầng {row.level}: gộp {row.parents_checked} ô cha từ ô con, lệch lớn nhất "
+            f"count={row.max_count_diff}, mean={row.max_mean_diff:.2e}, std={row.max_std_diff:.2e}."
+        )
+    for row in table.loc[table["section"].eq("pruning_recall")].itertuples():
+        print(
+            f"confidence {row.confidence:.2f}: recall trung bình {row.mean_recall:.3f} "
+            f"(thấp nhất {row.min_recall:.3f}), đạt {row.mean_share_of_conf1:.3f} mức trần hình học, "
+            f"ô thăm trung bình {row.mean_visited:.1f} trên {row.n_boxes} hộp."
+        )
+    for row in table.loc[table["section"].eq("step_growth")].itertuples():
+        print(f"STING {row.step}: góc toàn dải {row.slope:.3f}, góc dải từ 10⁴ điểm {row.slope_tail:.3f}.")
     return 0
 
 

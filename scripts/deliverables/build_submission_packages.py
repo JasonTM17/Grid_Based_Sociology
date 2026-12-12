@@ -302,11 +302,12 @@ PACKAGE_FILES_CATALOG = {
     ),
     "scripts/analysis/sting_grid_anatomy.py": (
         "Giải phẫu lưới STING đóng băng: thống kê ô và tầng lưới, độ tin cậy của truy vấn từ trên xuống, "
-        "hệ số góc log–log của thời gian theo số điểm"
+        "hệ số góc log–log của thời gian theo số điểm, kiểm chứng gộp thống kê ô cha/con, recall tỉa nhánh "
+        "và góc tăng trưởng từng bước"
     ),
     "results/sting_grid_anatomy.csv": (
-        "Bốn nhóm dòng level_stats, cell_example, confidence_tradeoff, growth_order của lưới đóng băng; "
-        "đọc ở Mục 12 notebook phân tích mở rộng"
+        "Bảy nhóm dòng level_stats, cell_example, confidence_tradeoff, growth_order, merge_invariants, "
+        "pruning_recall, step_growth của lưới đóng băng; đọc ở Mục 12 notebook phân tích mở rộng"
     ),
     "results/cluster_evaluation.md": (
         "Bản tóm tắt đọc được của bốn phần đánh giá sau phân cụm, số liệu lấy từ các CSV cùng nhóm"

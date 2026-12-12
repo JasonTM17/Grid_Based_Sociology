@@ -1832,6 +1832,25 @@ body(
     f"Trong phép đo riêng trên cùng lưới 808 điểm, một hộp chỉ trùng bốn ô lá chỉ cần thăm {tight_visited} trong {tight_total} ô "
     f"và nhanh hơn {tight_speed} lần, còn ba hộp lớn hơn thì chậm hơn."
 )
+anatomy = pd.read_csv(ROOT / "results/sting_grid_anatomy.csv")
+merge_rows = anatomy.loc[anatomy["section"].eq("merge_invariants")]
+recall_rows = anatomy.loc[anatomy["section"].eq("pruning_recall")]
+step_rows = anatomy.loc[anatomy["section"].eq("step_growth")].set_index("step")
+assert (merge_rows["max_count_diff"] == 0).all()
+assert (merge_rows["max_mean_diff"] < 1e-9).all() and (merge_rows["max_std_diff"] < 1e-9).all()
+body(
+    "Mục 12 của notebook phân tích mở rộng kiểm chứng thêm ba tính chất của lưới. "
+    f"Thứ nhất, thống kê ô cha bằng đúng phép gộp Chan của các ô con: trên {int(merge_rows['parents_checked'].sum())} ô cha được kiểm tra, "
+    "sai lệch lớn nhất chỉ ở cỡ sai số dấu phẩy động (dưới 10^{-9}), nên đi lên tầng không mất thông tin thống kê — "
+    "nền tảng để truy vấn trả lời bằng ô thay vì bằng điểm. "
+    f"Thứ hai, trên {int(recall_rows['n_boxes'].iloc[0])} hộp ngẫu nhiên không trùng vạch ô, recall trung bình của truy vấn tỉa nhánh đạt "
+    f"{vi(recall_rows['mean_recall'].iloc[0], 3)} ngay ở độ tin cậy 0,90, tức {vi(recall_rows['mean_share_of_conf1'].iloc[0], 3)} "
+    "mức trần hình học của độ tin cậy 1,00; trần này do chỉ ô lá nằm trọn trong vùng hỏi được trả, nên độ tin cậy chỉ thật sự "
+    "tiết kiệm việc ở vùng thưa hoặc rỗng. "
+    f"Thứ ba, tách theo bước thì dựng lưới tăng gần tuyến tính theo số điểm (góc log–log {vi(step_rows.loc['Dựng lưới (fit)', 'slope_tail'], 2)} "
+    f"trên dải từ 10^{{4}} điểm), tạo cụm {vi(step_rows.loc['Tạo cụm (cluster)', 'slope_tail'], 2)} và gán nhãn "
+    f"{vi(step_rows.loc['Gán nhãn (predict)', 'slope_tail'], 2)}; phần chi phí độc lập với số điểm là truy vấn vùng bằng thống kê ô."
+)
 
 h1("CHƯƠNG 7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN")
 
