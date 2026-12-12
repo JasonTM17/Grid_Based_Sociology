@@ -29,13 +29,13 @@ def _build_notebook() -> nbf.NotebookNode:
 **Đồ án môn Học máy (`MALE431984`) · Nhóm 15 · Chủ đề 6: Phân cụm dựa trên lưới**<br>
 Nguyễn Tiến Sơn (`24110054`) · Trần Thị Ngọc Quyên (`24110051`) · GVHD ThS. Lê Minh Tân
 
-Nhóm chuẩn bị hai chỉ tiêu **4.2 — Kiểm soát tham nhũng trong cung ứng dịch vụ công** và **6.1 — Y tế công lập** để dựng lưới STING. Bảng tỉnh–năm giữ dòng thiếu điểm. Lưới tham chiếu dùng các dòng đủ cả hai điểm từ 2011 đến 2023 để gán điểm năm 2024.
+Hai trục STING là **4.2 — Kiểm soát tham nhũng trong cung ứng dịch vụ công** và **6.1 — Y tế công lập**. Giữ dòng thiếu trong bảng, chỉ phân cụm các cặp đủ điểm.
 
 [Notebook phân tích chính](Nhom15_STING_PAPI.ipynb) · [Bài báo STING của Wang, Yang & Muntz](https://www.vldb.org/conf/1997/P186.PDF) · [Dữ liệu PAPI](https://papi.org.vn/du-lieu-papi/) · [Dữ liệu đối chiếu trên Mendeley](https://doi.org/10.17632/wbk42j9wc8.1)"""))
 
     md(nbf.v4.new_markdown_cell(r"""## 1. Đọc 14 bảng tính PAPI gốc
 
-Tệp 2011–2019 trình bày mỗi tỉnh theo hàng và dùng tên tỉnh để đối chiếu mã. Tệp 2020–2024 trình bày mỗi tỉnh theo cột và có hàng mã tỉnh trong trang VIE_ENG. Nhóm đưa hai dạng về cùng đơn vị quan sát, một tỉnh trong một năm. Hai chiều tổng hợp bổ sung bắt đầu từ năm 2018."""))
+Quy về một dòng mỗi tỉnh–năm. Tệp 2011–2019 tra mã theo tên ở từng hàng. Từ 2020, dùng mã theo cột trong `VIE_ENG`. Hai chiều bổ sung bắt đầu năm 2018."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 1] Khởi tạo môi trường và đọc 14 bảng tính PAPI gốc
 import json
@@ -48,7 +48,7 @@ import pandas as pd
 from IPython.display import Markdown, display
 from matplotlib.patches import Rectangle
 
-# 1. Tìm thư mục chứa mã tiền xử lý và dữ liệu PAPI từ vị trí đang chạy notebook.
+# Tìm thư mục gốc của dự án.
 cwd = Path.cwd().resolve()
 root = next(
     (
@@ -97,14 +97,14 @@ def show_md(text: str) -> None:
     display(Markdown(text))
 
 
-# 2. Đọc cặp chỉ tiêu từ cấu hình STING và nạp dữ liệu khảo sát 2011–2024.
+# Đọc hai trục từ cấu hình STING.
 cfg = json.loads((root / "models" / "predict_config.json").read_text(encoding="utf-8"))
 features = list(cfg["features"])
 raw, diagnostics = load_raw_papi(root / "data" / "raw" / "papi")
 print("Đã nạp src/preprocessing.py và cấu hình tiền xử lý PAPI.")
 print(f"Đã đọc {len(OLD_FILES) + len(NEW_FILES)} workbook: {len(raw)} dòng × {raw.shape[1]} cột thô.")
 
-# 3. Đối chiếu kích thước bảng và định dạng đầu vào của từng năm.
+# Kiểm tra kích thước và nguồn dữ liệu.
 show_md("**Bảng 1.1.** Tóm tắt kiểm tra từng năm trong 14 workbook PAPI gốc (`2011–2024`).")
 display(diagnostics.set_index("year").T)"""))
 
@@ -112,7 +112,7 @@ display(diagnostics.set_index("year").T)"""))
 
 ### 2.1 Kiểm tra từng dòng và từng chỉ tiêu
 
-Nhóm kiểm tra khóa tỉnh–năm, chuyển 109 ô mã hóa bằng 0 thành giá trị thiếu và giữ các điểm cực trị hợp lệ."""))
+Kiểm tra khóa tỉnh–năm, đổi 109 ô mã 0 thành giá trị thiếu và giữ điểm cực trị hợp lệ."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 2.1] Làm sạch và kiểm tra tính nhất quán của dữ liệu
 crosswalk_path = (
@@ -137,13 +137,13 @@ ctx = {
     "log": [],
 }
 
-# 1. Bỏ bản sao toàn dòng, sau đó kiểm tra khóa tỉnh–năm còn trùng.
+# Loại bản sao trước khi kiểm tra khóa.
 ctx = step_deduplicate(ctx)
 dedup = ctx["dedup_stats"]
 print(f"[2a. Trùng lặp] Trùng toàn dòng: {dedup['exact_duplicates']} | "
       f"Trùng khóa (province_code, year): {dedup['key_duplicates']}/{dedup['rows']} dòng.")
 
-# 2. Đổi mã 0.0 thành NaN và phân loại giá trị thiếu theo giai đoạn thu thập.
+# Phân loại ô thiếu sau khi đổi mã 0 thành NaN.
 ctx = step_clean_codes_and_zeros(ctx)
 miss = ctx["missing_summary"]
 print(f"[2b. Giá trị thiếu] {miss['total_zeros']} ô 0.0 → NaN | "
@@ -153,8 +153,8 @@ print(f"[2b. Giá trị thiếu] {miss['total_zeros']} ô 0.0 → NaN | "
 show_md("**Bảng 2.1.** Số ô mã hóa bằng 0, số ô thiếu trước và sau khi xử lý, và tỷ lệ thiếu của hai chỉ tiêu chính và toàn bộ 37 cột điểm.")
 display(miss["per_column"].loc[[*features, "Toàn bộ 37 cột chỉ tiêu"]])
 
-# 3. Đối chiếu mã tỉnh, miền giá trị và gắn cờ khi trung bình năm đổi quá 0,25 điểm.
-#    Bước nhảy trung bình là tín hiệu để đối chiếu thêm với tài liệu thang đo.
+# Kiểm tra mã tỉnh, miền điểm và biến động năm.
+# Mức tăng giảm trên 0,25 chỉ là cờ rà soát.
 ctx = step_check_consistency(ctx)
 cons = ctx["consistency_stats"]
 jump_flags = ctx["scale_flags"]
@@ -166,7 +166,7 @@ print("  Chỉ tiêu trong allowlist có cờ trên tập huấn luyện", [c fo
 show_md("**Bảng 2.2.** Tám chỉ tiêu có bước nhảy trung bình năm lớn nhất.")
 display(pd.DataFrame(jump_flags, columns=["Chỉ tiêu", "Bước nhảy |Δmean| lớn nhất", "Tại năm"]).head(8))
 
-# 4. Gắn cờ các giá trị có |z| > 3 và giữ các quan sát hợp lệ để bảo toàn biên lưới.
+# Giữ điểm hợp lệ có |z| > 3 và gắn cờ.
 ctx = step_flag_outliers(ctx)
 out_st = ctx["outlier_stats"]
 print(f"[2d. Ngoại lai (cuối cùng)] Toàn panel 37 chỉ tiêu: {out_st['panel_cells']} ô |z| > 3 "
@@ -174,7 +174,7 @@ print(f"[2d. Ngoại lai (cuối cùng)] Toàn panel 37 chỉ tiêu: {out_st['pa
 
     md(nbf.v4.new_markdown_cell(r"""### 2.2 Nhìn vào dữ liệu thiếu và bước nhảy theo năm
 
-Tách ô thiếu ngoài kỳ thu thập khỏi ô thiếu trong kỳ. Với các chỉ tiêu có trung bình năm thay đổi mạnh, cần đối chiếu thang điểm trong bảng gốc."""))
+Phân biệt năm chưa thu thập với năm thiếu điểm. Khi trung bình năm biến động mạnh, kiểm tra lại thang đo gốc."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 2.2] Trực quan hóa giá trị thiếu và biến động trung bình năm
 by_year = miss["by_year"]
@@ -184,7 +184,7 @@ yearly_means = clean_df.groupby("year")[["sd_5_4", "sd_2_1", "sd_4_2", "sd_6_1"]
 with style_context():
     fig, (ax_m, ax_s) = plt.subplots(1, 2, figsize=(12.4, 4.35), dpi=140, layout="constrained")
 
-    # 1. Chia số ô thiếu ở 37 chỉ tiêu theo thời gian thu thập của từng chỉ tiêu.
+    # Phân loại ô thiếu trên 37 chỉ tiêu.
     yrs = by_year["Năm"].to_numpy()
     s_miss = by_year["Thiếu cấu trúc (ngoài cửa sổ)"].to_numpy()
     w_miss = by_year["Thiếu trong cửa sổ"].to_numpy()
@@ -197,7 +197,7 @@ with style_context():
     ax_m.grid(axis="y", alpha=0.18)
     ax_m.legend(loc="upper right", fontsize=8.5, framealpha=0.92)
 
-    # 2. Đặt hai chỉ tiêu có cờ bước nhảy cạnh 4.2 và 6.1 để đối chiếu quỹ đạo.
+    # So biến động năm của hai chỉ tiêu được gắn cờ.
     ax_s.plot(yearly_means.index, yearly_means["sd_5_4"], "o-", color="#D55E00", lw=1.8,
               label="sd_5_4 (đổi thang 2021: +0.576)")
     ax_s.plot(yearly_means.index, yearly_means["sd_2_1"], "s--", color=PALETTE["purple"], lw=1.6,
@@ -218,16 +218,16 @@ with style_context():
 
     md(nbf.v4.new_markdown_cell(r"""## 3. Ghép bảng tỉnh–năm và tách năm 2024
 
-Bảng tích hợp có 882 dòng và 41 cột. Nhóm kiểm tra mỗi cặp mã tỉnh–năm chỉ có một dòng. Bảng 3.2 đếm số dòng đủ cả 4.2 và 6.1 ở từng mốc chọn chỉ tiêu và dựng lưới. Bộ chuẩn hóa học từ các dòng đủ điểm đến hết 2023 rồi dùng lại để biến đổi điểm năm 2024."""))
+Bảng `882 × 41` có khóa duy nhất theo mã tỉnh và năm. Bảng 3.2 đếm cặp đủ điểm từng giai đoạn. Tách 2024 trước khi ước lượng tham số để tránh rò rỉ dữ liệu."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 3] Tích hợp bảng tỉnh–năm và tách hai giai đoạn phân tích
-# 1. Chuẩn hóa tên tỉnh và đối chiếu bảng 882×41 với bản công bố trong dung sai số.
+# Đối chiếu bảng 882 × 41 sau khi chuẩn hóa tên tỉnh.
 reference, coverage = load_checked_panel(root)
 ctx["column_order"] = list(reference.columns)
 ctx = step_integrate_panel(ctx)
 panel = ctx["panel"]
 
-# Bảng đã được sắp theo mã tỉnh và năm, đối chiếu cả ô trống với bản khóa.
+# So cả giá trị thiếu theo cùng thứ tự tỉnh–năm.
 print(f"Thiếu cả hai điểm: {coverage.missing_both.sum()} dòng. "
       f"Chỉ thiếu 4.2: {coverage.missing_4_2_only.sum()}. Chỉ thiếu 6.1: {coverage.missing_6_1_only.sum()}.")
 pd.testing.assert_frame_equal(panel, reference, check_dtype=False, check_exact=False, rtol=1e-12, atol=1e-12)
@@ -237,14 +237,14 @@ n_num = panel.select_dtypes("number").shape[1]
 assert n_rows >= 500 and n_num >= 10
 print(f"Panel tích hợp khớp CSV công bố: {n_rows} dòng × {n_cols} cột ({n_num} cột số), {panel['province_code'].nunique()} tỉnh.")
 
-# 2. Lọc quan sát đủ hai chỉ tiêu và tách năm 2024 trước khi ước lượng tham số chuẩn hóa.
+# Tách 2024 trước khi chuẩn hóa để tránh rò rỉ.
 ctx = step_select_and_scale(ctx)
 train_df = ctx["train_df"]
 holdout_df = ctx["holdout_df"]
 print(f"Tách chống rò rỉ: {len(panel) - len(ctx['complete_df'])} dòng thiếu cặp {features} → "
       f"Train (2011–2023): {len(train_df)} dòng | Holdout (2024): {len(holdout_df)} dòng.")
 
-# 3. Đối chiếu tính duy nhất và tập khóa tỉnh–năm khi ghép với bảng nguồn ngoài.
+# Kiểm tra khóa ghép với nguồn ngoài.
 master_path = root / "data" / "processed" / "external_master_63_2011_2024.csv"
 if master_path.is_file():
     ext_info = check_external_integration(panel, master_path)
@@ -255,7 +255,7 @@ if master_path.is_file():
 else:
     print("Phiên chạy dùng dữ liệu PAPI độc lập. Bảng tỉnh–năm đã được kiểm tra với kích thước 882×41.")
 
-# 4. Đếm số dòng đủ cặp chỉ tiêu chính ở từng giai đoạn chọn cấu hình.
+# Đếm cặp đủ điểm theo từng giai đoạn.
 has_both = panel[features].notna().all(axis=1)
 periods = [
     ("2011–2020", 2011, 2020, "Thử cặp chỉ tiêu và cấu hình"),
@@ -278,14 +278,14 @@ show_md(pd.DataFrame(phase_rows, columns=[
 
 ### 4.1 Chọn hai chỉ tiêu và chuẩn hóa
 
-Trong 224 tổ hợp, bốn tổ hợp đạt điều kiện. Lưới `16×16` với ngưỡng 5 và kề cạnh đạt điểm cao nhất (0,6213). Lưới thử dựng đến 2020 bao phủ 103/121 điểm của 2021–2022. Xem `results/predict_config_search.csv`.
+Trong 224 tổ hợp, 4 đạt điều kiện. Lưới `16×16`, ngưỡng 5, kề cạnh đạt điểm cao nhất (0,6213). Lưới học đến 2020 bao phủ 103/121 điểm năm 2021–2022 (`results/predict_config_search.csv`).
 
-Nhóm dùng trung bình và độ lệch chuẩn của 808 dòng đủ điểm đến 2023 để chuẩn hóa cả 61 tỉnh đủ điểm năm 2024.
+Dùng trung bình và độ lệch chuẩn của 808 dòng lịch sử cho cả 61 tỉnh đủ điểm năm 2024.
 
 $$z_j(x)=\frac{x_j-\mu_{j,\;2011\text{–}2023}}{\sigma_{j,\;2011\text{–}2023}}.$$"""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 4.1] Rà soát đặc trưng và kiểm tra chuẩn hóa z-score
-# 1. Tính phương sai và tương quan cho tám chỉ tiêu ứng viên trên dữ liệu đến năm 2023.
+# Kiểm tra phương sai và tương quan.
 fs_summary, corr_8 = feature_selection_summary(
     panel, s_cols, candidate_features=ALLOWLIST_FEATURES, cutoff_year=DEFAULT_CUTOFF_YEAR, flagged_names=training_flags
 )
@@ -298,8 +298,8 @@ print(f"  min var = {variances.min():.4f} > 0.01 | max |r| cặp bất kỳ = {f
 show_md("**Bảng 4.1.** Phương sai, tương quan và cờ bước nhảy của tám chỉ tiêu ứng viên (`2011–2023`).")
 display(fs_summary.drop(columns=["Loại khỏi 37 cột"]).round(4))
 
-# 2. Kiểm tra trung bình, độ lệch chuẩn sau biến đổi và đối chiếu tham số đã lưu.
-#    Tập năm 2024 dùng cùng tham số với tập huấn luyện.
+# Kiểm tra trung bình và độ lệch chuẩn trên mẫu học.
+# Năm 2024 dùng lại các tham số này.
 scaler = ctx["scaler"]
 train_scaled = pd.DataFrame(ctx["X_train"], columns=features, index=train_df.index)
 holdout_scaled = pd.DataFrame(ctx["X_holdout"], columns=features, index=holdout_df.index)
@@ -313,7 +313,7 @@ if scaler_json_path.is_file():
     np.testing.assert_allclose(scaler.scale_, saved_sc["scale"], rtol=0, atol=1e-12)
     print("Tham số StandardScaler khớp models/sting_predict_scaler.json với dung sai tuyệt đối 1e-12.")
 
-# 3. Liệt kê quan sát huấn luyện có ít nhất một trong hai chỉ tiêu đạt |z| > 3.
+# Rà soát các điểm cực trị trong mẫu học.
 extreme = train_scaled.abs().gt(3.0).any(axis=1)
 assert int(extreme.sum()) == int(ctx["train_outlier_mask"].sum())
 holdout_max_z = float(holdout_scaled.abs().to_numpy().max())
@@ -329,13 +329,13 @@ display(
 
     md(nbf.v4.new_markdown_cell(r"""### 4.2 Tương quan và biên của lưới
 
-Khung trái cho thấy tương quan của tám chỉ tiêu ứng viên. Khung phải cho thấy biên lưới sẽ co lại thế nào nếu bỏ bảy quan sát cực trị."""))
+Đối chiếu tương quan giữa tám chỉ tiêu và ảnh hưởng của điểm cực trị lên biên lưới."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 4.2] Trực quan hóa tương quan và ảnh hưởng của điểm cực trị
 with style_context():
     fig, (ax_h, ax_o) = plt.subplots(1, 2, figsize=(12.6, 4.6), dpi=140, layout="constrained")
 
-    # 1. Vẽ ma trận Pearson trên thang đối xứng quanh 0 để phân biệt hai dấu của r.
+    # Tương quan Pearson trên thang điểm gốc.
     im = ax_h.imshow(corr_8.to_numpy(), cmap="RdBu", vmin=-1.0, vmax=1.0)
     short_names = [c.removeprefix("sd_").replace("_", ".") for c in corr_8.columns]
     ax_h.set_xticks(range(len(short_names)), short_names, fontsize=9)
@@ -348,7 +348,7 @@ with style_context():
     fig.colorbar(im, ax=ax_h, fraction=0.046, pad=0.04, label="Hệ số Pearson r")
     ax_h.set_title("1. Tương quan của tám chỉ tiêu ứng viên", fontsize=10.5)
 
-    # 2. Minh họa biên lưới giả định nếu loại bảy quan sát có |z| > 3.
+    # So biên lưới trước và sau khi bỏ cực trị.
     X_z_tr = train_scaled.to_numpy()
     ex_arr = extreme.to_numpy()
     ax_o.scatter(X_z_tr[~ex_arr, 0], X_z_tr[~ex_arr, 1], s=12, color=PALETTE["blue"], alpha=0.55,
@@ -374,17 +374,17 @@ with style_context():
 
     md(nbf.v4.new_markdown_cell(r"""### 4.3 So sánh các phương án tiền xử lý
 
-Bỏ bảy điểm cực trị làm tỷ lệ ngoài vùng dày tăng từ **19,6% lên 24,6%**. Nhóm giữ các điểm hợp lệ và dùng z-score. Với cùng 808 điểm, dữ liệu gốc, z-score và Min–Max cho cùng vị trí ô trên lưới đều."""))
+Bỏ 7 điểm cực trị làm tỷ lệ ngoài vùng dày tăng **từ 19,6% lên 24,6%**. Vì vậy, giữ các điểm hợp lệ. Trên 808 điểm, dữ liệu gốc, z-score và Min–Max cho cùng chỉ số ô."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 4.3] Kiểm tra độ nhạy theo phương án tiền xử lý
-# 1. Đối chiếu sáu phương án trên dữ liệu huấn luyện với cùng độ phân giải lưới 16×16.
+# Giữ lưới 16×16 để so sáu phương án.
 exp_df, exp_arts = run_sting_preprocessing_experiments(
     panel, sting_cfg=cfg["sting"], features=features, cutoff_year=DEFAULT_CUTOFF_YEAR
 )
 show_md("**Bảng 4.3.** Tác động định lượng của phương án Làm sạch & Biến đổi lên cấu trúc cụm STING (`2011–2023`).")
 display(exp_df)
 
-# 2. Đọc các kết quả kiểm định chéo đã lưu của nhánh hồi quy và phân loại.
+# Đối chiếu kiểm định chéo hồi quy và phân loại.
 sens_path = root / "results" / "preprocessing_sensitivity.csv"
 if sens_path.is_file():
     print("Đối chiếu độ nhạy mở rộng trên học có giám sát (results/preprocessing_sensitivity.csv):")
@@ -395,10 +395,10 @@ if sens_path.is_file():
 
     md(nbf.v4.new_markdown_cell(r"""### 4.4 Nhìn vào bốn lưới
 
-Hình 4.2 đặt cạnh nhau phương án nhóm dùng, phương án bỏ cực trị, điền giá trị thiếu bằng trung vị và biến đổi điểm theo phân vị. Ba khung đầu dùng tọa độ z-score. Khung cuối biến đổi giá trị đầu vào bằng `QuantileTransformer`, rồi vẫn dùng STING chia đều trên tọa độ đã biến đổi."""))
+Hình 4.2 so sánh z-score, bỏ cực trị, điền trung vị và biến đổi phân vị. Ba khung đầu dùng z-score. Khung cuối chia đều sau `QuantileTransformer`, khác với đặt vạch theo phân vị trên dữ liệu gốc."""))
 
     cd(nbf.v4.new_code_cell(r"""# [Mục 4.4] Đối chiếu lưới STING dưới bốn phương án tiền xử lý
-# Mỗi phương án dùng biên và thang tọa độ của tập dữ liệu sau biến đổi tương ứng.
+# Đọc từng khung theo thang đo và biên riêng.
 panels = [
     ("standard", "1. Phương án chọn: dropna + giữ |z|>3 + z-score", "z (4.2)", "z (6.1)"),
     ("trimmed", "2. Loại 7 điểm |z| > 3 rồi dựng lại lưới", "z (4.2)", "z (6.1)"),
@@ -438,16 +438,16 @@ with style_context():
 
     md(nbf.v4.new_markdown_cell(r"""## 5. Chạy lại quy trình
 
-Phần kiểm chứng chạy đủ sáu bước từ 14 bảng tính gốc. Bảng 5.1 ghi nhật ký đối chiếu số cờ cực trị, hai ma trận chuẩn hóa và bảng dữ liệu đã công bố."""))
+Bảng 5.1 đối chiếu sáu bước từ 14 tệp gốc, số cờ cực trị, hai ma trận chuẩn hóa và bảng đã công bố."""))
 
     cd(nbf.v4.new_code_cell("""# [Mục 5] Tái lập quy trình tiền xử lý từ 14 bảng tính gốc
-# 1. Hiển thị thứ tự các hàm trong quy trình sáu bước.
+# Kiểm tra thứ tự sáu bước.
 print("Các bước trong src/preprocessing.py::PREPROCESSING_PIPELINE:")
 for idx, (step_name, fn) in enumerate(PREPROCESSING_PIPELINE, start=1):
     print(f"  {idx}. {step_name} -> {fn.__name__}()")
 
-# 2. Đối chiếu số cờ ngoại lai, các ma trận đã chuẩn hóa và bảng tích hợp.
-#    Các phép so sánh số thực dùng dung sai 1e-12.
+# Đối chiếu cờ, ma trận chuẩn hóa và bảng tích hợp.
+# Dung sai số thực là 1e-12.
 state = run_preprocessing_pipeline(root, features=features, cutoff_year=DEFAULT_CUTOFF_YEAR)
 
 assert int(state["panel_outlier_mask"].sum().sum()) == int(ctx["panel_outlier_mask"].sum().sum())
@@ -456,14 +456,14 @@ np.testing.assert_allclose(state["X_train"], train_scaled.to_numpy(), rtol=0, at
 np.testing.assert_allclose(state["X_holdout"], holdout_scaled.to_numpy(), rtol=0, atol=1e-12)
 pd.testing.assert_frame_equal(state["panel"], reference, check_dtype=False, check_exact=False, rtol=1e-12, atol=1e-12)
 
-# 3. Hiển thị nhật ký để đối chiếu kết quả và thứ tự thực thi.
+# Đọc nhật ký thực thi.
 print("Số cờ ngoại lai trùng khớp. Các ma trận chuẩn hóa và bảng CSV khớp trong dung sai 1e-12.")
 show_md("**Bảng 5.1.** Nhật ký kiểm chứng 6 bước thực thi trong `PREPROCESSING_PIPELINE`.")
 display(pd.DataFrame(state["log"], columns=["Bước trong pipeline", "Kết quả thực thi"]))"""))
 
     md(nbf.v4.new_markdown_cell(r"""## 6. Kết quả đầu vào dùng cho STING
 
-Bảng tích hợp giữ cả **13 dòng thiếu ít nhất một trong hai điểm**. Có **869 dòng đủ 4.2 và 6.1** để mô tả toàn kỳ. Nhóm dùng **808 dòng 2011–2023** để tính tham số chuẩn hóa và dựng lưới. Cùng bộ chuẩn hóa được áp dụng cho **61 tỉnh đủ điểm năm 2024**. [Xem cách dựng lưới, gán nhãn và thống kê theo nhóm STING](Nhom15_STING_PAPI.ipynb)"""))
+**882 dòng = 869 đủ cặp + 13 thiếu điểm**. Trong 869 dòng, **808** dùng để chuẩn hóa và dựng lưới 2011–2023, **61** dùng để gán nhãn năm 2024."""))
 
     nb["cells"] = cells
     nb.metadata.kernelspec = {"display_name": "Python 3", "language": "python", "name": "python3"}
