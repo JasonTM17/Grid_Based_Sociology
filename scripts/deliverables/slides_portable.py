@@ -50,6 +50,12 @@ def _file_digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _authoring_digest() -> str:
+    """Match Git's LF representation of the text source, keeping binary hashes exact."""
+    source = AUTHORING_SOURCE.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(source).hexdigest()
+
+
 def _slide_count(path: Path) -> int:
     with zipfile.ZipFile(path) as archive:
         xml = ElementTree.fromstring(archive.read("ppt/presentation.xml"))
@@ -69,7 +75,7 @@ def freeze_template(source: Path, evidence: dict) -> None:
         "slide_count": evidence["slide_count"],
         "evidence_sha256": evidence_digest(evidence),
         "template_sha256": _file_digest(TEMPLATE),
-        "authoring_source_sha256": _file_digest(AUTHORING_SOURCE),
+        "authoring_source_sha256": _authoring_digest(),
         "evidence": _normalized(evidence),
     }
     with SNAPSHOT.open("w", encoding="utf-8", newline="\n") as handle:
@@ -88,7 +94,7 @@ def export_slides(evidence: dict, output_path: Path) -> Path:
             "Dữ liệu slide đã thay đổi. Dựng lại bằng --engine artifact, kiểm tra "
             "bố cục rồi cập nhật mẫu; không xuất bản số liệu cũ."
         )
-    if _file_digest(AUTHORING_SOURCE) != snapshot["authoring_source_sha256"]:
+    if _authoring_digest() != snapshot["authoring_source_sha256"]:
         raise ValueError(
             "Nguồn bố cục đã thay đổi. Dùng --engine artifact và duyệt lại trước khi xuất."
         )

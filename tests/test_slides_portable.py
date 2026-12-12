@@ -33,3 +33,15 @@ def test_portable_deck_rejects_changed_authoring_source(tmp_path, monkeypatch):
     monkeypatch.setattr(slides_portable, "AUTHORING_SOURCE", changed_source)
     with pytest.raises(ValueError, match="Nguồn bố cục đã thay đổi"):
         slides_portable.export_slides(evidence, tmp_path / "slides.pptx")
+
+
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n"])
+def test_portable_deck_accepts_equivalent_layout_line_endings(tmp_path, monkeypatch, newline):
+    evidence = json.loads(slides_portable.SNAPSHOT.read_text(encoding="utf-8"))["evidence"]
+    source = tmp_path / "build_slides.mjs"
+    content = slides_portable.AUTHORING_SOURCE.read_bytes().replace(b"\r\n", b"\n")
+    source.write_bytes(content.replace(b"\n", newline))
+    monkeypatch.setattr(slides_portable, "AUTHORING_SOURCE", source)
+    output = tmp_path / "slides.pptx"
+    slides_portable.export_slides(evidence, output)
+    assert output.read_bytes() == slides_portable.TEMPLATE.read_bytes()
