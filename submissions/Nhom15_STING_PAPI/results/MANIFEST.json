@@ -5,38 +5,38 @@
   "files": [
     {
       "path": "DEMO.md",
-      "bytes": 15661,
-      "sha256": "4b1fc219fec21227b92dfc5874089845a6329015fe7f0fb7db28a5e077c59bd3",
+      "bytes": 15780,
+      "sha256": "227b6d7b64d05ebd14dff905179521cdb28436e1a063120b995ddaa6835769aa",
       "role": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt"
     },
     {
       "path": "HUONG_DAN.txt",
       "bytes": 10735,
-      "sha256": "a49acdc011e84f9dd42349a9b0940697a342e22bcd4449d274439423e1d51c7a",
+      "sha256": "c874fc875fa34007d23670b5b9ac45fa0e218fe787473d27f72fd3396e5ed2e5",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 4572505,
-      "sha256": "402d8eaac72fbea8842af693444ba944d61557185ebcd49a3882acb94988fc5e",
+      "bytes": 4782605,
+      "sha256": "dfd0623f48f940e5f27060f5c208b948b5ec943352236dcca97413f2f5389930",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 5099951,
-      "sha256": "ec98c81399409192e2390f09a25bd5feb872507b40e00af8e40917609626dd88",
+      "bytes": 5165007,
+      "sha256": "203a03987d04aaa454cc684898b39bebfd5aa4b65486b4af5f5f29aa23807222",
       "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
       "path": "Nhom15_STING_PAPI.pptx",
-      "bytes": 82187,
-      "sha256": "7c5d54488748752da2a13c222ea5e686e6e287ffd43bc3dbc4e64554fd5e3486",
+      "bytes": 88017,
+      "sha256": "6510b7d426cbdfbae82e683f83cf1714e1cb8865b1ea1d1e69a12bd2ccaa8d03",
       "role": "Slide trình bày thống nhất (12 trang 16:9 kèm ghi chú)"
     },
     {
       "path": "Nhom15_STING_PAPI_MoRong.ipynb",
-      "bytes": 2113146,
-      "sha256": "d223c3bb57ffa8bbe6361fa6ddbcb22e2b87cb8a5e8238de9313934dbfbbc835",
+      "bytes": 2342747,
+      "sha256": "955a306719af1e5708fb0eedf646ef0555df26de21b33ca6cac2236f2c8cd29f",
       "role": "Notebook phân tích mở rộng STING × PAPI"
     },
     {
@@ -1088,6 +1088,12 @@
       "bytes": 16593,
       "sha256": "a72e21e463d8d796f39af4c1725d931e445429fc2a027047bd9b80a33b8c5d28",
       "role": "Giải phẫu lưới STING đóng băng: thống kê ô và tầng lưới, độ tin cậy của truy vấn từ trên xuống, hệ số góc log–log của thời gian theo số điểm, kiểm chứng gộp thống kê ô cha/con, recall tỉa nhánh và góc tăng trưởng từng bước"
+    },
+    {
+      "path": "scripts/analysis/sting_walkthrough.py",
+      "bytes": 7336,
+      "sha256": "e72dec8c03e5f364103aa38b0066631b62fb1dc82c638248c8b89f9edcd0538f",
+      "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
       "path": "scripts/common/cluster_evaluation.py",

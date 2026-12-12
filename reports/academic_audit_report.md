@@ -2,7 +2,7 @@
 
 **Mã học phần:** `MALE431984` (Nhập môn Học máy) · **Nhóm 15** · **Mốc hoàn thành:** M1 → M4 + Rà soát hoàn thiện trước khi nộp
 
-**Bản nộp hiện hành.** Báo cáo Word có bảy chương, 13 bảng đánh số, 18 hình và phần phân tích mã STING. Slide 11 trong bộ 12 slide so sánh điểm y tế công lập theo nhóm tỉnh. Các mục kiểm toán dưới đây ghi nhận phiên bản trước khi rút gọn báo cáo. Xem danh mục hiện hành trong [hướng dẫn demo](../submissions/Nhom15_STING_PAPI/DEMO.md).
+**Bản nộp hiện hành.** Báo cáo Word có bảy chương, 13 bảng đánh số, 21 hình và phần phân tích mã STING. Slide 11 trong bộ 12 slide so sánh điểm y tế công lập theo nhóm tỉnh. Các mục kiểm toán dưới đây ghi nhận phiên bản trước khi rút gọn báo cáo. Xem danh mục hiện hành trong [hướng dẫn demo](../submissions/Nhom15_STING_PAPI/DEMO.md).
 
 **Mốc rà soát M4.** Các bảng rà soát bên dưới ghi nhận cấu trúc và số liệu tại thời điểm M4, khi Word có 14 bảng phân tích và Slide 14 trình bày hệ thống tích hợp.
 

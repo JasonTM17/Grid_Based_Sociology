@@ -4,7 +4,7 @@
 
 | Tệp | Vai trò |
 |---|---|
-| `Nhom15_BaoCao_STING_PAPI.docx` | Báo cáo đồ án thống nhất (gộp giữa kỳ, cuối kỳ & thống kê bàn giao 63 tỉnh), có mục lục và danh mục hình, bảng tự động. Mục 4.5 trình bày quy trình thí nghiệm và các loại đánh giá; mục 5.9 trình bày đánh giá sau phân cụm (chỉ số trong: WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz; chỉ số ngoài: Rand index đếm theo cặp, ARI, NMI so với phân hoạch STING đóng băng); mục 6.8 trình bày ablation từng thành phần của STING; mục 6.9 trình bày hiệu năng tính toán và truy vấn vùng. Báo cáo có 18 hình, 13 bảng và 18 tài liệu tham khảo, trong đó [15]–[18] bổ sung cho phần đánh giá |
+| `Nhom15_BaoCao_STING_PAPI.docx` | Báo cáo đồ án thống nhất (gộp giữa kỳ, cuối kỳ & thống kê bàn giao 63 tỉnh), có mục lục và danh mục hình, bảng tự động. Mục 4.5 trình bày quy trình thí nghiệm và các loại đánh giá; mục 5.9 trình bày đánh giá sau phân cụm (chỉ số trong: WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz; chỉ số ngoài: Rand index đếm theo cặp, ARI, NMI so với phân hoạch STING đóng băng); mục 6.8 trình bày ablation từng thành phần của STING; mục 6.9 trình bày hiệu năng tính toán và truy vấn vùng. Báo cáo có 21 hình, 13 bảng và 18 tài liệu tham khảo, trong đó [15]–[18] bổ sung cho phần đánh giá |
 | [Thống kê kết quả phân cụm STING–PAPI năm 2024](thong-ke-63-tinh-2024.md) | Trung vị hai điểm, tỷ lệ dưới mốc 6.1, dịch chuyển nhãn và giới hạn hồi kiểm |
 | [Hướng dẫn sử dụng dashboard & phiếu tỉnh](huong-dan-dashboard-papi.md) | Cách cài đặt, lọc 63 tỉnh, đọc nhãn hiển thị, xuất CSV và in HTML Phiếu rà soát tỉnh |
 | [Ứng dụng và phát triển STING–PAPI](ung-dung-va-phat-trien-sting-papi.md) | Hồi kiểm ba cách chọn ca, độ ổn định theo năm và quy trình thẩm định độc lập |

@@ -145,11 +145,11 @@ function chart(s, type, name, config) {
     cell.fill = a ? C.paleTeal : b ? C.paleBlue : C.light;
     cell.text.style = { typeface: FONT, fontSize: 28, bold: a || b, color: a ? C.teal : b ? C.blue : C.gray, alignment: 'center', verticalAlignment: 'middle', insets: 10 };
   }
-  text(s, 'toy-result', '2 cụm × 7 điểm (A, B), 1 điểm nhãn −1\nKề góc chéo (0,1)−(1,2) không nối cụm', 775, 382, 445, 58, 17.5);
+  text(s, 'toy-result', 'DFS đi từ (0, 2) → (1, 2) và (2, 0) → (2, 1).\nHai cụm 7 điểm và một điểm lẻ (−1).', 775, 382, 445, 58, 17.5);
   text(s, 'implementation', 'PAPI 2D · Lưới 16 × 16 (L=3, f=4), min_count = 5.\nÁnh xạ từng trục xⱼ về [0, R−1], giữ bất biến\nz-score 869/869 ô và tắt mặc định significance_z.', 775, 456, 445, 142, 17.5, C.navy, true);
   text(s, 'synthetic', `Giả lập 240 điểm: ARI = ${dec(d.synthetic_ari)} · ${d.synthetic_clusters} cụm tách biệt · ${d.synthetic_noise}/240 điểm nhãn −1.`, 55, 620, 1165, 36, 19.5, C.teal, true);
   const { train_n, validation_n, rows: [three, five, eight] } = d.min_count_comparison;
-  notes(s, `Bài gốc dùng lưới phân cấp và thống kê ô để truy vấn. Nhóm cài đặt thêm kẹp biên, ổn định phép tính xác suất và tách bước dựng lưới, nối ô dày và gán điểm mới. Với P₁ = 10⁻¹⁸ và n = 10¹⁸, phép tính trực tiếp float64 cho 0. Dùng log1p và expm1 cho 0,6321205588285577. Ở minh họa 3 × 3, hai vùng đều có bảy điểm và chỉ chạm góc.\nChọn cấu hình trên ${train_n} quan sát học và ${validation_n} quan sát kiểm tra. Ngưỡng 5 phủ ${five.covered_validation}/${validation_n} và dẫn đầu lượt dò đã công bố với ${dec(five.score, 4)}. Ngưỡng 8 phủ ${eight.covered_validation}/${validation_n} và trượt bộ lọc. Ngưỡng 3 là phép tính bổ sung, phủ ${three.covered_validation}/${validation_n} và đạt ${dec(three.score, 4)}. Cụm lớn nhất ở ngưỡng 3 có ${three.largest_cluster} điểm, so với ${five.largest_cluster} ở ngưỡng 5.`, ['src/sting.py', 'src/high_dim.py', 'scripts/common/midterm_clustering.py', 'notebooks/Nhom15_STING_PAPI.ipynb', 'scripts/analysis/predict_sweep.py', 'results/predict_config_search.csv'], ['https://www.vldb.org/conf/1997/P186.PDF', 'https://doi.org/10.1145/276305.276314']);
+  notes(s, `Wang, Yang và Muntz [1, pp. 190–191] chọn ô theo truy vấn và dùng BFS theo mật độ lân cận. Nhóm nối các ô từ 5 điểm có chung cạnh bằng DFS. Cùng đồ thị thì BFS và DFS tìm cùng thành phần. Nhóm cài đặt thêm kẹp biên, ổn định phép tính xác suất và tách bước dựng lưới, nối ô dày và gán điểm mới. Với P₁ = 10⁻¹⁸ và n = 10¹⁸, phép tính trực tiếp float64 cho 0. Dùng log1p và expm1 cho 0,6321205588285577. Ở minh họa 3 × 3, hai vùng đều có bảy điểm và chỉ chạm góc. Khi ngăn xếp rỗng, DFS bắt đầu cụm mới từ ô dày chưa thăm.\nChọn cấu hình trên ${train_n} quan sát học và ${validation_n} quan sát kiểm tra. Ngưỡng 5 phủ ${five.covered_validation}/${validation_n} và dẫn đầu lượt dò đã công bố với ${dec(five.score, 4)}. Ngưỡng 8 phủ ${eight.covered_validation}/${validation_n} và trượt bộ lọc. Ngưỡng 3 là phép tính bổ sung, phủ ${three.covered_validation}/${validation_n} và đạt ${dec(three.score, 4)}. Cụm lớn nhất ở ngưỡng 3 có ${three.largest_cluster} điểm, so với ${five.largest_cluster} ở ngưỡng 5.`, ['src/sting.py', 'src/high_dim.py', 'scripts/common/midterm_clustering.py', 'notebooks/Nhom15_STING_PAPI.ipynb', 'scripts/analysis/predict_sweep.py', 'results/predict_config_search.csv'], ['https://www.vldb.org/conf/1997/P186.PDF', 'https://doi.org/10.1145/276304.276314']);
 }
 // 04. Historical reference distribution.
 {
@@ -232,13 +232,19 @@ function chart(s, type, name, config) {
   text(s,'finding','4/7 tỉnh rời Cụm 2 tăng cả hai điểm PAPI.',60,560,1150,82,38,C.teal,true);
   notes(s, 'Một tỉnh vào Cụm 2 dù cả hai điểm giảm. Dự báo chỉ nhận diện 0/11 tỉnh ngoài vùng dày. Phân biệt kết quả dự báo với nhãn từ điểm đã quan sát.', ['results/predict_all_years.csv']);
 }
-// 09. Two-dimensional grid sensitivity.
+// 09. Diagonal joins and partial-cell counts.
 {
-  const s = slide('Vì sao nhóm giữ lưới đều hai chiều?');
-  table(s,'grid-test',[['Cách chia ô','Ngoài vùng dày'],['STING chia đều','19,6%'],['QuantileSTING theo phân vị','49,0%']],60,175,[430,255],[80,90,90],25);
-  paragraph(s,'dimensions','Khi tăng số chiều','Với 16 khoảng mỗi trục, số ô tăng từ 256 lên 4.096 khi thêm một trục. Nhiều ô không đủ 5 điểm.',785,175,425,320,25);
-  text(s,'subspace','CLIQUE tìm vùng dày trên các tập con của chỉ tiêu. Hai trục PAPI giúp truy vết từng tỉnh.',60,520,1150,125,28,C.teal,true);
-  notes(s,'So sánh cùng 808 quan sát, lưới 16 × 16 và ngưỡng 5.', ['results/high_dim_sting.csv']);
+  const s = slide('Nối thêm góc và đếm phần ô cắt biên');
+  const w = d.walkthrough;
+  text(s,'sample','808 điểm PAPI 2011–2023   ·   Lưới 16 × 16   ·   Ngưỡng 5 điểm',60,120,1150,50,25,C.teal,true);
+  text(s,'joins','Hai góc nối ba cụm thành một',60,195,555,50,28,C.navy,true);
+  table(s,'links',[['Cụm','Cặp ô chạm góc'],['0 và 2',w.links[0]],['1 và 2',w.links[1]]],60,255,[165,370],[60,70,70],23);
+  text(s,'same','Nối cạnh cho 3 cụm. Nối thêm góc cho 1 cụm. Cả hai cách giữ 56 ô dày và 650 điểm.',60,475,535,125,24,C.teal,true);
+  text(s,'queries','Sai số trên 200 vùng truy vấn',650,195,575,50,28,C.navy,true);
+  table(s,'errors',[['Cách đếm','MAE (điểm)','Đếm thừa'],['Chỉ lấy ô nằm trọn',dec(w.mae_whole),'0/200'],['Ước lượng thêm ô biên',dec(w.mae_est),w.over+'/'+w.n]],650,255,[270,153,147],[60,70,70],20);
+  text(s,'example','Hộp ở tâm có '+w.exact+' điểm. Chỉ đếm ô trọn cho '+w.whole+', ước lượng cho '+dec(w.estimate)+'.',650,475,570,125,24,C.teal,true);
+  text(s,'subspace','Ngoài vùng dày có 19,6% với lưới đều và 49,0% với QuantileSTING. CLIQUE [4] tìm cụm trên tập con các chỉ tiêu.',60,610,1160,88,21);
+  notes(s,'MAE là sai số tuyệt đối trung bình so với quét từng điểm. Dùng 200 hộp có điểm, hạt giống 42 và confidence = 1. Ước lượng có sai số lớn hơn ở '+w.worse+' hộp.', ['scripts/analysis/sting_walkthrough.py','results/high_dim_sting.csv']);
 }
 // 10. Shift the grid and remove each province’s history separately.
 {

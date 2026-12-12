@@ -90,6 +90,7 @@ PACKAGE_SCRIPTS = (
     "analysis/stakeholder_summary",
     "analysis/sting_2d_deep_dive",
     "analysis/sting_grid_anatomy",
+    "analysis/sting_walkthrough",
     "supervised/classifier_label_baselines",
     "supervised/course_supervised_baselines",
     "supervised/predict_supervised",
@@ -415,8 +416,8 @@ Sinh viên thực hiện:
 {PACKAGE_NAME}/
 ├── {REPORT_NAME}       Báo cáo đồ án (Word có mục lục và danh mục tự động)
 ├── {SLIDES_NAME}              Slide thuyết trình 12 trang 16:9 kèm ghi chú
-├── {ANALYSIS_NOTEBOOK}             Notebook phân tích chính STING × PAPI (20 ô mã)
-├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (13 ô mã, gồm khởi tạo)
+├── {ANALYSIS_NOTEBOOK}             Notebook phân tích chính STING × PAPI (31 ô mã)
+├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (17 ô mã, gồm khởi tạo)
 ├── {PREPROCESSING_NOTEBOOK}          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
 ├── requirements.txt                    Danh mục thư viện Python cố định
@@ -444,7 +445,7 @@ python -m nbconvert --to notebook --execute {EXTENDED_NOTEBOOK} --output {Path(E
 python -m streamlit run app.py
 
 Mỗi notebook có thể chạy từ kernel mới. Mục 7.2 của báo cáo ghi số ô mã của từng
-tệp: 20 ô thuộc notebook chính, 13 ô thuộc notebook phân tích mở rộng và 9 ô thuộc
+tệp: 31 ô thuộc notebook chính, 17 ô thuộc notebook phân tích mở rộng và 9 ô thuộc
 notebook tiền xử lý.
 
 Hướng dẫn sử dụng dashboard: reports/huong-dan-dashboard-papi.md.

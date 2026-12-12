@@ -242,7 +242,8 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
 
 
 def test_post_clustering_evaluation_group_is_complete_in_the_catalog():
-    assert len(PACKAGE_SCRIPTS) == 41
+    assert len(PACKAGE_SCRIPTS) == 42
+    assert "analysis/sting_walkthrough" in PACKAGE_SCRIPTS
     assert "common/papi_quality" in PACKAGE_SCRIPTS
     assert len(PACKAGE_RESULTS) == 68
     assert "sting_stability_2024.csv" in PACKAGE_RESULTS

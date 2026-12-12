@@ -292,9 +292,9 @@ def apply_reference_style(document):
         tof.font.color.rgb = BLACK
         tof.paragraph_format.left_indent = Twips(0)
         tof.paragraph_format.right_indent = Twips(560)
-        tof.paragraph_format.line_spacing = 1.2
+        tof.paragraph_format.line_spacing = 1.05
         tof.paragraph_format.space_before = Pt(0)
-        tof.paragraph_format.space_after = Pt(3)
+        tof.paragraph_format.space_after = Pt(2)
         tof.paragraph_format.tab_stops.clear_all()
         tof.paragraph_format.tab_stops.add_tab_stop(Twips(TEXT_WIDTH), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
     for paragraph in document.paragraphs:

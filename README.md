@@ -21,6 +21,8 @@ Tham khảo: [STING — Wang, Yang & Muntz (VLDB 1997)](https://www.vldb.org/con
 
 ## Phân cụm STING và độ nhạy theo tỉnh
 
+Để theo dõi cách STING tạo cụm, xem Hình 1.2 trong notebook chính. Hình này ghi thứ tự DFS trên lưới 3 × 3. Trong notebook mở rộng, Hình 9.1 chỉ ra hai cặp ô chạm góc làm ba cụm nhập thành một. Hình 12.1 đối chiếu hai cách đếm với phép quét từng điểm trên 200 hộp có dữ liệu. Khi ước lượng thêm phần ô bị cắt, sai số tuyệt đối trung bình giảm từ 39,145 xuống 2,700 điểm mỗi hộp, nhưng có 71 hộp bị đếm thừa.
+
 Trong [phân tích STING trên PAPI](notebooks/Nhom15_STING_PAPI.ipynb#cum-papi), **4/7 tỉnh rời Cụm 2 từ 2023 sang 2024 vẫn tăng cả hai điểm 4.2 và 6.1**. Vì vậy, cần xem điểm gốc khi diễn giải [dịch chuyển giữa các nhóm](notebooks/Nhom15_STING_PAPI.ipynb#dich-chuyen).
 
 [Mục 9 của notebook mở rộng](notebooks/Nhom15_STING_PAPI_MoRong.ipynb#kiem-tra-tinh) kiểm tra 61 tỉnh đủ điểm năm 2024. Qua 16 vị trí lưới, **41 tỉnh luôn trong vùng dày, 8 luôn ngoài và 12 đổi trạng thái**. Khi lần lượt bỏ lịch sử của từng tỉnh, giữ cấu hình và tính lại tham số chuẩn hóa cùng lưới từ các tỉnh còn lại đến hết 2023, **60/61 tỉnh** giữ trạng thái. Chỉ Đồng Nai chuyển từ trong ra ngoài vùng dày.

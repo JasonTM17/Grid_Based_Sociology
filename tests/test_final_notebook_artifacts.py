@@ -110,7 +110,7 @@ def test_final_notebook_has_code_cells(final_notebook: dict):
     code_cells = [
         cell for cell in final_notebook.get("cells", []) if cell.get("cell_type") == "code"
     ]
-    assert len(code_cells) == 20
+    assert len(code_cells) == 31
 
 
 def test_final_notebook_skips_incomplete_loose_folder(final_notebook, tmp_path, monkeypatch):
@@ -178,8 +178,11 @@ def test_main_notebook_intro_omits_repeated_outline_and_guide(final_notebook: di
 
 
 def test_2024_notebook_statistics_use_the_observed_points(final_notebook: dict):
-    stats_cell = next(cell for cell in final_notebook["cells"] if "papi-2024-statistics" in cell["metadata"].get("tags", []))
-    displays = [output["data"] for output in stats_cell["outputs"] if "data" in output]
+    displays = [
+        output["data"] for cell in final_notebook["cells"]
+        if "papi-2024-statistics" in cell["metadata"].get("tags", [])
+        for output in cell["outputs"] if "data" in output
+    ]
     markdown = ["".join(data.get("text/markdown", "")) for data in displays]
     group_table = next(text for text in markdown if text.startswith("| Nhóm mô tả"))
     comparison = next(text for text in markdown if "Khoảng Q1–Q3 của 6.1" in text and text.startswith("|"))
@@ -240,7 +243,7 @@ def test_2024_notebook_statistics_use_the_observed_points(final_notebook: dict):
 
 
 def test_observed_grid_table_distinguishes_empty_and_sparse_cells(final_notebook: dict):
-    trace = next(cell for cell in final_notebook["cells"] if "papi-reference-grid-trace" in cell["metadata"].get("tags", []))
+    trace = next(cell for cell in final_notebook["cells"] if "papi-observed-grid" in cell["metadata"].get("tags", []))
     table = next(
         (text for output in trace["outputs"]
          if "Kết quả gán 2024" in (text := "".join(output.get("data", {}).get("text/markdown", "")))),
@@ -287,7 +290,9 @@ def test_reference_grid_trace_matches_published_assignment(final_notebook: dict)
         "2024": (observed["grid_cell"], observed["reference_count"], observed["cluster"]),
     }
     figures = [output for output in outputs if "image/png" in output.get("data", {})]
-    assert len(figures) == 5
+    assert len(figures) == 1
+    maps = next(cell for cell in final_notebook["cells"] if "papi-year-maps" in cell["metadata"].get("tags", []))
+    assert sum("image/png" in out.get("data", {}) for out in maps["outputs"]) == 4
     alt = figures[0]["metadata"]["image/png"]["alt"]
     assert "2023 ở ô (13, 9)" in alt and f"2024 ở ô {observed['grid_cell']}" in alt
     caption = outputs[outputs.index(figures[0]) - 1]["data"]["text/markdown"]

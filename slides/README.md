@@ -6,11 +6,11 @@
 
 | Trang | Trọng tâm |
 |---|---|
-| 1–3 | Câu hỏi nghiên cứu, hai chỉ tiêu PAPI và cách nối ô dày |
+| 1–3 | Câu hỏi nghiên cứu, hai chỉ tiêu PAPI và thứ tự DFS khi nối các ô dày |
 | 4–5 | Phân bố 808 quan sát lịch sử và so sánh thuật toán trên mẫu chung |
 | 6–7 | 63 tỉnh năm 2024, ma trận chuyển trạng thái và phép tính ô của Lạng Sơn |
 | 8 | Thay đổi điểm của 59 tỉnh đủ dữ liệu hai năm |
-| 9–10 | Chia đều và chia theo phân vị, dịch lưới 16 vị trí, bỏ lịch sử từng tỉnh |
+| 9–10 | Hai cặp ô chéo, sai số đếm trên 200 vùng truy vấn, dịch lưới 16 vị trí và bỏ lịch sử từng tỉnh |
 | 11–12 | Trung vị, khoảng tứ phân vị, mốc y tế và kết luận |
 
 [Kịch bản 15 phút](../reports/on-tap/presentation_script.md) đi theo thứ tự trên. Ghi chú trang 8 và 10 dành cho câu hỏi về dự báo, hồi quy, PCI và kiểm định thống kê.

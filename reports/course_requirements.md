@@ -53,7 +53,7 @@ Trang 17 của bài giảng về tiền xử lý yêu cầu bài nhóm chạy pi
 
 Bìa dùng mẫu `Report-proj.pdf.docx` được cung cấp ngày 27/11/2026, với khung đen một nét, ba dòng tên trường/khoa/bộ môn, logo, sinh viên, đề tài, tên môn, giảng viên hướng dẫn và niên khóa 2024–2028. Thông tin của Nhóm 15 thay cho các vùng tô vàng trong mẫu.
 
-Thân báo cáo có bảy chương. Chương 2 giải thích các bước STING bằng hình, đoạn mã và ca kiểm chứng. Mục 4.5 nêu quy trình thí nghiệm sáu bước và năm loại đánh giá. Mục 5.3–5.4 đối chiếu kết quả gán nhãn, chuyển trạng thái và cách tính ô của Lạng Sơn. Mục 5.9 trình bày đánh giá sau phân cụm; mục 6.8 trình bày ablation từng thành phần của STING; mục 6.9 trình bày hiệu năng tính toán. Chương 6 tóm tắt độ nhạy của lưới và giới hạn diễn giải. Báo cáo có 18 hình, 13 bảng và 18 tài liệu tham khảo, trong đó [15]–[18] bổ sung cho phần đánh giá sau phân cụm. [Ghi chú định dạng](report_format_notes.md) lưu thông số bìa và cách dựng lại tài liệu.
+Thân báo cáo có bảy chương. Chương 2 giải thích các bước STING bằng hình, đoạn mã và ca kiểm chứng. Mục 4.5 nêu quy trình thí nghiệm sáu bước và năm loại đánh giá. Mục 5.3–5.4 đối chiếu kết quả gán nhãn, chuyển trạng thái và cách tính ô của Lạng Sơn. Mục 5.9 trình bày đánh giá sau phân cụm; mục 6.8 trình bày ablation từng thành phần của STING; mục 6.9 trình bày hiệu năng tính toán. Chương 6 tóm tắt độ nhạy của lưới và giới hạn diễn giải. Báo cáo có 21 hình, 13 bảng và 18 tài liệu tham khảo, trong đó [15]–[18] bổ sung cho phần đánh giá sau phân cụm. [Ghi chú định dạng](report_format_notes.md) lưu thông số bìa và cách dựng lại tài liệu.
 
 ## Hồ sơ theo yêu cầu môn học
 

@@ -25,6 +25,7 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from scripts.deliverables.academic_references import REFERENCES  # noqa: E402
 from scripts.deliverables.slides_portable import TEMPLATE  # noqa: E402
 
 OUT = ROOT / "slides" / "Nhom15_STING_PAPI.pptx"
@@ -280,7 +281,7 @@ def build_detailed_deck(
         if sh.name == "goals" and sh.has_text_frame:
             paras = sh.text_frame.paragraphs
             goal_lines = [
-                "Thuật toán gốc: Wei Wang, Jiong Yang & Richard R. Muntz (VLDB 1997)",
+                "Wei Wang, Jiong Yang & Richard R. Muntz (VLDB 1997) [1]",
                 "63 tỉnh, thành phố   ·   Dịch chuyển giữa các cụm   ·   Độ nhạy của lưới STING",
             ]
             for idx, txt in enumerate(goal_lines):
@@ -294,12 +295,12 @@ def build_detailed_deck(
     s3 = prs.slides[2]
     _clear_slide_shapes(s3)
     _add_chrome(s3, "STING tạo cụm từ những ô nào?")
-    _add_text(s3, "steps-title", "Lưới thống kê của Wang, Yang & Muntz (1997)",
+    _add_text(s3, "steps-title", "Từ STING của Wang, Yang & Muntz [1] đến PAPI",
               55, 133, 690, 45, 26, COLORS["teal"], True)
     for i, (title, line) in enumerate([
-        ("1. Chia lưới", "fit() đếm số quan sát tỉnh–năm trong từng ô ở ba tầng 1 × 1, 4 × 4 và 16 × 16."),
-        ("2. Nối các ô dày", "cluster() giữ ô có ít nhất 5 quan sát lịch sử trên lưới PAPI và nối các ô dày chung cạnh bằng DFS."),
-        ("3. Gán nhãn năm 2024", "predict() tra vị trí của cặp điểm trên lưới đã dựng. Điểm ngoài vùng dày nhận nhãn −1."),
+        ("Bài gốc [1]  ·  Tìm vùng theo truy vấn", "Dùng khoảng tin cậy để chọn ô liên quan. BFS mở rộng vùng theo mật độ trung bình của lân cận."),
+        ("Nhóm 15  ·  Nối ô trên hai trục PAPI", "Trên lưới 16 × 16, nhóm giữ ô có ít nhất 5 điểm lịch sử. DFS nối các ô dày chung cạnh."),
+        ("Nhóm 15  ·  Gán nhãn năm 2024", "Tra ô trên lưới 2011–2023. Điểm ở ô thưa, ô rỗng hoặc ngoài miền nhận nhãn −1."),
     ]):
         y = 204 + 126*i
         _add_text(s3, f"step-{i}", title, 55, y, 670, 38, 26, COLORS["navy"], True)
@@ -328,8 +329,11 @@ def build_detailed_deck(
             run.font.bold = (is_a or is_b)
             run.font.size = _pt(28)
             run.font.color.rgb = COLORS["teal"] if is_a else (COLORS["blue"] if is_b else COLORS["gray"])
-    _add_text(s3, "toy-result", "Hai vùng chỉ chạm góc nên tạo hai cụm, mỗi cụm 7 điểm. Điểm lẻ nhận nhãn −1.",
-              765, 396, 452, 132, 23)
+    _add_text(s3, "dfs-order", "Thứ tự DFS khi chỉ nối cạnh", 765, 390, 460, 39, 24, COLORS["navy"], True)
+    for j, path in enumerate(["Cụm 0     (0, 2) → (1, 2)     7 điểm", "Cụm 1     (2, 0) → (2, 1)     7 điểm"]):
+        _add_text(s3, f"dfs-{j}", path, 765, 435+j*39, 470, 38, 23, COLORS[("teal", "blue")[j]], True)
+    _add_text(s3, "toy-result", "Gốc ở trái dưới. Điểm lẻ nhận nhãn −1.",
+              765, 521, 480, 62, 21)
     _add_text(s3, "synthetic",
               f"Kiểm chứng trên 240 điểm giả lập   ·   ARI = {_dec(evidence['synthetic_ari'])}   ·   {evidence['synthetic_noise']} điểm ngoài vùng dày",
               55, 594, 1165, 43, 25, COLORS["teal"], True)
@@ -341,9 +345,9 @@ def build_detailed_deck(
     validation_n = selection["validation_n"]
     _set_notes(
         s3,
-        "Bài gốc dùng lưới phân cấp và thống kê ô để truy vấn. Nhóm cài đặt thêm kẹp biên, ổn định phép tính xác suất và tách bước dựng lưới, nối ô dày và gán điểm mới. "
+        "Bài gốc [1, pp. 190–191] lọc ô từ trên xuống theo điều kiện truy vấn. Nhóm giữ lưới phân cấp 1 × 1, 4 × 4, 16 × 16 và gộp thống kê từ ô con lên ô cha. fit() dựng lưới, cluster() tìm thành phần liên thông, predict() tra nhãn. BFS và DFS tìm cùng thành phần trên cùng đồ thị. Kết quả đổi khi chọn ô hoặc đổi quan hệ kề. Ngưỡng 5 do nhóm chọn. query_top_down() là phép thử riêng, không tạo nhãn PAPI. "
         "Với P₁ = 10⁻¹⁸ và n = 10¹⁸, phép tính trực tiếp float64 cho 0. Dùng log1p và expm1 cho 0,6321205588285577. "
-        "Ở minh họa 3 × 3, hai vùng đều có bảy điểm và chỉ chạm góc.\n"
+        "Xét ô (0, 2), đưa (1, 2) vào ngăn xếp. Lấy (1, 2) ra thì không còn ô dày kề cạnh chưa thăm. Ngăn xếp rỗng kết thúc cụm 0. Bắt đầu lại từ (2, 0) rồi đến (2, 1). Hai vùng chỉ chạm góc.\n"
         f"Chọn cấu hình trên {selection['train_n']} quan sát học và {validation_n} quan sát kiểm tra. "
         f"Ngưỡng 5 phủ {five['covered_validation']}/{validation_n} và dẫn đầu lượt dò đã công bố với {_dec(five['score'], 4)}. "
         f"Ngưỡng 8 phủ {eight['covered_validation']}/{validation_n} và trượt bộ lọc. Ngưỡng 3 là phép tính bổ sung, "
@@ -351,7 +355,7 @@ def build_detailed_deck(
         f"Cụm lớn nhất ở ngưỡng 3 có {three['largest_cluster']} điểm, so với {five['largest_cluster']} ở ngưỡng 5.",
         ["src/sting.py", "src/high_dim.py", "scripts/common/midterm_clustering.py", "notebooks/Nhom15_STING_PAPI.ipynb",
          "scripts/analysis/predict_sweep.py", "results/predict_config_search.csv"],
-        ["https://www.vldb.org/conf/1997/P186.PDF", "https://doi.org/10.1145/276305.276314"],
+        ["https://www.vldb.org/conf/1997/P186.PDF", "https://doi.org/10.1145/276304.276314"],
     )
 
     # ------------------------------------------------------------------
@@ -427,7 +431,7 @@ def build_detailed_deck(
     _add_text(
         s5,
         "shared",
-        f"Silhouette dùng mẫu giao {evidence['shared_n']} điểm. DB và CH tính trên tập đã vào cụm của từng phương pháp.",
+        f"Silhouette [7] dùng mẫu giao {evidence['shared_n']} điểm. DB [9] và CH [10] tính trên các điểm vào cụm của từng phương pháp.",
         55,
         459,
         1170,
@@ -496,7 +500,7 @@ def build_detailed_deck(
         color=COLORS["teal"],
         bold=True,
     )
-    _add_text(s2, "feature-heading", "Hai chỉ tiêu dùng để phân cụm", 60, 190, 545, 34, size_px=23, color=COLORS["teal"], bold=True)
+    _add_text(s2, "feature-heading", "Hai chỉ tiêu PAPI [2], [3]", 60, 190, 545, 34, size_px=23, color=COLORS["teal"], bold=True)
     _add_table(
         s2,
         "features",
@@ -657,30 +661,51 @@ def build_detailed_deck(
     # ------------------------------------------------------------------
     s9 = prs.slides[8]
     _clear_slide_shapes(s9)
-    _add_chrome(s9, "Vì sao nhóm giữ lưới đều hai chiều?")
-    hd = evidence["high_dim"]
-    _add_text(s9, "axis", "Cùng 808 quan sát lịch sử, lưới 16 × 16 và ngưỡng 5 điểm",
-              60, 135, 1160, 52, 27, COLORS["teal"], True)
-    _add_table(s9, "robustness", [
-        ["Cách chia ô", "Ngoài vùng dày"],
-        ["STING chia đều", "19,6%"],
-        ["QuantileSTING theo phân vị", _pct(hd["q2d_noise"])],
-    ], 60, 217, [369, 222], [63, 80, 80], font_px=24)
-    _add_text(s9, "reason", "Chia theo phân vị làm tỷ lệ ngoài vùng dày tăng hơn gấp đôi trên cặp chỉ tiêu 4.2 và 6.1.",
-              60, 478, 586, 155, 25, COLORS["navy"], True)
-    _add_text(s9, "hd-head", "Khi tăng số chiều", 706, 216, 501, 51, 29, COLORS["navy"], True)
-    _add_text(s9, "hd-steps",
-              "Nếu mỗi trục có 16 khoảng, lưới hai chiều có 256 ô. Thêm một trục làm số ô tăng lên 4.096. "
-              "Với ít quan sát, nhiều ô không đủ 5 điểm.",
-              706, 282, 500, 183, 24)
-    _add_text(s9, "clique",
-              "CLIQUE tìm vùng dày trên các tập con của chỉ tiêu. Nhóm giữ hai trục PAPI để truy vết từng tỉnh.",
-              706, 484, 500, 171, 24)
+    _add_chrome(s9, "Nối thêm góc và đếm phần ô cắt biên")
+    w = evidence["walkthrough"]
+    _add_text(s9, "axis", "808 điểm PAPI 2011–2023   ·   Lưới 16 × 16   ·   Ngưỡng 5 điểm",
+              60, 122, 1170, 45, 25, COLORS["teal"], True)
+    _add_text(s9, "bridge-title", "Hai góc nối ba cụm thành một", 60, 192, 590, 45, 28, COLORS["navy"], True)
+    # Phóng to ô x = 5..7, y = 4..7. Màu là nhãn khi kề cạnh.
+    detail = _add_table(s9, "links", w["detail"], 60, 255, [70]*3, [57]*4, font_px=24).table
+    for i, row in enumerate(w["detail"]):
+        for j, value in enumerate(row):
+            cell = detail.cell(i, j)
+            tone = {(1, 0): "orange", (3, 1): "blue"}.get((i, j), "teal")
+            cell.fill.fore_color.rgb = COLORS[tone if value != "–" else "light"]
+            para = cell.text_frame.paragraphs[0]
+            para.alignment = PP_ALIGN.CENTER
+            para.runs[0].font.bold = True
+            para.runs[0].font.color.rgb = COLORS["white" if value != "–" else "gray"]
+    for j, link in enumerate(w["links"]):
+        _add_text(s9, f"pair-{j}", f"Cụm {j} nối với cụm 2", 298, 255+116*j, 322, 36, 23,
+                  COLORS[("orange", "blue")[j]], True)
+        _add_text(s9, f"coords-{j}", link, 298, 300+116*j, 321, 45, 25, COLORS["navy"])
+    _add_text(s9, "legend", "Ô trái dưới là (5, 4). Mỗi số là số điểm trong ô.\nDấu gạch chỉ ô có dưới 5 điểm.",
+              60, 498, 555, 62, 20, COLORS["gray"])
+    _add_text(s9, "same", "Cả hai cách giữ 56 ô dày và 650 điểm.", 60, 560, 570, 54, 23, COLORS["teal"], True)
+    _add_text(s9, "edge-title", "Sai số trên 200 vùng truy vấn", 649, 192, 580, 45, 28, COLORS["navy"], True)
+    _add_table(s9, "query-errors", [
+        ["Cách đếm", "MAE (điểm)", "Đếm thừa"],
+        ["Chỉ lấy ô nằm trọn", _dec(w["mae_whole"]), "0/200"],
+        ["Ước lượng thêm ô biên", _dec(w["mae_est"]), f"{w['over']}/{w['n']}"],
+    ], 650, 255, [272, 154, 143], [55, 72, 72], font_px=22)
+    _add_text(s9, "mae", "MAE là sai số tuyệt đối trung bình so với quét từng điểm.",
+              650, 470, 572, 75, 21, COLORS["gray"])
+    _add_text(s9, "example", f"Hộp ở tâm có {w['exact']} điểm. Ô trọn vẹn cho {w['whole']}, ước lượng cho {_dec(w['estimate'])}.",
+              650, 546, 573, 78, 23, COLORS["teal"], True)
+    _add_text(s9, "clique", "Ngoài vùng dày: lưới đều 19,6%, QuantileSTING 49,0%. CLIQUE [4] tìm cụm trên tập con các chỉ tiêu.",
+              60, 644, 1168, 60, 21, COLORS["navy"])
     _set_notes(
         s9,
+        "Góc trái dưới của phần lưới phóng to là ô (5, 4). Hai chấm nối chéo trong Hình 9.1 ghép cụm 0 và 1 vào cụm 2. "
+        "158 điểm ngoài cụm không đổi. Phép thử bên phải là câu hỏi khác: vùng truy vấn cắt qua ô. "
+        "Đặt confidence = 1. Lấy 200 hộp có điểm với hạt giống 42. Tính sai số trước khi làm tròn. "
+        f"Trong {w['over']} hộp đếm thừa, sai số có thể nhỏ. Trên cả mẫu chỉ {w['worse']} hộp có sai số tuyệt đối lớn hơn cách cũ. "
+        "Muốn đếm chính xác cần kiểm tra từng điểm trong các ô bị cắt. "
         "Trên 808 điểm, lưới đều tạo 3 cụm, lưới phân vị tạo 24 cụm. Giữ nguyên số khoảng trên mỗi trục làm số ô tăng nhanh theo số chiều. "
         "Rà 28 cặp và 56 bộ ba cho thấy một cụm thường chi phối số điểm được gán. Subspace CLIQUE ở 5D đều phủ 34% năm 2024, còn 4D phân vị phủ 21%. QuantileSTING 8D sàng lọc ở ngưỡng 7 cho bốn cụm và phủ 60,7% năm 2024. Exp E giảm 79,6–82,8% số ô thăm ở hai hộp nhỏ. Trên 2D 16 × 16, chia phân vị có 49,0% điểm ngoài vùng dày nên nhóm giữ cấu hình lưới đều 3/4/5/2.",
-        ["results/robustness.csv", "src/high_dim.py", "scripts/analysis/high_dim_sting.py", "results/high_dim_sting.csv", "results/rigor_regime_and_sting_bench.csv"],
+        ["scripts/analysis/sting_walkthrough.py", "notebooks/Nhom15_STING_PAPI_MoRong.ipynb", "results/robustness.csv", "src/high_dim.py", "scripts/analysis/high_dim_sting.py", "results/high_dim_sting.csv", "results/rigor_regime_and_sting_bench.csv"],
     )
 
     # ------------------------------------------------------------------
@@ -800,6 +825,21 @@ def build_detailed_deck(
         ["reports/Nhom15_BaoCao_STING_PAPI.docx", "results/papi_observed_grid_2024.csv",
          "results/predict_all_years.csv", "results/sting_stability_2024.csv"],
         ["https://www.vldb.org/conf/1997/P186.PDF", "https://papi.org.vn/"])
+
+    # The reviewed template may already contain notes from a previous build.
+    marker = "\n\nTài liệu tham khảo theo số trong báo cáo\n"
+    sources = {
+        1: (1,), 2: (2, 3), 3: (1, 12), 4: (2,), 5: (6, 7, 8, 9, 10, 12, 13),
+        6: (2, 3), 7: (2, 3), 8: (2, 14), 9: (1, 4), 10: (2,), 11: (2, 3), 12: (1, 2, 3),
+    }
+    for number, refs in sources.items():
+        frame = prs.slides[number - 1].notes_slide.notes_text_frame
+        prose = frame.text.split(marker)[0].rstrip()
+        entries = []
+        for idx in refs:
+            citation, links = REFERENCES[idx - 1]
+            entries.append(f"[{idx}] {citation.replace('*', '')} {' '.join(links)}")
+        frame.text = prose + marker + "\n".join(entries)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out_path))

@@ -1,10 +1,46 @@
 {
   "schema_version": 1,
   "slide_count": 12,
-  "evidence_sha256": "0d63d05dc8a438682c5dbf243a2bf1e970f79794413be893c5d08737e0299a2d",
-  "template_sha256": "7c5d54488748752da2a13c222ea5e686e6e287ffd43bc3dbc4e64554fd5e3486",
-  "authoring_source_sha256": "1044f65b733dcea98b0a1db2d07c284329f9fc0c4a12883bbc59d3c58af4b0e9",
+  "evidence_sha256": "f2657ca76591986bc859e1e8e20914720fba3f328e7f1cc1692c12952c52270e",
+  "template_sha256": "6510b7d426cbdfbae82e683f83cf1714e1cb8865b1ea1d1e69a12bd2ccaa8d03",
+  "authoring_source_sha256": "9e0936c9c14fa0d62353d7d9a55781495dbc7517c9d4b4058a9bd7a388fff4d8",
   "evidence": {
+    "walkthrough": {
+      "n": 200,
+      "mae_whole": 39.145,
+      "mae_est": 2.6997450951,
+      "over": 71,
+      "worse": 3,
+      "detail": [
+        [
+          "–",
+          "7",
+          "14"
+        ],
+        [
+          "5",
+          "–",
+          "6"
+        ],
+        [
+          "–",
+          "–",
+          "6"
+        ],
+        [
+          "–",
+          "6",
+          "–"
+        ]
+      ],
+      "exact": 190,
+      "whole": 108,
+      "estimate": 187.0265287671,
+      "links": [
+        "(5, 6) ↔ (6, 7)",
+        "(6, 4) ↔ (7, 5)"
+      ]
+    },
     "province_stats": {
       "profiles": [
         [
@@ -392,8 +428,11 @@
       }
     },
     "source_sha256": {
-      "scripts/deliverables/build_slides.py": "bb7fc61bc13fbfbbfffc7c640fc8017dd2a0c89f42a0c94907a9f0c73f99127d",
-      "scripts/deliverables/slides_author.py": "206a12f00f27924694f26be8c6a34f799f7ae387c939bf6febc0993c97afb30b",
+      "scripts/deliverables/academic_references.py": "6170933098d6b2e59d0acb250f9e01f066aa37ee9ac2628d0daab7b3a5df9e9c",
+      "scripts/analysis/sting_walkthrough.py": "e72dec8c03e5f364103aa38b0066631b62fb1dc82c638248c8b89f9edcd0538f",
+      "scripts/analysis/sting_grid_anatomy.py": "a72e21e463d8d796f39af4c1725d931e445429fc2a027047bd9b80a33b8c5d28",
+      "scripts/deliverables/build_slides.py": "b0e4cb790479bde94ad8a744cd9e7924a1bdc612122085b0e2d1546aa9c910c5",
+      "scripts/deliverables/slides_author.py": "02b77b110addfa0d1bcb6d2430d43c474d5b2627fd28351fd810b61d90381b0a",
       "scripts/deliverables/slides_chart_workbooks.py": "67f39e5eb1f459ac31fadb777e2e04351265c07cb4de1c2e90219126cd2d54a7",
       "scripts/deliverables/sting_evidence.py": "ab6c4031cba1109e78df53b876739b4febaa8e807bc8b2cc76fac047acb72943",
       "results/sting_stability_2024.csv": "9490c09041196c23da935f5cfa66b6759e986770592bde735bd8aa188d90c702",

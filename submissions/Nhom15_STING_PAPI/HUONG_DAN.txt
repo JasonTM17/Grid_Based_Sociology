@@ -17,8 +17,8 @@ Sinh viên thực hiện:
 Nhom15_STING_PAPI/
 ├── Nhom15_BaoCao_STING_PAPI.docx       Báo cáo đồ án (Word có mục lục và danh mục tự động)
 ├── Nhom15_STING_PAPI.pptx              Slide thuyết trình 12 trang 16:9 kèm ghi chú
-├── Nhom15_STING_PAPI.ipynb             Notebook phân tích chính STING × PAPI (20 ô mã)
-├── Nhom15_STING_PAPI_MoRong.ipynb      Notebook phân tích mở rộng (13 ô mã, gồm khởi tạo)
+├── Nhom15_STING_PAPI.ipynb             Notebook phân tích chính STING × PAPI (31 ô mã)
+├── Nhom15_STING_PAPI_MoRong.ipynb      Notebook phân tích mở rộng (17 ô mã, gồm khởi tạo)
 ├── Nhom15_TienXuLy_PAPI.ipynb          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
 ├── requirements.txt                    Danh mục thư viện Python cố định
@@ -53,7 +53,7 @@ python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_MoRong.ipynb --out
 python -m streamlit run app.py
 
 Mỗi notebook có thể chạy từ kernel mới. Mục 7.2 của báo cáo ghi số ô mã của từng
-tệp: 20 ô thuộc notebook chính, 13 ô thuộc notebook phân tích mở rộng và 9 ô thuộc
+tệp: 31 ô thuộc notebook chính, 17 ô thuộc notebook phân tích mở rộng và 9 ô thuộc
 notebook tiền xử lý.
 
 Hướng dẫn sử dụng dashboard: reports/huong-dan-dashboard-papi.md.

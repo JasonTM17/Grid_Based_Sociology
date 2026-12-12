@@ -36,8 +36,10 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from scripts.common.papi_pred_common import load_config  # noqa: E402
+from scripts.deliverables.academic_references import REFERENCES  # noqa: E402
 from scripts.deliverables.report_style import apply_reference_style  # noqa: E402
 from sting import STING  # noqa: E402
+from scripts.analysis.sting_walkthrough import walkthrough_evidence  # noqa: E402
 from scripts.deliverables.sting_evidence import province_evidence  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):
@@ -49,11 +51,6 @@ for _stream in (sys.stdout, sys.stderr):
 
 FIGS = ROOT / "results" / "figs"
 OUT = ROOT / "reports" / "Nhom15_BaoCao_STING_PAPI.docx"
-PAPI_2024_REPORT_URL = (
-    "https://www.undp.org/vi/vietnam/publications/"
-    "bao-cao-chi-so-hieu-qua-quan-tri-va-hanh-chinh-cong-cap-tinh-o-viet-nam-papi-nam-2024"
-)
-PROVINCE_RESOLUTION_URL = "https://vanban.chinhphu.vn/?classid=1&docid=213930&orggroupid=1&pageid=27160"
 
 NAVY = RGBColor(0x0F, 0x2B, 0x46)
 TEAL = RGBColor(0x1B, 0x6E, 0x77)
@@ -388,6 +385,7 @@ def toc_field():
 
 # Inputs for the figures and tables in the report.
 province_stats = province_evidence(ROOT)
+walk = walkthrough_evidence()
 departures = province_stats["moves"][1]
 axes = ("sd_4_2", "sd_6_1")
 panel_rows = read_csv("data/processed/papi_panel_v1_LOCKED.csv")
@@ -507,8 +505,8 @@ table(
 
 front_title("TÓM TẮT", new_page=False)
 body(
-    "Nhóm áp dụng STING của Wang, Yang và Muntz [1] để tìm vùng dày của các quan sát tỉnh–năm trên hai chỉ tiêu PAPI. "
-    "Điểm 4.2 phản ánh kiểm soát tham nhũng trong cung ứng dịch vụ công. Điểm 6.1 phản ánh y tế công lập [9, 10]. "
+    "Nhóm điều chỉnh lưới thống kê STING của Wang, Yang và Muntz [1] để tìm vùng dày của các quan sát tỉnh–năm trên hai chỉ tiêu PAPI. "
+    "Điểm 4.2 phản ánh kiểm soát tham nhũng trong cung ứng dịch vụ công. Điểm 6.1 phản ánh y tế công lập [2], [3]. "
     "Nhóm dựng lưới từ dữ liệu đến hết năm 2023 và giữ nguyên lưới khi gán điểm năm 2024."
 )
 body(
@@ -567,7 +565,7 @@ body(
 h2("1.2. Phạm vi phân tích")
 body(
     "Đơn vị phân tích là một tỉnh trong một năm. Dữ liệu PAPI bao phủ 63 tỉnh, thành theo địa giới của bộ dữ liệu "
-    "giai đoạn 2011–2024 [9, 10]. Mỗi cụm biểu thị các quan sát có vị trí liên thông trên lưới điểm. "
+    "giai đoạn 2011–2024 [2], [3]. Mỗi cụm biểu thị các quan sát có vị trí liên thông trên lưới điểm. "
     "Mã cụm giúp đọc kết quả phân cụm và chọn ca cần đối chiếu với hồ sơ địa phương."
 )
 body(
@@ -627,8 +625,8 @@ report_table(
         ],
         [
             "Ghép vùng",
-            "Dùng BFS (duyệt theo chiều rộng) để mở rộng vùng theo mật độ lân cận.",
-            "Dùng DFS (duyệt sâu) qua các ô dày chung cạnh. Có thể đổi quy tắc kề để kiểm tra độ nhạy.",
+            "BFS mở rộng vùng khi mật độ trung bình trong lân cận đạt yêu cầu truy vấn.",
+            "DFS nối các ô có ít nhất 5 điểm và chung cạnh. Nối thêm góc chỉ dùng để kiểm tra độ nhạy.",
         ],
         [
             "Gán điểm mới",
@@ -640,7 +638,7 @@ report_table(
             "Mở rộng nhiều chiều",
             "Minh họa trên hai chiều và nêu khả năng tổng quát hóa lưới.",
             "Lưới nhiều chiều dùng được quy tắc kề theo số trục thay đổi. "
-            "`QuantileSTING` chia ô theo phân vị. `SubspaceCLIQUE` dùng phương pháp không gian con của Agrawal và cộng sự [2].",
+            "`QuantileSTING` chia ô theo phân vị. `SubspaceCLIQUE` dùng phương pháp không gian con của Agrawal và cộng sự [4].",
         ],
     ],
     [3.0, 5.0, 8.5],
@@ -648,9 +646,9 @@ report_table(
     keep_together=True,
 )
 body(
-    "BFS và DFS tìm cùng các thành phần liên thông trên cùng một đồ thị. "
-    "Trong đồ án, tiêu chí đủ điểm và quy tắc chung cạnh xác định đồ thị ô dày dùng để phân cụm. "
-    "Hàm truy vấn vùng được kiểm chứng riêng ở Mục 5.1."
+    "Trong ví dụ ở Mục 5 của bài gốc [1, pp. 190–191], người dùng đặt điều kiện về mật độ, tỷ lệ đối tượng "
+    "và diện tích vùng. Nhóm dùng hai trục điểm PAPI, nên hai tỉnh xa nhau về địa lý vẫn có thể cùng cụm. "
+    "Ngưỡng 5 do nhóm chọn trên dữ liệu kiểm tra. Bước tạo nhãn chạy độc lập với truy vấn vùng."
 )
 
 h2("2.4. Từ lưới thống kê đến nhãn của một tỉnh")
@@ -671,6 +669,13 @@ body(
     "Một ô thưa nằm giữa hai ô dày làm đứt đường nối ở vị trí đó. Số cụm phụ thuộc cả phân bố "
     "điểm và cách nối. Có thể giữ nguyên tập ô dày nhưng thu được ít cụm hơn khi cho nối chạm góc."
 )
+body(
+    f"**Theo dõi ngăn xếp.** Hình {FIG_NO[0]+1} đánh số ô từ 0 ở góc trái dưới. DFS lấy ô (0, 2) "
+    "ra trước, đánh dấu ô (1, 2) rồi đưa ô này vào ngăn xếp. Sau bước 2 không còn ô chờ nên "
+    "cụm đầu có 4 + 3 = 7 điểm. DFS bắt đầu lại ở (2, 0), đi đến (2, 1) và kết thúc cụm thứ hai "
+    "với 3 + 4 = 7 điểm. Ô có một điểm dưới ngưỡng 3 nên không tham gia duyệt."
+)
+notebook_figure(main_nb, "Hình 1.2", "Bốn bước duyệt DFS trên các ô dày. Viền cam đánh dấu ô đang xét", 16.2)
 body(
     "**Khi gán điểm.** Nhóm chuẩn hóa điểm của tỉnh bằng tham số lịch sử rồi tra chỉ số ô. "
     "Nếu cặp điểm nằm trong một ô dày, tỉnh nhận nhãn vùng liên thông chứa ô đó. Nếu ô thưa "
@@ -773,7 +778,7 @@ body(
     "duyệt theo chiều rộng (BFS), với khoảng lân cận phụ thuộc mật độ yêu cầu và kích thước ô. "
     "Ở mã của nhóm, tiêu chí chọn ô và quy tắc kề được ấn định trước, rồi DFS tìm thành phần "
     "liên thông. Với cùng tập ô và cùng quan hệ kề, BFS và DFS cho cùng các thành phần. "
-    "Khác biệt có ý nghĩa đối với kết quả PAPI nằm ở cách chọn ô và định nghĩa lân cận."
+    "Trên 808 điểm lịch sử, chỉ riêng việc cho phép nối qua góc đã làm ba cụm nhập thành một, dù cả 56 ô dày vẫn giữ nguyên (Mục 6.5)."
 )
 body(
     "Ca `test_connectivity_semantics` đặt ba điểm vào mỗi ô của hai ô chạm góc. "
@@ -864,9 +869,9 @@ h1("CHƯƠNG 3. DỮ LIỆU VÀ TIỀN XỬ LÝ")
 
 h2("3.1. Nguồn và chất lượng dữ liệu")
 body(
-    "Nhóm đọc 14 bảng tính PAPI của CECODES, VFF-CRT, RTA và UNDP [9, 10]. Dữ liệu 2011–2019 trình bày "
+    "Nhóm đọc 14 bảng tính PAPI của CECODES, VFF-CRT, RTA và UNDP [2], [3]. Dữ liệu 2011–2019 trình bày "
     "tỉnh theo hàng, còn dữ liệu 2020–2024 trình bày tỉnh theo cột. Nhóm đưa về một dòng cho mỗi mã tỉnh–năm. "
-    "Phần giao với Mendeley Data [11] khớp 5.118 giá trị số trên 756 khóa tỉnh–năm."
+    "Phần giao với Mendeley Data [5] khớp 5.118 giá trị số trên 756 khóa tỉnh–năm."
 )
 body(
     f"Panel 2011–2024 có {len(panel_rows)} dòng, gồm cả các dòng thiếu điểm. Phân tích mô tả toàn kỳ dùng "
@@ -1049,9 +1054,9 @@ shared_n = int(shared_silhouette["n_common"].unique().item())
 shared_scores = shared_silhouette["silhouette_common"]
 body(
     "Sau thử nghiệm giả lập, nhóm so sánh năm thuật toán trên 808 quan sát PAPI giai đoạn 2011–2023. "
-    f"Có {shared_n} điểm được cả STING và DBSCAN [3] gán vào cụm. Trên cùng tập giao này, "
-    f"Silhouette [5] của STING là {vi(shared_scores['STING (3/4/5/2)'])}, "
-    f"K-Means [4] (k = 2) đạt {vi(shared_scores['KMeans (k=2)'])}, "
+    f"Có {shared_n} điểm được cả STING và DBSCAN [6] gán vào cụm. Trên cùng tập giao này, "
+    f"Silhouette [7] của STING là {vi(shared_scores['STING (3/4/5/2)'])}, "
+    f"K-Means [8] (k = 2) đạt {vi(shared_scores['KMeans (k=2)'])}, "
     f"Ward (k = 3) đạt {vi(shared_scores['Agglomerative Ward (k=3)'])}, "
     f"GMM (k = 3) đạt {vi(shared_scores['GMM full (k=3)'])} và "
     f"DBSCAN đạt {vi(shared_scores['DBSCAN (eps=0.2, min_samples=5)'])}. "
@@ -1230,7 +1235,7 @@ body(
     "ARI đạt 0,950, tính trên toàn bộ các điểm, kể cả điểm STING gán −1. "
     "ARI đo mức khớp phân hoạch trong phép thử này."
 )
-notebook_figure(main_nb, "Hình 1.2", "Nhãn Gauss và kết quả gom ô dày của STING", 15.8)
+notebook_figure(main_nb, "Hình 1.3", "Nhãn Gauss và kết quả gom ô dày của STING", 15.8)
 body(
     "Phép thử Gauss đánh giá mức khớp của cả phân hoạch khi nhãn sinh mẫu đã biết. "
     "Trên PAPI, nhóm kiểm chứng tính nhất quán bằng cách dựng lại scaler và lưới từ năm lịch sử, "
@@ -1519,11 +1524,11 @@ body(
 body(
     "Nhóm tính bốn chỉ số trong trên các quan sát đã vào cụm. WCSS là tổng bình phương khoảng cách từ mỗi điểm tới "
     "tâm cụm của nó, nên giảm khi số cụm tăng và chỉ so được giữa các phân hoạch có cùng số cụm. "
-    "Silhouette [5] của một điểm bằng [b(i) − a(i)] / max{a(i), b(i)}, trong đó a(i) là khoảng cách trung bình tới "
+    "Silhouette [7] của một điểm bằng [b(i) − a(i)] / max{a(i), b(i)}, trong đó a(i) là khoảng cách trung bình tới "
     "các điểm cùng cụm và b(i) là khoảng cách trung bình nhỏ nhất tới một cụm khác. "
-    "Davies–Bouldin [16] lấy trung bình trên các cụm của tỉ lệ (S_c + S_d) / M_cd lớn nhất, với S là độ tỏa trong "
+    "Davies–Bouldin [9] lấy trung bình trên các cụm của tỉ lệ (S_c + S_d) / M_cd lớn nhất, với S là độ tỏa trong "
     "cụm và M là khoảng cách giữa hai tâm cụm; chỉ số này càng nhỏ càng tốt. "
-    "Calinski–Harabasz [17] bằng [B / (k − 1)] / [W / (n − k)], với B và W là độ tỏa giữa các cụm và trong cụm; "
+    "Calinski–Harabasz [10] bằng [B / (k − 1)] / [W / (n − k)], với B và W là độ tỏa giữa các cụm và trong cụm; "
     "chỉ số này càng lớn càng tốt."
 )
 body(
@@ -1561,7 +1566,7 @@ body(
     f"{vi(sting_eval['calinski_harabasz'], 1)}. K-Means tối ưu chính độ tỏa trong cụm W nên có lợi thế về chỉ số này."
 )
 body(
-    f"Hình {FIG_NO[0] + 1} và Bảng {TABLE_NO[0] + 1} tách Silhouette theo từng cụm của STING và K-Means k = 2 [5]. "
+    f"Hình {FIG_NO[0] + 1} và Bảng {TABLE_NO[0] + 1} tách Silhouette theo từng cụm của STING và K-Means k = 2 [7]. "
     "Mỗi cụm chiếm một dải thanh dày tỉ lệ với số điểm. Điểm ngoài vùng dày không tham gia.",
     keep_with_next=True,
 )
@@ -1596,11 +1601,11 @@ body(
     "vùng dày và chỉ ra các điểm ở ô thưa hay ô rỗng."
 )
 body(
-    "Rand index [15] của hai phân hoạch là tỷ số cặp điểm mà hai cách gán đồng ý: cùng nhóm và cùng cụm, hoặc khác nhóm "
+    "Rand index [11] của hai phân hoạch là tỷ số cặp điểm mà hai cách gán đồng ý: cùng nhóm và cùng cụm, hoặc khác nhóm "
     "và khác cụm. RI thô thường cao kể cả khi hai phân hoạch khớp yếu, vì với nhiều nhóm, số cặp khác nhóm và khác cụm "
-    "chiếm đa số. ARI [6] hiệu chỉnh RI theo mức đồng ý kỳ vọng khi xếp nhãn ngẫu nhiên nhưng vẫn giữ nguyên kích thước "
+    "chiếm đa số. ARI [12] hiệu chỉnh RI theo mức đồng ý kỳ vọng khi xếp nhãn ngẫu nhiên nhưng vẫn giữ nguyên kích thước "
     "các nhóm: ARI bằng (RI − E[RI]) / (1 − E[RI]). ARI bằng 0 nghĩa là mức khớp ngang với xếp ngẫu nhiên. "
-    "NMI [18] đo lượng thông tin chung giữa hai cách gán nhãn, quy về khoảng từ 0 đến 1. "
+    "NMI [13] đo lượng thông tin chung giữa hai cách gán nhãn, quy về khoảng từ 0 đến 1. "
     "Khác với các chỉ số trong, phép đếm cặp cùng ARI và NMI dùng nhãn của mọi điểm, kể cả nhãn −1: điểm ngoài "
     "vùng dày của STING được xem là một nhóm riêng và nhiễu của DBSCAN được xem là một cụm riêng, nên hai điểm "
     "cùng nhãn −1 được tính là cùng nhóm và cùng cụm."
@@ -1658,7 +1663,7 @@ body(
 body(
     "Trên cùng mẫu giao, K-Means có Silhouette cao hơn STING [3, 4, 5]. "
     "STING cho phép truy lại ô, số điểm lịch sử và quy tắc nối đã dẫn đến nhãn. "
-    "Ở nhiều chiều, dữ liệu phân tán qua nhiều ô hơn. Các thử nghiệm lưới phân vị và CLIQUE [2] khảo sát cách giảm tình trạng đó."
+    "Ở nhiều chiều, dữ liệu phân tán qua nhiều ô hơn. Các thử nghiệm lưới phân vị và CLIQUE [4] khảo sát cách giảm tình trạng đó."
 )
 body(
     "Khi siết điều kiện cân bằng để mỗi cụm chiếm ít nhất 5% số điểm đã vào cụm và cụm lớn nhất "
@@ -1671,13 +1676,13 @@ forecast = json.loads((ROOT / "results/papi_forecast_2024.json").read_text(encod
 prediction = next(row for row in forecast["grid"] if row["method"] == "forecast")
 outside_n = prediction["out_correct"] + prediction["missed_out"]
 body(
-    "Dự báo Ridge [7] được chiếu lên lưới đã học để kiểm tra mức khớp với nhãn từ PAPI quan sát. "
+    "Dự báo Ridge [14] được chiếu lên lưới đã học để kiểm tra mức khớp với nhãn từ PAPI quan sát. "
     f"Phép thử nhận ra {prediction['out_correct']}/{outside_n} trường hợp ngoài vùng dày trên các tỉnh đối chiếu được. "
     "Do đó, kết quả mô tả năm 2024 trong Chương 5 dùng điểm quan sát."
 )
 body(
-    "PCI, GRDP/người và tỷ lệ hộ nghèo cung cấp bối cảnh đối chiếu [12, 13]. "
-    "Sau khi tính đến năm và việc quan sát lặp theo tỉnh [8], cả ba phép so sánh đều chưa đủ bằng chứng "
+    "PCI, GRDP/người và tỷ lệ hộ nghèo cung cấp bối cảnh đối chiếu [15], [16]. "
+    "Sau khi tính đến năm và việc quan sát lặp theo tỉnh [17], cả ba phép so sánh đều chưa đủ bằng chứng "
     "về chênh lệch giữa Cụm 2 và nhóm ngoài vùng dày ở ngưỡng 5%."
 )
 
@@ -1702,11 +1707,11 @@ body(
     "Khung D vẽ thay đổi từ trung bình 2011–2013 đến trung bình 2022–2024 của 63 tỉnh.",
     keep_with_next=True,
 )
-notebook_figure(extended_nb, "Hình 9.1", "Kiểm tra lưới và diễn biến PAPI trên hai trục STING", 16.5)
+notebook_figure(extended_nb, "Hình 9.3", "Kiểm tra lưới và diễn biến PAPI trên hai trục STING", 16.5)
 shift_ari = [float(row["metric_1"]) for row in shift_rows]
 shift_agreement = min(float(row["metric_4"]) for row in shift_rows)
 body(
-    f"Trong 15 pha dịch, ARI [6] của phân hoạch {len(history)} dòng lịch sử (kể cả nhãn −1) dao động "
+    f"Trong 15 pha dịch, ARI [12] của phân hoạch {len(history)} dòng lịch sử (kể cả nhãn −1) dao động "
     f"{vi(min(shift_ari))}–{vi(max(shift_ari))}. Trên {observed_eligible} tỉnh đủ điểm năm 2024, "
     f"pha thấp nhất có {round(shift_agreement * observed_eligible)}/{observed_eligible} tỉnh giữ trạng thái "
     "trong hoặc ngoài vùng dày. Trạng thái nhị phân có thể giữ nguyên ngay cả khi các thành phần liên thông "
@@ -1759,6 +1764,13 @@ body(
     "Trong phép thử này, cách nối ảnh hưởng số cụm còn tiêu chí giữ ô và trạng thái vào cụm giữ nguyên."
 )
 body(
+    f"**Hai góc quyết định liên thông.** Hình {FIG_NO[0]+1} phóng to vùng có hai tiếp xúc chéo. "
+    f"Cặp {walk['links'][0]} nối cụm 0 với cụm 2. Cặp {walk['links'][1]} nối cụm 1 với cụm 2. "
+    "Khi chỉ nối cạnh, ba cụm có 5, 16 và 629 quan sát. Nối cả góc cho một cụm 650 quan sát. "
+    "Cả 158 điểm ngoài vùng dày vẫn ở ngoài, dù số cụm đã thay đổi."
+)
+notebook_figure(extended_nb, "Hình 9.1", "Hai cặp ô dày chạm góc trên lưới PAPI 2011–2023. Số trong ô là số quan sát", 15.7)
+body(
     "Tùy chọn significance_z thay đổi chính điều kiện giữ ô. Ở ngưỡng z = 2, số ô dày giảm từ "
     "56 xuống 47 và số tỉnh vào cụm năm 2024 giảm từ 48 xuống 40. Bộ lọc này tắt trong cấu hình chính. "
     "Khi so các cấu hình, cần đọc đồng thời số ô dày, liên thông và số điểm được gán."
@@ -1768,7 +1780,7 @@ h2("6.6. Lưới chia đều, lưới phân vị và không gian con")
 body(
     "Số ô danh nghĩa tăng nhanh khi thêm trục. Giữ 16 khoảng trên mỗi trục thì từ hai lên ba trục "
     "làm số ô tăng từ 256 lên 4.096. Lưới phân vị dời vạch chia theo phân bố biên của từng trục. "
-    "CLIQUE [2] tìm ô dày trên các tập con của trục và nối các ô dày trong từng không gian con."
+    "CLIQUE [4] tìm ô dày trên các tập con của trục và nối các ô dày trong từng không gian con."
 )
 # Số cụm, độ phủ và số tỉnh của lưới phân vị và CLIQUE lấy từ kết quả đã lưu.
 dim_grids = pd.read_csv(ROOT / "results/high_dim_sting.csv").set_index("method")
@@ -2038,6 +2050,23 @@ body(
     f"{vi(step_rows.loc['Gán nhãn (predict)', 'slope_tail'], 2)}; phần chi phí độc lập với số điểm là truy vấn vùng bằng thống kê ô."
 )
 
+body(
+    f"**Sai số tại biên.** Với hộp ở tâm kéo từ 6,5 đến 10,5 bước ô trên mỗi trục, quét trực tiếp "
+    f"cho {walk['exact']} điểm. Đếm ô nằm trọn cho {walk['whole']}. Ước lượng thêm phần cắt biên "
+    f"cho {vi(walk['estimate'])} điểm. Giá trị thập phân là ước lượng, không phải số quan sát thực."
+)
+body(
+    f"Hình {FIG_NO[0]+1} so sánh trên {walk['n']} hộp chứa ít nhất một điểm. Nhóm lấy hai góc ngẫu nhiên "
+    "trong miền lưới, dùng hạt giống 42 và đặt confidence = 1 để tắt tỉa xác suất. Sai số tuyệt đối "
+    f"trung bình so với quét từng điểm giảm từ {vi(walk['mae_whole'])} xuống {vi(walk['mae_est'])} điểm mỗi hộp."
+)
+notebook_figure(extended_nb, "Hình 12.1", "Sai số đếm trên 200 hộp truy vấn. Chấm phía trên đường 0 biểu thị đếm thừa", 16.2)
+body(
+    f"Ước lượng vượt số thực ở {walk['over']}/{walk['n']} hộp. Chỉ {walk['worse']} hộp có sai số tuyệt đối "
+    "lớn hơn cách chỉ lấy ô trọn vẹn. Hai con số khác nhau vì đếm thừa ít vẫn có thể gần đáp án hơn "
+    "đếm thiếu nhiều. Khi cần số đếm chính xác, cần kiểm tra từng điểm ở các ô cắt biên."
+)
+
 h2("6.10. Các tùy chọn mở rộng chưa dùng trong cấu hình bàn giao")
 body(
     "Bốn tùy chọn có trong mã nhưng không tham gia cấu hình đã chốt, nên phần này chỉ nêu phạm vi và "
@@ -2048,7 +2077,7 @@ body(
 )
 body(
     "Thứ hai, `prune_subspaces_mdl()` xếp hạng các không gian con theo độ phủ rồi cắt theo độ dài mã "
-    "hoá trong từng nhóm cùng số chiều. Đây là heuristic theo tinh thần Mục 4 của Agrawal và cộng sự [2], "
+    "hoá trong từng nhóm cùng số chiều. Đây là heuristic theo tinh thần Mục 4 của Agrawal và cộng sự [4], "
     "không phải phép chọn bằng độ dài mô tả trên toàn bộ không gian tìm kiếm. "
     "Thứ ba, `minimal_descriptions()` mở rộng hộp tham lam theo từng trục nên bảo đảm phủ đúng các ô dày "
     "của một cụm và loại hộp dư thừa, chứ chưa bảo đảm hộp chữ nhật tối đại theo Mục 3.3. "
@@ -2084,7 +2113,7 @@ body(
 h2("7.2. Sử dụng kết quả và tái lập")
 body(
     "Nhóm đề xuất đối chiếu trường hợp ngoài vùng dày và trường hợp điểm y tế thấp trong Cụm 2 với hồ sơ cùng kỳ. "
-    "Nếu tiếp tục phân tích sau sắp xếp hành chính năm 2025, cần thống nhất đơn vị so sánh trước khi nối chuỗi [14]. "
+    "Nếu tiếp tục phân tích sau sắp xếp hành chính năm 2025, cần thống nhất đơn vị so sánh trước khi nối chuỗi [18]. "
     "Mục 9 của notebook mở rộng tái lập hai phép thử độ nhạy. Trong tệp sting_stability_2024.csv, "
     "các cột phase_* và inside_without_history dùng 1 cho trong vùng dày, 0 cho ngoài vùng dày và "
     "để trống khi thiếu điểm. Hướng dẫn trong gói nộp nêu cách chạy lại ba notebook dưới đây."
@@ -2096,83 +2125,7 @@ for notebook_name in notebooks:
 
 h1("TÀI LIỆU THAM KHẢO").paragraph_format.page_break_before = True
 
-refs: list[tuple[str, list[tuple[str, str]]]] = [
-    (
-        "Wang, W., Yang, J., & Muntz, R. R. (1997). STING: A Statistical Information Grid Approach to Spatial Data Mining. Proceedings of the 23rd International Conference on Very Large Data Bases (VLDB '97), Athens, Greece, Morgan Kaufmann, tr. 186–195.",
-        [("https://www.vldb.org/conf/1997/P186.PDF", "https://www.vldb.org/conf/1997/P186.PDF")],
-    ),
-    (
-        "Agrawal, R., Gehrke, J., Gunopulos, D., & Raghavan, P. (1998). Automatic Subspace Clustering of High Dimensional Data for Data Mining Applications (CLIQUE). Proceedings of the ACM SIGMOD International Conference on Management of Data (SIGMOD '98), tr. 94–105.",
-        [("https://doi.org/10.1145/276304.276314", "https://doi.org/10.1145/276304.276314")],
-    ),
-    (
-        "Ester, M., Kriegel, H.-P., Sander, J., & Xu, X. (1996). A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise (DBSCAN). Proceedings of the 2nd International Conference on Knowledge Discovery and Data Mining (KDD-96), AAAI Press, tr. 226–231.",
-        [
-            ("https://dl.acm.org/doi/10.5555/3001460.3001507", "https://dl.acm.org/doi/10.5555/3001460.3001507"),
-            ("https://cdn.aaai.org/KDD/1996/KDD96-037.pdf", "https://cdn.aaai.org/KDD/1996/KDD96-037.pdf"),
-        ],
-    ),
-    (
-        "MacQueen, J. (1967). Some Methods for Classification and Analysis of Multivariate Observations. Proceedings of the 5th Berkeley Symposium on Mathematical Statistics and Probability, 1, tr. 281–297.",
-        [("https://projecteuclid.org/bsmsp/1200512992", "https://projecteuclid.org/bsmsp/1200512992")],
-    ),
-    (
-        "Rousseeuw, P. J. (1987). Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics, 20, tr. 53–65.",
-        [("https://doi.org/10.1016/0377-0427(87)90125-7", "https://doi.org/10.1016/0377-0427(87)90125-7")],
-    ),
-    (
-        "Hubert, L., & Arabie, P. (1985). Comparing partitions. Journal of Classification, 2(1), tr. 193–218.",
-        [("https://doi.org/10.1007/BF01908075", "https://doi.org/10.1007/BF01908075")],
-    ),
-    (
-        "Hoerl, A. E., & Kennard, R. W. (1970). Ridge Regression: Biased Estimation for Nonorthogonal Problems. Technometrics, 12(1), tr. 55–67.",
-        [("https://doi.org/10.1080/00401706.1970.10488634", "https://doi.org/10.1080/00401706.1970.10488634")],
-    ),
-    (
-        "Liang, K.-Y., & Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. Biometrika, 73(1), tr. 13–22.",
-        [("https://doi.org/10.1093/biomet/73.1.13", "https://doi.org/10.1093/biomet/73.1.13")],
-    ),
-    (
-        "CECODES, VFF-CRT, RTA & UNDP (2025). Bộ dữ liệu Chỉ số Hiệu quả Quản trị và Hành chính công cấp tỉnh ở Việt Nam (PAPI) giai đoạn 2011–2024.",
-        [("https://papi.org.vn/du-lieu-papi/", "https://papi.org.vn/du-lieu-papi/")],
-    ),
-    (
-        "CECODES, VFF-CRT, RTA & UNDP (2025). Báo cáo Chỉ số Hiệu quả Quản trị và Hành chính công cấp tỉnh ở Việt Nam (PAPI) năm 2024 (tr. 1, 10, 15, 114).",
-        [(PAPI_2024_REPORT_URL, PAPI_2024_REPORT_URL)],
-    ),
-    (
-        "Le, K. C. và cộng sự (2026). Replication data and code for: Digital Governance Capacity and Municipal Waste-Collection Performance in Vietnamese Provinces. Mendeley Data, phiên bản 1, CC BY 4.0.",
-        [("https://doi.org/10.17632/wbk42j9wc8.1", "https://doi.org/10.17632/wbk42j9wc8.1")],
-    ),
-    (
-        "VCCI & USAID (2011–2024). Bộ dữ liệu Chỉ số Năng lực cạnh tranh cấp tỉnh (PCI).",
-        [("https://pcivietnam.vn/du-lieu-pci", "https://pcivietnam.vn/du-lieu-pci")],
-    ),
-    (
-        "Cục Thống kê — Bộ Tài chính (NSO/GSO) (2012–2024). Niên giám Thống kê cấp tỉnh: Dân số, GRDP bình quân đầu người và Tỷ lệ hộ nghèo (V14.47).",
-        [("https://www.nso.gov.vn", "https://www.nso.gov.vn")],
-    ),
-    (
-        "Quốc hội Việt Nam (2025). Nghị quyết số 202/2025/QH15 về việc sắp xếp đơn vị hành chính cấp tỉnh, ban hành ngày 12/06/2025.",
-        [(PROVINCE_RESOLUTION_URL, PROVINCE_RESOLUTION_URL)],
-    ),
-    (
-        "Rand, W. M. (1971). Objective Criteria for the Evaluation of Clustering Methods. Journal of the American Statistical Association, 66(336), tr. 846–850.",
-        [("https://doi.org/10.1080/01621459.1971.10482356", "https://doi.org/10.1080/01621459.1971.10482356")],
-    ),
-    (
-        "Davies, D. L., & Bouldin, D. W. (1979). A Cluster Separation Measure. IEEE Transactions on Pattern Analysis and Machine Intelligence, PAMI-1(2), tr. 224–227.",
-        [("https://doi.org/10.1109/TPAMI.1979.4766909", "https://doi.org/10.1109/TPAMI.1979.4766909")],
-    ),
-    (
-        "Caliński, T., & Harabasz, J. (1974). A dendrite method for cluster analysis. Communications in Statistics, 3(1), tr. 1–27.",
-        [("https://doi.org/10.1080/03610927408827101", "https://doi.org/10.1080/03610927408827101")],
-    ),
-    (
-        "Vinh, N. X., Epps, J., & Bailey, J. (2010). Information Theoretic Measures for Clusterings Comparison: Variants, Properties, Normalization and Correction for Chance. Journal of Machine Learning Research, 11, tr. 2837–2854.",
-        [("https://www.jmlr.org/papers/v11/vinh10a.html", "https://www.jmlr.org/papers/v11/vinh10a.html")],
-    ),
-]
+refs = REFERENCES
 
 for idx, (citation_text, links) in enumerate(refs, start=1):
     para = doc.add_paragraph()
@@ -2185,11 +2138,12 @@ for idx, (citation_text, links) in enumerate(refs, start=1):
     para.paragraph_format.keep_together = True
     para.paragraph_format.widow_control = True
     set_run(para.add_run(f"[{idx}]  "), 11.5, bold=True, color=INK)
-    set_run(para.add_run(citation_text + (" " if links else "")), 11.5, color=INK)
-    for k_link, (lbl, url) in enumerate(links):
+    for j, part in enumerate((citation_text + " ").split("*")):
+        set_run(para.add_run(part), 11.5, italic=bool(j % 2), color=INK)
+    for k_link, url in enumerate(links):
         if k_link > 0:
             set_run(para.add_run(" · "), 11.5, color=INK)
-        reference_link(para, lbl, url, size=11)
+        reference_link(para, url, url, size=11)
 
 
 def main():

@@ -76,22 +76,25 @@ def test_report_embeds_current_notebook_figures(submission_notebook, extended_no
     sources = (
         (submission_notebook, "3.1"),
         (submission_notebook, "1.1"),
+        (submission_notebook, "1.2"),
         (preprocessing_notebook, "2.1"),
         (preprocessing_notebook, "4.1"),
         (preprocessing_notebook, "4.2"),
         (submission_notebook, "3.4"),
-        (submission_notebook, "1.2"),
+        (submission_notebook, "1.3"),
         (submission_notebook, "3.2"),
         (submission_notebook, "4.5"),
         (submission_notebook, "4.4"),
         (submission_notebook, "4.1"),
         (submission_notebook, "5.1"),
         (submission_notebook, "3.7"),
-        (extended_notebook, "9.1"),
+        (extended_notebook, "9.3"),
         (extended_notebook, "sting-2d-deep-grid"),
         (submission_notebook, "3.6"),
+        (extended_notebook, "9.1"),
         (submission_notebook, "6.2"),
         (submission_notebook, "3.8"),
+        (extended_notebook, "12.1"),
     )
     report = Document(REPORT_DOCX)
     cover, *shapes = report.inline_shapes
@@ -127,7 +130,7 @@ def test_notebook_captions_match_the_experiments_shown(submission_notebook, exte
             number = re.match(r"\*\*Hình (\d+\.\d+)\.\*\*", caption)
             if number:
                 captions[number[1]] = caption
-    assert len(captions) == 19
+    assert len(captions) == 20
     assert "K-Means" in captions["3.4"] and "DBSCAN" not in captions["3.4"]
     assert "869" in captions["3.6"] and "Bốn khung đều dùng kề cạnh" in captions["3.6"]
     assert "Silhouette từng cụm của STING và K-Means" in captions["3.7"]
@@ -136,7 +139,7 @@ def test_notebook_captions_match_the_experiments_shown(submission_notebook, exte
 
     preprocessing_notebook = json.loads(PREPROCESSING_NB.read_bytes())
     for notebook, label, expected in (
-        (extended_notebook, "**Hình 9.1.**", ("lưới 16×16 học từ 808 quan sát",)),
+        (extended_notebook, "**Hình 9.3.**", ("lưới 16×16 học từ 808 quan sát",)),
         (preprocessing_notebook, "**Hình 4.1.**", ("ngưỡng `|z| = 3` (cam)", "sau khi bỏ bảy điểm cực trị (xanh lá)")),
     ):
         stored_captions = (
@@ -554,7 +557,7 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict,
         "Phần 7. Kết luận tổng hợp",
     ):
         assert section in md_text, f"Thiếu mục {section}"
-    assert len(code_cells) == 20
+    assert len(code_cells) == 31
     assert f"]({EXTENDED_NB.name})" in md_text
     extended_md = notebook_markdown_text(extended_notebook)
     assert not re.search(r"phụ lục|phuluc", md_text + extended_md, re.IGNORECASE)
@@ -566,7 +569,7 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict,
     assert "## 2. Nhãn STING năm 2024 và đối chiếu dự báo" in extended_md
     assert re.findall(r"^## ([1-9])\.", extended_md, re.MULTILINE) == list("123456789")
     extended_code = [c for c in extended_notebook["cells"] if c["cell_type"] == "code"]
-    assert len(extended_code) == 13
+    assert len(extended_code) == 17
     for heading in (
         "## 10. Từng thành phần của STING góp phần thế nào?",
         "## 11. Quy trình thí nghiệm và các loại đánh giá",
@@ -589,9 +592,10 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict,
     ):
         assert expected in output
 
-    stats_cell = next(c for c in code_cells if "papi-2024-statistics" in c.get("metadata", {}).get("tags", []))
     stats_markdown = "\n".join(
-        "".join(item.get("data", {}).get("text/markdown", "")) for item in stats_cell["outputs"]
+        "".join(item.get("data", {}).get("text/markdown", ""))
+        for c in code_cells if "papi-2024-statistics" in c.get("metadata", {}).get("tags", [])
+        for item in c["outputs"]
     )
     core_table = stats_markdown.split("**Bảng 5.4.**", 1)[1].split("**Bảng 5.5.**", 1)[0]
     rows = [line.split("|")[1].strip() for line in core_table.splitlines() if line.startswith("|")][2:]
@@ -701,7 +705,7 @@ def test_notebook_post_clustering_tables_match_saved_results(submission_notebook
         f"ARI = 7/22 = {float(expected_ari):.3f}."
     ) in notebook_executed_text(submission_notebook)
 
-    efficiency_cell = _code_cell_starting(submission_notebook, "# [Phần 3.4a]")
+    efficiency_cell = _code_cell_starting(submission_notebook, "# [Phần 3.4b]")
     efficiency = pd.read_csv(ROOT / "results/sting_efficiency.csv")
     totals = (
         efficiency.loc[efficiency["step"].str.startswith("Tổng")]
@@ -729,6 +733,7 @@ def test_notebook_post_clustering_tables_match_saved_results(submission_notebook
             # Tỉ lệ tính từ số mili giây đầy đủ (không làm tròn trước khi chia), khớp báo cáo.
             "Đọc thống kê ô" if scan > cells else "Quét từng điểm", f"{max(scan / cells, cells / scan):.1f}",
         ])
+    efficiency_cell = _code_cell_starting(submission_notebook, "# [Phần 3.4c]")
     assert _captioned_table(efficiency_cell, "Bảng 3.10") == expected
 
     ablation = pd.read_csv(ROOT / "results/sting_ablation.csv")
@@ -797,6 +802,7 @@ def test_extended_grid_anatomy_tables_match_saved_results(extended_notebook):
         for _, row in growth.iterrows()
     ]
     assert _captioned_table(cell, "Bảng 12.4") == expected
+    cell = _code_cell_starting(extended_notebook, "# [Mục 12b]")
 
     merge = anatomy.loc[anatomy["section"].eq("merge_invariants")]
     expected = [
@@ -1113,7 +1119,7 @@ def test_report_cites_all_figures_and_tables_in_prose():
             if len(nums) >= 2 and nums[0] >= nums[1]:
                 continue
             cited_refs.update(nums)
-    assert fig_caps == 18
+    assert fig_caps == 21
     assert tbl_caps == 13
     assert prose_figs == set(range(1, fig_caps + 1)), f"Tham chiếu hình lệch: {sorted(prose_figs)}"
     assert prose_tbls == set(range(1, tbl_caps + 1)), f"Tham chiếu bảng lệch: {sorted(prose_tbls)}"
@@ -1132,6 +1138,40 @@ def test_report_cites_all_figures_and_tables_in_prose():
             assert doc.part.rels[rel_id].target_ref.startswith("https://")
             link_text = "".join(t.text or "" for t in link.findall(f".//{qn('w:t')}"))
             assert link_text.startswith("https://"), f"Liên kết không hiển thị URL rõ ràng: {link_text}"
+
+
+def test_ieee_order_and_sting_attribution_in_office_files():
+    from scripts.deliverables.academic_references import REFERENCES
+
+    report = Document(REPORT_DOCX)
+    order = []
+    for paragraph in report.element.body.iter(qn("w:p")):
+        text = "".join(node.text or "" for node in paragraph.iter(qn("w:t")))
+        if text.startswith("[1] "):
+            break
+        for number in re.findall(r"\[([1-9]\d*)(?:, pp\. [\d–]+)?\]", text):
+            if int(number) not in order:
+                order.append(int(number))
+    assert order == list(range(1, 19))
+    entries = [p for p in report.paragraphs if re.match(r"^\[\d+\] ", p.text)]
+    for i, (entry, (title, urls)) in enumerate(zip(entries, REFERENCES, strict=True), 1):
+        assert entry.text.startswith(f"[{i}]  " + title.replace("*", ""))
+        links = entry._p.findall(qn("w:hyperlink"))
+        assert tuple(report.part.rels[link.get(qn("r:id"))].target_ref for link in links) == urls
+
+    deck = Presentation(SUBMISSION_PPTX)
+    for slide in deck.slides:
+        notes = slide.notes_slide.notes_text_frame.text
+        assert notes.count("Tài liệu tham khảo theo số trong báo cáo") == 1
+        visible = " ".join(sh.text for sh in slide.shapes if sh.has_text_frame)
+        for index in re.findall(r"\[(\d+)\]", visible):
+            title, urls = REFERENCES[int(index) - 1]
+            assert f"[{index}] " + title.replace("*", "") in notes
+            assert all(url in notes for url in urls)
+    explanation = " ".join(sh.text for sh in deck.slides[2].shapes if sh.has_text_frame)
+    assert all(term in explanation for term in ("Bài gốc [1]", "khoảng tin cậy", "BFS", "Nhóm 15", "5 điểm", "DFS"))
+    assert "W. Wang, J. Yang, and R. Muntz" in entries[0].text
+    assert "CECODES, RTA, and UNDP" in entries[2].text
 
 
 def _report_table_rows(report, title):
@@ -1462,7 +1502,7 @@ def test_report_post_clustering_sections_match_saved_results():
         f"Trong {int(sting['n_noise'])} điểm ngoài vùng dày của STING có {shared_noise} điểm cũng là nhiễu của DBSCAN, "
         f"và {big_kept} trong {big_size} điểm của cụm lớn nhất của STING nằm chung một cụm của DBSCAN."
     ) in section
-    for reference in ("[5]", "[6]", "[15]", "[16]", "[17]", "[18]"):
+    for reference in ("[7]", "[9]", "[10]", "[11]", "[12]", "[13]"):
         assert reference in section
 
     steps = _report_table_rows(report, "Sáu bước của quy trình thí nghiệm trong đồ án")

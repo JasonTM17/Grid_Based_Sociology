@@ -25,7 +25,9 @@ Mỗi dòng là một tỉnh trong một năm. Trục ngang đo kiểm soát tha
 
 **3 · Cách tạo cụm (1:45–3:15)**
 
-Xin nhìn vào hai ô 4 và 3 trên hàng đầu. Với ngưỡng minh họa là 3, hai ô này đủ dày và chung cạnh nên thuộc cùng cụm. Cặp bên phải chỉ chạm góc với cụm đầu nên tách riêng. Trên PAPI, nhóm dùng lưới 16 × 16 và ngưỡng 5. Nhãn −1 chỉ quan sát nằm ngoài vùng dày.
+Trong bài gốc, tác giả lọc ô theo câu hỏi truy vấn rồi mở rộng vùng bằng BFS dựa vào mật độ lân cận. Nhóm giữ cách gộp thống kê từ ô con lên ô cha. Để phân cụm PAPI, nhóm chọn ô theo số điểm và dùng DFS nối các ô chung cạnh. Cùng đồ thị thì hai cách duyệt cho cùng cụm. Điều làm thay đổi kết quả là ngưỡng và cách nối ô.
+
+Bắt đầu từ góc trái dưới, ta đánh số ô theo cột và hàng, từ 0. Ô (0, 2) ở góc trái trên có 4 điểm. Ô (1, 2) bên cạnh có 3 điểm. Cả hai đều đạt ngưỡng minh họa là 3. DFS đưa ô thứ hai vào ngăn xếp rồi lấy ra để xét tiếp. Khi ngăn xếp rỗng, cụm đầu kết thúc với 7 điểm. Ta bắt đầu cụm mới ở (2, 0), đi lên (2, 1) và cũng có 7 điểm. Hai cụm chỉ chạm góc nên vẫn tách riêng. Một điểm ở ô thưa nhận nhãn −1. Với PAPI, nhóm áp dụng cùng cách nối cạnh trên lưới 16 × 16 với ngưỡng 5.
 
 **4 · Phân bố lịch sử (3:15–4:15)**
 
@@ -47,9 +49,11 @@ Trong 59 tỉnh có đủ hai năm, 7 tỉnh đi ra và 5 tỉnh đi vào vùng 
 
 Nhóm lấy điểm 2024 trừ điểm 2023 của từng tỉnh rồi mới tính trung vị theo nhóm. Trong 7 tỉnh rời Cụm 2, có 4 tỉnh tăng cả hai điểm. Theo chiều ngược lại, một tỉnh vào cụm dù cả hai điểm giảm. Vì vậy, muốn biết chiều thay đổi, ta phải đọc điểm gốc.
 
-**9 · Cách chia ô (10:00–11:00)**
+**9 · Nối góc và đếm phần ô cắt biên (10:00–11:00)**
 
-Giữ cùng dữ liệu và ngưỡng 5, tỷ lệ ngoài vùng dày tăng từ 19,6% lên 49,0% khi chia theo phân vị. Nhóm giữ lưới đều để có thể giải thích trực tiếp khoảng điểm từng ô trên hai trục PAPI.
+Nhìn bên trái, ô dưới cùng bên trái có tọa độ (5, 4). Ô cam có 5 điểm chạm góc với ô 7 điểm. Ô xanh phía dưới có 6 điểm cũng chạm góc với ô 6 điểm phía trên bên phải. Nếu nối cả góc, hai cụm nhỏ nhập vào cụm lớn. Số ô dày vẫn là 56 và số điểm trong cụm vẫn là 650.
+
+Bên phải, vùng truy vấn ở tâm chứa 190 điểm. Chỉ đếm các ô nằm trọn thì được 108. Ước lượng thêm phần ô bị cắt cho khoảng 187 điểm. Trên 200 vùng có dữ liệu, sai số tuyệt đối trung bình giảm từ khoảng 39 xuống 2,7 điểm. Tuy vậy, có 71 vùng bị đếm thừa. Khi cần số chính xác, ta phải kiểm tra từng điểm trong các ô bị cắt.
 
 **10 · Độ nhạy theo tỉnh (11:00–12:45)**
 
