@@ -567,10 +567,11 @@ def test_submission_notebook_sections_and_key_numbers(submission_notebook: dict,
     assert "## 2. Nhãn STING năm 2024 và đối chiếu dự báo" in extended_md
     assert re.findall(r"^## ([1-9])\.", extended_md, re.MULTILINE) == list("123456789")
     extended_code = [c for c in extended_notebook["cells"] if c["cell_type"] == "code"]
-    assert len(extended_code) == 12
+    assert len(extended_code) == 13
     for heading in (
         "## 10. Từng thành phần của STING góp phần thế nào?",
         "## 11. Quy trình thí nghiệm và các loại đánh giá",
+        "## 12. Giải phẫu lưới STING: ô thống kê, tầng lưới và độ tin cậy truy vấn",
     ):
         assert heading in extended_md
     for calculation in ("KMeans(", "DBSCAN(", "build_stakeholder_tables", "PREPROCESSING_PIPELINE"):

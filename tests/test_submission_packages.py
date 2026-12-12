@@ -241,8 +241,8 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
 
 
 def test_post_clustering_evaluation_group_is_complete_in_the_catalog():
-    assert len(PACKAGE_SCRIPTS) == 39
-    assert len(PACKAGE_RESULTS) == 66
+    assert len(PACKAGE_SCRIPTS) == 40
+    assert len(PACKAGE_RESULTS) == 67
     assert len(PACKAGE_FIGURES) == 32
     assert {"common/cluster_evaluation", "analysis/cluster_evaluation"} <= set(PACKAGE_SCRIPTS)
     assert "cluster_evaluation" in PACKAGE_FIGURES

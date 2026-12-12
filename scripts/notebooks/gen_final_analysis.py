@@ -1532,6 +1532,7 @@ Nhóm dùng STING để tìm vùng có nhiều quan sát gần nhau trên hai tr
 | 9 | Kiểm tra lưới hai chiều và xem thay đổi điểm theo tỉnh |
 | 10 | Thay từng thành phần của STING |
 | 11 | Quy trình thí nghiệm và các loại đánh giá |
+| 12 | Giải phẫu lưới STING: ô thống kê, tầng lưới và độ tin cậy truy vấn |
 
 Giải nén gói nộp, cài thư viện theo `HUONG_DAN.txt` rồi chọn **Restart Kernel → Run All**. Số liệu và phép tính chi tiết nằm trong thư mục `results/` của gói nộp. [Bài báo STING của Wang, Yang & Muntz](https://www.vldb.org/conf/1997/P186.PDF)."""))
 
@@ -2012,6 +2013,85 @@ Bảng 11.2 xếp các thí nghiệm của đồ án theo năm loại: ablation,
 | Hiệu năng tính toán | Mất bao nhiêu thời gian? | Thời gian dựng lưới, tạo cụm, gán nhãn và truy vấn vùng theo số điểm ở Phần 3.4 notebook chính |
 | Khả năng diễn giải | Vì sao một điểm nhận nhãn đó? | Thống kê từng ô và truy vết Lạng Sơn ở Phần 4, hồ sơ 63 tỉnh ở Phần 5 notebook chính |
 | Độ bền | Kết quả đổi bao nhiêu khi thay cách làm? | 200 lượt lấy mẫu lại theo tỉnh ở Mục 8 và 15 pha dịch gốc lưới ở Mục 9 notebook này |"""))
+
+    md(nbf.v4.new_markdown_cell("""## 12. Giải phẫu lưới STING: ô thống kê, tầng lưới và độ tin cậy truy vấn
+
+STING không giữ điểm gốc sau khi dựng lưới: mỗi ô chỉ giữ `count`, `mean`, `std`, `min`, `max` theo từng chiều. Ô được đánh dấu dày khi `count >= min_count` (và vượt kiểm định z so với ô cha nếu bật bộ lọc); cụm là thành phần liên thông của các ô dày ở tầng gán nhãn. Truy vấn vùng từ trên xuống đi từ ô gốc xuống ô lá, tỉa nhánh khi xác suất có ít nhất một điểm của ô rơi vào vùng hỏi nhỏ hơn `1 - confidence`; xác suất đó xấp xỉ bằng phân phối chuẩn của từng chiều ô rồi gộp theo `1 - (1 - p)^count`.
+
+Bảng 12.1 đếm ô và điểm theo từng tầng của lưới đóng băng. Bảng 12.2 mở ba ô dày đại diện để xem đúng những thống kê STING giữ thay cho điểm. Bảng 12.3 đổi độ tin cậy của truy vấn từ trên xuống trên năm vùng hỏi và đối chiếu với cách quét từng điểm. Bảng 12.4 ước lượng hệ số góc log–log của thời gian theo số điểm từ `results/sting_efficiency.csv`; góc riêng cho dải từ `10⁴` điểm phản ánh bậc tăng trưởng khi chi phí cố định đã loãng."""))
+
+    cd(nbf.v4.new_code_cell("""# [Mục 12] Giải phẫu lưới STING: ô thống kê, tầng lưới, độ tin cậy truy vấn và bậc tăng trưởng
+# 1. Đọc bảng giải phẫu đã lưu và kiểm tra các bất biến của lưới đóng băng.
+anatomy = pd.read_csv(results / "sting_grid_anatomy.csv")
+levels = anatomy.loc[anatomy["section"].eq("level_stats")].copy()
+examples = anatomy.loc[anatomy["section"].eq("cell_example")].copy()
+trade = anatomy.loc[anatomy["section"].eq("confidence_tradeoff")].copy()
+growth = anatomy.loc[anatomy["section"].eq("growth_order")].copy()
+assert levels["side"].tolist() == [1, 4, 16]
+assert (levels["points_in_dense"] + levels["points_in_sparse"] == 808).all()
+cluster_level = int(config["sting"]["cluster_level"])
+assert int(levels.loc[levels["level"].eq(cluster_level), "dense_cells"].iloc[0]) == 56
+# 2. Truy vấn xác suất chỉ được bỏ sót, không được đếm thừa; nâng độ tin cậy không được tỉa nhiều hơn.
+assert (trade["returned_count"] <= trade["exact_count"]).all()
+for box, frame in trade.groupby("box", sort=False):
+    assert frame["returned_count"].is_monotonic_increasing, box
+    assert frame["visited_cells"].is_monotonic_increasing, box
+sparse = trade.loc[trade["box"].eq("Vùng thưa lệch ô (0,5–2,5)")]
+sparse_low = int(sparse.loc[sparse["confidence"].eq(0.90), "visited_cells"].iloc[0])
+sparse_one = int(sparse.loc[sparse["confidence"].eq(1.00), "visited_cells"].iloc[0])
+assert sparse_one > sparse_low
+shifted = trade.loc[trade["box"].eq("Hộp lệch nửa ô ở tâm")].iloc[0]
+sting_growth = growth.loc[growth["algorithm"].eq("STING")].iloc[0]
+dbscan_growth = growth.loc[growth["algorithm"].eq("DBSCAN")].iloc[0]
+assert 0.8 <= sting_growth["slope_tail"] <= 1.2 and dbscan_growth["slope_tail"] > 1.2
+show_md("**Bảng 12.1.** Mỗi tầng của lưới đóng băng: ô có điểm, ô dày, điểm trong và ngoài ô dày, ô rỗng của lưới.")
+show_md(levels[[
+    "level", "side", "cells_with_points", "dense_cells", "points_in_dense", "points_in_sparse", "empty_cells",
+]].rename(columns={
+    "level": "Tầng", "side": "Số ô mỗi trục", "cells_with_points": "Ô có điểm", "dense_cells": "Ô dày",
+    "points_in_dense": "Điểm trong ô dày", "points_in_sparse": "Điểm ngoài ô dày", "empty_cells": "Ô rỗng",
+}).to_markdown(index=False))
+show_md("**Bảng 12.2.** Ba ô dày đại diện ở tầng gán nhãn với đúng thống kê STING lưu thay cho điểm gốc.")
+examples_view = examples[[
+    "pick", "index_0", "index_1", "count",
+    "mean_4.2", "std_4.2", "min_4.2", "max_4.2", "mean_6.1", "std_6.1", "min_6.1", "max_6.1",
+]].copy()
+for column in ("index_0", "index_1", "count"):
+    examples_view[column] = examples_view[column].astype(int)
+show_md(examples_view.rename(columns={
+    "pick": "Ô đại diện", "index_0": "Chỉ số trục 4.2", "index_1": "Chỉ số trục 6.1", "count": "Số điểm",
+    "mean_4.2": "Trung bình 4.2", "std_4.2": "Độ lệch 4.2", "min_4.2": "Nhỏ nhất 4.2", "max_4.2": "Lớn nhất 4.2",
+    "mean_6.1": "Trung bình 6.1", "std_6.1": "Độ lệch 6.1", "min_6.1": "Nhỏ nhất 6.1", "max_6.1": "Lớn nhất 6.1",
+}).to_markdown(index=False, floatfmt=".3f"))
+show_md("**Bảng 12.3.** Cùng vùng hỏi, đổi độ tin cậy của truy vấn từ trên xuống; đối chiếu số điểm và số ô thăm với cách quét từng điểm.")
+show_md(trade[[
+    "box", "confidence", "returned_count", "exact_count", "visited_cells", "pruned_cells",
+    "leaf_cells_matched", "exact_match",
+]].rename(columns={
+    "box": "Vùng hỏi", "confidence": "Độ tin cậy", "returned_count": "Điểm trả về", "exact_count": "Điểm quét được",
+    "visited_cells": "Ô thăm", "pruned_cells": "Ô tỉa", "leaf_cells_matched": "Ô lá khớp", "exact_match": "Đúng số quét",
+}).to_markdown(index=False))
+show_md("**Bảng 12.4.** Hệ số góc log–log của thời gian theo số điểm, đọc từ số đo đã lưu; góc càng gần 1 càng gần tuyến tính.")
+growth_view = growth[["algorithm", "n_sizes", "slope", "r2", "slope_tail"]].copy()
+growth_view["n_sizes"] = growth_view["n_sizes"].astype(int)
+show_md(growth_view.rename(columns={
+    "algorithm": "Thuật toán", "n_sizes": "Số cỡ mẫu", "slope": "Góc toàn dải", "r2": "R²",
+    "slope_tail": "Góc dải từ 10⁴ điểm",
+}).to_markdown(index=False, floatfmt=".3f"))
+print(
+    f"Vùng thưa lệch ô: độ tin cậy 0,90–0,99 chỉ thăm {sparse_low} ô vì tỉa cả nhánh ngay ở gốc; "
+    f"độ tin cậy 1,00 phải thăm {sparse_one} ô để chứng minh vùng không có điểm."
+)
+print(
+    f"Hộp lệch nửa ô ở tâm trả {int(shifted['returned_count'])}/{int(shifted['exact_count'])} điểm: "
+    "truy vấn từ trên xuống chỉ trả các ô lá nằm trọn trong vùng hỏi, nên vùng lệch vạch ô cần cách quét điểm nếu muốn đếm đúng."
+)"""))
+
+    md(nbf.v4.new_markdown_cell("""**Đọc bảng giải phẫu.** Tầng gốc giữ cả 808 điểm trong một ô; tầng `4×4` còn 14 ô có điểm với 12 ô dày giữ 802 điểm; tầng gán nhãn `16×16` có 137 ô có điểm, 56 ô dày giữ 650 điểm và 119 ô rỗng — phần còn lại của lưới chưa từng nhận điểm nào. Ba ô dày ở Bảng 12.2 cho thấy STING thay điểm gốc bằng năm thống kê mỗi chiều: từ trung bình và độ lệch có thể suy ra xác suất điểm rơi vào một vùng, đó là thứ phép tỉa nhánh dùng.
+
+Ở Bảng 12.3, ba vùng trùng vạch ô trả đúng số điểm quét được ở mọi độ tin cậy, vì mọi ô lá hoặc nằm trọn hoặc nằm ngoài vùng. Vùng thưa lệch ô cho thấy tác dụng thật của độ tin cậy: ở 0,90–0,99 thuật toán tỉa cả nhánh ngay ở ô gốc nên chỉ thăm một ô, còn ở 1,00 nó phải đi hết các ô có điểm để chứng minh vùng rỗng. Hộp lệch nửa ô ở tâm trả thiếu điểm vì ô lá bị cắt đôi không nằm trọn trong vùng hỏi — giới hạn cố hữu của cách trả lời theo ô, không phải lỗi của độ tin cậy.
+
+Ở Bảng 12.4, góc log–log toàn dải nhỏ hơn 1 với STING và K-Means vì chi phí cố định còn đáng kể ở cỡ mẫu nhỏ; trên dải từ `10⁴` điểm góc của STING gần 1 hơn, nghĩa là thời gian tăng gần tuyến tính theo số điểm. DBSCAN có góc lớn hơn 1 rõ rệt ở cả hai dải vì giữ `ε` cố định nên số láng giềng mỗi điểm tăng theo mật độ. Các góc này đọc từ số đo đã lưu nên đổi khi đo lại trên máy khác; thứ tự giữa ba thuật toán thì ổn định."""))
 
     return nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": KERNELSPEC})
 

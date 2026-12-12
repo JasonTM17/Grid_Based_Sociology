@@ -88,6 +88,7 @@ PACKAGE_SCRIPTS = (
     "analysis/run_analysis",
     "analysis/stakeholder_summary",
     "analysis/sting_2d_deep_dive",
+    "analysis/sting_grid_anatomy",
     "supervised/classifier_label_baselines",
     "supervised/course_supervised_baselines",
     "supervised/predict_supervised",
@@ -160,6 +161,7 @@ PACKAGE_RESULTS = (
     "sting_2d_trajectories_63.csv",
     "sting_ablation.csv",
     "sting_efficiency.csv",
+    "sting_grid_anatomy.csv",
     "sting_query_benchmark.csv",
     "supervised_depth.csv",
     "supervised_depth.md",
@@ -298,6 +300,14 @@ PACKAGE_FILES_CATALOG = {
         "Thời gian trả lời truy vấn vùng bằng thống kê ô, bằng duyệt từ trên xuống và bằng quét từng điểm "
         "theo số điểm"
     ),
+    "scripts/analysis/sting_grid_anatomy.py": (
+        "Giải phẫu lưới STING đóng băng: thống kê ô và tầng lưới, độ tin cậy của truy vấn từ trên xuống, "
+        "hệ số góc log–log của thời gian theo số điểm"
+    ),
+    "results/sting_grid_anatomy.csv": (
+        "Bốn nhóm dòng level_stats, cell_example, confidence_tradeoff, growth_order của lưới đóng băng; "
+        "đọc ở Mục 12 notebook phân tích mở rộng"
+    ),
     "results/cluster_evaluation.md": (
         "Bản tóm tắt đọc được của bốn phần đánh giá sau phân cụm, số liệu lấy từ các CSV cùng nhóm"
     ),
@@ -402,7 +412,7 @@ Sinh viên thực hiện:
 ├── {REPORT_NAME}       Báo cáo đồ án (Word có mục lục và danh mục tự động)
 ├── {SLIDES_NAME}              Slide thuyết trình 15 trang 16:9 kèm ghi chú
 ├── {ANALYSIS_NOTEBOOK}             Notebook phân tích chính STING × PAPI (20 ô mã)
-├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (12 ô mã, gồm khởi tạo)
+├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (13 ô mã, gồm khởi tạo)
 ├── {PREPROCESSING_NOTEBOOK}          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
 ├── requirements.txt                    Danh mục thư viện Python cố định
@@ -430,7 +440,7 @@ python -m nbconvert --to notebook --execute {EXTENDED_NOTEBOOK} --output {Path(E
 python -m streamlit run app.py
 
 Mỗi notebook có thể chạy từ kernel mới. Mục 7.2 của báo cáo ghi số ô mã của từng
-tệp: 20 ô thuộc notebook chính, 12 ô thuộc notebook phân tích mở rộng và 9 ô thuộc
+tệp: 20 ô thuộc notebook chính, 13 ô thuộc notebook phân tích mở rộng và 9 ô thuộc
 notebook tiền xử lý.
 
 Hướng dẫn sử dụng dashboard: reports/huong-dan-dashboard-papi.md.
@@ -451,6 +461,7 @@ python -E scripts/analysis/stakeholder_summary.py --with-excel
 python -E scripts/analysis/sting_2d_deep_dive.py
 python scripts/figures/forecast_papi_grid.py
 python scripts/analysis/cluster_evaluation.py
+python scripts/analysis/sting_grid_anatomy.py
 
 Các bảng CSV do nhóm xuất dùng UTF-8 (có thể có BOM), dấu phẩy giữa cột và
 dấu chấm thập phân. Trong Excel, chọn Dữ liệu → Từ Văn bản/CSV, chọn mã hóa
@@ -507,7 +518,9 @@ results/figs/cluster_evaluation.png, kèm scripts/analysis/cluster_evaluation.py
 và scripts/common/cluster_evaluation.py. Nhóm này cùng với Phần 3.3–3.4 của notebook
 chính và Mục 10–11 của notebook phân tích mở rộng được kèm để đối chiếu Mục 4.5, 5.9,
 6.8, 6.9 của báo cáo; các ô mã của notebook chính và Mục 10 đọc trực tiếp các bảng
-kết quả này khi chạy lại.
+kết quả này khi chạy lại. Riêng giải phẫu lưới STING (thống kê ô, tầng lưới, độ tin
+cậy truy vấn từ trên xuống và bậc tăng trưởng) nằm ở results/sting_grid_anatomy.csv
+do scripts/analysis/sting_grid_anatomy.py ghi, đọc ở Mục 12 của notebook mở rộng.
 Các bản thử nghiệm ứng viên lẻ (`candidates_*.md`), tài liệu ôn tập và phiếu rà soát chuyên viên
 nằm trong kho mã nguồn đầy đủ.
 
