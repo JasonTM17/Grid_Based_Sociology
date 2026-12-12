@@ -131,6 +131,26 @@ def test_unified_generator_preserves_published_notebook_on_failure(tmp_path, mon
         assert image.read_bytes() == (ROOT / "results/figs/papi_zscore_comparison.png").read_bytes()
 
 
+def _has_host_path(value):
+    """Scan decoded strings so the JSON newline after 'visited:' is not a drive separator."""
+    if isinstance(value, str):
+        return bool(_HOST_PATH_RE.search(value))
+    if isinstance(value, dict):
+        return any(_has_host_path(k) or _has_host_path(v) for k, v in value.items())
+    if isinstance(value, list):
+        return any(_has_host_path(v) for v in value)
+    return False
+
+
+def test_host_check_distinguishes_code_newlines_from_real_paths():
+    notebook = executed_notebook()
+    notebook["cells"][0]["source"] = ["if start in visited:\n", "    continue\n"]
+    assert not _has_host_path(json.loads(json.dumps(notebook)))
+    for path in (r"D:\notebooks\demo", r"C:\Users\example", "c:/msys64/tmp"):
+        for section in ({"source": [path]}, {"outputs": [{"text": path}]}, {"metadata": {path: True}}):
+            assert _has_host_path(json.loads(json.dumps({"cells": [section]})))
+
+
 def test_repo_notebooks_are_clean_and_portable():
     """All tracked notebooks in notebooks/ must be cleanly executed without host paths."""
     paths = [
@@ -145,7 +165,7 @@ def test_repo_notebooks_are_clean_and_portable():
     }
     assert not (ROOT / "study").exists()
     for path in paths:
-        raw = path.read_text(encoding="utf-8")
-        assert not _HOST_PATH_RE.search(raw), f"{path.relative_to(ROOT)} chứa đường dẫn host"
-        issues = notebook_issues(json.loads(raw))
+        notebook = json.loads(path.read_bytes())
+        assert not _has_host_path(notebook), f"{path.relative_to(ROOT)} chứa đường dẫn host"
+        issues = notebook_issues(notebook)
         assert not issues, f"{path.relative_to(ROOT)}: {issues}"
