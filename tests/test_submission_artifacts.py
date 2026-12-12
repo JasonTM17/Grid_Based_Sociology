@@ -752,6 +752,62 @@ def test_notebook_post_clustering_tables_match_saved_results(submission_notebook
         assert f"| {kind} |" in extended_md
 
 
+def test_extended_grid_anatomy_tables_match_saved_results(extended_notebook):
+    anatomy = pd.read_csv(ROOT / "results/sting_grid_anatomy.csv")
+    cell = _code_cell_starting(extended_notebook, "# [Mục 12]")
+    levels = anatomy.loc[anatomy["section"].eq("level_stats")]
+    expected = [
+        [
+            str(int(row["level"])), str(int(row["side"])), str(int(row["cells_with_points"])),
+            str(int(row["dense_cells"])), str(int(row["points_in_dense"])),
+            str(int(row["points_in_sparse"])), str(int(row["empty_cells"])),
+        ]
+        for _, row in levels.iterrows()
+    ]
+    assert _captioned_table(cell, "Bảng 12.1") == expected
+
+    examples = anatomy.loc[anatomy["section"].eq("cell_example")]
+    float_columns = [
+        "mean_4.2", "std_4.2", "min_4.2", "max_4.2", "mean_6.1", "std_6.1", "min_6.1", "max_6.1",
+    ]
+    expected = [
+        [row["pick"], str(int(row["index_0"])), str(int(row["index_1"])), str(int(row["count"]))]
+        + [f"{row[column]:.3f}" for column in float_columns]
+        for _, row in examples.iterrows()
+    ]
+    assert _captioned_table(cell, "Bảng 12.2") == expected
+
+    trade = anatomy.loc[anatomy["section"].eq("confidence_tradeoff")]
+    expected = [
+        [
+            # tabulate bỏ đuôi .0 của số tròn: 1.0 in thành "1".
+            row["box"], f"{row['confidence']:g}", str(int(row["returned_count"])), str(int(row["exact_count"])),
+            str(int(row["visited_cells"])), str(int(row["pruned_cells"])), str(int(row["leaf_cells_matched"])),
+            str(bool(row["exact_match"])),
+        ]
+        for _, row in trade.iterrows()
+    ]
+    assert _captioned_table(cell, "Bảng 12.3") == expected
+
+    growth = anatomy.loc[anatomy["section"].eq("growth_order")]
+    expected = [
+        [
+            row["algorithm"], str(int(row["n_sizes"])), f"{row['slope']:.3f}", f"{row['r2']:.3f}",
+            f"{row['slope_tail']:.3f}",
+        ]
+        for _, row in growth.iterrows()
+    ]
+    assert _captioned_table(cell, "Bảng 12.4") == expected
+
+    # Số dẫn trong đoạn đọc bảng phải đúng số đã lưu: ô thăm vùng thưa và hộp lệch nửa ô.
+    sparse = trade.loc[trade["box"].eq("Vùng thưa lệch ô (0,5–2,5)")]
+    shifted = trade.loc[trade["box"].eq("Hộp lệch nửa ô ở tâm")].iloc[0]
+    output = notebook_executed_text(extended_notebook)
+    assert f"chỉ thăm {int(sparse['visited_cells'].iloc[0])} ô" in output
+    assert f"phải thăm {int(sparse['visited_cells'].iloc[-1])} ô" in output
+    assert f"trả {int(shifted['returned_count'])}/{int(shifted['exact_count'])} điểm" in output
+
+
 def test_report_notebook_references_match_split_files(submission_notebook, extended_notebook):
     report = Document(REPORT_DOCX)
     report_text = "\n".join(p.text for p in report.paragraphs)
