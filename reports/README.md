@@ -23,7 +23,8 @@
 - `qa_midterm.md` — 24 câu hỏi đáp đánh số cùng phần tổng hợp phản biện giữa kỳ (đã hoàn thành giữa kỳ và hợp nhất mạch vào bộ thống nhất).
 - `qa_final.md` — 55 câu hỏi đáp đánh số cùng 4 câu trọng tâm dự báo (+ mở rộng dự báo, STING đa chiều, hồi quy chuyên sâu, suy luận bảng CR1/FDR/Moran's I và đánh giá sau phân cụm: câu 51–55).
 - `qa_course_concepts.md` — 66 câu hỏi đáp về các phương pháp học máy, 6 câu chuyên sâu về nhãn nhiễu STING, mở rộng STING đa chiều (`QuantileSTING` / `Subspace CLIQUE`), suy luận bảng CR1/TWFE/FDR & 3 câu về đánh giá sau phân cụm, ablation và hiệu năng tính toán (câu 64–66).
-- `presentation_script.md` — Kịch bản trình bày 12 slide (15 phút nói + 5 phút Q&A), kèm lời thuyết trình cho hai dòng đánh giá sau phân cụm ở slide 5.
+- [Bản luyện thuyết trình ngoại tuyến](on-tap/Luyen_thuyet_trinh_STING_PAPI.html) — Trên GitHub, chọn **Download raw file** rồi mở tệp HTML trong trình duyệt để xem slide, bấm giờ và luyện trả lời.
+- `presentation_script.md` — [Lời nói và chỉ hình theo 12 slide](on-tap/presentation_script.md) trong 15 phút, kèm [14 câu về STING gốc và cách nhóm triển khai](on-tap/presentation_script.md#hoi-dap-sting) để luyện 5 phút vấn đáp.
 - `rehearsal_log.md`, `midterm_feedback.md`, `mock_defense_log.md` — Nhật ký luyện tập và ghi nhận góp ý.
 
 Danh sách tệp gửi giảng viên và hướng dẫn chạy lại nằm trong [thư mục nộp bài](../submissions/).

@@ -9,6 +9,8 @@ _Mỗi thành viên tự luyện trả lời các câu trọng tâm trong khoả
 - **Vì sao đưa dự báo lên lưới vẫn vào cụm lớn?** Ridge tạo dự báo điểm ở vùng trung tâm của dữ liệu. Trên 59 tỉnh đối chiếu, 11 điểm thực tế nằm ngoài vùng dày nhưng dự báo điểm gán cả 59 vào cụm lớn. Tỷ lệ trùng nhãn 81,4% bằng mốc luôn chọn cụm lớn và đi cùng tỷ lệ phát hiện ngoài vùng 0/11. [Notebook thống nhất](../../notebooks/Nhom15_STING_PAPI.ipynb)
 - **Tỷ lệ kịch bản và AUC được đọc thế nào?** Với mỗi tỉnh, cộng 364 cặp sai số ngoài lượt kiểm định vào hai điểm dự báo rồi đếm tỷ lệ kịch bản rơi ngoài vùng dày. AUC 0,816 cho biết khả năng xếp hạng các tỉnh thực tế ngoài vùng trong lượt đối chiếu 2024. Đây là phân tích độ nhạy từ sai số lịch sử. Hiệu chỉnh xác suất cần những mốc kiểm tra độc lập. [Mã dự báo](../../scripts/common/papi_forecast.py)
 
+[Ôn 14 câu hỏi về STING gốc và cách Nhóm 15 triển khai trên PAPI](presentation_script.md#hoi-dap-sting)
+
 ## Trọng tâm khoa học
 
 1. **Bạn chứng minh được STING chạy đúng như thế nào?** — Bộ test STING trong `tests/test_sting.py` pass; thống kê ô khớp numpy (tol 1e-9); blobs ARI=0.950; predict/save/load roundtrip; out-of-support → −1; biên/ô rỗng. Chạy `python -m pytest tests -q` — toàn bộ kiểm thử đạt.
