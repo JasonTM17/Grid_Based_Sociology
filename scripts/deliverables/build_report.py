@@ -78,6 +78,15 @@ def vi_ms(value) -> str:
     return f"{int(integer):,}".replace(",", ".") + "," + fraction
 
 
+def count_word(value: int) -> str:
+    """Số đếm nhỏ viết bằng chữ, giữ văn phong của báo cáo khi số đến từ dữ liệu."""
+    words = {
+        0: "không", 1: "một", 2: "hai", 3: "ba", 4: "bốn", 5: "năm",
+        6: "sáu", 7: "bảy", 8: "tám", 9: "chín", 10: "mười",
+    }
+    return words.get(int(value), str(int(value)))
+
+
 doc = Document()
 doc.core_properties.title = "Phân cụm dựa trên lưới STING trên dữ liệu PAPI 2011–2024"
 doc.core_properties.subject = "Báo cáo đồ án môn Học máy (MALE431984), Nhóm 15"
@@ -398,15 +407,54 @@ observed_counts = Counter(
     for row in observed
 )
 observed_eligible = len(observed) - observed_counts["missing_score"]
-observed_cluster, = {int(float(row["cluster"])) for row in observed if row["grid_status"] == "in_cluster"}
+observed_clusters = {int(float(row["cluster"])) for row in observed if row["grid_status"] == "in_cluster"}
+if len(observed_clusters) != 1:
+    raise ValueError(
+        "results/papi_observed_grid_2024.csv phải gán đúng một cụm cho các tỉnh in_cluster, "
+        f"nhận {sorted(observed_clusters)}"
+    )
+observed_cluster = observed_clusters.pop()
 assert set(observed_counts) == {"in_cluster", "sparse_cell", "empty_cell", "missing_score"}
-empty_province, = [row["province_vi"] for row in observed if row["reference_count"] and float(row["reference_count"]) == 0]
+empty_provinces = [
+    row["province_vi"] for row in observed
+    if row["reference_count"] and float(row["reference_count"]) == 0
+]
+if len(empty_provinces) != 1:
+    raise ValueError(
+        "results/papi_observed_grid_2024.csv phải có đúng một tỉnh ở ô rỗng, "
+        f"nhận {empty_provinces}"
+    )
+empty_province = empty_provinces[0]
 
 year_23 = {row["province_code"]: int(row["pred_cluster"]) for row in labeled_rows if row["year"] == "2023"}
 year_24 = {row["province_code"]: int(row["pred_cluster"]) for row in labeled_rows if row["year"] == "2024"}
 transitions = Counter((year_23[code], year_24[code]) for code in year_23.keys() & year_24.keys())
 paired_count = sum(transitions.values())
 assert set(transitions).issubset({(a, b) for a in (-1, observed_cluster) for b in (-1, observed_cluster)})
+
+# Hai phương án tiền xử lý ở Mục 3.2, 3.5 và 5.2 dựng lại lưới tham chiếu nên số dòng
+# ngoài vùng dày được đếm lại từ dữ liệu thay vì ghi sẵn trong câu văn.
+sting_pars = config["sting"]
+history_points = prep_input.loc[prep_input.year.le(2023), list(axes)].dropna().to_numpy()
+history_z = (history_points - np.asarray(scale["mean"], dtype=float)) / np.asarray(scale["scale"], dtype=float)
+prep_outlier_mask = np.abs(history_z).max(axis=1) > 3.0
+prep_outlier_n = int(prep_outlier_mask.sum())
+
+
+def history_noise_counts(points: np.ndarray) -> tuple[int, int]:
+    """Đếm số dòng ngoài vùng dày khi dựng lại lưới tham chiếu trên ``points``."""
+    model = STING(
+        n_levels=sting_pars["n_levels"],
+        factor=sting_pars["factor"],
+        min_count=sting_pars["min_count"],
+    ).fit(points)
+    labels = model.cluster(level=level, connectivity=sting_pars["connectivity"])
+    return int((labels == -1).sum()), int(len(labels))
+
+
+history_noise_full, history_n = history_noise_counts(history_z)
+history_noise_kept, history_kept_n = history_noise_counts(history_z[~prep_outlier_mask])
+assert history_n == len(history)
 
 notebooks = (
     "Nhom15_TienXuLy_PAPI.ipynb",
@@ -553,7 +601,8 @@ report_table(
         [
             "Dựng lưới",
             "Tính thống kê ở ô lá rồi tổng hợp lên ô cha. Ô lưu thêm loại phân phối của từng thuộc tính.",
-            "`fit()` tính thống kê trực tiếp ở mỗi tầng trên các ô có điểm. "
+            "`fit()` gán ô ở mỗi tầng nhưng chỉ tính thống kê trực tiếp ở tầng lá bằng một lượt quét, "
+            "rồi gộp lên ô cha qua `_aggregate_children()`; chỉ số ô các tầng trên suy từ `idx_child // factor`. "
             "Chỉ số được kẹp và cận ngoài được giữ chính xác để bảo toàn điểm sát biên.",
         ],
         [
@@ -566,7 +615,8 @@ report_table(
             "Truy vấn từ trên xuống",
             "Chỉ xét ô con của các ô liên quan ở tầng trên.",
             "`query_top_down()` xấp xỉ xác suất có ít nhất một điểm trong vùng theo mô hình chuẩn độc lập từng trục. "
-            "`log1p` và `expm1` giảm sai số khi xác suất rất nhỏ. Lưới thưa cho phép tra trực tiếp ô con có điểm.",
+            "`log1p` và `expm1` giảm sai số khi xác suất rất nhỏ. Lưới thưa cho phép tra trực tiếp ô con có điểm. "
+            "`include_partial=True` cộng thêm ước lượng cho các ô lá cắt biên thay vì loại hẳn.",
         ],
         [
             "Ghép vùng",
@@ -631,12 +681,33 @@ body(
     "từ ô con qua `_aggregate_children()`, đúng cơ chế tổng hợp từ dưới lên của bài báo."
 )
 code_excerpt(
+    "leaf_level = self.n_levels - 1\n"
+    "leaf_res = self.factor ** leaf_level\n"
+    "leaf_idx, leaf_flat = self._assign(X, leaf_res)\n"
+    "self._point_idx_[leaf_level] = leaf_idx\n"
+    "self._flat_[leaf_level] = leaf_flat\n"
     "self.cells_[leaf_level] = self._accumulate(\n"
     "    X, leaf_flat, leaf_res, leaf_level\n"
     ")\n"
     "for level in range(leaf_level - 1, -1, -1):\n"
     "    res = self.factor ** level\n"
-    "    idx = self._point_idx_[level + 1] // self.factor"
+    "    idx = self._point_idx_[level + 1] // self.factor\n"
+    "    flat = np.ravel_multi_index(\n"
+    "        tuple(idx[:, k] for k in range(self.n_dims_)), (res,) * self.n_dims_\n"
+    "    )\n"
+    "    self._point_idx_[level] = idx\n"
+    "    self._flat_[level] = flat\n"
+    "    step = (self.bounds_max_ - self.bounds_min_) / res\n"
+    "    by_parent: dict[tuple[int, ...], list[Cell]] = {}\n"
+    "    for child_key, child in self.cells_[level + 1].items():\n"
+    "        parent_key = tuple(c // self.factor for c in child_key)\n"
+    "        by_parent.setdefault(parent_key, []).append(child)\n"
+    "    self.cells_[level] = {\n"
+    "        parent_key: self._aggregate_children(\n"
+    "            children, level, parent_key, res, step=step\n"
+    "        )\n"
+    "        for parent_key, children in by_parent.items()\n"
+    "    }"
 )
 body(
     "`_assign()` xác định ô theo từng trục. Khi điểm nằm đúng cận trên, phép lấy "
@@ -748,14 +819,15 @@ body(
     "`query_top_down()` đi từ ô gốc, bỏ nhánh không giao hộp theo cận hình học hoặc cực trị "
     "quan sát. Các nhánh giao biên ở tầng trên còn qua phép tỉa theo xác suất. "
     "`_cell_rect_prob()` nhân xác suất biên dựa trên phân phối chuẩn của từng trục. "
-    "Từ xác suất một điểm rơi vào hộp, mã ước lượng xác suất có ít nhất một điểm trong ô "
-    "rơi vào hộp và tỉa khi giá trị thấp hơn `1 - confidence`. "
-    "Mã tính xác suất bằng `log1p` và `expm1` để giảm sai số triệt tiêu khi xác suất "
+    "Từ xác suất một điểm rơi vào hộp, `_any_in_rect_prob()` ước lượng xác suất có ít "
+    "nhất một điểm trong ô rơi vào hộp, và nhánh bị tỉa khi giá trị thấp hơn `1 - confidence`. "
+    "Hàm này tính bằng `log1p` và `expm1` để giảm sai số triệt tiêu khi xác suất "
     "một điểm rất nhỏ. Đây là phép xấp xỉ riêng của cài đặt. Mục 5 trong bài báo [1] xét khoảng tin cậy "
     "hoặc khoảng ước lượng của tỷ lệ thỏa điều kiện truy vấn theo loại phân phối."
 )
 code_excerpt(
-    "p_any = -math.expm1(cell.count * math.log1p(-p_one))\n"
+    "p_one = self._cell_rect_prob(cell, lo, hi)\n"
+    "p_any = self._any_in_rect_prob(p_one, cell.count)\n"
     "if not inside and p_any < (1.0 - confidence):\n"
     "    pruned_cells += 1\n"
     "    continue"
@@ -772,7 +844,8 @@ body(
 body(
     "Mục 6 của bài báo [1] phân tích chi phí truy vấn O(K) khi cấu trúc phân cấp "
     "đã có sẵn, với K là số ô ở tầng đáy và các giả thiết về lân cận. Mã nhóm "
-    "còn có chi phí dựng lưới. `fit()` gán ô ở các tầng, nhóm quan sát ở tầng lá rồi gộp thống kê từ dưới lên cho các tầng trên. "
+    "còn có chi phí dựng lưới. `fit()` gán ô ở các tầng, nhóm quan sát ở tầng lá "
+    "rồi gộp thống kê từ dưới lên cho các tầng trên. "
     "`cluster()` duyệt các ô có điểm, sắp thứ tự ô dày và tra tối đa bốn ô kề mỗi ô "
     "trong cấu hình hai chiều chính, sau đó gán nhãn cho các dòng lịch sử. "
     "`query_rect()` quét các ô có điểm của tầng đích. Số ô duyệt trong `query_top_down()` "
@@ -826,9 +899,10 @@ body(
     "mã kiểm tra lại trên dữ liệu đến 2023."
 )
 body(
-    "**4. Đánh dấu cực trị.** Trên hai trục lịch sử có bảy dòng với ít nhất một điểm cách trung bình "
-    "quá ba độ lệch chuẩn. Nhóm giữ các điểm hợp lệ để bảo toàn biên. Có 158/808 dòng ngoài vùng dày "
-    "khi giữ đủ mẫu. Bỏ bảy điểm rồi dựng lưới lại cho 197/801. Điền trung vị cho 160/819 nhưng dùng "
+    f"**4. Đánh dấu cực trị.** Trên hai trục lịch sử có {count_word(prep_outlier_n)} dòng với ít nhất một điểm cách trung bình "
+    f"quá ba độ lệch chuẩn. Nhóm giữ các điểm hợp lệ để bảo toàn biên. Có {history_noise_full}/{history_n} dòng ngoài vùng dày "
+    f"khi giữ đủ mẫu. Bỏ {count_word(prep_outlier_n)} điểm rồi dựng lưới lại cho {history_noise_kept}/{history_kept_n}. "
+    "Điền trung vị cho 160/819 nhưng dùng "
     "mẫu đã tăng thêm 11 dòng. Mục 3.5 minh họa lý do các con số thay đổi."
 )
 body(
@@ -903,8 +977,10 @@ body(
 )
 notebook_figure(prep_nb, "Hình 4.2", "Bốn phương án tiền xử lý trên lưới STING lịch sử", 16.2)
 body(
-    "Phương án chính giữ 808 dòng, trong đó 158 dòng ngoài vùng dày. Bỏ bảy điểm cực trị làm cận lưới "
-    "co lại và đưa 197 trong 801 dòng vào nhóm ngoài vùng dày. Điền trung vị đưa thêm 11 dòng, cho "
+    f"Phương án chính giữ {history_n} dòng, trong đó {history_noise_full} dòng ngoài vùng dày. "
+    f"Bỏ {count_word(prep_outlier_n)} điểm cực trị làm cận lưới "
+    f"co lại và đưa {history_noise_kept} trong {history_kept_n} dòng vào nhóm ngoài vùng dày. "
+    "Điền trung vị đưa thêm 11 dòng, cho "
     "160 trong 819 dòng ngoài vùng dày. Đọc tỷ lệ cần đi kèm mẫu số vì hai lần xử lý thay đổi tập quan sát."
 )
 body(
@@ -956,10 +1032,21 @@ body(
 )
 
 h2("4.2. Đánh giá trên cùng hệ lưới")
+# Silhouette trên tập giao lớn nhất mà mọi phân hoạch cùng có điểm trong cụm,
+# lấy từ kết quả đã lưu thay vì ghi sẵn ba giá trị trong câu văn.
+shared_silhouette = pd.read_csv(ROOT / "results/rigor_unsupervised_baselines.csv")
+shared_silhouette = shared_silhouette.loc[shared_silhouette["section"].eq("common_sample_silhouette")]
+if shared_silhouette.empty:
+    raise ValueError("results/rigor_unsupervised_baselines.csv thiếu mục common_sample_silhouette")
+shared_n = int(shared_silhouette["n_common"].max())
+shared_silhouette = shared_silhouette.loc[shared_silhouette["n_common"].eq(shared_n)].set_index("method")
+SHARED_STING, SHARED_KM, SHARED_DBSCAN = "STING (3/4/5/2)", "KMeans (k=2)", "DBSCAN (eps=0.2, min_samples=5)"
 body(
     "Nhóm kiểm tra STING trên dữ liệu giả lập có nhãn, sau đó đối chiếu với K-Means [4] và DBSCAN [3] "
-    "trên PAPI. Khi so Silhouette [5], nhóm dùng cùng 680 quan sát được STING và DBSCAN gán vào cụm. "
-    "Trên tập giao này, Silhouette lần lượt là 0,380 với STING, 0,461 với K-Means k = 2 và 0,274 với DBSCAN."
+    f"trên PAPI. Khi so Silhouette [5], nhóm dùng cùng {shared_n} quan sát được STING và DBSCAN gán vào cụm. "
+    f"Trên tập giao này, Silhouette lần lượt là {vi(shared_silhouette.loc[SHARED_STING, 'silhouette_common'])} "
+    f"với STING, {vi(shared_silhouette.loc[SHARED_KM, 'silhouette_common'])} với K-Means k = 2 "
+    f"và {vi(shared_silhouette.loc[SHARED_DBSCAN, 'silhouette_common'])} với DBSCAN."
 )
 body(
     f"Hình {FIG_NO[0] + 1} minh họa riêng STING và K-Means trên 869 điểm toàn kỳ. "
@@ -1188,13 +1275,18 @@ body(
 body(
     "**Vì sao tiền xử lý xong vẫn còn nhiều điểm −1?** Tiền xử lý kiểm tra mã và thang điểm, giữ trạng thái "
     "thiếu, chuẩn hóa và đánh dấu điểm cực trị hợp lệ. STING đếm số lần xuất hiện của cặp điểm trong "
-    "từng ô. Trên lưới 16 × 16 dựng từ 808 dòng, có 158/808 dòng ngoài vùng dày (19,6%). Một cặp điểm "
-    "có thể nằm gần trung bình theo cả hai trục và vẫn thuộc ô ít quan sát. Khi thử bỏ bảy điểm cực trị "
-    "hợp lệ rồi dựng lại biên, tỷ lệ ngoài vùng dày tăng lên 197/801 (24,6%)."
+    f"từng ô. Trên lưới {resolution} × {resolution} dựng từ {history_n} dòng, có "
+    f"{history_noise_full}/{history_n} dòng ngoài vùng dày ({vi(100 * history_noise_full / history_n, 1)}%). "
+    "Một cặp điểm có thể nằm gần trung bình theo cả hai trục và vẫn thuộc ô ít quan sát. "
+    f"Khi thử bỏ {count_word(prep_outlier_n)} điểm cực trị hợp lệ rồi dựng lại biên, tỷ lệ ngoài vùng dày "
+    f"tăng lên {history_noise_kept}/{history_kept_n} ({vi(100 * history_noise_kept / history_kept_n, 1)}%)."
 )
+outside_2024 = observed_counts["sparse_cell"] + observed_counts["empty_cell"]
 body(
-    "**Đọc kết quả năm 2024.** Cả 61 tỉnh đủ hai điểm đều nằm trong khoảng ba độ lệch chuẩn trên cả hai "
-    "trục. STING vẫn gán 13/61 tỉnh ngoài vùng dày (21,3%), gồm 12 tỉnh ở ô thưa và Quảng Ninh ở ô rỗng. "
+    f"**Đọc kết quả năm 2024.** Cả {observed_eligible} tỉnh đủ hai điểm đều nằm trong khoảng ba độ lệch chuẩn trên cả hai "
+    f"trục. STING vẫn gán {outside_2024}/{observed_eligible} tỉnh ngoài vùng dày "
+    f"({vi(100 * outside_2024 / observed_eligible, 1)}%), gồm {observed_counts['sparse_cell']} tỉnh ở ô thưa "
+    f"và {empty_province} ở ô rỗng. "
     "Vĩnh Phúc và Tiền Giang thiếu điểm được ghi riêng. Nhãn −1 cho biết cặp điểm ít gặp ở vị trí đó "
     "trên lưới tham chiếu và cần đọc cùng hai điểm PAPI gốc."
 )
@@ -1605,10 +1697,23 @@ body(
     "làm số ô tăng từ 256 lên 4.096. Lưới phân vị dời vạch chia theo phân bố biên của từng trục. "
     "CLIQUE [2] tìm ô dày trên các tập con của trục và nối các ô dày trong từng không gian con."
 )
+# Số cụm, độ phủ và số tỉnh của lưới phân vị và CLIQUE lấy từ kết quả đã lưu.
+dim_grids = pd.read_csv(ROOT / "results/high_dim_sting.csv").set_index("method")
+QUANTILE_2D = "2D Quantile (4.2, 6.1) L=3 f=4 lv=2 mc=5"
+CLIQUE_5D = "CLIQUE Uniform 5D (1.3, 4.1..4.4) tau=0.03"
+quantile_row = dim_grids.loc[QUANTILE_2D]
+clique_row = dim_grids.loc[CLIQUE_5D]
+clique_sizes = [int(size) for size in re.findall(r"\d+", str(clique_row["cluster_sizes"]))]
+assert len(clique_sizes) == 2
 body(
-    "Trên hai trục chính, lưới phân vị tạo 24 cụm và gán 20/61 tỉnh, so với ba cụm và 48/61 tỉnh "
-    "của lưới chia đều. Ví dụ CLIQUE trên năm chiều tìm hai nhóm có 303 và 28 quan sát, phủ 41,0% trong "
-    "808 dòng lịch sử và gán 21/61 tỉnh. Các kết quả này cho thấy việc thu được thêm vùng nhỏ có thể đi kèm "
+    f"Trên hai trục chính, lưới phân vị tạo {int(quantile_row['n_clusters'])} cụm và gán "
+    f"{round(float(quantile_row['holdout_2024_cov']) * observed_eligible)}/{observed_eligible} tỉnh, "
+    f"so với {count_word(grid.n_clusters_)} cụm và {observed_counts['in_cluster']}/{observed_eligible} tỉnh "
+    f"của lưới chia đều. Ví dụ CLIQUE trên năm chiều tìm hai nhóm có {clique_sizes[0]} và {clique_sizes[1]} "
+    f"quan sát, phủ {vi(100 * float(clique_row['coverage_train']), 1)}% trong "
+    f"{history_n} dòng lịch sử và gán "
+    f"{round(float(clique_row['holdout_2024_cov']) * observed_eligible)}/{observed_eligible} tỉnh. "
+    "Các kết quả này cho thấy việc thu được thêm vùng nhỏ có thể đi kèm "
     "độ phủ thấp hơn. Lưới hai trục chia đều cung cấp tọa độ giải thích được và độ phủ cao hơn trong các ca so này."
 )
 
@@ -1837,6 +1942,11 @@ anatomy = pd.read_csv(ROOT / "results/sting_grid_anatomy.csv")
 merge_rows = anatomy.loc[anatomy["section"].eq("merge_invariants")]
 recall_rows = anatomy.loc[anatomy["section"].eq("pruning_recall")]
 step_rows = anatomy.loc[anatomy["section"].eq("step_growth")].set_index("step")
+if merge_rows.empty or recall_rows.empty:
+    raise ValueError(
+        "results/sting_grid_anatomy.csv thiếu mục merge_invariants hoặc pruning_recall; "
+        "đoạn kiểm chứng lưới sẽ không có số liệu để đọc."
+    )
 assert (merge_rows["max_count_diff"] == 0).all()
 assert (merge_rows["max_mean_diff"] < 1e-9).all() and (merge_rows["max_std_diff"] < 1e-9).all()
 body(
@@ -1846,11 +1956,32 @@ body(
     "nền tảng để truy vấn trả lời bằng ô thay vì bằng điểm. "
     f"Thứ hai, trên {int(recall_rows['n_boxes'].iloc[0])} hộp ngẫu nhiên không trùng vạch ô, recall trung bình của truy vấn tỉa nhánh đạt "
     f"{vi(recall_rows['mean_recall'].iloc[0], 3)} ngay ở độ tin cậy 0,90, tức {vi(recall_rows['mean_share_of_conf1'].iloc[0], 3)} "
-    "mức trần hình học của độ tin cậy 1,00; trần này do chỉ ô lá nằm trọn trong vùng hỏi được trả, nên độ tin cậy chỉ thật sự "
-    "tiết kiệm việc ở vùng thưa hoặc rỗng. "
+    "mức trần hình học của độ tin cậy 1,00 (của chế độ mặc định `include_partial=False`); trần này do chỉ ô lá nằm trọn "
+    "trong vùng hỏi được trả, nên độ tin cậy chỉ thật sự "
+    "tiết kiệm việc ở vùng thưa hoặc rỗng. Chế độ `include_partial=True` cộng thêm ước lượng "
+    "`cell.count × p_one` cho các ô lá cắt biên, nên vượt đúng trần đó, đổi lại là một phép xấp xỉ riêng của cài đặt. "
     f"Thứ ba, tách theo bước thì dựng lưới tăng gần tuyến tính theo số điểm (góc log–log {vi(step_rows.loc['Dựng lưới (fit)', 'slope_tail'], 2)} "
     f"trên dải từ 10^{{4}} điểm), tạo cụm {vi(step_rows.loc['Tạo cụm (cluster)', 'slope_tail'], 2)} và gán nhãn "
     f"{vi(step_rows.loc['Gán nhãn (predict)', 'slope_tail'], 2)}; phần chi phí độc lập với số điểm là truy vấn vùng bằng thống kê ô."
+)
+
+h2("6.10. Các tùy chọn mở rộng chưa dùng trong cấu hình bàn giao")
+body(
+    "Bốn tùy chọn có trong mã nhưng không tham gia cấu hình đã chốt, nên phần này chỉ nêu phạm vi và "
+    "giới hạn của chúng. Thứ nhất, `significance_mode=\"complement\"` thay phép so ô con với ô cha "
+    "(vốn chứa chính ô con) bằng kiểm định hai mẫu giữa ô con và phần còn lại của ô cha, tính từ "
+    "thống kê gộp ở trên. Phép thử vẫn bác bỏ khi bất kỳ trục nào vượt ngưỡng và chưa hiệu chỉnh "
+    "đa kiểm định, nên chưa có phổ z chạy lại trên PAPI mà chỉ có ca kiểm thử đơn vị. "
+)
+body(
+    "Thứ hai, `prune_subspaces_mdl()` xếp hạng các không gian con theo độ phủ rồi cắt theo độ dài mã "
+    "hoá trong từng nhóm cùng số chiều. Đây là heuristic theo tinh thần Mục 4 của Agrawal và cộng sự [2], "
+    "không phải phép chọn bằng độ dài mô tả trên toàn bộ không gian tìm kiếm. "
+    "Thứ ba, `minimal_descriptions()` mở rộng hộp tham lam theo từng trục nên bảo đảm phủ đúng các ô dày "
+    "của một cụm và loại hộp dư thừa, chứ chưa bảo đảm hộp chữ nhật tối đại theo Mục 3.3. "
+    "Thứ tư, `scale_audit(standardized=True)` đổi đại lượng rà soát thang điểm sang Cohen's d của bước "
+    "nhảy giữa hai năm liền kề (phương sai gộp theo bậc tự do) với ngưỡng mặc định 0,5 SD thay cho "
+    "0,25 điểm thô; pipeline bàn giao vẫn dùng ngưỡng thô. Cả bốn tùy chọn giữ nguyên kết quả đã báo cáo."
 )
 
 h1("CHƯƠNG 7. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN")

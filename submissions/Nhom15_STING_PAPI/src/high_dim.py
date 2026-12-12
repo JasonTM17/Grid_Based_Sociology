@@ -353,6 +353,10 @@ class SubspaceCLIQUE:
         )
 
     def _normalize_dims(self, dims: Iterable[int]) -> tuple[int, ...]:
+        if isinstance(dims, (str, bytes)) or not isinstance(dims, Iterable):
+            raise ValueError(
+                f"dims phải là iterable các chỉ số chiều, ví dụ (0, 1); nhận {dims!r}"
+            )
         dims_list = [int(v) for v in dims]
         if not dims_list:
             raise ValueError("dims không được rỗng")
@@ -362,12 +366,48 @@ class SubspaceCLIQUE:
             raise ValueError(f"dims phải thuộc [0, {self.n_dims_ - 1}], nhận {dims_list}")
         return tuple(sorted(dims_list))
 
+    def _components(
+        self, dims_t: tuple[int, ...]
+    ) -> list[tuple[int, list[tuple[int, ...]]]]:
+        """BFS các đơn vị dày kề mặt trong ``dims_t``, trả về (số điểm, thành phần) đã xếp hạng."""
+        cmap = self.dense_by_dims_.get(dims_t, {})
+        dim_k = len(dims_t)
+        unvisited = set(cmap.keys())
+        components: list[list[tuple[int, ...]]] = []
+        while unvisited:
+            start = min(unvisited)
+            unvisited.remove(start)
+            queue = deque([start])
+            comp = [start]
+            while queue:
+                cur = queue.popleft()
+                for ax in range(dim_k):
+                    for step in (-1, 1):
+                        nb = list(cur)
+                        nb[ax] += step
+                        nb_t = tuple(nb)
+                        if nb_t in unvisited:
+                            unvisited.remove(nb_t)
+                            queue.append(nb_t)
+                            comp.append(nb_t)
+            components.append(comp)
+        return sorted(
+            [(sum(len(cmap[c]) for c in comp), comp) for comp in components],
+            key=lambda item: (-item[0], min(item[1])),
+        )
+
     def extract_subspace(
         self,
         dims: tuple[int, ...] | Iterable[int],
         X_raw: np.ndarray | None = None,
+        compute_silhouette: bool = True,
     ) -> dict:
-        """Gom cụm các đơn vị dày kề mặt trong không gian con ``dims``."""
+        """Gom cụm các đơn vị dày kề mặt trong không gian con ``dims``.
+
+        ``compute_silhouette=False`` bỏ qua ``silhouette_score`` (O(n²) trên tập điểm
+        được gán cụm) và trả ``silhouette`` bằng ``nan``; dùng cho các đường chỉ cần
+        phân hoạch ``coord_to_cluster``.
+        """
         if not hasattr(self, "dense_by_dims_"):
             raise RuntimeError("Hãy gọi fit(X) trước khi extract_subspace()")
         dims_t = self._normalize_dims(dims)
@@ -396,31 +436,8 @@ class SubspaceCLIQUE:
                 "coord_to_cluster": {},
             }
 
-        unvisited = set(cmap.keys())
-        components: list[list[tuple[int, ...]]] = []
         dim_k = len(dims_t)
-        while unvisited:
-            start = min(unvisited)
-            unvisited.remove(start)
-            queue = deque([start])
-            comp = [start]
-            while queue:
-                cur = queue.popleft()
-                for ax in range(dim_k):
-                    for step in (-1, 1):
-                        nb = list(cur)
-                        nb[ax] += step
-                        nb_t = tuple(nb)
-                        if nb_t in unvisited:
-                            unvisited.remove(nb_t)
-                            queue.append(nb_t)
-                            comp.append(nb_t)
-            components.append(comp)
-
-        comp_scored = sorted(
-            [(sum(len(cmap[c]) for c in comp), comp) for comp in components],
-            key=lambda item: (-item[0], min(item[1])),
-        )
+        comp_scored = self._components(dims_t)
         coord_to_cluster: dict[tuple[int, ...], int] = {}
         for cid, (_, comp) in enumerate(comp_scored):
             for c in comp:
@@ -432,7 +449,7 @@ class SubspaceCLIQUE:
         mask = labels != -1
         cov = float(mask.mean())
         ncl = len(comp_scored)
-        if ncl >= 2 and int(mask.sum()) > ncl:
+        if compute_silhouette and ncl >= 2 and int(mask.sum()) > ncl:
             sil = float(silhouette_score(X_eval[mask][:, list(dims_t)], labels[mask]))
         else:
             sil = float("nan")
@@ -483,11 +500,18 @@ class SubspaceCLIQUE:
         return out
 
     def minimal_descriptions(self, dims: tuple[int, ...] | Iterable[int]) -> list[dict]:
-        """Sinh phủ hình hộp chữ nhật tối đại không dư thừa cho từng cụm (Agrawal 1998 §3.3)."""
+        """Sinh phủ hình hộp chữ nhật tối đại không dư thừa cho từng cụm (Agrawal 1998 §3.3).
+
+        Chỉ cần phân hoạch đơn vị dày theo cụm nên dùng chung ``_subspace_cache_`` với
+        ``predict_subspace`` và bỏ qua ``silhouette_score`` (O(n²) vô ích ở đây).
+        """
         if not hasattr(self, "dense_by_dims_"):
             raise RuntimeError("Hãy gọi fit(X) trước khi minimal_descriptions()")
         dims_t = self._normalize_dims(dims)
-        info = self.extract_subspace(dims_t)
+        info = self._subspace_cache_.get(dims_t)
+        if info is None:
+            info = self.extract_subspace(dims_t, compute_silhouette=False)
+            self._subspace_cache_[dims_t] = info
         cmap = self.dense_by_dims_.get(dims_t, {})
         if not cmap:
             return []
@@ -575,9 +599,32 @@ class SubspaceCLIQUE:
         return results
 
     def prune_subspaces_mdl(self, min_dim: int = 2) -> dict:
-        """Tỉa bớt không gian con theo nguyên lý MDL (Agrawal 1998 §3.2) theo độ phủ điểm."""
+        """Heuristic tỉa subspace cảm hứng từ MDL (xem Agrawal et al. 1998, Section 4).
+
+        Đây KHÔNG phải nguyên lý MDL của Agrawal et al. (1998), Section 4. Bài báo chọn
+        tập subspace bằng độ dài mô tả trên toàn search space, cân cả độ phủ điểm
+        (``cover``) lẫn entropy của các cụm bên trong từng subspace. Ở đây:
+
+        - ``cov_count`` là tổng số điểm trong các đơn vị dày của subspace, đúng bằng
+          ``cover`` của bài báo vì các đơn vị dày trong một subspace rời nhau nên mỗi
+          điểm chỉ được đếm một lần.
+        - Việc so sánh chỉ diễn ra giữa các subspace cùng bậc ``k`` chiều: mỗi nhóm được
+          xếp hạng giảm dần theo ``cov_count`` rồi cắt thành đúng hai đoạn liên tiếp
+          (giữ đoạn phủ cao) tại điểm cực tiểu của độ dài mã hoá
+          ``log2(mean) + Σ log2|v - mean|`` tính trên độ phủ đã sắp xếp. Không có bước
+          so với subspace chiều thấp hơn và không có entropy cụm.
+        - ``max(1, ...)`` và ``round()`` để tránh ``log2(0)`` khiến chênh lệch độ phủ
+          dưới 1 điểm đóng góp 0 bit, nên tiêu chí chỉ là xấp xỉ.
+
+        Tham số ``min_dim`` là số chiều tối thiểu (``int >= 1``) của subspace được xét.
+        """
         if not hasattr(self, "dense_by_dims_"):
             raise RuntimeError("Hãy gọi fit(X) trước khi prune_subspaces_mdl()")
+        if isinstance(min_dim, bool) or not isinstance(min_dim, (int, np.integer)):
+            raise ValueError(f"min_dim phải là số nguyên int >= 1, nhận {min_dim!r}")
+        min_dim = int(min_dim)
+        if min_dim < 1:
+            raise ValueError(f"min_dim phải >= 1, nhận {min_dim}")
         grouped: dict[int, list[tuple[tuple[int, ...], int]]] = {}
         for dims_t, cmap in self.dense_by_dims_.items():
             if len(dims_t) < min_dim:
@@ -596,9 +643,12 @@ class SubspaceCLIQUE:
                 best_cut = m
                 best_cl = math.log2(max(1, coverages[0])) if coverages else 0.0
             else:
+                # Heuristic: chọn điểm cắt chia dãy độ phủ đã xếp hạng thành hai đoạn sao cho
+                # log2(mean) + Σ log2|v - mean| (độ dài mã hoá) của cả hai đoạn là nhỏ nhất.
                 best_cut = m
                 best_cl = float("inf")
                 for cut in range(1, m + 1):
+                    # max(1, ...) + round() chỉ để tránh log2(0): chênh lệch < 1 điểm thành 0 bit.
                     mu_i = max(1, round(sum(coverages[:cut]) / cut))
                     cl = math.log2(mu_i) + sum(
                         math.log2(max(1, abs(v - mu_i))) for v in coverages[:cut]

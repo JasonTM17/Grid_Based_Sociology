@@ -52,3 +52,6 @@ Desktop.ini
 
 # Tệp khóa tạm của Microsoft Office
 ~$*
+
+# Bản nháp báo cáo cũ (giữ local, không track)
+reports/Nhom15_BaoCao_STING_PAPI_*.docx

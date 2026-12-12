@@ -133,12 +133,8 @@ class STING:
         trong QuantileSTING) để tránh hai đường code lệch nhau khi sửa lưới.
         """
         n, d = X.shape
-        self.n_samples_, self.n_dims_ = n, d
 
-        self.cells_: dict[int, dict[tuple[int, ...], Cell]] = {}
-        self._point_idx_: dict[int, np.ndarray] = {}
-        self._flat_: dict[int, np.ndarray] = {}
-
+        # Guard trước khi mutate trạng thái: fit thất bại không để lại model nửa vời
         max_res = self.factor ** (self.n_levels - 1)
         grid_cells = max_res ** d
         if max_res > _MAX_GRID_CELLS or grid_cells > _MAX_GRID_CELLS:
@@ -146,6 +142,12 @@ class STING:
                 f"lưới quá lớn (res={max_res}, số ô={grid_cells}); "
                 f"giảm n_levels, factor hoặc số chiều (giới hạn {_MAX_GRID_CELLS} ô)"
             )
+
+        self.n_samples_, self.n_dims_ = n, d
+
+        self.cells_: dict[int, dict[tuple[int, ...], Cell]] = {}
+        self._point_idx_: dict[int, np.ndarray] = {}
+        self._flat_: dict[int, np.ndarray] = {}
 
         leaf_level = self.n_levels - 1
         leaf_res = self.factor ** leaf_level
@@ -358,13 +360,7 @@ class STING:
                 inside = np.all(cell.bounds_min >= lo) and np.all(cell.bounds_max <= hi)
                 if lvl < target_level:
                     p_one = self._cell_rect_prob(cell, lo, hi)
-                    if p_one >= 1.0:
-                        p_any = 1.0
-                    elif p_one <= 0.0:
-                        p_any = 0.0
-                    else:
-                        # Tránh triệt tiêu float64 khi 0 < p_one < 1e-16
-                        p_any = -math.expm1(cell.count * math.log1p(-p_one))
+                    p_any = self._any_in_rect_prob(p_one, cell.count)
                     if not inside and p_any < (1.0 - confidence):
                         pruned_cells += 1
                         continue
@@ -411,11 +407,8 @@ class STING:
 
         total_weight, stats = self._merge_weighted_cells(matched_entries)
         if include_partial:
-            stats["count"] = int(round(total_weight)) if total_weight > 0.0 else 0
             stats["estimated_count"] = float(total_weight)
             stats["partial_cells_matched"] = partial_cells
-        else:
-            stats["count"] = sum(cell.count for cell, *_ in matched_entries)
         stats["visited_cells"] = visited_cells
         stats["pruned_cells"] = pruned_cells
         stats["leaf_cells_matched"] = len(matched_entries)
@@ -459,7 +452,11 @@ class STING:
         self,
         entries: Sequence[tuple[Cell, float, np.ndarray | None, np.ndarray | None]],
     ) -> tuple[float, dict[str, int | float | np.ndarray | None]]:
-        """Gộp thống kê các ô theo trọng số dương, tái dùng cho ô trọn và ô cắt biên."""
+        """Gộp thống kê các ô theo trọng số dương, tái dùng cho ô trọn và ô cắt biên.
+
+        ``count`` luôn là ``int(round(total))`` — quy tắc làm tròn duy nhất, mọi
+        call-site dùng trực tiếp giá trị này.
+        """
         total = 0.0
         origin = np.zeros(self.n_dims_)
         mean_offset = np.zeros(self.n_dims_)
@@ -496,7 +493,6 @@ class STING:
         _, stats = self._merge_weighted_cells(
             [(cell, float(cell.count), None, None) for cell in cells]
         )
-        stats["count"] = sum(cell.count for cell in cells)
         return stats
 
     @staticmethod
@@ -628,17 +624,25 @@ class STING:
         return cells
 
     def _is_dense(self, cell: Cell, level: int) -> bool:
-        """``count >= min_count``; nếu có ``significance_z`` thì thêm kiểm định z theo ``significance_mode``."""
+        """``count >= min_count``; nếu có ``significance_z`` thì thêm kiểm định z theo ``significance_mode``.
+
+        Mẫu quá nhỏ không đủ dữ liệu để kiểm định (std suy biến khi chỉ có 1 điểm):
+        ``cell.count < 2`` hoặc ``n_other < 2`` (mode ``"complement"``) → coi là dense.
+        """
         if cell.count < self.min_count_:
             return False
         if self.significance_z is None or level == 0:
+            return True
+        if cell.count < 2:
+            # Ô 1 điểm: std = 0 (ddof=0) làm se suy biến, z-test mất giá trị
             return True
         parent = self._parent_of(cell)
         if parent is None or parent.count == 0:
             return True
         if getattr(self, "significance_mode", "parent") == "complement":
             n_other = parent.count - cell.count
-            if n_other <= 0:
+            if n_other < 2:
+                # Phần bù 1 điểm: other_var = 0 (0 bậc tự do), se suy biến
                 return True
             other_mean = (parent.count * parent.mean - cell.count * cell.mean) / n_other
             other_m2 = np.maximum(

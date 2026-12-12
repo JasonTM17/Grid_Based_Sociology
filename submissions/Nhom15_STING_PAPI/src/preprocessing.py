@@ -448,15 +448,20 @@ def count_range_violations(
 
 def scale_audit(
     df: pd.DataFrame,
-    threshold: float = SCALE_JUMP_THRESHOLD,
+    threshold: float | None = None,
     *,
     min_years: int = 5,
     standardized: bool = False,
 ) -> list[tuple[str, float, int]]:
     """Heuristic đánh dấu cột có bước nhảy ``|Δmean|`` giữa hai năm liên tiếp > threshold.
 
-    Khi ``standardized=True``, chuẩn hóa bước nhảy theo độ lệch chuẩn gộp năm kề (Cohen's d).
+    Khi ``standardized=True``, chuẩn hóa bước nhảy theo độ lệch chuẩn gộp năm kề
+    (Cohen's d: sample std ``ddof=1``, pooled variance theo bậc tự do) và ngưỡng
+    mặc định là 0.5 SD; ngược lại ngưỡng mặc định là ``SCALE_JUMP_THRESHOLD``
+    (điểm thô). Bước nhảy vắt qua năm bị thiếu không được tính.
     """
+    if threshold is None:
+        threshold = 0.5 if standardized else SCALE_JUMP_THRESHOLD
     cols = [
         c
         for c in df.columns
@@ -466,19 +471,25 @@ def scale_audit(
         return []
     grouped = df.groupby("year")[cols]
     means = grouped.mean()
-    stds = grouped.std(ddof=0) if standardized else None
+    stds = grouped.std(ddof=1) if standardized else None
+    counts = grouped.count() if standardized else None
     flags: list[tuple[str, float, int]] = []
     for c in cols:
         m = means[c].dropna()
         if len(m) < min_years:
             continue
-        jumps = m.diff().abs()
+        years = range(int(m.index.min()), int(m.index.max()) + 1)
+        full = m.reindex(years)
+        jumps = full.diff().abs()
         if standardized and stds is not None:
-            s = stds[c].reindex(m.index)
-            pooled = np.sqrt(0.5 * (s.pow(2) + s.shift(1).pow(2)))
+            s = stds[c].reindex(years)
+            n = counts[c].reindex(years)
+            dof = (n.shift(1) - 1) + (n - 1)
+            pooled_var = ((n.shift(1) - 1) * s.shift(1).pow(2) + (n - 1) * s.pow(2)) / dof
+            pooled = np.sqrt(pooled_var)
             jumps = pd.Series(
                 np.where(pooled > 0.0, jumps / pooled, np.where(jumps > 0.0, np.inf, 0.0)),
-                index=m.index,
+                index=full.index,
             )
         j = float(jumps.max())
         if j > threshold:

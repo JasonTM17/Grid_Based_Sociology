@@ -42,7 +42,9 @@ from sklearn.preprocessing import StandardScaler
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
+from preprocessing import scale_audit, score_columns  # noqa: E402
 from sting import STING  # noqa: E402
+from scripts.analysis.panel_inference import evaluate_subspace_fdr  # noqa: E402
 from scripts.analysis.predict_sweep import compare_min_counts  # noqa: E402
 
 OUT = ROOT / "slides" / "Nhom15_STING_PAPI.pptx"
@@ -171,12 +173,26 @@ def build_evidence() -> dict:
     hd_df = pd.read_csv(ROOT / "results/high_dim_sting.csv").set_index("method")
     pi_df = pd.read_csv(ROOT / "results/panel_inference.csv").set_index("hypothesis_id")
 
+    # Dựng lại lưới tham chiếu sau khi bỏ các dòng |z| > 3 để đếm trực tiếp số dòng
+    # ngoài vùng dày của hai phương án tiền xử lý, thay vì ghi sẵn tỷ lệ trong slide.
+    ref_outliers = np.abs(z).max(axis=1) > 3.0
+    outlier_grid = STING(
+        n_levels=pars["n_levels"], factor=pars["factor"], min_count=pars["min_count"]
+    ).fit(z[~ref_outliers])
+    outlier_labels = outlier_grid.cluster(level=pars["cluster_level"], connectivity=pars["connectivity"])
+    drop_outlier_noise = float(np.mean(outlier_labels == -1))
+    subspace_fdr = evaluate_subspace_fdr(
+        pd.read_csv(ROOT / "results/high_dim_sting_subspaces.csv"), "ext_pci_dm_p"
+    )
+
     preprocessing = {
+        # Số ô điểm 0.0 chuyển thành NaN chỉ còn trong đầu ra notebook tiền xử lý
+        # ("109 ô 0.0 → NaN"); không tệp nào trong results/ lưu lại đại lượng này.
         "zero_to_nan": 109,
-        "total_missing": 4649,
-        "scale_flagged": 23,
-        "outliers_train2d": 7,
-        "drop_outlier_noise": "24,6%",
+        "total_missing": int(panel[score_columns(panel)].isna().sum().sum()),
+        "scale_flagged": len(scale_audit(panel)),
+        "outliers_train2d": int(ref_outliers.sum()),
+        "drop_outlier_noise": f"{100 * drop_outlier_noise:.1f}%".replace(".", ","),
         "max_abs_delta": f"{sens_df['delta_vs_A'].abs().max():.3f}".replace(".", ","),
         "n_audit_rows": len(audit_df),
     }
@@ -273,10 +289,10 @@ def build_evidence() -> dict:
         "hd_pov_b": float(pi_df.loc["hd8_q7_poverty", "beta_yrfe"]),
         "hd_pov_cr1": float(pi_df.loc["hd8_q7_poverty", "p_cr1_yrfe"]),
         "hd_pov_tw": float(pi_df.loc["hd8_q7_poverty", "p_cr1_twfe"]),
-        "sub_naive": int(pi_df.loc["subspace_pci", "n_overlap_years"]),
-        "sub_bh": 117,
-        "sub_by": 68,
-        "sub_holm": 34,
+        "sub_naive": int(subspace_fdr["n_naive_05"]),
+        "sub_bh": int(subspace_fdr["n_bh_05"]),
+        "sub_by": int(subspace_fdr["n_by_05"]),
+        "sub_holm": int(subspace_fdr["n_holm_05"]),
     }
     ncv_df = pd.read_csv(ROOT / "results/rigor_nested_cv.csv")
     cal_df = pd.read_csv(ROOT / "results/rigor_classification_calibration.csv")
@@ -404,10 +420,11 @@ def build_evidence() -> dict:
         "app.py", "scripts/analysis/client_product.py", "reports/huong-dan-dashboard-papi.md",
     ]
     def _source_digest(name: str) -> str:
-        # .gitattributes chuẩn hóa xuống LF trong index; hash nội dung đã chuẩn
-        # hóa để kết quả không lệch chỉ vì checkout CRLF trên Windows.
-        raw = (ROOT / name).read_bytes()
-        return hashlib.sha256(raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")).hexdigest()
+        # Băm đúng byte của tệp để so được với `sha256sum`; `.gitattributes` ghim
+        # eol=lf cho nguồn văn bản nên giá trị vẫn ổn định giữa các lần checkout.
+        # Không chuẩn hoá CRLF cho ảnh PNG: cặp byte 0x0D 0x0A trong tệp nhị phân
+        # là dữ liệu thật, không phải dấu xuống dòng.
+        return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
 
     source_sha256 = {name: _source_digest(name) for name in source_paths}
     payload = {"slide_count": SLIDE_COUNT, "config": config, "external_checks": external_checks,

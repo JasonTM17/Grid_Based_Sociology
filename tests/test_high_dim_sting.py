@@ -381,3 +381,66 @@ def test_subspace_clique_minimal_descriptions_and_mdl_pruning():
     assert 2 in mdl["by_dim"]
     assert mdl["by_dim"][2]["cut_index"] < len(mdl["by_dim"][2]["ranked"])
 
+
+def test_prune_subspaces_mdl_partitions_all_subspaces_and_rejects_invalid_min_dim():
+    """prune_subspaces_mdl chia đôi mọi subspace bậc k: selected ∪ pruned = toàn bộ, không giao nhau."""
+    rng = np.random.default_rng(202)
+    pts_per_cell = 20
+    cells_l = [(0, 0), (1, 0), (2, 0), (0, 1), (0, 2)]
+    blocks = []
+    for cx, cy in cells_l:
+        x0 = rng.uniform(cx * 0.25 + 0.02, (cx + 1) * 0.25 - 0.02, size=pts_per_cell)
+        x1 = rng.uniform(cy * 0.25 + 0.02, (cy + 1) * 0.25 - 0.02, size=pts_per_cell)
+        x2 = rng.uniform(0.0, 1.0, size=pts_per_cell)
+        x3 = rng.uniform(0.0, 1.0, size=pts_per_cell)
+        blocks.append(np.column_stack([x0, x1, x2, x3]))
+    X = np.vstack([*blocks, [0.0, 0.0, 0.0, 0.0], [1.0, 1.0, 1.0, 1.0]])
+    clq = SubspaceCLIQUE(n_bins=4, min_points=5, adaptive=False).fit(X)
+
+    for min_dim in (1, 2, 3):
+        res = clq.prune_subspaces_mdl(min_dim=min_dim)
+        expected = {dims for dims in clq.dense_by_dims_ if len(dims) >= min_dim}
+        assert expected and set(res["selected"]) | set(res["pruned"]) == expected
+        assert not set(res["selected"]) & set(res["pruned"])
+        assert sorted(res["by_dim"]) == sorted({len(dims) for dims in expected})
+        for info in res["by_dim"].values():
+            assert info["cut_index"] == len(info["selected"])
+            assert info["selected"] + info["pruned"] == [dims for dims, _ in info["ranked"]]
+
+    for bad_min_dim in (0, -1, 2.5, "2", None):
+        with pytest.raises(ValueError, match="min_dim"):
+            clq.prune_subspaces_mdl(min_dim=bad_min_dim)
+
+
+def test_subspace_clique_rejects_non_iterable_dims_with_friendly_error():
+    """dims dạng int phải báo ValueError dễ hiểu thay vì TypeError '<int>' object is not iterable."""
+    X = np.random.default_rng(303).normal(size=(60, 4))
+    clq = SubspaceCLIQUE(n_bins=4, tau=0.05).fit(X)
+    for api in (clq.extract_subspace, clq.minimal_descriptions):
+        with pytest.raises(ValueError, match="iterable"):
+            api(5)
+    with pytest.raises(ValueError, match="iterable"):
+        clq.predict_subspace(5, X[:2])
+
+
+def test_minimal_descriptions_skips_silhouette_and_reuses_subspace_cache():
+    """minimal_descriptions dùng extract_subspace(compute_silhouette=False) và đọc/ghi _subspace_cache_."""
+    rng = np.random.default_rng(404)
+    X = np.vstack([rng.normal(-2.0, 0.2, size=(40, 3)), rng.normal(+2.0, 0.2, size=(40, 3))])
+    clq = SubspaceCLIQUE(n_bins=4, tau=0.05, adaptive=True).fit(X)
+
+    full = clq.extract_subspace((0, 1))
+    fast = clq.extract_subspace((0, 1), compute_silhouette=False)
+    assert full["n_clusters"] >= 2 and np.isfinite(full["silhouette"])
+    assert np.isnan(fast["silhouette"])
+    assert fast["coord_to_cluster"] == full["coord_to_cluster"]
+    np.testing.assert_array_equal(fast["labels"], full["labels"])
+
+    # Cache hành xử như predict_subspace: ghi khi thiếu, đọc lại khi đã có
+    clq._subspace_cache_.clear()
+    assert clq.minimal_descriptions((0, 1))
+    cached = clq._subspace_cache_[(0, 1)]
+    assert np.isnan(cached["silhouette"])
+    clq.predict_subspace((0, 1), X[:5])
+    assert clq._subspace_cache_[(0, 1)] is cached
+

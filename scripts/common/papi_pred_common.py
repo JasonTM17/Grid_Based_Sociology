@@ -90,7 +90,7 @@ def describe_grid_assignment(frame: pd.DataFrame, features, scaler, grid) -> pd.
         return rows
 
     level = grid.cluster_level_
-    indices, _ = grid._assign(points[within], grid.factor**level)
+    indices, _ = grid._assign_for_level(points[within], level)
     keys = [tuple(map(int, index)) for index in indices]
     cells = grid.cells_[level]
     counts = np.array([cells[key].count if key in cells else 0 for key in keys])

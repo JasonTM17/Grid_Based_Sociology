@@ -1,10 +1,12 @@
 """Kiểm chứng gộp thống kê từ dưới lên (bottom-up) trong STING."""
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pytest
 
-from src.sting import STING
+from sting import STING
 
 
 def _direct_level_stats(model: STING, X: np.ndarray, level: int) -> dict[tuple[int, ...], dict]:
@@ -110,20 +112,26 @@ def test_single_level_grid_bottom_up() -> None:
     np.testing.assert_allclose(root.std, X.std(axis=0), rtol=1e-12, atol=1e-12)
 
 
-def test_odd_factor_boundary_indexing_consistent_between_cluster_and_predict() -> None:
-    """Với factor lẻ (3), điểm đúng 1/3 và 2/3 phải nhất quán giữa cluster(level) và predict()."""
-    X = np.array([
-        [0.0, 0.0],
-        [1.0 / 3.0, 1.0 / 3.0],
-        [1.0 / 3.0 - 1e-16, 2.0 / 3.0],
-        [2.0 / 3.0, 1.0 / 3.0 + 1e-16],
-        [1.0, 1.0],
-    ])
-    model = STING(n_levels=3, factor=3, min_count=1).fit(X)
+@pytest.mark.parametrize("factor", [3, 5, 6])
+def test_odd_factor_boundary_indexing_consistent_between_cluster_and_predict(factor: int) -> None:
+    """Factor lẻ (3, 5, 6): điểm sát dưới vạch k/factor phải nhất quán giữa cluster(level) và predict().
+
+    Regression test cho bug ô mồ côi ở level trung gian (bản 8ff71ef): với factor=5/6,
+    điểm lệch vài ULP dưới vạch chia bị floor về ô khác với ô suy từ tầng lá.
+    """
+    rows = [[0.0, 0.0], [1.0, 1.0]]
+    for k in range(1, factor):
+        below = float(np.nextafter(k / factor, 0.0))
+        rows.append([below, below])
+        rows.append([1.0 - below, below])
+    X = np.asarray(rows)
+    model = STING(n_levels=3, factor=factor, min_count=1).fit(X)
     for level in (0, 1, 2):
         labels = model.cluster(level=level, connectivity=1)
         np.testing.assert_array_equal(model.predict(X), labels)
         idx = model.point_cell_index(level)
+        # Bất biến mạnh: mọi ô trong cells_ đều có điểm trỏ tới và ngược lại (không ô mồ côi)
+        assert set(model.cells_[level]) == {tuple(int(v) for v in row) for row in idx}
         total = 0
         for key, cell in model.cells_[level].items():
             mask = np.all(idx == np.asarray(key), axis=1)
@@ -158,8 +166,31 @@ def test_query_top_down_include_partial_recovers_straddling_cells() -> None:
     assert "estimated_count" not in strict and "partial_cells_matched" not in strict
 
 
-def test_significance_mode_complement_matches_direct_two_sample_z() -> None:
-    """significance_mode='complement' loại chính ô con khỏi tham chiếu ô cha và không làm rỗng cụm đơn tâm."""
+def _assert_complement_matches_direct_z(model: STING, X: np.ndarray, level: int) -> None:
+    """Kiểm chứng công thức complement từng ô cấp ``level`` so với tính trực tiếp từ điểm."""
+    idx = model.point_cell_index(level)
+    p_idx = model.point_cell_index(level - 1)
+    for cell in model.cell_stats(level):
+        parent = model._parent_of(cell)
+        assert parent is not None
+        in_cell = np.all(idx == np.asarray(cell.index), axis=1)
+        in_parent = np.all(p_idx == np.asarray(parent.index), axis=1)
+        pts_c = X[in_cell]
+        pts_o = X[in_parent & ~in_cell]
+        if cell.count >= 5 and len(pts_o) >= 2:
+            se_ref = np.sqrt(pts_c.var(axis=0) / len(pts_c) + pts_o.var(axis=0) / len(pts_o))
+            diff_ref = np.abs(pts_c.mean(axis=0) - pts_o.mean(axis=0))
+            expected = bool(np.any(diff_ref > 2.0 * se_ref))
+            assert model._is_dense(cell, level) == expected
+
+
+@pytest.mark.parametrize("n_levels", [2, 3])
+def test_significance_mode_complement_matches_direct_two_sample_z(n_levels: int) -> None:
+    """significance_mode='complement' loại chính ô con khỏi tham chiếu ô cha và không làm rỗng cụm đơn tâm.
+
+    n_levels=3: ô cha cấp 1 là tập con thật sự của root, phần bù của ô con là
+    ``parent \\ cell`` chứ không phải phần bù toàn cục.
+    """
     rng = np.random.default_rng(9)
     # Tạo 1 ô con chiếm 90/100 điểm của ô cha tại (0.1, 0.1) và 10 điểm xa tại (0.9, 0.9)
     c_dominant = rng.normal(loc=[0.1, 0.1], scale=0.02, size=(90, 2))
@@ -170,21 +201,16 @@ def test_significance_mode_complement_matches_direct_two_sample_z() -> None:
         STING(significance_mode="invalid")
 
     m_comp = STING(
-        n_levels=2, factor=2, min_count=5, significance_z=2.0, significance_mode="complement"
+        n_levels=n_levels,
+        factor=2,
+        min_count=5,
+        significance_z=2.0,
+        significance_mode="complement",
     ).fit(X)
-    # Kiểm chứng trực tiếp công thức complement trên từng ô cấp 1
-    for cell in m_comp.cell_stats(1):
-        parent = m_comp._parent_of(cell)
-        assert parent is not None
-        p_idx = m_comp.point_cell_index(1)
-        in_cell = np.all(p_idx == np.asarray(cell.index), axis=1)
-        pts_c = X[in_cell]
-        pts_o = X[~in_cell]
-        if cell.count >= 5 and len(pts_o) > 0:
-            se_ref = np.sqrt(pts_c.var(axis=0) / len(pts_c) + pts_o.var(axis=0) / len(pts_o))
-            diff_ref = np.abs(pts_c.mean(axis=0) - pts_o.mean(axis=0))
-            expected = bool(np.any(diff_ref > 2.0 * se_ref))
-            assert m_comp._is_dense(cell, 1) == expected
+    if n_levels == 3:
+        # Ô cha cấp 1 không phải root: lưới cấp 1 có nhiều hơn 1 ô
+        assert len(m_comp.cells_[1]) >= 2
+    _assert_complement_matches_direct_z(m_comp, X, n_levels - 1)
 
     # Với một ô con giữ 96/102 điểm của ô cha và 6 điểm xa ở góc đối diện,
     # mode='parent' tự kìm hãm diff của ô lõi (~0), trong khi 'complement' giữ được ô lõi
@@ -193,13 +219,47 @@ def test_significance_mode_complement_matches_direct_two_sample_z() -> None:
         rng.normal(loc=[0.7, 0.7], scale=0.02, size=(5, 2)),
         [[0.0, 0.0], [1.0, 1.0]],
     ])
-    m_parent = STING(n_levels=2, factor=2, min_count=5, significance_z=3.0, significance_mode="parent").fit(X_split)
-    m_two = STING(n_levels=2, factor=2, min_count=5, significance_z=3.0, significance_mode="complement").fit(X_split)
-    import warnings
+    m_parent = STING(
+        n_levels=2, factor=2, min_count=5, significance_z=3.0, significance_mode="parent"
+    ).fit(X_split)
+    m_two = STING(
+        n_levels=2, factor=2, min_count=5, significance_z=3.0, significance_mode="complement"
+    ).fit(X_split)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
         parent_labels = m_parent.cluster(1)
     two_labels = m_two.cluster(1)
     assert (two_labels >= 0).sum() > (parent_labels >= 0).sum()
     assert (two_labels >= 0).sum() >= 95
+
+
+def test_is_dense_when_parent_missing_above() -> None:
+    """Ô cha vắng mặt ở tầng trên: không đủ dữ liệu kiểm định → _is_dense coi ô là dense."""
+    rng = np.random.default_rng(3)
+    X = rng.normal(size=(60, 2))
+    model = STING(n_levels=3, factor=2, min_count=5, significance_z=2.0).fit(X)
+    cell = model.cell_stats(2)[0]
+    assert model._is_dense(cell, 2)
+    del model.cells_[1][tuple(c // model.factor for c in cell.index)]
+    assert model._parent_of(cell) is None
+    assert model._is_dense(cell, 2)
+
+
+def test_query_top_down_level_zero_and_partial_zero_probability() -> None:
+    """level=0 chỉ có ô gốc; include_partial=True khi p_one == 0 phải tỉa ô, không trả ước lượng rác."""
+    X = np.zeros((50, 2))
+    X[:, 0] = np.linspace(0.0, 1.0, 50)  # chiều 1 hằng số 0 → sigma = 0
+    model = STING(n_levels=2, factor=2, min_count=5).fit(X)
+
+    whole = list(zip(model.bounds_min_, model.bounds_max_, strict=True))
+    full = model.query_top_down(whole, level=0)
+    assert full["count"] == len(X)
+    assert full["leaf_cells_matched"] == 1
+
+    # Rect loại hẳn giá trị hằng số của chiều 1 → p_dim = 0 (sigma=0) → p_one = 0
+    away = model.query_top_down([[0.2, 0.4], [1.0, 2.0]], level=0, include_partial=True)
+    assert away["count"] == 0
+    assert away["mean"] is None
+    assert away["pruned_cells"] == 1
+    assert away["leaf_cells_matched"] == 0
 

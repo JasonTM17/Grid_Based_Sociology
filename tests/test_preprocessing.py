@@ -443,3 +443,41 @@ def test_scale_audit_standardized_cohens_d_is_scale_invariant():
     assert std_flags["sd_4_2"][1] == std_flags["sd_6_1"][1] == 2019
     assert std_flags["sd_4_2"][0] == pytest.approx(std_flags["sd_6_1"][0], rel=1e-6)
 
+
+def test_scale_audit_standardized_pooled_ddof1_hand_computed():
+    """Cohen's d với ddof=1 & pooled variance theo bậc tự do, khớp giá trị tính tay."""
+    # Mỗi năm n=5; sd (ddof=1): 2016-2019 = 0.1, 2020 = 2.0; mean 2020 nhảy +1.
+    base = [-0.1, -0.1, 0.0, 0.1, 0.1]
+    rows = []
+    for yr in range(2016, 2020):
+        rows += [{"province_code": p, "year": yr, "sd_4_2": v} for p, v in enumerate(base)]
+    rows += [
+        {"province_code": p, "year": 2020, "sd_4_2": v}
+        for p, v in enumerate([-1.0, -1.0, 1.0, 3.0, 3.0])  # mean 1, sd ddof=1 = 2
+    ]
+    flags = dict((col, (val, yr)) for col, val, yr in scale_audit(pd.DataFrame(rows), standardized=True))
+    # n bằng nhau nên pooled sd = sqrt((0.1^2 + 2.0^2)/2); d = 1 / pooled
+    expected = round(1.0 / np.sqrt((0.1**2 + 2.0**2) / 2.0), 3)
+    assert flags["sd_4_2"] == (pytest.approx(expected, abs=5e-4), 2020)
+    # Hàm chỉ dùng SD năm hiện tại (sai) sẽ cho d = 1/2.0, khác expected.
+    assert expected != pytest.approx(0.5)
+
+
+def test_scale_audit_gap_year_is_not_a_one_year_jump():
+    """Thiếu một năm: bước nhảy vắt qua khoảng trống không bị tính là bước nhảy 1 năm."""
+    base = [-0.1, -0.1, 0.0, 0.1, 0.1]
+    rows = []
+    for yr in [2016, 2017, 2018, 2019, 2021]:  # thiếu 2020
+        v = 5.0 if yr == 2021 else 0.0
+        vals = [v + b for b in base] if yr == 2021 else base
+        rows += [{"province_code": p, "year": yr, "sd_4_2": x} for p, x in enumerate(vals)]
+    gapped = scale_audit(pd.DataFrame(rows), threshold=0.25)
+    assert gapped == []
+    # Chứng minh cùng dải giá trị nhưng liền năm thì bị cờ (không phải min_years che).
+    rows_cont = [dict(r) for r in rows]
+    for r in rows_cont:
+        if r["year"] == 2021:
+            r["year"] = 2020
+    continuous = scale_audit(pd.DataFrame(rows_cont), threshold=0.25)
+    assert continuous and continuous[0][0] == "sd_4_2" and continuous[0][2] == 2020
+
