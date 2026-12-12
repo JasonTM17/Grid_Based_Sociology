@@ -224,7 +224,8 @@ import numpy as np
 import pandas as pd
 from IPython.display import HTML, Image, Markdown, display
 from matplotlib.patches import Rectangle
-from sklearn.cluster import DBSCAN, KMeans
+from sklearn.cluster import AgglomerativeClustering, DBSCAN, KMeans
+from sklearn.mixture import GaussianMixture
 from sklearn.datasets import make_blobs
 from sklearn.metrics import (
     adjusted_rand_score, calinski_harabasz_score, davies_bouldin_score, normalized_mutual_info_score,
@@ -861,13 +862,37 @@ common_hist = common_hist.loc[[
     "STING (3/4/5/2)", "KMeans (k=2)", "Agglomerative Ward (k=3)",
     "GMM full (k=3)", "DBSCAN (eps=0.2, min_samples=5)",
 ]]
-n_hist = int(common_hist.n_common.unique().item())
+# Tính lại từ ma trận lịch sử. Dùng CSV để kiểm tra sau khi đã tính.
+db_hist = DBSCAN(**DBSCAN_OPTIONS).fit_predict(train_scaled)
+common_mask = (train_labels >= 0) & (db_hist >= 0)
+n_hist = int(common_mask.sum())
+assert (common_hist.n_common == n_hist).all()
+history_models = {
+    "STING (3/4/5/2)": train_labels,
+    "KMeans (k=2)": KMeans(n_clusters=2, **KMEANS_OPTIONS).fit_predict(train_scaled),
+    "Agglomerative Ward (k=3)": AgglomerativeClustering(n_clusters=3, linkage="ward").fit_predict(train_scaled),
+    "GMM full (k=3)": GaussianMixture(n_components=3, covariance_type="full",
+                                     n_init=10, random_state=42).fit_predict(train_scaled),
+    "DBSCAN (eps=0.2, min_samples=5)": db_hist,
+}
+score_rows = []
+for method, ids in history_models.items():
+    own = ids >= 0
+    assert own[common_mask].all()
+    own_score = silhouette_score(train_scaled[own], ids[own])
+    common_score = silhouette_score(train_scaled[common_mask], ids[common_mask])
+    score_rows.append((method, own.sum(), own_score, common_score))
+scores_hist = pd.DataFrame(score_rows, columns=[
+    "Phương pháp", "Số điểm riêng", "Silhouette mẫu riêng", f"Silhouette trên {n_hist} điểm chung",
+]).set_index("Phương pháp")
+np.testing.assert_allclose(scores_hist.iloc[:, 1:].to_numpy(),
+                           common_hist.loc[scores_hist.index, ["silhouette_own", "silhouette_common"]].to_numpy(),
+                           rtol=0, atol=1e-9)
 show_md(f"**Đối chiếu với slide 5.** Trong 808 điểm lịch sử, {n_hist} điểm được cả STING và DBSCAN "
         "gán vào cụm. Bảng 3.2 có 680 điểm chung vì tính cả năm 2024.")
-scores_hist = common_hist[["silhouette_own", "silhouette_common"]].copy()
-scores_hist.index.name = "Phương pháp"
-scores_hist.columns = ["Silhouette mẫu riêng", f"Silhouette trên {n_hist} điểm chung"]
-show_md(scores_hist.to_markdown(floatfmt=".3f"))"""))
+show_md(scores_hist.to_markdown(floatfmt=("", ".0f", ".3f", ".3f")))
+show_md("Giữ nhãn đã học trên 808 điểm rồi mới lọc để chấm. Tập giao bỏ những điểm mà STING hoặc "
+        "DBSCAN chưa gán vào cụm. Vì thế cần đọc cả số điểm riêng và mức tách cụm trên tập giao.")"""))
 
     md(nbf.v4.new_markdown_cell(r"""### 3.3 Đánh giá sau phân cụm: chỉ số trong và chỉ số ngoài
 
@@ -905,7 +930,7 @@ for name, labels in partitions.items():
     assert abs(db_value - saved["davies_bouldin"]) < 1e-9 and abs(ch_value - saved["calinski_harabasz"]) < 1e-9
     assert abs(wcss_value - saved["wcss"]) < 1e-9
     evaluation_rows.append((name, len(set(labels[in_cluster])), int((~in_cluster).sum()), wcss_value, sil_value, db_value, ch_value, ari_value, nmi_value))
-show_md("**Bảng 3.4.** Chỉ số trong và chỉ số ngoài trên 808 quan sát huấn luyện (`2011–2023`). Bốn chỉ số trong tính trên các điểm đã vào cụm; WCSS bằng tổng bình phương khoảng cách tới tâm cụm nên giảm khi số cụm tăng. Davies–Bouldin càng nhỏ càng tốt; Silhouette và Calinski–Harabasz càng lớn càng tốt. ARI và NMI đo mức khớp với phân hoạch của lưới STING đóng băng: giá trị lớn hơn nghĩa là khớp hơn với phân hoạch tham chiếu, không đo độ đúng của phương pháp.")
+show_md("**Bảng 3.4.** Chỉ số trong và chỉ số ngoài trên 808 quan sát huấn luyện (`2011–2023`). Bốn chỉ số trong tính trên các điểm đã vào cụm. WCSS là tổng bình phương khoảng cách tới tâm cụm. Chỉ so WCSS khi cùng mẫu và thang đo, vì loại điểm xa cũng có thể làm tổng này giảm. Davies–Bouldin càng nhỏ càng tốt. Silhouette và Calinski–Harabasz càng lớn càng tốt. ARI và NMI đo mức khớp với STING, không đo độ đúng của phương pháp.")
 show_md(pd.DataFrame(evaluation_rows, columns=[
     "Phương pháp", "Số cụm", "Ngoài vùng dày", "WCSS", "Silhouette", "Davies–Bouldin", "Calinski–Harabasz", "ARI so với STING", "NMI so với STING",
 ]).to_markdown(index=False, floatfmt=["", ".0f", ".0f", ".1f", ".3f", ".3f", ".1f", ".3f", ".3f"]))
@@ -1610,6 +1635,7 @@ def build_extended_notebook() -> nbf.NotebookNode:
 """ + PROJECT_ROOT_SETUP + """
 import numpy as np
 import pandas as pd
+from collections import deque
 from io import BytesIO
 from IPython.display import Image, Markdown, display
 from matplotlib.figure import Figure
@@ -1617,14 +1643,13 @@ from matplotlib.patches import Rectangle
 from scripts.analysis.sting_2d_deep_dive import province_stability, run_grid_shift_sensitivity
 from scripts.analysis.sting_grid_anatomy import cell_aligned_box, frozen_model
 from scripts.analysis.sting_walkthrough import (
-    bridge_figure, compare_box, connectivity, edge_experiment, edge_figure, summarize,
+    BoundaryCounter, bridge_figure, compare_box, connectivity, edge_experiment, edge_figure, summarize,
 )
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score
+from sklearn.metrics import confusion_matrix, f1_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-
 from scripts.common.papi_pred_common import REGRESSION_FEATURES, load_config
 from scripts.common.papi_quality import check_sting_exports, load_checked_panel
 from scripts.supervised.predict_supervised import build_classification_pairs
@@ -1708,6 +1733,10 @@ for key, name, model in models:
     recognized = np.count_nonzero(outside & (prediction == 0))
     score = f1_score(y_test, prediction, average="macro", labels=[0, 1], zero_division=0)
     rows.append((name, historical.at[key, "value_cv"], f"{recognized}/{outside.sum()}", score))
+    if key == "logistic regression (balanced)":
+        matrix = confusion_matrix(y_test, prediction, labels=[0, 1])
+        np.testing.assert_array_equal(matrix.sum(axis=1), [outside.sum(), (~outside).sum()])
+        assert matrix[0, 0] == recognized
 show_md(
     f"**Bảng 2.2.** Đối chiếu dự báo trên {len(test)} tỉnh ghép được dữ liệu hai năm. "
     f"STING gán {outside.sum()} trong số này vào nhóm ngoài vùng dày."
@@ -1715,7 +1744,13 @@ show_md(
 show_md(pd.DataFrame(rows, columns=[
     "Mô hình phụ", "Macro-F1 CV (gốc 2017–2022)", "Nhận ra ngoài vùng dày", "Macro-F1 2024",
 ]).to_markdown(index=False, floatfmt=".3f"))
-show_md("Thứ tự theo Macro-F1 kiểm định chéo có thể khác thứ tự trong một năm hồi kiểm. Các thước đo ở đây xét mức khớp với nhãn tham chiếu do STING tạo.")"""))
+show_md("Thứ tự theo Macro-F1 kiểm định chéo có thể khác thứ tự trong một năm hồi kiểm. Các thước đo ở đây xét mức khớp với nhãn tham chiếu do STING tạo.")
+show_md("**Đọc ma trận nhầm lẫn của Logistic Regression cân bằng.** Hàng là trạng thái do STING gán "
+        "từ điểm 2024, cột là dự báo từ năm 2023. Đây là phép đánh giá mô hình phụ.")
+show_md(pd.DataFrame(matrix, index=["Ngoài vùng dày", "Trong vùng dày"],
+                     columns=["Dự báo ngoài", "Dự báo trong"]).to_markdown())
+print(f"Bỏ sót {matrix[0, 1]}/{matrix[0].sum()} tỉnh ngoài vùng dày. "
+      f"Dự báo nhầm {matrix[1, 0]}/{matrix[1].sum()} tỉnh trong vùng dày thành ngoài.")"""))
 
     md(nbf.v4.new_markdown_cell("""## 3. Tỷ lệ hộ nghèo theo nhóm STING
 
@@ -1969,7 +2004,43 @@ show_md("**Hình 9.1.** Màu biểu thị cụm khi chỉ nối cạnh. Chấm v
         "Khung phải phóng to vùng nét đứt và ghi số quan sát trong ô dày.")
 display(Image(data=bridge_figure(reference, cell_ids, links)))
 show_md("Hai cặp lần lượt nối cụm 0 với 2 và cụm 1 với 2. Khi cho phép kề góc, cả 650 điểm "
-        "trong vùng dày thuộc một cụm. 158 điểm ngoài vùng dày vẫn giữ nhãn −1.")"""))
+        "trong vùng dày thuộc một cụm. 158 điểm ngoài vùng dày vẫn giữ nhãn −1.")
+
+# Kiểm tra độc lập từ tọa độ điểm, không gọi hàm tìm hàng xóm của STING.
+side = reference.factor ** 2
+hist, _ = np.histogramdd(points, bins=side, range=list(zip(reference.bounds_min_, reference.bounds_max_, strict=True)))
+dense = set(map(tuple, np.argwhere(hist >= reference.min_count_)))
+assert dense == set(cell_ids)
+assert all(hist[key] == reference.cells_[2][key].count for key in cell_ids)
+for adjacency in (1, 2):
+    remaining = dense.copy()
+    regions = set()
+    while remaining:
+        queue = deque([remaining.pop()])
+        region = set(queue)
+        while queue:
+            x, y = queue.popleft()
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    other = (x + dx, y + dy)
+                    if abs(dx) + abs(dy) <= adjacency and other in remaining:
+                        remaining.remove(other)
+                        queue.append(other)
+                        region.add(other)
+        regions.add(frozenset(region))
+    dfs_labels = reference.cluster(level=2, connectivity=adjacency)
+    dfs_cells = reference.label_of_
+    dfs_regions = {frozenset(k for k, v in dfs_cells.items() if v == cid) for cid in set(dfs_cells.values())}
+    assert regions == dfs_regions
+    sizes = sorted(int(sum(hist[key] for key in region)) for region in regions)
+    assert sum(sizes) == np.count_nonzero(dfs_labels >= 0)
+    print(f"Kề {4 * adjacency} hướng · BFS và DFS khớp từng tập ô. Số điểm theo vùng {sizes}.")
+reference.cluster(level=2, connectivity=1)
+assert reference.label_of_ == cell_ids
+show_md("**Phạm vi đối chiếu.** Wang, Yang và Muntz (VLDB 1997, tr. 190–192) lọc ô liên quan "
+        "theo truy vấn rồi dùng BFS xét mật độ trung bình lân cận. Ở đây BFS và DFS cùng dùng "
+        "ngưỡng 5 điểm từng ô. Kết quả khớp chỉ kiểm chứng cách duyệt trên cùng đồ thị. "
+        "Đổi quy tắc nối hoặc tiêu chí mật độ có thể đổi vùng.")"""))
 
     md(nbf.v4.new_markdown_cell("#### Độ ổn định khi dịch lưới"))
     cd(nbf.v4.new_code_cell("""# [Mục 9.1c] Tái lập 16 vị trí lưới và kiểm tra từng tỉnh
@@ -2285,7 +2356,24 @@ display(Image(data=edge_figure(boxes)))
 show_md(f"Sai số tuyệt đối trung bình (MAE) giảm từ **{stats['mae_whole']:.3f}** xuống **{stats['mae_est']:.3f}** "
         f"điểm mỗi hộp. Tuy nhiên, ước lượng vượt số thật ở **{stats['over']}/{stats['n']}** hộp và có sai số "
         f"lớn hơn cách chỉ đếm ô trọn vẹn ở {stats['worse']} hộp. Đây là kết quả trên mẫu hộp đã thử. "
-        "Khi cần số đếm chính xác, hãy kiểm tra từng điểm tại biên.")"""))
+        "Khi cần số đếm chính xác, hãy kiểm tra từng điểm tại biên.")
+
+# Truy xuất bổ sung theo bước 7 của thuật toán trong bài gốc (tr. 191).
+index = BoundaryCounter(reference, points)
+refined, checked = index.count(box)
+assert refined == exact
+np.testing.assert_array_equal(boxes.refined, boxes.exact)
+assert boxes.checked.between(0, len(points)).all()
+show_md("**Kiểm tra lại ở biên.** Với từng ô có điểm, so cực tiểu và cực đại từng trục với hộp. "
+        "Cộng cả ô nếu mọi điểm đều nằm trong, bỏ qua nếu chắc chắn ở ngoài. "
+        "Chỉ đọc từng điểm ở những ô còn chưa phân định. Phép đếm này không tỉa theo xác suất.")
+print(f"Hộp lệch nửa ô · Kiểm tra trực tiếp {checked}/{len(points)} điểm, đếm được {refined} điểm trong hộp.")
+print(f"Khớp quét toàn bộ ở {boxes.refined.eq(boxes.exact).sum()}/{len(boxes)} hộp. "
+      f"Số điểm cần đọc lại trung bình {boxes.checked.mean():.2f}, "
+      f"trung vị {boxes.checked.median():.0f}, lớn nhất {boxes.checked.max()}.")
+show_md("Kết quả trên 200 hộp có dữ liệu chỉ đo số điểm đọc lại sau khi lập chỉ mục. "
+        "Cách này vẫn cần giữ điểm gốc, lập chỉ mục và xét thống kê các ô. "
+        "Cần đo thời gian riêng trước khi kết luận về tốc độ.")"""))
 
     return nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": KERNELSPEC})
 

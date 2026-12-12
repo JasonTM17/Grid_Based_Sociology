@@ -1,7 +1,8 @@
 """Minh họa DFS, kề chéo và sai số truy vấn trên lưới STING."""
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
+from copy import copy
 from io import BytesIO
 from itertools import combinations
 
@@ -47,6 +48,8 @@ def dfs_figure(counts, trace):
 
 def connectivity(model):
     """Giữ nguyên lưới, so hai cách nối và liệt kê mọi tiếp xúc chéo khác cụm."""
+    # cluster() thay thế trạng thái nhãn. Chỉ dùng chung các thống kê ô đọc thuần.
+    model = copy(model)
     labels4 = model.cluster(level=2, connectivity=1)
     ids = model.label_of_.copy()
     links = [(a, b) for a, b in combinations(sorted(ids), 2)
@@ -94,17 +97,56 @@ def compare_box(model, points, rect):
     return exact, whole, estimate
 
 
+class BoundaryCounter:
+    """Đếm trong hộp đóng bằng cực trị từng ô và điểm gốc của các ô chưa phân định."""
+
+    def __init__(self, model, points, level=2):
+        points = np.asarray(points, dtype=float)
+        if points.shape != (model.n_samples_, model.n_dims_) or not np.isfinite(points).all():
+            raise ValueError("Cần ma trận điểm hữu hạn đã dùng để dựng lưới.")
+        buckets = defaultdict(list)
+        for key, point in zip(model.point_cell_index(level), points, strict=True):
+            buckets[tuple(key)].append(point)
+        cells = model.cell_stats(level)
+        self.groups = [np.asarray(buckets[c.index]) for c in cells]
+        self.low = np.stack([c.min_ for c in cells])
+        self.high = np.stack([c.max_ for c in cells])
+        self.counts = np.array([c.count for c in cells])
+        for group, cell in zip(self.groups, cells, strict=True):
+            if (len(group) != cell.count or not np.array_equal(group.min(axis=0), cell.min_)
+                    or not np.array_equal(group.max(axis=0), cell.max_)):
+                raise ValueError("Các điểm phải khớp thứ tự và thang đo khi dựng lưới.")
+
+    def count(self, rect):
+        """Trả số điểm trong hộp và số điểm cần kiểm tra trực tiếp sau khi lập chỉ mục."""
+        bounds = np.asarray(rect, dtype=float)
+        if bounds.shape != (self.low.shape[1], 2) or not np.isfinite(bounds).all():
+            raise ValueError("Mỗi trục cần một cặp cận hữu hạn.")
+        lo, hi = bounds.T
+        if np.any(lo > hi):
+            raise ValueError("Cận dưới không được lớn hơn cận trên.")
+        inside = ((self.low >= lo) & (self.high <= hi)).all(axis=1)
+        outside = ((self.high < lo) | (self.low > hi)).any(axis=1)
+        partial = ~(inside | outside)
+        total = int(self.counts[inside].sum())
+        for i in np.flatnonzero(partial):
+            group = self.groups[i]
+            total += int(((group >= lo) & (group <= hi)).all(axis=1).sum())
+        return total, int(self.counts[partial].sum())
+
+
 def edge_experiment(model, points, n=200, seed=42):
     """Cùng thứ tự sinh hộp với pruning_recall. Mỗi hộp có ít nhất một điểm."""
     rng = np.random.default_rng(seed)
+    index = BoundaryCounter(model, points)
     rows = []
     while len(rows) < n:
         a, b = rng.uniform(model.bounds_min_, model.bounds_max_, (2, 2))
         rect = list(zip(np.minimum(a, b), np.maximum(a, b), strict=True))
         if not ((points >= np.minimum(a, b)) & (points <= np.maximum(a, b))).all(axis=1).any():
             continue
-        rows.append(compare_box(model, points, rect))
-    return pd.DataFrame(rows, columns=["exact", "whole", "estimate"])
+        rows.append((*compare_box(model, points, rect), *index.count(rect)))
+    return pd.DataFrame(rows, columns=["exact", "whole", "estimate", "refined", "checked"])
 
 
 def summarize(boxes):
@@ -138,7 +180,12 @@ def walkthrough_evidence():
     model, points = frozen_model(load_config())
     ids, links, n8 = connectivity(model)
     example = compare_box(model, points, cell_aligned_box(model, 2, 6.5, 10.5))
-    stats = summarize(edge_experiment(model, points))
+    boxes = edge_experiment(model, points)
+    stats = summarize(boxes)
+    if not boxes.refined.eq(boxes.exact).all():
+        raise ValueError("Phép kiểm tra điểm ở biên chưa khớp quét toàn bộ.")
+    stats.update(refined_matches=int(boxes.refined.eq(boxes.exact).sum()),
+                 mean_checked=float(boxes.checked.mean()))
     if (len(points), len(ids), len(set(ids.values())), n8, links) != (
         808, 56, 3, 1, [((5, 6), (6, 7)), ((6, 4), (7, 5))]
     ):

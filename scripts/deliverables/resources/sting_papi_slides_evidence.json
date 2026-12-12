@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "slide_count": 12,
-  "evidence_sha256": "f2657ca76591986bc859e1e8e20914720fba3f328e7f1cc1692c12952c52270e",
-  "template_sha256": "6510b7d426cbdfbae82e683f83cf1714e1cb8865b1ea1d1e69a12bd2ccaa8d03",
-  "authoring_source_sha256": "9e0936c9c14fa0d62353d7d9a55781495dbc7517c9d4b4058a9bd7a388fff4d8",
+  "evidence_sha256": "d34aabd18193bccde18addc20976b886300418cbf17b0839fc606d0774bdf295",
+  "template_sha256": "e8a07b4af67fdaac87cb5677b8c244d5b10624929ec1dc00909f0f67bc210f91",
+  "authoring_source_sha256": "5b6b8b53aef789c594305ab6f193d5e7fd33fecafcbcf6e5979f306f55107753",
   "evidence": {
     "walkthrough": {
       "n": 200,
@@ -11,6 +11,8 @@
       "mae_est": 2.6997450951,
       "over": 71,
       "worse": 3,
+      "refined_matches": 200,
+      "mean_checked": 70.89,
       "detail": [
         [
           "–",
@@ -429,10 +431,10 @@
     },
     "source_sha256": {
       "scripts/deliverables/academic_references.py": "6170933098d6b2e59d0acb250f9e01f066aa37ee9ac2628d0daab7b3a5df9e9c",
-      "scripts/analysis/sting_walkthrough.py": "e72dec8c03e5f364103aa38b0066631b62fb1dc82c638248c8b89f9edcd0538f",
+      "scripts/analysis/sting_walkthrough.py": "6cb6f974a1045ea878ee68afd39975d924ad85e564e115fd089bdc7178357876",
       "scripts/analysis/sting_grid_anatomy.py": "a72e21e463d8d796f39af4c1725d931e445429fc2a027047bd9b80a33b8c5d28",
       "scripts/deliverables/build_slides.py": "b0e4cb790479bde94ad8a744cd9e7924a1bdc612122085b0e2d1546aa9c910c5",
-      "scripts/deliverables/slides_author.py": "02b77b110addfa0d1bcb6d2430d43c474d5b2627fd28351fd810b61d90381b0a",
+      "scripts/deliverables/slides_author.py": "925e707e8019b3c4260edbd7fdae08d4535071beccf53d5ad91a8263a4fcbf30",
       "scripts/deliverables/slides_chart_workbooks.py": "67f39e5eb1f459ac31fadb777e2e04351265c07cb4de1c2e90219126cd2d54a7",
       "scripts/deliverables/sting_evidence.py": "ab6c4031cba1109e78df53b876739b4febaa8e807bc8b2cc76fac047acb72943",
       "results/sting_stability_2024.csv": "9490c09041196c23da935f5cfa66b6759e986770592bde735bd8aa188d90c702",

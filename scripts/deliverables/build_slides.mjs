@@ -244,7 +244,7 @@ function chart(s, type, name, config) {
   table(s,'errors',[['Cách đếm','MAE (điểm)','Đếm thừa'],['Chỉ lấy ô nằm trọn',dec(w.mae_whole),'0/200'],['Ước lượng thêm ô biên',dec(w.mae_est),w.over+'/'+w.n]],650,255,[270,153,147],[60,70,70],20);
   text(s,'example','Hộp ở tâm có '+w.exact+' điểm. Chỉ đếm ô trọn cho '+w.whole+', ước lượng cho '+dec(w.estimate)+'.',650,475,570,125,24,C.teal,true);
   text(s,'subspace','Ngoài vùng dày có 19,6% với lưới đều và 49,0% với QuantileSTING. CLIQUE [4] tìm cụm trên tập con các chỉ tiêu.',60,610,1160,88,21);
-  notes(s,'MAE là sai số tuyệt đối trung bình so với quét từng điểm. Dùng 200 hộp có điểm, hạt giống 42 và confidence = 1. Ước lượng có sai số lớn hơn ở '+w.worse+' hộp.', ['scripts/analysis/sting_walkthrough.py','results/high_dim_sting.csv']);
+  notes(s,'MAE là sai số tuyệt đối trung bình so với quét từng điểm. Dùng 200 hộp có điểm, hạt giống 42 và confidence = 1. Ước lượng có sai số lớn hơn ở '+w.worse+' hộp. Kiểm tra các điểm chưa phân định ở biên khớp quét toàn bộ trên '+w.refined_matches+'/'+w.n+' hộp, trung bình đọc lại '+dec(w.mean_checked,2)+' điểm.', ['scripts/analysis/sting_walkthrough.py','results/high_dim_sting.csv']);
 }
 // 10. Shift the grid and remove each province’s history separately.
 {

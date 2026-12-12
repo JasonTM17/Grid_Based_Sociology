@@ -17,26 +17,26 @@
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 4782605,
-      "sha256": "dfd0623f48f940e5f27060f5c208b948b5ec943352236dcca97413f2f5389930",
+      "bytes": 4782684,
+      "sha256": "7bba569b66dc0a339cb495686347e60b056c2e7b94d74d167456cf2f4bc5ee23",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 5165007,
-      "sha256": "203a03987d04aaa454cc684898b39bebfd5aa4b65486b4af5f5f29aa23807222",
+      "bytes": 5167162,
+      "sha256": "40cfafe86c6228439fe6bab47318a36349d14c5895317cb2f25a90fdde650c24",
       "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
       "path": "Nhom15_STING_PAPI.pptx",
-      "bytes": 88017,
-      "sha256": "6510b7d426cbdfbae82e683f83cf1714e1cb8865b1ea1d1e69a12bd2ccaa8d03",
+      "bytes": 88177,
+      "sha256": "e8a07b4af67fdaac87cb5677b8c244d5b10624929ec1dc00909f0f67bc210f91",
       "role": "Slide trình bày thống nhất (12 trang 16:9 kèm ghi chú)"
     },
     {
       "path": "Nhom15_STING_PAPI_MoRong.ipynb",
-      "bytes": 2342747,
-      "sha256": "955a306719af1e5708fb0eedf646ef0555df26de21b33ca6cac2236f2c8cd29f",
+      "bytes": 2351028,
+      "sha256": "f464391edc4bdd3413dd8391e5fd803a0d4a79c059b785cef1d9e606b86c337e",
       "role": "Notebook phân tích mở rộng STING × PAPI"
     },
     {
@@ -1091,8 +1091,8 @@
     },
     {
       "path": "scripts/analysis/sting_walkthrough.py",
-      "bytes": 7336,
-      "sha256": "e72dec8c03e5f364103aa38b0066631b62fb1dc82c638248c8b89f9edcd0538f",
+      "bytes": 10021,
+      "sha256": "6cb6f974a1045ea878ee68afd39975d924ad85e564e115fd089bdc7178357876",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {

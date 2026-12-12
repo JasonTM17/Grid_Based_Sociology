@@ -777,7 +777,8 @@ body(
     "Mục 5 của bài báo gốc [1] dùng các ô phù hợp điều kiện truy vấn rồi mở rộng vùng bằng "
     "duyệt theo chiều rộng (BFS), với khoảng lân cận phụ thuộc mật độ yêu cầu và kích thước ô. "
     "Ở mã của nhóm, tiêu chí chọn ô và quy tắc kề được ấn định trước, rồi DFS tìm thành phần "
-    "liên thông. Với cùng tập ô và cùng quan hệ kề, BFS và DFS cho cùng các thành phần. "
+    "liên thông. Mục 9.1b của notebook mở rộng dựng lại lưới bằng histogram hai chiều. BFS và DFS "
+    "khớp từng tập ô khi giữ cùng quy tắc kề. "
     "Trên 808 điểm lịch sử, chỉ riêng việc cho phép nối qua góc đã làm ba cụm nhập thành một, dù cả 56 ô dày vẫn giữ nguyên (Mục 6.5)."
 )
 body(
@@ -1523,7 +1524,7 @@ body(
 )
 body(
     "Nhóm tính bốn chỉ số trong trên các quan sát đã vào cụm. WCSS là tổng bình phương khoảng cách từ mỗi điểm tới "
-    "tâm cụm của nó, nên giảm khi số cụm tăng và chỉ so được giữa các phân hoạch có cùng số cụm. "
+    "tâm cụm. Chỉ nên so WCSS trên cùng mẫu và thang đo vì bỏ các điểm xa cũng có thể làm tổng giảm. "
     "Silhouette [7] của một điểm bằng [b(i) − a(i)] / max{a(i), b(i)}, trong đó a(i) là khoảng cách trung bình tới "
     "các điểm cùng cụm và b(i) là khoảng cách trung bình nhỏ nhất tới một cụm khác. "
     "Davies–Bouldin [9] lấy trung bình trên các cụm của tỉ lệ (S_c + S_d) / M_cd lớn nhất, với S là độ tỏa trong "
@@ -2042,12 +2043,11 @@ body(
     f"Thứ hai, trên {int(recall_rows['n_boxes'].iloc[0])} hộp ngẫu nhiên không trùng vạch ô, recall trung bình của truy vấn tỉa nhánh đạt "
     f"{vi(recall_rows['mean_recall'].iloc[0], 3)} ngay ở độ tin cậy 0,90, tức {vi(recall_rows['mean_share_of_conf1'].iloc[0], 3)} "
     "mức trần hình học của độ tin cậy 1,00 (của chế độ mặc định `include_partial=False`); trần này do chỉ ô lá nằm trọn "
-    "trong vùng hỏi được trả, nên độ tin cậy chỉ thật sự "
-    "tiết kiệm việc ở vùng thưa hoặc rỗng. Chế độ `include_partial=True` cộng thêm ước lượng "
-    "`cell.count × p_one` cho các ô lá cắt biên, nên vượt đúng trần đó, đổi lại là một phép xấp xỉ riêng của cài đặt. "
+    "trong vùng hỏi được trả. Chế độ `include_partial=True` cộng thêm ước lượng "
+    "`cell.count × p_one` cho các ô lá cắt biên. Phép xấp xỉ của nhóm có thể đếm thừa hoặc thiếu. "
     f"Thứ ba, tách theo bước thì dựng lưới tăng gần tuyến tính theo số điểm (góc log–log {vi(step_rows.loc['Dựng lưới (fit)', 'slope_tail'], 2)} "
     f"trên dải từ 10^{{4}} điểm), tạo cụm {vi(step_rows.loc['Tạo cụm (cluster)', 'slope_tail'], 2)} và gán nhãn "
-    f"{vi(step_rows.loc['Gán nhãn (predict)', 'slope_tail'], 2)}; phần chi phí độc lập với số điểm là truy vấn vùng bằng thống kê ô."
+    f"{vi(step_rows.loc['Gán nhãn (predict)', 'slope_tail'], 2)}. Chi phí truy vấn bằng thống kê ô phụ thuộc số ô cần xét."
 )
 
 body(
@@ -2062,9 +2062,10 @@ body(
 )
 notebook_figure(extended_nb, "Hình 12.1", "Sai số đếm trên 200 hộp truy vấn. Chấm phía trên đường 0 biểu thị đếm thừa", 16.2)
 body(
-    f"Ước lượng vượt số thực ở {walk['over']}/{walk['n']} hộp. Chỉ {walk['worse']} hộp có sai số tuyệt đối "
-    "lớn hơn cách chỉ lấy ô trọn vẹn. Hai con số khác nhau vì đếm thừa ít vẫn có thể gần đáp án hơn "
-    "đếm thiếu nhiều. Khi cần số đếm chính xác, cần kiểm tra từng điểm ở các ô cắt biên."
+    f"Ước lượng đếm thừa ở {walk['over']}/{walk['n']} hộp nhưng chỉ {walk['worse']} hộp sai xa hơn cách lấy ô trọn. "
+    "Ở Mục 12c, nhóm dùng cực trị từng ô để nhận hoặc loại cả ô, rồi xét điểm ở ô chưa phân định [1, tr. 191]. "
+    f"Kết quả khớp quét toàn bộ ở {walk['refined_matches']}/{walk['n']} hộp. Sau khi lập chỉ mục, mỗi hộp cần đọc lại "
+    f"trung bình {vi(walk['mean_checked'], 2)} điểm. Số điểm đọc lại chưa cho biết thời gian chạy."
 )
 
 h2("6.10. Các tùy chọn mở rộng chưa dùng trong cấu hình bàn giao")

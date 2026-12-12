@@ -690,7 +690,7 @@ def build_detailed_deck(
         ["Chỉ lấy ô nằm trọn", _dec(w["mae_whole"]), "0/200"],
         ["Ước lượng thêm ô biên", _dec(w["mae_est"]), f"{w['over']}/{w['n']}"],
     ], 650, 255, [272, 154, 143], [55, 72, 72], font_px=22)
-    _add_text(s9, "mae", "MAE là sai số tuyệt đối trung bình so với quét từng điểm.",
+    _add_text(s9, "mae", f"MAE là sai số tuyệt đối trung bình. Kiểm tra lại điểm ở biên cho kết quả đúng {w['refined_matches']}/{w['n']} vùng.",
               650, 470, 572, 75, 21, COLORS["gray"])
     _add_text(s9, "example", f"Hộp ở tâm có {w['exact']} điểm. Ô trọn vẹn cho {w['whole']}, ước lượng cho {_dec(w['estimate'])}.",
               650, 546, 573, 78, 23, COLORS["teal"], True)
@@ -702,7 +702,9 @@ def build_detailed_deck(
         "158 điểm ngoài cụm không đổi. Phép thử bên phải là câu hỏi khác: vùng truy vấn cắt qua ô. "
         "Đặt confidence = 1. Lấy 200 hộp có điểm với hạt giống 42. Tính sai số trước khi làm tròn. "
         f"Trong {w['over']} hộp đếm thừa, sai số có thể nhỏ. Trên cả mẫu chỉ {w['worse']} hộp có sai số tuyệt đối lớn hơn cách cũ. "
-        "Muốn đếm chính xác cần kiểm tra từng điểm trong các ô bị cắt. "
+        "BFS và DFS khớp từng vùng trên cùng đồ thị. Bài gốc còn xét mật độ trung bình lân cận. "
+        f"Dùng cực trị để nhận hoặc loại cả ô rồi xét lại trung bình {_dec(w['mean_checked'], 2)} điểm mỗi vùng. "
+        "Kết quả khớp quét toàn bộ sau khi lập chỉ mục. Số điểm đọc lại chưa chứng minh tốc độ. "
         "Trên 808 điểm, lưới đều tạo 3 cụm, lưới phân vị tạo 24 cụm. Giữ nguyên số khoảng trên mỗi trục làm số ô tăng nhanh theo số chiều. "
         "Rà 28 cặp và 56 bộ ba cho thấy một cụm thường chi phối số điểm được gán. Subspace CLIQUE ở 5D đều phủ 34% năm 2024, còn 4D phân vị phủ 21%. QuantileSTING 8D sàng lọc ở ngưỡng 7 cho bốn cụm và phủ 60,7% năm 2024. Exp E giảm 79,6–82,8% số ô thăm ở hai hộp nhỏ. Trên 2D 16 × 16, chia phân vị có 49,0% điểm ngoài vùng dày nên nhóm giữ cấu hình lưới đều 3/4/5/2.",
         ["scripts/analysis/sting_walkthrough.py", "notebooks/Nhom15_STING_PAPI_MoRong.ipynb", "results/robustness.csv", "src/high_dim.py", "scripts/analysis/high_dim_sting.py", "results/high_dim_sting.csv", "results/rigor_regime_and_sting_bench.csv"],
