@@ -18,6 +18,9 @@ from scripts.analysis.sting_grid_anatomy import (  # noqa: E402
     confidence_table,
     growth_table,
     level_table,
+    merge_invariants,
+    pruning_recall,
+    step_growth,
 )
 from sting import STING  # noqa: E402
 
@@ -92,12 +95,57 @@ def test_growth_table_recovers_linear_and_superlinear_orders():
     assert table.loc["linear", "r2"] > 0.999
 
 
+def test_merge_invariants_hold_on_synthetic(model_and_points):
+    model, _ = model_and_points
+    table = merge_invariants(model)
+    assert len(table) == model.n_levels - 1
+    assert (table["parents_checked"] > 0).all()
+    assert (table["max_count_diff"] == 0).all()
+    assert (table["max_mean_diff"] < 1e-9).all()
+    assert (table["max_std_diff"] < 1e-9).all()
+
+
+def test_pruning_recall_monotone_and_bounded_by_geometry(model_and_points):
+    model, points = model_and_points
+    table = pruning_recall(model, points, level=2, n_boxes=40)
+    assert table["mean_recall"].is_monotonic_increasing
+    assert table["mean_share_of_conf1"].is_monotonic_increasing
+    # Recall so với quét điểm không vượt tỷ lệ so với trần hình học (ceiling <= exact).
+    assert (table["mean_recall"] <= table["mean_share_of_conf1"] + 1e-12).all()
+    assert (table["mean_share_of_conf1"] <= 1.0 + 1e-12).all()
+
+
+def test_step_growth_separates_linear_and_constant_steps():
+    sizes = np.array([808, 1_000, 10_000, 100_000, 1_000_000])
+    rows = []
+    for n in sizes:
+        rows.append({"algorithm": "STING", "step": "Dựng lưới (fit)", "n": n, "seconds_median": 1e-6 * n})
+        rows.append({"algorithm": "STING", "step": "Tạo cụm (cluster)", "n": n, "seconds_median": 3e-4})
+        rows.append({"algorithm": "STING", "step": "Gán nhãn (predict)", "n": n, "seconds_median": 2e-7 * n})
+    table = step_growth(pd.DataFrame(rows)).set_index("step")
+    assert abs(table.loc["Dựng lưới (fit)", "slope"] - 1.0) < 1e-6
+    assert abs(table.loc["Tạo cụm (cluster)", "slope"]) < 1e-6
+    assert abs(table.loc["Gán nhãn (predict)", "slope"] - 1.0) < 1e-6
+
+
 def test_saved_anatomy_matches_frozen_grid():
     path = ROOT / "results" / "sting_grid_anatomy.csv"
     if not path.is_file():
         pytest.skip("chưa chạy scripts/analysis/sting_grid_anatomy.py")
     table = pd.read_csv(path)
-    assert set(table["section"]) == {"level_stats", "cell_example", "confidence_tradeoff", "growth_order"}
+    assert set(table["section"]) == {
+        "level_stats", "cell_example", "confidence_tradeoff", "growth_order",
+        "merge_invariants", "pruning_recall", "step_growth",
+    }
+    merge = table.loc[table["section"].eq("merge_invariants")]
+    assert (merge["max_count_diff"] == 0).all()
+    assert (merge["max_mean_diff"] < 1e-9).all() and (merge["max_std_diff"] < 1e-9).all()
+    recall = table.loc[table["section"].eq("pruning_recall")]
+    assert recall["mean_recall"].is_monotonic_increasing
+    assert recall["mean_share_of_conf1"].iloc[0] >= 0.95
+    steps = table.loc[table["section"].eq("step_growth")].set_index("step")["slope_tail"]
+    assert 0.8 <= steps["Dựng lưới (fit)"] <= 1.2
+    assert 0.8 <= steps["Gán nhãn (predict)"] <= 1.3
     levels = table.loc[table["section"].eq("level_stats")]
     assert (levels["points_in_dense"] + levels["points_in_sparse"] == 808).all()
     assert int(levels.loc[levels["level"].eq(2), "dense_cells"].iloc[0]) == 56

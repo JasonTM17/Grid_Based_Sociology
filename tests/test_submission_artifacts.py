@@ -799,6 +799,33 @@ def test_extended_grid_anatomy_tables_match_saved_results(extended_notebook):
     ]
     assert _captioned_table(cell, "Bảng 12.4") == expected
 
+    merge = anatomy.loc[anatomy["section"].eq("merge_invariants")]
+    expected = [
+        [
+            str(int(row["level"])), str(int(row["parents_checked"])), str(int(row["max_count_diff"])),
+            f"{row['max_mean_diff']:.2e}", f"{row['max_std_diff']:.2e}",
+        ]
+        for _, row in merge.iterrows()
+    ]
+    assert _captioned_table(cell, "Bảng 12.5") == expected
+
+    recall = anatomy.loc[anatomy["section"].eq("pruning_recall")]
+    expected = [
+        [
+            f"{row['confidence']:g}", str(int(row["n_boxes"])), f"{row['mean_recall']:.3f}",
+            f"{row['min_recall']:.3f}", f"{row['mean_share_of_conf1']:.3f}", f"{row['mean_visited']:.1f}",
+        ]
+        for _, row in recall.iterrows()
+    ]
+    assert _captioned_table(cell, "Bảng 12.6") == expected
+
+    steps = anatomy.loc[anatomy["section"].eq("step_growth")]
+    expected = [
+        [row["step"], str(int(row["n_sizes"])), f"{row['slope']:.3f}", f"{row['slope_tail']:.3f}"]
+        for _, row in steps.iterrows()
+    ]
+    assert _captioned_table(cell, "Bảng 12.7") == expected
+
     # Số dẫn trong đoạn đọc bảng phải đúng số đã lưu: ô thăm vùng thưa và hộp lệch nửa ô.
     sparse = trade.loc[trade["box"].eq("Vùng thưa lệch ô (0,5–2,5)")]
     shifted = trade.loc[trade["box"].eq("Hộp lệch nửa ô ở tâm")].iloc[0]

@@ -17,14 +17,14 @@
     },
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 4516803,
-      "sha256": "88b35769a06eb4e99368b651a4509afbbcf6ae9527b909cd2d64ccce41bf3772",
+      "bytes": 4517320,
+      "sha256": "67a368a1c613a1b6da8db7c5d92f811295fbcced943a09dbd5d111bcfc569b49",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 5101009,
-      "sha256": "be027f15a0d6575fed3b0b3f9231c0695d5760ce8991b78bdee68348c34e05b2",
+      "bytes": 5101095,
+      "sha256": "f00180cfc81a8171e645932544057cac1d2dd77cdba38dc9989d567e59b4ae66",
       "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
@@ -35,8 +35,8 @@
     },
     {
       "path": "Nhom15_STING_PAPI_MoRong.ipynb",
-      "bytes": 2046509,
-      "sha256": "18d5ef64f4424e8775597d1a6e7ddf580de99b42468b26e38b9f3a14f9c45440",
+      "bytes": 2055375,
+      "sha256": "170d0cb3c86734c3fd015f434772c41eb4bc1e960a30e7289a6587c1537a79b9",
       "role": "Notebook phân tích mở rộng STING × PAPI"
     },
     {
@@ -935,9 +935,9 @@
     },
     {
       "path": "results/sting_grid_anatomy.csv",
-      "bytes": 3689,
-      "sha256": "3d3fffd1310b45f3721de2e4fb46e4af1c9fc89576e0180d962de10399de83b4",
-      "role": "Bốn nhóm dòng level_stats, cell_example, confidence_tradeoff, growth_order của lưới đóng băng; đọc ở Mục 12 notebook phân tích mở rộng"
+      "bytes": 5057,
+      "sha256": "b09cb70efb91581517d59ff71e4fc036a4f1e3b5071e5fd2809ae3722949684b",
+      "role": "Bảy nhóm dòng level_stats, cell_example, confidence_tradeoff, growth_order, merge_invariants, pruning_recall, step_growth của lưới đóng băng; đọc ở Mục 12 notebook phân tích mở rộng"
     },
     {
       "path": "results/sting_query_benchmark.csv",
@@ -1073,9 +1073,9 @@
     },
     {
       "path": "scripts/analysis/sting_grid_anatomy.py",
-      "bytes": 10740,
-      "sha256": "e04aa1054213068460920830b655252a4cf227d9faa99acc7608d0459e4a1520",
-      "role": "Giải phẫu lưới STING đóng băng: thống kê ô và tầng lưới, độ tin cậy của truy vấn từ trên xuống, hệ số góc log–log của thời gian theo số điểm"
+      "bytes": 16593,
+      "sha256": "a72e21e463d8d796f39af4c1725d931e445429fc2a027047bd9b80a33b8c5d28",
+      "role": "Giải phẫu lưới STING đóng băng: thống kê ô và tầng lưới, độ tin cậy của truy vấn từ trên xuống, hệ số góc log–log của thời gian theo số điểm, kiểm chứng gộp thống kê ô cha/con, recall tỉa nhánh và góc tăng trưởng từng bước"
     },
     {
       "path": "scripts/common/cluster_evaluation.py",
