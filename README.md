@@ -68,6 +68,10 @@ Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 12 slid
 
 Xem [12 bảng dữ liệu trong Excel](data/processed/DuLieu_STING_PAPI.xlsx). Chạy `python scripts/deliverables/build_processed_workbook.py` sau khi cập nhật CSV để tạo lại bản xem. Trong ZIP, mở `README.md` trước.
 
+Trong bản nộp, mở [data/Excel/](submissions/Nhom15_STING_PAPI/data/Excel/) để xem các bản CSV dành cho Excel. Thư mục `processed/` chứa các bảng đã xử lý như [GRDP](submissions/Nhom15_STING_PAPI/data/Excel/processed/external_gso_grdp_63_Excel.csv) và [PAPI](submissions/Nhom15_STING_PAPI/data/Excel/processed/papi_panel_63_2011_2024_Excel.csv). Hai thư mục `raw/` và `results/` chứa bản xem dữ liệu nguồn và kết quả. Các bản xem dùng UTF-8 BOM và dấu chấm phẩy để tách cột. Nếu máy dùng thiết lập khác, chọn **Dữ liệu → Từ Văn bản/CSV** với UTF-8, dấu chấm phẩy và vùng Việt Nam.
+
+Chạy `python -m scripts.deliverables.export_excel_csv` để cập nhật bản xem trong `data/Excel/` trên máy. Lệnh đóng gói tự tạo bản xem từ đúng các CSV thuộc danh mục nộp. Notebook tiếp tục đọc tệp gốc trong `data/processed/`, `data/raw/` và `results/`.
+
 ZIP kèm 4 CSV World Bank, dữ liệu cơ sở y tế OD Mekong, 3 tệp chỉ tiêu PCI gốc và hai bảng Excel trích từ nguồn [GSO](data/raw/gso/BangNguon_GSO.xlsx) và [PCI](data/raw/pci/XepHang_PCI.xlsx). Khi cần dựng lại hai bảng trích từ kho đầy đủ, cài thêm `xlrd` và `PyMuPDF` rồi chạy `python -m scripts.deliverables.build_source_workbooks` trước bước đóng gói. Ba notebook không cần các thư viện bổ sung này.
 
 Gói nộp kèm bằng chứng cho phần mở rộng được dẫn trong Word/slide: bốn bảng

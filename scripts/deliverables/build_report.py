@@ -523,7 +523,7 @@ body(
     f"Khi bỏ lịch sử của từng tỉnh rồi dựng lại lưới, {province_stats['kept']}/{observed_eligible} tỉnh giữ trạng thái. "
     "Đồng Nai là trường hợp duy nhất chuyển từ trong ra ngoài vùng dày ở phép thử thứ hai."
 )
-body("**Từ khóa** STING, phân cụm theo lưới, PAPI.", italic=True, align=WD_ALIGN_PARAGRAPH.LEFT)
+body("**Từ khóa:** STING, phân cụm theo lưới, PAPI.", italic=True, align=WD_ALIGN_PARAGRAPH.LEFT)
 
 front_title("MỤC LỤC")
 toc_field()
@@ -535,7 +535,8 @@ table(
     [
         ["STING", "Statistical Information Grid, lưới thống kê phân cấp"],
         ["PAPI", "Chỉ số Hiệu quả Quản trị và Hành chính công cấp tỉnh"],
-        ["DFS", "Duyệt sâu qua các ô dày có cạnh chung"],
+        ["BFS", "Breadth-First Search, duyệt theo chiều rộng"],
+        ["DFS", "Depth-First Search, duyệt theo chiều sâu"],
         ["ARI", "Độ khớp giữa hai phân hoạch sau hiệu chỉnh theo ngẫu nhiên"],
         ["RI / NMI", "Rand index / Normalized Mutual Information, hai chỉ số so sánh phân hoạch"],
         ["WCSS", "Tổng bình phương khoảng cách từ mỗi điểm tới tâm cụm của nó"],
@@ -656,7 +657,7 @@ body(
 
 h2("2.4. Từ lưới thống kê đến nhãn của một tỉnh")
 body(
-    "**Khi dựng lưới.** Mỗi dòng đủ điểm đi qua ba tầng 1 × 1, 4 × 4 và 16 × 16. "
+    "**Khi dựng lưới:** Mỗi dòng đủ điểm đi qua ba tầng 1 × 1, 4 × 4 và 16 × 16. "
     "Tầng đầu chứa toàn bộ mẫu. Tầng giữa cho biết các vùng rộng có nhiều hay ít điểm. "
     "Tầng cuối xác định các ô làm đầu vào cho phân cụm. Chỉ những ô có quan sát được lưu. "
     "Khi nêu số ô, báo cáo phân biệt số ô có thể có theo hình học, số ô có điểm và số ô thỏa ngưỡng."
@@ -668,19 +669,19 @@ body(
 )
 notebook_figure(main_nb, "Hình 1.1", "Cách STING tìm cụm trên lưới 3 × 3 có 15 điểm", 16.2)
 body(
-    "**Khi tạo cụm.** Từ một ô dày chưa gán, DFS tìm tất cả ô dày có thể đi tới qua cạnh chung. "
+    "**Khi tạo cụm:** Từ một ô dày chưa gán, DFS tìm tất cả ô dày có thể đi tới qua cạnh chung. "
     "Một ô thưa nằm giữa hai ô dày làm đứt đường nối ở vị trí đó. Số cụm phụ thuộc cả phân bố "
     "điểm và cách nối. Có thể giữ nguyên tập ô dày nhưng thu được ít cụm hơn khi cho nối chạm góc."
 )
 body(
-    f"**Theo dõi ngăn xếp.** Hình {FIG_NO[0]+1} đánh số ô từ 0 ở góc trái dưới. DFS lấy ô (0, 2) "
+    f"**Theo dõi ngăn xếp:** Hình {FIG_NO[0]+1} đánh số ô từ 0 ở góc trái dưới. DFS lấy ô (0, 2) "
     "ra trước, đánh dấu ô (1, 2) rồi đưa ô này vào ngăn xếp. Sau bước 2 không còn ô chờ nên "
     "cụm đầu có 4 + 3 = 7 điểm. DFS bắt đầu lại ở (2, 0), đi đến (2, 1) và kết thúc cụm thứ hai "
     "với 3 + 4 = 7 điểm. Ô có một điểm dưới ngưỡng 3 nên không tham gia duyệt."
 )
 notebook_figure(main_nb, "Hình 1.2", "Bốn bước duyệt DFS trên các ô dày. Viền cam đánh dấu ô đang xét", 16.2)
 body(
-    "**Khi gán điểm.** Nhóm chuẩn hóa điểm của tỉnh bằng tham số lịch sử rồi tra chỉ số ô. "
+    "**Khi gán điểm:** Nhóm chuẩn hóa điểm của tỉnh bằng tham số lịch sử rồi tra chỉ số ô. "
     "Nếu cặp điểm nằm trong một ô dày, tỉnh nhận nhãn vùng liên thông chứa ô đó. Nếu ô thưa "
     "hoặc rỗng, tỉnh nhận nhãn −1. Điểm ngoài miền lịch sử cũng nhận −1, với lý do riêng. "
     "Dòng thiếu điểm được ghi trước khi gán để người đọc biết vì sao tỉnh chưa có nhãn."
@@ -896,12 +897,12 @@ body(
     "quy tắc xử lý và kết quả kiểm tra trong notebook tiền xử lý."
 )
 body(
-    "**1. Kiểm tra trùng và chuẩn hóa khóa.** Loại bản sao toàn dòng trước, rồi ánh xạ tên tỉnh cũ "
+    "**1. Kiểm tra trùng và chuẩn hóa khóa:** Loại bản sao toàn dòng trước, rồi ánh xạ tên tỉnh cũ "
     "sang mã tỉnh theo bảng đối chiếu 63 tỉnh. Nếu hai dòng còn trùng mã tỉnh và năm nhưng khác nội dung, "
     "mã dừng để kiểm tra nguồn. Tập gốc chạy qua bước này với 882 khóa duy nhất."
 )
 body(
-    "**2. Tách điểm thiếu khỏi điểm thật.** Nhóm đổi 109 mã điểm 0 thành giá trị thiếu trong các "
+    "**2. Tách điểm thiếu khỏi điểm thật:** Nhóm đổi 109 mã điểm 0 thành giá trị thiếu trong các "
     "cột chỉ tiêu. Trên 37 cột điểm có 4.284 ô thiếu ngoài kỳ thu thập và 365 ô thiếu trong kỳ. "
     "Giữ các ô thiếu trong bảng giúp truy xuất nguồn và tránh đưa điểm giả vào lưới. "
     "Lệnh dưới đây tác động trên cột điểm, giữ các trường như mã tỉnh và năm."
@@ -914,26 +915,26 @@ code_excerpt(
     'df[cols] = df[cols].mask(zeros)'
 )
 body(
-    "**3. Đối chiếu thang điểm.** Nhóm kiểm tra tập mã tỉnh và miền điểm theo tài liệu từng năm. "
+    "**3. Đối chiếu thang điểm:** Nhóm kiểm tra tập mã tỉnh và miền điểm theo tài liệu từng năm. "
     "Cột có trung bình năm đổi quá 0,25 điểm được gắn cờ để đối chiếu bảng tính. "
     "Chỉ tiêu 5.4 đổi thang năm 2021, còn 4.2 và 6.1 giữ cùng thang danh nghĩa. "
     "Khi chọn cặp, kiểm tra bước nhảy chỉ dùng dữ liệu đến 2020. Khi tái lập lưới đã chốt, "
     "mã kiểm tra lại trên dữ liệu đến 2023."
 )
 body(
-    f"**4. Đánh dấu cực trị.** Trên hai trục lịch sử có {count_word(prep_outlier_n)} dòng với ít nhất một điểm cách trung bình "
+    f"**4. Đánh dấu cực trị:** Trên hai trục lịch sử có {count_word(prep_outlier_n)} dòng với ít nhất một điểm cách trung bình "
     f"quá ba độ lệch chuẩn. Nhóm giữ các điểm hợp lệ để bảo toàn biên. Có {history_noise_full}/{history_n} dòng ngoài vùng dày "
     f"khi giữ đủ mẫu. Bỏ {count_word(prep_outlier_n)} điểm rồi dựng lưới lại cho {history_noise_kept}/{history_kept_n}. "
     "Điền trung vị cho 160/819 nhưng dùng "
     "mẫu đã tăng thêm 11 dòng. Mục 3.5 minh họa lý do các con số thay đổi."
 )
 body(
-    "**5. Tích hợp bảng tỉnh–năm.** Ghép thông tin tỉnh từ bảng danh mục theo mã rồi sắp theo mã tỉnh "
+    "**5. Tích hợp bảng tỉnh–năm:** Ghép thông tin tỉnh từ bảng danh mục theo mã rồi sắp theo mã tỉnh "
     "và năm. Đầu ra có 882 dòng và 41 cột. Bảng giữ 13 dòng thiếu ít nhất một trong hai điểm chính, "
     "nên phép ghép và thống kê thiếu vẫn kiểm lại được trên đủ 63 tỉnh."
 )
 body(
-    "**6. Chọn dòng đủ hai điểm và chuẩn hóa.** Từ bảng tích hợp, tạo hai tập riêng. "
+    "**6. Chọn dòng đủ hai điểm và chuẩn hóa:** Từ bảng tích hợp, tạo hai tập riêng. "
     "Dùng 808 dòng đủ điểm đến hết 2023 để học bộ chuẩn hóa và dựng lưới. Với 61 tỉnh đủ điểm "
     "năm 2024, áp dụng lại bộ chuẩn hóa rồi tra ô trên lưới giữ cố định. Điểm năm 2024 "
     "được dùng để đánh giá vị trí của tỉnh sau khi cấu hình và cận lưới đã chốt."
@@ -1027,13 +1028,13 @@ assert selected["features"] == "+".join(axes)
 assert int(selected["min_count"]) == min_count
 runner_up_axes = "–".join(axis.removeprefix("sd_").replace("_", ".") for axis in runner_up["features"].split("+"))
 body(
-    "**Sàng lọc.** Nhóm bắt đầu từ tám tiểu chỉ tiêu ứng viên, kiểm tra bước nhảy trung bình năm "
+    "**Sàng lọc:** Nhóm bắt đầu từ tám tiểu chỉ tiêu ứng viên, kiểm tra bước nhảy trung bình năm "
     "trên dữ liệu 2011–2020 rồi thử từng cặp đủ dữ liệu. Cả 4.2 và 6.1 giữ thang danh nghĩa 0,25–2,50. "
     "Trục 4.2 đo kiểm soát tham nhũng trong cung ứng dịch vụ công, còn trục 6.1 đo y tế công lập. "
     "Giữ điểm của từng chỉ tiêu trên một trục giúp đọc trực tiếp vị trí của các tỉnh trên lưới."
 ).paragraph_format.keep_together = True
 body(
-    f"**Chọn cấu hình.** Trong {len(config_trials)} tổ hợp cặp chỉ tiêu và lưới, {len(accepted_trials)} đạt "
+    f"**Chọn cấu hình:** Trong {len(config_trials)} tổ hợp cặp chỉ tiêu và lưới, {len(accepted_trials)} đạt "
     "đồng thời bốn điều kiện để được xếp hạng. Cấu hình cần có 2–6 cụm, tối đa 25% quan sát lịch sử ngoài vùng dày, cụm lớn nhất "
     "chiếm tối đa 85% mẫu dựng thử và ít nhất 75% quan sát 2021–2022 được gán vào cụm. "
     f"Cặp 4.2–6.1 với lưới {resolution} × {resolution}, ngưỡng {min_count} và kề cạnh đạt điểm tổng hợp cao nhất "
@@ -1219,29 +1220,29 @@ h1("CHƯƠNG 5. KẾT QUẢ PHÂN CỤM STING")
 
 h2("5.1. Kiểm chứng cài đặt STING")
 body(
-    "**Đếm điểm, thống kê và biên ô.** Tạo hai ô có bốn điểm trùng tại mỗi góc đối diện. "
+    "**Đếm điểm, thống kê và biên ô:** Tạo hai ô có bốn điểm trùng tại mỗi góc đối diện. "
     "Mỗi ô phải đếm đủ bốn điểm và cho trung bình đúng tọa độ góc. Các ca khác đối chiếu số điểm, "
     "trung bình, độ lệch chuẩn và cực trị với NumPy. Điểm đúng cận trên phải vào ô cuối."
 )
 body(
-    "**Ngưỡng và liên thông.** Lưới thử 3 × 3 có 15 điểm. Với ngưỡng 3 và kề cạnh, "
+    "**Ngưỡng và liên thông:** Lưới thử 3 × 3 có 15 điểm. Với ngưỡng 3 và kề cạnh, "
     "hai cụm đều có 7 điểm và điểm lẻ ở ô thưa nhận nhãn −1. "
     "Ca này giữ cả các ô vừa đủ ngưỡng. Hai ô dày chỉ chạm góc tạo hai cụm khi kề cạnh và nhập lại khi xét cả góc."
 )
 body(
-    "**Truy vấn vùng.** Với hộp khớp theo biên ô, kiểm tra số điểm bằng đếm trực tiếp. "
+    "**Truy vấn vùng:** Với hộp khớp theo biên ô, kiểm tra số điểm bằng đếm trực tiếp. "
     "Hai hàm truy vấn phải giữ đủ điểm khi hộp phủ toàn lưới. "
     "Với hộp cắt qua biên ô, kết quả chỉ tổng hợp ô nằm trọn trong hộp. "
     "Trong ca vùng hiếm, `query_rect()` đếm 2 điểm. "
     "`query_top_down()` trả 0 ở mức 0,95 và đếm đủ 2 khi tắt bước tỉa theo xác suất."
 )
 body(
-    "**Gán nhãn ngoài mẫu.** Kiểm tra điểm mới trong ô dày nhận đúng nhãn và điểm ngoài miền nhận −1. "
+    "**Gán nhãn ngoài mẫu:** Kiểm tra điểm mới trong ô dày nhận đúng nhãn và điểm ngoài miền nhận −1. "
     "Kiểm tra lưu rồi nạp lại lưới cho cùng nhãn. Trên PAPI, nhóm dựng lại lưới từ dữ liệu lịch sử "
     "và khớp toàn bộ nhãn đã lưu khi đối chiếu theo mã tỉnh–năm. Mục 5.6 kiểm lại ô và nhãn của Lạng Sơn."
 )
 body(
-    f"**Đối chiếu nhãn giả lập.** Hình {FIG_NO[0] + 1} dùng 240 điểm sinh từ hai nhóm Gauss có nhãn biết trước. "
+    f"**Đối chiếu nhãn giả lập:** Hình {FIG_NO[0] + 1} dùng 240 điểm sinh từ hai nhóm Gauss có nhãn biết trước. "
     "ARI đạt 0,950, tính trên toàn bộ các điểm, kể cả điểm STING gán −1. "
     "ARI đo mức khớp phân hoạch trong phép thử này."
 )
@@ -1323,7 +1324,7 @@ body(
 )
 outside_2024 = observed_counts["sparse_cell"] + observed_counts["empty_cell"]
 body(
-    f"**Đọc kết quả năm 2024.** Cả {observed_eligible} tỉnh đủ hai điểm đều nằm trong khoảng ba độ lệch chuẩn trên cả hai "
+    f"**Đọc kết quả năm 2024:** Cả {observed_eligible} tỉnh đủ hai điểm đều nằm trong khoảng ba độ lệch chuẩn trên cả hai "
     f"trục. STING vẫn gán {outside_2024}/{observed_eligible} tỉnh ngoài vùng dày "
     f"({vi(100 * outside_2024 / observed_eligible, 1)}%), gồm {observed_counts['sparse_cell']} tỉnh ở ô thưa "
     f"và {empty_province} ở ô rỗng. "
@@ -1431,7 +1432,7 @@ report_table(
     "Biến động điểm PAPI của 59 tỉnh theo hướng chuyển nhóm", keep_together=True,
 )
 body(
-    f"**{departures[4]}/{departures[1]} tỉnh rời Cụm 2 tăng cả hai điểm.** Trung vị thay đổi của nhóm rời cụm "
+    f"**{departures[4]}/{departures[1]} tỉnh rời Cụm 2 tăng cả hai điểm:** Trung vị thay đổi của nhóm rời cụm "
     f"là {departures[2]} điểm ở chỉ tiêu 4.2 và {departures[3]} điểm ở chỉ tiêu 6.1. "
     "Ở chiều ngược lại, một tỉnh vào Cụm 2 dù cả hai điểm giảm. Với các tỉnh không thuộc hai cột cuối, "
     "hai chỉ tiêu thay đổi trái chiều hoặc có ít nhất một điểm giữ nguyên."
@@ -1750,7 +1751,7 @@ body(
 )
 
 body(
-    f"**Độ nhạy theo tỉnh.** Xét cả 16 vị trí lưới, {province_stats['always_in']} tỉnh luôn ở trong và "
+    f"**Độ nhạy theo tỉnh:** Xét cả 16 vị trí lưới, {province_stats['always_in']} tỉnh luôn ở trong và "
     f"{province_stats['always_out']} tỉnh luôn ở ngoài vùng dày. Hình {FIG_NO[0] + 1} cho thấy "
     f"{len(province_stats['border'])} tỉnh còn lại, gồm {province_stats['from_in']} tỉnh ở trong và "
     f"{province_stats['from_out']} tỉnh ở ngoài vùng dày trên lưới gốc.",
@@ -1768,13 +1769,13 @@ body(
     "chọn có chủ đích nên tần suất không thể dùng làm xác suất dự báo."
 )
 body(
-    "**Loại lịch sử từng tỉnh.** Với mỗi tỉnh đủ điểm năm 2024, nhóm bỏ các dòng 2011–2023 của tỉnh đó, "
+    "**Loại lịch sử từng tỉnh:** Với mỗi tỉnh đủ điểm năm 2024, nhóm bỏ các dòng 2011–2023 của tỉnh đó, "
     "tính lại trung bình, độ lệch chuẩn và biên lưới từ 62 tỉnh còn lại. Nhóm giữ hai chỉ tiêu, lưới "
     "16 × 16, ngưỡng 5 và quy tắc chung cạnh rồi gán điểm năm 2024 của tỉnh vừa loại. "
     "Vì mã cụm có thể đổi khi dựng lại lưới, nhóm chỉ so trạng thái trong hoặc ngoài vùng dày."
 )
 body(
-    f"**{province_stats['kept']}/{observed_eligible} tỉnh giữ trạng thái.** Đồng Nai chuyển từ trong ra ngoài "
+    f"**{province_stats['kept']}/{observed_eligible} tỉnh giữ trạng thái:** Đồng Nai chuyển từ trong ra ngoài "
     f"vùng dày và cũng chỉ vào vùng dày ở {province_stats['dong_nai']}/16 vị trí lưới. "
     "Khi bỏ lịch sử một tỉnh, cả biên lưới và số điểm trong ô có thể thay đổi. Phép thử này đánh giá "
     "độ nhạy của cấu hình đã chọn, chưa tách riêng tác động của từng yếu tố."
@@ -1795,7 +1796,7 @@ body(
     "Trong phép thử này, cách nối ảnh hưởng số cụm còn tiêu chí giữ ô và trạng thái vào cụm giữ nguyên."
 )
 body(
-    f"**Hai góc quyết định liên thông.** Hình {FIG_NO[0]+1} phóng to vùng có hai tiếp xúc chéo. "
+    f"**Hai góc quyết định liên thông:** Hình {FIG_NO[0]+1} phóng to vùng có hai tiếp xúc chéo. "
     f"Cặp {walk['links'][0]} nối cụm 0 với cụm 2. Cặp {walk['links'][1]} nối cụm 1 với cụm 2. "
     "Khi chỉ nối cạnh, ba cụm có 5, 16 và 629 quan sát. Nối cả góc cho một cụm 650 quan sát. "
     "Cả 158 điểm ngoài vùng dày vẫn ở ngoài, dù số cụm đã thay đổi."
@@ -1834,12 +1835,28 @@ body(
 )
 
 h2("6.7. Độ chính xác của dự báo điểm và của trạng thái STING")
+unpaired_outside = [
+    row["province_vi"] for row in observed
+    if row["province_code"] not in year_23 and year_24.get(row["province_code"]) == -1
+]
+assert len(unpaired_outside) == observed_eligible - paired_count == outside_2024 - outside_n == 2
+assert paired_count == prediction["n"] == forecast["comparable_count"]
+assert prediction["out_correct"] == prediction["false_out"] == 0
 body(
-    f"Hình {FIG_NO[0] + 1} so hai cách gán cho cùng 59 tỉnh năm 2024. Dự báo đưa cả 59 tỉnh vào vùng dày. "
-    "Điểm quan sát cho 48 tỉnh trong vùng dày và 11 tỉnh ngoài vùng dày. Sai số điểm nhỏ vẫn có thể làm đổi nhãn tại biên ô.",
+    f"**Mẫu đối chiếu dự báo:** Trong {observed_eligible} tỉnh đủ điểm PAPI năm 2024, {outside_2024} tỉnh nằm ngoài "
+    f"vùng dày. Trong nhóm này, {unpaired_outside[0]} và {unpaired_outside[1]} thiếu điểm của cả hai chỉ tiêu "
+    "4.2 và 6.1 năm 2023 nên không có dự báo cho năm 2024. "
+    f"Mẫu đối chiếu vì thế còn {paired_count} tỉnh, gồm {paired_count - outside_n} tỉnh trong vùng dày "
+    f"và {outside_n} tỉnh ngoài vùng dày.",
     keep_with_next=True,
 )
-notebook_figure(main_nb, "Hình 6.2", "Vị trí dự báo và vị trí quan sát của 59 tỉnh trên lưới tham chiếu", 15.4)
+body(
+    f"Hình {FIG_NO[0] + 1} so sánh điểm dự báo với điểm quan sát trên cùng một lưới. "
+    f"Khi dùng điểm do Ridge dự báo, STING xếp cả {paired_count} tỉnh vào vùng dày, "
+    f"bỏ sót cả {outside_n} tỉnh thực tế nằm ngoài. Sai số điểm nhỏ vẫn có thể làm đổi nhãn tại biên ô.",
+    keep_with_next=True,
+)
+notebook_figure(main_nb, "Hình 6.2", f"Vị trí dự báo và vị trí quan sát của {paired_count} tỉnh trên lưới tham chiếu", 15.4)
 backtest = read_csv("results/future_work_backtest.csv")
 annual_grid_scores = [row for row in backtest if row["target"] == "sd_4_2"]
 recall_forecast = np.mean([float(row["out_recall_forecast"]) for row in annual_grid_scores])
@@ -1952,22 +1969,24 @@ totals = (
 assert (query["count"] == query["scanned_count"]).all()
 environment = str(efficiency.loc[efficiency["algorithm"].eq("Môi trường đo"), "step"].iat[0]).split(" · ")
 body(
-    f"Ở 808 điểm thật, DBSCAN cần {vi(totals.loc[808, 'DBSCAN'], 1)} mili giây, STING cần "
-    f"{vi(totals.loc[808, 'STING'], 1)} mili giây và K-Means k = 3 cần {vi(totals.loc[808, 'K-Means k=3'], 1)} mili giây "
-    "để có nhãn. Để xem thời gian tăng thế nào theo số điểm, "
-    "nhóm lấy lại mẫu từ 808 điểm đã chuẩn hóa để có 10^{3}, 10^{4}, 10^{5} và 10^{6} điểm, cộng thêm nhiễu Gauss nhỏ để "
-    "các điểm không trùng tọa độ. Tham số giữ như trong đồ án: STING lưới "
-    f"{resolution} × {resolution}, ngưỡng {min_count}, kề cạnh; K-Means k = 3 với 10 lần khởi tạo; DBSCAN với "
-    "ε = 0,2 và min_samples = 5. Mỗi phép đo lấy trung vị của 3 đến 11 lần lặp; STING và K-Means chạy ấm một lượt trước "
-    "khi bấm giờ, còn DBSCAN được bấm giờ ngay từ lượt chạy đầu và chỉ lặp 3 lần ở 10^{5} điểm. "
-    "Phép đo thực hiện trên máy có "
-    + ", ".join([environment[0], environment[1], environment[2], environment[3], environment[-1]])
-    + ". Thời gian phụ thuộc máy, nên bảng dưới đây dùng để so tốc độ tăng theo số điểm chứ không phải điểm chuẩn tuyệt đối."
+    f"**Thời gian phân cụm:** Trên 808 quan sát PAPI, DBSCAN mất {vi(totals.loc[808, 'DBSCAN'], 1)} mili giây, "
+    f"STING mất {vi(totals.loc[808, 'STING'], 1)} mili giây và K-Means với k = 3 mất "
+    f"{vi(totals.loc[808, 'K-Means k=3'], 1)} mili giây. Để đo ảnh hưởng của cỡ mẫu, nhóm lấy mẫu có hoàn lại "
+    "từ 808 điểm đã chuẩn hóa và thêm nhiễu Gauss nhỏ để tránh trùng tọa độ. Bốn mẫu tạo thêm có "
+    "1.000, 10.000, 100.000 và 1.000.000 điểm."
 )
 body(
-    f"Bảng {TABLE_NO[0] + 1} là thời gian để có nhãn của mọi điểm. Với STING là thời gian dựng lưới cộng tạo cụm, với K-Means "
-    "và DBSCAN là thời gian học. Dòng 808 dùng dữ liệu thực. Các dòng còn lại dùng mẫu lấy lại từ 808 điểm đó. "
-    "Nhóm giới hạn phép đo DBSCAN ở 100.000 điểm.",
+    f"STING dùng lưới {resolution} × {resolution}, ngưỡng {min_count} điểm và quy tắc kề cạnh. K-Means dùng "
+    "k = 3 với 10 lần khởi tạo. DBSCAN dùng ε = 0,2 và min_samples = 5. Nhóm lấy trung vị của 3 đến 11 lần đo. "
+    "STING và K-Means chạy thử một lượt trước khi đo. Với DBSCAN, nhóm tính cả lượt đầu và chỉ đo 3 lần ở "
+    "100.000 điểm. Môi trường đo gồm "
+    + ", ".join([environment[0], environment[1], environment[2], environment[3], environment[-1]])
+    + ". Thời gian chạy có thể thay đổi trên máy khác."
+)
+body(
+    f"Bảng {TABLE_NO[0] + 1} so sánh thời gian gán nhãn cho toàn bộ mẫu. Với STING, nhóm cộng thời gian trung vị "
+    "của hai bước dựng lưới và tạo cụm. Với K-Means và DBSCAN, bước huấn luyện đã tạo nhãn cho từng điểm. "
+    "Nhóm chỉ đo DBSCAN đến 100.000 điểm.",
     keep_with_next=True,
 )
 report_table(
@@ -1994,18 +2013,20 @@ slowdown = [totals.loc[size, "STING"] / totals.loc[size, "DBSCAN"] for size in s
 slowdown_low, slowdown_high = vi(min(slowdown), 1), vi(max(slowdown), 1)
 slowdown_text = slowdown_low if slowdown_low == slowdown_high else f"{slowdown_low} đến {slowdown_high}"
 body(
-    f"Ở 808 và 10^{{3}} điểm, DBSCAN nhanh nhất và STING chậm hơn DBSCAN khoảng {slowdown_text} lần. "
-    f"Ở 10.000 và 100.000 điểm, STING nhanh nhất trong ba phương pháp. Khi số điểm tăng 100 lần (từ 10^{{4}} lên 10^{{6}}), "
-    f"thời gian của STING tăng {vi(growth_sting, 0)} lần và của K-Means tăng {vi(growth_kmeans, 0)} lần; cả hai tăng gần tuyến "
-    "tính theo số điểm. DBSCAN giữ ε cố định nên số láng giềng của mỗi điểm tăng theo mật độ; thời gian của nó tăng "
-    f"{vi(growth_dbscan, 0)} lần khi số điểm tăng 10 lần (từ 10^{{4}} lên 10^{{5}}). Ở một triệu điểm, "
-    "nhóm chỉ so sánh STING với K-Means vì không có số đo cho DBSCAN."
+    f"DBSCAN nhanh nhất ở 808 và 1.000 điểm. Tại hai mốc này, thời gian chạy của STING bằng {slowdown_text} lần "
+    "thời gian chạy của DBSCAN. STING nhanh nhất ở 10.000 và 100.000 điểm. Ở một triệu điểm, nhóm chỉ có số đo "
+    "của STING và K-Means."
 )
 body(
-    f"Hình {FIG_NO[0] + 1} vẽ các giá trị của Bảng {efficiency_table} theo thang log ở khung trái. Khung phải là thời gian trả "
-    "lời một truy vấn vùng 4 × 4 ô ở tâm lưới bằng ba cách: quét từng điểm, đọc thống kê của các ô nằm trong vùng, và duyệt "
-    "từ trên xuống. Vùng hỏi được chọn trùng với vạch ô nên ba cách trả cùng số điểm.",
-    keep_with_next=True,
+    f"Khi cỡ mẫu tăng từ 10.000 lên 1.000.000 điểm, thời gian chạy của STING tăng {vi(growth_sting, 0)} lần "
+    f"và của K-Means tăng {vi(growth_kmeans, 0)} lần. Với DBSCAN, khi cỡ mẫu tăng từ 10.000 lên 100.000 điểm, "
+    f"thời gian chạy tăng {vi(growth_dbscan, 0)} lần. Một nguyên nhân có thể là khi giữ nguyên bán kính ε, "
+    "mật độ điểm càng cao thì mỗi điểm càng có nhiều láng giềng cần xét."
+)
+body(
+    f"**Thời gian truy vấn:** Khung trái của Hình {FIG_NO[0] + 1} biểu diễn số liệu Bảng {efficiency_table} trên thang "
+    "logarit. Khung phải so sánh ba cách đếm điểm trong vùng 4 × 4 ô ở tâm lưới, gồm quét từng điểm, đọc thống kê ô "
+    "và duyệt lưới từ trên xuống. Vì biên vùng truy vấn trùng với vạch lưới, cả ba cách cho cùng số đếm."
 )
 notebook_figure(
     main_nb, "Hình 3.8", "Thời gian chạy theo số điểm và thời gian trả lời truy vấn vùng (thang log)", 15.6,
@@ -2021,8 +2042,8 @@ for size, row in core.iterrows():
         vi(max(scan / rect, rect / scan), 1),
     ])
 body(
-    f"Bảng {TABLE_NO[0] + 1} so sánh thời gian trả lời truy vấn vùng của ba cách. Cột cuối là tỉ lệ giữa cách chậm hơn và "
-    "cách nhanh hơn trong hai cách quét điểm và đọc thống kê ô.",
+    f"Bảng {TABLE_NO[0] + 1} ghi thời gian của cả ba cách. Hai cột cuối chỉ so sánh quét từng điểm với đọc thống kê ô. "
+    "Hệ số nhanh hơn bằng thời gian của cách chậm chia cho thời gian của cách nhanh.",
     keep_with_next=True,
 )
 report_table(
@@ -2045,22 +2066,21 @@ tight_visited, tight_total = (int(value) for value in str(tight_box["note"].iat[
 tight_low, tight_high = vi(tight_box["speedup"].min(), 1), vi(tight_box["speedup"].max(), 1)
 tight_speed = tight_low if tight_low == tight_high else f"{tight_low} đến {tight_high}"
 body(
-    "Thời gian trả lời truy vấn bằng thống kê ô gần như không đổi, từ "
-    f"{vi(core[rect_name].min(), 2)} đến {vi(core[rect_name].max(), 2)} mili giây, vì vùng hỏi luôn gồm 16 ô bất kể số điểm. "
-    f"Thời gian quét điểm tăng tuyến tính, từ {vi(core.loc[808, scan_name], 3)} mili giây ở 808 điểm lên "
-    f"{vi(core.loc[1_000_000, scan_name], 1)} mili giây ở 10^{{6}} điểm. Đọc thống kê ô nhanh hơn ở "
-    + " và ".join(dotted(size) for size in cell_faster)
-    + " điểm. Ở "
+    "Vùng truy vấn luôn gồm 16 ô. Thời gian đọc thống kê ô dao động từ "
+    f"{vi(core[rect_name].min(), 2)} đến {vi(core[rect_name].max(), 2)} mili giây. Trong khi đó, thời gian quét điểm "
+    f"tăng từ {vi(core.loc[808, scan_name], 3)} mili giây ở 808 điểm lên {vi(core.loc[1_000_000, scan_name], 1)} "
+    "mili giây ở một triệu điểm. Quét bằng NumPy nhanh hơn với các mẫu "
     + ", ".join(dotted(size) for size in scan_faster)
-    + " điểm, quét điểm bằng NumPy vẫn nhanh hơn vì chi phí cố định cho từng ô của cài đặt này lớn hơn chi phí quét một "
-    "lượng điểm nhỏ."
+    + " điểm. Đọc thống kê ô nhanh hơn với các mẫu "
+    + " và ".join(dotted(size) for size in cell_faster)
+    + " điểm."
 )
+assert top_down_faster == 0
 body(
-    "Duyệt từ trên xuống không nhanh hơn rõ rệt so với cách quét ô ở vùng 4 × 4 ô này: nhanh hơn ở "
-    f"{top_down_faster} trên {len(core)} mốc số điểm. Lưới dựng từ 808 quan sát, tính gộp cả ba tầng, chỉ có {populated} ô không "
-    "rỗng, nên phần việc tiết kiệm được nhỏ hơn chi phí ước lượng xác suất cho từng ô. Cách này phát huy khi hộp hỏi nhỏ. "
-    f"Trong phép đo riêng trên cùng lưới 808 điểm, một hộp chỉ trùng bốn ô lá chỉ cần thăm {tight_visited} trong {tight_total} ô "
-    f"và nhanh hơn {tight_speed} lần, còn ba hộp lớn hơn thì chậm hơn."
+    f"Ở cả {len(core)} cỡ mẫu, duyệt từ trên xuống mất nhiều thời gian hơn đọc trực tiếp thống kê ô cho vùng 4 × 4. "
+    f"Trên lưới 808 điểm, cả ba tầng chỉ có {populated} ô chứa dữ liệu. Việc bỏ qua một số nhánh có thể chưa bù được "
+    "chi phí ước lượng xác suất. Trong phép thử riêng với vùng nhỏ gồm bốn ô lá, cách duyệt này chỉ xét "
+    f"{tight_visited}/{tight_total} ô và nhanh hơn {tight_speed} lần. Với ba vùng lớn hơn, cách này đều chậm hơn."
 )
 anatomy = pd.read_csv(ROOT / "results/sting_grid_anatomy.csv")
 merge_rows = anatomy.loc[anatomy["section"].eq("merge_invariants")]
@@ -2074,38 +2094,55 @@ if merge_rows.empty or recall_rows.empty:
 assert (merge_rows["max_count_diff"] == 0).all()
 assert (merge_rows["max_mean_diff"] < 1e-9).all() and (merge_rows["max_std_diff"] < 1e-9).all()
 body(
-    "Mục 12 của notebook phân tích mở rộng kiểm chứng thêm ba tính chất của lưới. "
-    f"Thứ nhất, thống kê ô cha bằng đúng phép gộp Chan của các ô con: trên {int(merge_rows['parents_checked'].sum())} ô cha được kiểm tra, "
-    "sai lệch lớn nhất chỉ ở cỡ sai số dấu phẩy động (dưới 10^{-9}), nên đi lên tầng không mất thông tin thống kê — "
-    "nền tảng để truy vấn trả lời bằng ô thay vì bằng điểm. "
-    f"Thứ hai, trên {int(recall_rows['n_boxes'].iloc[0])} hộp ngẫu nhiên không trùng vạch ô, recall trung bình của truy vấn tỉa nhánh đạt "
-    f"{vi(recall_rows['mean_recall'].iloc[0], 3)} ngay ở độ tin cậy 0,90, tức {vi(recall_rows['mean_share_of_conf1'].iloc[0], 3)} "
-    "mức trần hình học của độ tin cậy 1,00 (của chế độ mặc định `include_partial=False`); trần này do chỉ ô lá nằm trọn "
-    "trong vùng hỏi được trả. Chế độ `include_partial=True` cộng thêm ước lượng "
-    "`cell.count × p_one` cho các ô lá cắt biên. Phép xấp xỉ của nhóm có thể đếm thừa hoặc thiếu. "
-    f"Thứ ba, tách theo bước thì dựng lưới tăng gần tuyến tính theo số điểm (góc log–log {vi(step_rows.loc['Dựng lưới (fit)', 'slope_tail'], 2)} "
-    f"trên dải từ 10^{{4}} điểm), tạo cụm {vi(step_rows.loc['Tạo cụm (cluster)', 'slope_tail'], 2)} và gán nhãn "
-    f"{vi(step_rows.loc['Gán nhãn (predict)', 'slope_tail'], 2)}. Chi phí truy vấn bằng thống kê ô phụ thuộc số ô cần xét."
-)
-
-body(
-    f"**Sai số tại biên.** Với hộp ở tâm kéo từ 6,5 đến 10,5 bước ô trên mỗi trục, quét trực tiếp "
-    f"cho {walk['exact']} điểm. Đếm ô nằm trọn cho {walk['whole']}. Ước lượng thêm phần cắt biên "
-    f"cho {vi(walk['estimate'])} điểm. Giá trị thập phân là ước lượng, không phải số quan sát thực."
+    f"**Kiểm tra thống kê ô cha:** Ở Mục 12 của notebook mở rộng, nhóm dùng công thức Chan để gộp thống kê "
+    f"các ô con rồi đối chiếu với {int(merge_rows['parents_checked'].sum())} ô cha. Số điểm khớp ở mọi ô. "
+    "Sai lệch lớn nhất của trung bình và độ lệch chuẩn đều dưới 10^{-9}."
 )
 body(
-    f"Hình {FIG_NO[0]+1} so sánh trên {walk['n']} hộp chứa ít nhất một điểm. Nhóm lấy hai góc ngẫu nhiên "
-    "trong miền lưới, dùng hạt giống 42 và đặt confidence = 1 để tắt tỉa xác suất. Sai số tuyệt đối "
-    f"trung bình so với quét từng điểm giảm từ {vi(walk['mae_whole'])} xuống {vi(walk['mae_est'])} điểm mỗi hộp."
+    "**Thời gian từng bước:** Với các mẫu từ 10.000 đến 1.000.000 điểm, nhóm đo mức tăng thời gian theo cỡ mẫu "
+    "trên thang logarit ở cả hai trục. Hệ số góc bằng 1 tương ứng với thời gian tăng tỷ lệ thuận với số điểm. "
+    f"Hệ số đo được là {vi(step_rows.loc['Dựng lưới (fit)', 'slope_tail'], 2)} khi dựng lưới, "
+    f"{vi(step_rows.loc['Tạo cụm (cluster)', 'slope_tail'], 2)} khi tạo cụm và "
+    f"{vi(step_rows.loc['Gán nhãn (predict)', 'slope_tail'], 2)} khi gán nhãn."
+)
+recall_by_conf = recall_rows.set_index("confidence")
+assert recall_by_conf.loc[0.90, "mean_share_of_conf1"] == 1
+assert recall_by_conf.loc[0.90, "mean_recall"] == recall_by_conf.loc[1.00, "mean_recall"]
+assert recall_rows["n_boxes"].eq(walk["n"]).all()
+body(
+    f"**Tỷ lệ thu hồi:** Nhóm thử {walk['n']} hộp truy vấn ngẫu nhiên có biên lệch vạch lưới. "
+    "Với mỗi hộp, nhóm chia số điểm STING đếm được cho số điểm tìm thấy khi quét trực tiếp. "
+    "Ở chế độ mặc định (`include_partial=False`), STING chỉ đếm các ô lá nằm trọn trong hộp. "
+    "Vì vậy, những điểm nằm trong hộp nhưng thuộc ô bị biên cắt qua sẽ bị bỏ sót."
+)
+body(
+    f"Ở cả hai mức tin cậy 0,90 và 1,00, tỷ lệ thu hồi trung bình đều là "
+    f"{vi(100 * recall_by_conf.loc[0.90, 'mean_recall'], 1)}%. Mức 0,90 cho cùng số đếm với mức 1,00 "
+    "trên từng hộp. Như vậy, trong phép thử này, bật tỉa nhánh không làm mất thêm điểm. "
+    "Tăng độ tin cậy lên 1,00 vẫn không khắc phục được phần thiếu ở các ô cắt biên."
+)
+body(
+    "**Sai số tại biên:** Khi bật `include_partial=True`, STING ước lượng số điểm trong phần giao của mỗi ô "
+    "với hộp bằng cách nhân số điểm của ô với xác suất một điểm nằm trong hộp (`cell.count × p_one`). "
+    f"Ví dụ, với hộp từ 6,5 đến 10,5 bước ô trên mỗi trục, quét trực tiếp đếm được {walk['exact']} điểm. "
+    f"Nếu chỉ tính các ô nằm trọn, STING đếm được {walk['whole']} điểm. Khi cộng phần ước lượng ở biên, "
+    f"kết quả là {vi(walk['estimate'])} điểm. Phần thập phân xuất hiện vì đây là giá trị ước lượng."
+)
+body(
+    f"Hình {FIG_NO[0]+1} so sánh hai cách đếm trên {walk['n']} hộp, mỗi hộp chứa ít nhất một điểm. "
+    "Nhóm chọn ngẫu nhiên hai góc đối diện với hạt giống 42 và đặt độ tin cậy bằng 1 để tắt tỉa nhánh theo xác suất. "
+    f"So với quét trực tiếp, sai số tuyệt đối trung bình giảm từ {vi(walk['mae_whole'])} xuống "
+    f"{vi(walk['mae_est'])} điểm mỗi hộp khi tính thêm phần cắt biên."
 )
 notebook_figure(extended_nb, "Hình 12.1", "Sai số đếm trên 200 hộp truy vấn. Chấm phía trên đường 0 biểu thị đếm thừa", 16.2)
 body(
-    f"Ước lượng đếm thừa ở {walk['over']}/{walk['n']} hộp nhưng chỉ {walk['worse']} hộp sai xa hơn cách lấy ô trọn. "
-    "Ở Mục 12c, nhóm dùng cực trị từng ô để nhận hoặc loại cả ô, rồi xét điểm ở ô chưa phân định [1, tr. 191]. "
-    f"Kết quả khớp quét toàn bộ ở {walk['refined_matches']}/{walk['n']} hộp. Sau khi lập chỉ mục, mỗi hộp cần đọc lại "
-    f"trung bình {vi(walk['mean_checked'], 2)} điểm. Số điểm đọc lại chưa cho biết thời gian chạy."
+    f"Phép ước lượng đếm thừa ở {walk['over']}/{walk['n']} hộp. Tuy vậy, chỉ có {walk['worse']} hộp có sai số tuyệt đối "
+    "lớn hơn khi chỉ đếm các ô nằm trọn. Để đếm chính xác, ở Mục 12c nhóm dùng giá trị nhỏ nhất và lớn nhất "
+    "trên từng trục để xác định ô nào có thể tính hoặc loại toàn bộ [1, tr. 191]. Nhóm chỉ kiểm tra từng điểm "
+    f"ở các ô còn lại. Kết quả khớp với quét trực tiếp ở {walk['refined_matches']}/{walk['n']} hộp. "
+    f"Sau khi lập chỉ mục, nhóm đọc lại trung bình {vi(walk['mean_checked'], 2)} điểm mỗi hộp. "
+    "Cần đo thời gian chạy riêng để biết cách này có nhanh hơn hay không."
 )
-
 h2("6.10. Các tùy chọn mở rộng chưa dùng trong cấu hình bàn giao")
 body(
     "Bốn tùy chọn có trong mã nhưng không tham gia cấu hình đã chốt, nên phần này chỉ nêu phạm vi và "

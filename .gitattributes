@@ -33,4 +33,5 @@ data/raw/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eo
 
 # Bản giải nén phải khớp từng byte với ZIP/MANIFEST, kể cả nguồn raw dùng CRLF.
 submissions/Nhom15_STING_PAPI/** -text
+submissions/Nhom15_STING_PAPI/data/Excel/** -text whitespace=cr-at-eol
 submissions/Nhom15_STING_PAPI/data/raw/** whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

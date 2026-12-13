@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.common.csv_checks import validate_csv  # noqa: E402
 from scripts.common.notebook_checks import notebook_issues  # noqa: E402
 from scripts.data.build_panel import NEW_FILES, OLD_FILES  # noqa: E402
+from scripts.deliverables.export_excel_csv import excel_csv, excel_path  # noqa: E402
 
 OUTPUT = ROOT / "submissions"
 PACKAGE_NAME = "Nhom15_STING_PAPI"
@@ -422,8 +423,21 @@ Sinh viên thực hiện:
 
 ## Xem dữ liệu trong Excel
 
+**Mở bảng bằng Excel trong thư mục `data/Excel/`.** Các tệp có đuôi `_Excel.csv`
+được tách riêng để tránh ghi đè lên dữ liệu đầu vào của notebook.
+
+| Thư mục | Nội dung |
+|---|---|
+| `data/Excel/processed/` | 12 bảng đã xử lý, gồm [PAPI](data/Excel/processed/papi_panel_63_2011_2024_Excel.csv), [GRDP](data/Excel/processed/external_gso_grdp_63_Excel.csv) và [PCI](data/Excel/processed/external_pci_63_full_Excel.csv) |
+| `data/Excel/raw/` | 8 bảng nguồn của Mendeley, OD Mekong và World Bank |
+| `data/Excel/results/` | 45 bảng kết quả phân tích |
+
+Các bản xem có dấu UTF-8 BOM, dùng dấu chấm phẩy giữa các cột và dấu phẩy thập phân.
+Nếu máy dùng thiết lập vùng khác, chọn **Dữ liệu → Từ Văn bản/CSV**, UTF-8,
+dấu chấm phẩy và vùng Việt Nam hoặc mở các tệp Excel bên dưới.
+
 Mở [DuLieu_STING_PAPI.xlsx](data/processed/DuLieu_STING_PAPI.xlsx) và chọn tên bảng trong mục lục.
-Tệp gồm 12 trang dữ liệu tương ứng với 12 CSV trong cùng thư mục.
+Tệp gồm 12 trang dữ liệu tương ứng với 12 CSV gốc trong cùng thư mục.
 Ví dụ, trang GRDP có 441 dòng dữ liệu và 7 cột. Trang PAPI gồm 882 dòng và 41 cột.
 Để xem kết quả phân cụm, mở [KetQua_STING_PAPI.xlsx](results/KetQua_STING_PAPI.xlsx).
 Trong trang “Thống kê 63 tỉnh 2024”, bấm dòng 4 để xem độ nhạy của mốc 6.1 ở dòng 70.
@@ -433,7 +447,9 @@ Slide 11 minh họa mốc 1,8791.
 Ba trang “Thử thuật toán phân cụm”, “Thử mô hình hồi quy” và “Thử mô hình phân loại”
 đã chứa bảng thử nghiệm. Các tệp `candidates_*.csv` ghi ở mục lục được lưu trong kho
 mã nguồn, không cần tải thêm để xem Excel hoặc chạy ba notebook.
-Các tệp CSV dùng cho Python. Nếu mở trực tiếp bằng Excel, thiết lập vùng có thể làm các cột dính vào nhau.
+Notebook đọc các CSV gốc trong `data/` và `results/`. Giữ nguyên những tệp đó.
+Các bản xem giữ mã có số 0 đầu và tỷ lệ như 3/6 ở dạng chữ bằng ký tự không độ rộng.
+Ở bốn bảng World Bank, nguồn và ngày cập nhật nằm ở hai cột cuối.
 
 ## Dữ liệu đối chiếu trong gói
 
@@ -477,6 +493,7 @@ Danh sách mã kiểm tra workbook của Mendeley được giữ nguyên nội d
 ├── scripts/                            Script tái lập panel, phân tích và dự báo
 ├── reports/                            Hướng dẫn sử dụng, nguồn dữ liệu và phân tích bổ sung
 ├── data/                               14 workbook PAPI gốc, Mendeley & nguồn đối chiếu ngoài
+│   └── Excel/                          Bản xem riêng cho Excel (processed, raw, results)
 ├── models/                             Cấu hình, scaler & model đã khóa
 └── results/                            Bảng CSV/MD/Excel (KetQua_STING_PAPI.xlsx) & hình PNG
 ~~~
@@ -552,11 +569,10 @@ python scripts/analysis/cluster_evaluation.py
 python scripts/analysis/sting_grid_anatomy.py
 ~~~
 
-Các bảng CSV do nhóm xuất dùng UTF-8 (có thể có BOM), dấu phẩy giữa cột và
-dấu chấm thập phân. Trong Excel, chọn Dữ liệu → Từ Văn bản/CSV, chọn mã hóa
-UTF-8 và dấu phân cách là dấu phẩy. Nếu Excel dùng dấu phẩy thập phân, chọn
-khu vực Tiếng Anh (Hoa Kỳ) khi chuyển kiểu cho các cột điểm. Có thể mở tệp
-results/KetQua_STING_PAPI.xlsx để xem các bảng đã định dạng.
+Các CSV gốc do nhóm xuất cho Python dùng UTF-8, dấu phẩy giữa cột và dấu chấm
+thập phân. Để xem trong Excel, mở bản `_Excel.csv` trong `data/Excel/` hoặc chọn
+results/KetQua_STING_PAPI.xlsx để xem các bảng đã định dạng. Bản xem ghi lại
+dữ liệu ở thời điểm đóng gói và không tự cập nhật khi chạy lại notebook.
 
 Panel dùng khóa (province_code, year). predict_all_years.csv giữ độ chính xác
 của điểm 4.2 và 6.1 dùng để gán nhãn. Trong papi_observed_grid_2024.csv, nhãn
@@ -703,8 +719,13 @@ def build_package(
         issues = notebook_issues(json.loads(payload[filename]))
         if issues:
             raise ValueError(f"{filename}: " + "; ".join(issues))
-    for path, data in payload.items():
+    for path, data in list(payload.items()):
         verify_result_csv(path, data)
+        if path.endswith(".csv"):
+            view = excel_path(path)
+            payload[view] = excel_csv(path, data)
+            files[view] = f"Bản xem Excel Việt Nam của {path}"
+            mtimes[view] = mtimes[path]
 
     report = REPORT_NAME
     if report_source is not None:
@@ -790,6 +811,11 @@ def verify_package(archive: Path, milestone: str = "final") -> dict:
         if len(expected) != len(rows) + 1 or set(names) != expected:
             raise ValueError("ZIP thiếu/thừa file so với manifest")
         delivery = {f"{PACKAGE_NAME}/{archive_path(p, milestone)}" for p in PACKAGE_FILES_CATALOG}
+        views = {
+            excel_path(archive_path(p, milestone)): archive_path(p, milestone)
+            for p in PACKAGE_FILES_CATALOG if p.endswith(".csv")
+        }
+        delivery.update(f"{PACKAGE_NAME}/{view}" for view in views)
         delivery.update((manifest_path, f"{PACKAGE_NAME}/README.md"))
         raw_references = {f"{PACKAGE_NAME}/{archive_path(p, milestone)}" for p in RAW_REFERENCES}
         if not delivery <= expected <= (delivery | raw_references):
@@ -799,7 +825,12 @@ def verify_package(archive: Path, milestone: str = "final") -> dict:
             data = zipped.read(f"{PACKAGE_NAME}/{row['path']}")
             if len(data) != row["bytes"] or sha256(data) != row["sha256"]:
                 raise ValueError(f"Checksum sai: {row['path']}")
-            verify_result_csv(row["path"], data)
+            if row["path"] not in views:
+                verify_result_csv(row["path"], data)
+        for view, source in views.items():
+            original = zipped.read(f"{PACKAGE_NAME}/{source}")
+            if zipped.read(f"{PACKAGE_NAME}/{view}") != excel_csv(source, original):
+                raise ValueError(f"Bản xem {view} không khớp {source}")
         for filename in NOTEBOOKS:
             issues = notebook_issues(json.loads(zipped.read(f"{PACKAGE_NAME}/{filename}")))
             if issues:

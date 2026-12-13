@@ -316,6 +316,29 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         assert "requirements.lock" not in guide + dashboard
 
 
+def test_excel_views_cover_only_submission_csv_files(unified_package):
+    with zipfile.ZipFile(unified_package) as archive:
+        prefix = f"{PACKAGE_NAME}/"
+        assert not any("/CSV_Excel_VN/" in name for name in archive.namelist())
+        views = {name.removeprefix(prefix) for name in archive.namelist() if name.endswith("_Excel.csv")}
+        assert views == {
+            "data/Excel/" + p.removeprefix("data/").removesuffix(".csv") + "_Excel.csv"
+            for p in PACKAGE_FILES_CATALOG if p.endswith(".csv")
+        }
+        for group, count in (("processed", 12), ("raw", 8), ("results", 45)):
+            assert sum(p.startswith(f"data/Excel/{group}/") for p in views) == count
+        for path in views:
+            data = archive.read(prefix + path)
+            assert data.startswith(b"\xef\xbb\xbf")
+            rows = csv.reader(io.StringIO(data.decode("utf-8-sig")), delimiter=";", strict=True)
+            headers = next(rows)
+            assert len(headers) > 1 and all(len(row) == len(headers) for row in rows)
+        panel = archive.read(prefix + "data/Excel/processed/papi_panel_63_2011_2024_Excel.csv")
+        rows = list(csv.reader(io.StringIO(panel.decode("utf-8-sig")), delimiter=";"))
+        assert (len(rows), len(rows[0])) == (883, 41)
+        assert rows[1][2:5] == ["Hà Nội", "2011", "5,76248"]
+
+
 def test_processed_excel_matches_every_packaged_csv(unified_package):
     from openpyxl import load_workbook
 
@@ -616,14 +639,19 @@ def test_corrupted_data_is_rejected(unified_package, tmp_path):
         verify_package(broken)
 
 
-@pytest.mark.parametrize("damage", ["short_row", "semicolon_delimiter"])
+@pytest.mark.parametrize("damage", ["short_row", "semicolon_delimiter", "excel_mismatch"])
 def test_malformed_csv_is_rejected_even_with_valid_checksum(unified_package, tmp_path, damage):
     broken = tmp_path / "malformed.zip"
     path = "results/predict_all_years.csv"
+    if damage == "excel_mismatch":
+        path = "data/Excel/results/predict_all_years_Excel.csv"
     with zipfile.ZipFile(unified_package) as original:
         contents = original.read(f"{PACKAGE_NAME}/{path}")
     if damage == "short_row":
         contents += b"2024,46\n"
+    elif damage == "excel_mismatch":
+        contents = contents.replace(b"2024", b"2099", 1)
+        assert b"2099" in contents
     else:
         with io.StringIO(contents.decode("utf-8-sig"), newline="") as source, io.StringIO(newline="") as result:
             csv.writer(result, delimiter=";", lineterminator="\n").writerows(csv.reader(source))

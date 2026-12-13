@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 4778324,
-      "sha256": "697a9e3796f8752b691301470ce72f64473135f4c80ba0be62cad1f4b598e09c",
+      "bytes": 4778488,
+      "sha256": "056bd4e1665bd3c51429dd3572c6d6d7996e6409d3bb155bf503841b4662ee8c",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 16127,
-      "sha256": "24ba09149cf941c08d31dbd1485fe425a40b025eeb6e13c534027950cd955cd0",
+      "bytes": 17235,
+      "sha256": "3e688f0e71de8eb8da8c43ea20ef405410ff94d16332bf2875d36d45cc27ffb1",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
@@ -44,6 +44,396 @@
       "bytes": 114680,
       "sha256": "f2d1ee4096385410847964102fd2a06e07a1f33b786c87dec198fb2786f1138c",
       "role": "Dashboard Streamlit tương tác gồm 6 tab"
+    },
+    {
+      "path": "data/Excel/processed/external_gso_grdp_63_Excel.csv",
+      "bytes": 26477,
+      "sha256": "74c304fea82121300f7ffcf4cd2500a06c79cc34b84e9ef8ed6be547a62395ed",
+      "role": "Bản xem Excel Việt Nam của data/processed/external_gso_grdp_63.csv"
+    },
+    {
+      "path": "data/Excel/processed/external_gso_population_63_full_Excel.csv",
+      "bytes": 86166,
+      "sha256": "f2261adc0690fb221e0f2b5a4e548f5436dff173ef9da7493e209ade2a8f7252",
+      "role": "Bản xem Excel Việt Nam của data/processed/external_gso_population_63_full.csv"
+    },
+    {
+      "path": "data/Excel/processed/external_gso_waste_63_Excel.csv",
+      "bytes": 20802,
+      "sha256": "8fd06d3983132d52134e31b171c215559077a272cc7d0870bd52f172c6320ea7",
+      "role": "Bản xem Excel Việt Nam của data/processed/external_gso_waste_63.csv"
+    },
+    {
+      "path": "data/Excel/processed/external_master_63_2011_2024_Excel.csv",
+      "bytes": 618443,
+      "sha256": "f6f45884252bd1031093f28f04a7a2a8386d6703ff279000c6d996d9b0b12298",
+      "role": "Bản xem Excel Việt Nam của data/processed/external_master_63_2011_2024.csv"
+    },
+    {
+      "path": "data/Excel/processed/external_odm_health_63_Excel.csv",
+      "bytes": 2353,
+      "sha256": "473c25fcf7c1c3ee19388469294acdd4fb004319e73f5aa64da068c56524ce68",
+      "role": "Bản xem Excel Việt Nam của data/processed/external_odm_health_63.csv"
+    },
+    {
+      "path": "data/Excel/processed/external_pci_63_full_Excel.csv",
+      "bytes": 51525,
+      "sha256": "d03d7ce2cff14afb87ac874136c9feeb96023099c170d87fcd66e0b80b342dd2",
+      "role": "Bản xem Excel Việt Nam của data/processed/external_pci_63_full.csv"
+    },
+    {
+      "path": "data/Excel/processed/external_poverty_63_Excel.csv",
+      "bytes": 66189,
+      "sha256": "80cfd2e94b621ebdfdf4d7d1b41bfd130a300e42c03f376cf2047fae946d6a4e",
+      "role": "Bản xem Excel Việt Nam của data/processed/external_poverty_63.csv"
+    },
+    {
+      "path": "data/Excel/processed/external_worldbank_vnm_Excel.csv",
+      "bytes": 3767,
+      "sha256": "cbe20d92100dcc3aa6ae2f33695ee25117234971b9ae60617333d9af27d668a9",
+      "role": "Bản xem Excel Việt Nam của data/processed/external_worldbank_vnm.csv"
+    },
+    {
+      "path": "data/Excel/processed/papi_panel_63_2011_2024_Excel.csv",
+      "bytes": 485069,
+      "sha256": "64d75fcc8855c5d1374743f92507bfb6e92c76e994e81d168fe7a5b7f52188c4",
+      "role": "Bản xem Excel Việt Nam của data/processed/papi_panel_63_2011_2024.csv"
+    },
+    {
+      "path": "data/Excel/processed/papi_panel_scale_metadata_Excel.csv",
+      "bytes": 4632,
+      "sha256": "240b4f93d1bbc0f4b8ddaf404cf2cee96b0ff130cfd3b9f8a0e67fbccc045118",
+      "role": "Bản xem Excel Việt Nam của data/processed/papi_panel_scale_metadata.csv"
+    },
+    {
+      "path": "data/Excel/processed/papi_panel_v1_LOCKED_Excel.csv",
+      "bytes": 485069,
+      "sha256": "64d75fcc8855c5d1374743f92507bfb6e92c76e994e81d168fe7a5b7f52188c4",
+      "role": "Bản xem Excel Việt Nam của data/processed/papi_panel_v1_LOCKED.csv"
+    },
+    {
+      "path": "data/Excel/processed/papi_sting_coverage_Excel.csv",
+      "bytes": 530,
+      "sha256": "b9f598bc23aae126a49e342bec4453bb93b03716c9e44b94b541619f9d1f7cc2",
+      "role": "Bản xem Excel Việt Nam của data/processed/papi_sting_coverage.csv"
+    },
+    {
+      "path": "data/Excel/raw/mendeley/Replication_package/data/centroids_63_naturalearth_Excel.csv",
+      "bytes": 14376,
+      "sha256": "c1186777ab694c7dc156a18f5095173247a0f0c04847f03afb91b8f54394b350",
+      "role": "Bản xem Excel Việt Nam của data/raw/mendeley/Replication_package/data/centroids_63_naturalearth.csv"
+    },
+    {
+      "path": "data/Excel/raw/mendeley/Replication_package/data/papi_panel_63_2011_2022_Excel.csv",
+      "bytes": 135763,
+      "sha256": "a54112f6e3bb6e612c0626e2f4a72647d391a212481deb74f51f9eb9567559a8",
+      "role": "Bản xem Excel Việt Nam của data/raw/mendeley/Replication_package/data/papi_panel_63_2011_2022.csv"
+    },
+    {
+      "path": "data/Excel/raw/mendeley/Replication_package/data/province_crosswalk_63_Excel.csv",
+      "bytes": 2311,
+      "sha256": "f0fbb5ee4c3fb43635b898f298f5654742cff395fc0631889f5fc9fd565df2ed",
+      "role": "Bản xem Excel Việt Nam của data/raw/mendeley/Replication_package/data/province_crosswalk_63.csv"
+    },
+    {
+      "path": "data/Excel/raw/odmekong/health/mekong_countries_hospitals_dump_Excel.csv",
+      "bytes": 263404,
+      "sha256": "abdd47f6e3f766ff2d89bbe1be6dd38ffafb611b0bbe1353b3bd3a493b5328c6",
+      "role": "Bản xem Excel Việt Nam của data/raw/odmekong/health/mekong_countries_hospitals_dump.csv"
+    },
+    {
+      "path": "data/Excel/raw/worldbank/NY.GDP.PCAP.CD_Excel.csv",
+      "bytes": 1240,
+      "sha256": "d36b7e3520d9479f3db309975b79ebc1d93de09fbf80fa827808888d845423c3",
+      "role": "Bản xem Excel Việt Nam của data/raw/worldbank/NY.GDP.PCAP.CD.csv"
+    },
+    {
+      "path": "data/Excel/raw/worldbank/SH.MED.BEDS.ZS_Excel.csv",
+      "bytes": 732,
+      "sha256": "7756fec670f0774d48446073b0cd342fe7d658dd63c4b0de7e4ef1eae8f627a4",
+      "role": "Bản xem Excel Việt Nam của data/raw/worldbank/SH.MED.BEDS.ZS.csv"
+    },
+    {
+      "path": "data/Excel/raw/worldbank/SH.XPD.CHEX.GD.ZS_Excel.csv",
+      "bytes": 839,
+      "sha256": "d1d23889604ede69cce4f3461dc924aa97f395a6ebc43ee37387be4723b054cc",
+      "role": "Bản xem Excel Việt Nam của data/raw/worldbank/SH.XPD.CHEX.GD.ZS.csv"
+    },
+    {
+      "path": "data/Excel/raw/worldbank/SP.URB.TOTL.IN.ZS_Excel.csv",
+      "bytes": 1653,
+      "sha256": "a02e678083d77fde283c7b9e63858cf566fb190cefeadca387de95c6be42e254",
+      "role": "Bản xem Excel Việt Nam của data/raw/worldbank/SP.URB.TOTL.IN.ZS.csv"
+    },
+    {
+      "path": "data/Excel/results/classifier_label_baselines_Excel.csv",
+      "bytes": 4008,
+      "sha256": "9f2d6adfe0877de2facbccfee915c1bfd2560cba6fcd211251abf1bb04f3bdfe",
+      "role": "Bản xem Excel Việt Nam của results/classifier_label_baselines.csv"
+    },
+    {
+      "path": "data/Excel/results/cluster_evaluation_metrics_Excel.csv",
+      "bytes": 1669,
+      "sha256": "9e14094bf96d02fe7d6dee5f53726d58dc9c31538986711a940e9e1e22eb3084",
+      "role": "Bản xem Excel Việt Nam của results/cluster_evaluation_metrics.csv"
+    },
+    {
+      "path": "data/Excel/results/cluster_label_crosstab_Excel.csv",
+      "bytes": 1052,
+      "sha256": "3dfb2fa216db67c3e341e853d9dc3baf7f3e66e4c3e28582201ec26894a8be1b",
+      "role": "Bản xem Excel Việt Nam của results/cluster_label_crosstab.csv"
+    },
+    {
+      "path": "data/Excel/results/cluster_labels_Excel.csv",
+      "bytes": 19961,
+      "sha256": "473aba7b9755da95455c55a804686118e3c50fa667f4e925b42cc16018c0cd0f",
+      "role": "Bản xem Excel Việt Nam của results/cluster_labels.csv"
+    },
+    {
+      "path": "data/Excel/results/cluster_profile_Excel.csv",
+      "bytes": 6083,
+      "sha256": "743fa2b012d79a29d3c6f906092658547fe029fb5b54b393653876cec446d313",
+      "role": "Bản xem Excel Việt Nam của results/cluster_profile.csv"
+    },
+    {
+      "path": "data/Excel/results/cluster_silhouette_by_cluster_Excel.csv",
+      "bytes": 1830,
+      "sha256": "49a646374d10fb5adc3305189eb6690fcd4d991a3b1aa264f888d87067e3cdbd",
+      "role": "Bản xem Excel Việt Nam của results/cluster_silhouette_by_cluster.csv"
+    },
+    {
+      "path": "data/Excel/results/course_supervised_baselines_Excel.csv",
+      "bytes": 729,
+      "sha256": "f614b9a741b0607fbb9e4a824e61b1c0eef4bb5fa6ffea901e4b115b81277710",
+      "role": "Bản xem Excel Việt Nam của results/course_supervised_baselines.csv"
+    },
+    {
+      "path": "data/Excel/results/course_supervised_sensitivity_Excel.csv",
+      "bytes": 410,
+      "sha256": "ae40459ebbbd1a2f2ec4135840620af808b120b06cadd94fb6dbece82d12101a",
+      "role": "Bản xem Excel Việt Nam của results/course_supervised_sensitivity.csv"
+    },
+    {
+      "path": "data/Excel/results/external_validation_Excel.csv",
+      "bytes": 2857,
+      "sha256": "79c43710f92300d284dd5d88f5487a60878c3dbffada53c81c63d5c649366a20",
+      "role": "Bản xem Excel Việt Nam của results/external_validation.csv"
+    },
+    {
+      "path": "data/Excel/results/future_work_backtest_Excel.csv",
+      "bytes": 1385,
+      "sha256": "2e76ed449fb6b45872136e8035f54370ba7ea8e85166c79e5dbdf11c99dcd151",
+      "role": "Bản xem Excel Việt Nam của results/future_work_backtest.csv"
+    },
+    {
+      "path": "data/Excel/results/future_work_rank_Excel.csv",
+      "bytes": 38218,
+      "sha256": "c0f57ad8cbe7707ebaec98c4a39952f7fca6cd93dd58a6a0abbd115081651503",
+      "role": "Bản xem Excel Việt Nam của results/future_work_rank.csv"
+    },
+    {
+      "path": "data/Excel/results/future_work_spatial_Excel.csv",
+      "bytes": 180,
+      "sha256": "a9faeb610fc22faeeb96f2247a2034cb9e12bcb50ce83b14b52f6374cc87fb1a",
+      "role": "Bản xem Excel Việt Nam của results/future_work_spatial.csv"
+    },
+    {
+      "path": "data/Excel/results/future_work_trajectory_Excel.csv",
+      "bytes": 3820,
+      "sha256": "31141dff100d58521f1488b2da35626b7f62671869f6ef0ddf5edc5ce5417a71",
+      "role": "Bản xem Excel Việt Nam của results/future_work_trajectory.csv"
+    },
+    {
+      "path": "data/Excel/results/high_dim_sting_Excel.csv",
+      "bytes": 18756,
+      "sha256": "3b6c4762beac47143845edef934660868e77a3e8a18e0cf54e1259ff717c1bf0",
+      "role": "Bản xem Excel Việt Nam của results/high_dim_sting.csv"
+    },
+    {
+      "path": "data/Excel/results/high_dim_sting_subspaces_Excel.csv",
+      "bytes": 260350,
+      "sha256": "23ef0a313f7191916515311654b0dede0326212adfe3ff50ff2e06c4c65a0dfc",
+      "role": "Bản xem Excel Việt Nam của results/high_dim_sting_subspaces.csv"
+    },
+    {
+      "path": "data/Excel/results/metrics_Excel.csv",
+      "bytes": 964,
+      "sha256": "aeb583bf32f88a678a0f7835076b44536f78d1a8224922b7da030fa32aa5fa1c",
+      "role": "Bản xem Excel Việt Nam của results/metrics.csv"
+    },
+    {
+      "path": "data/Excel/results/panel_inference_Excel.csv",
+      "bytes": 7652,
+      "sha256": "d25bec8aad9986467cbe95a5f98e27c1bd091a75ac79e40ec8c87981306f2020",
+      "role": "Bản xem Excel Việt Nam của results/panel_inference.csv"
+    },
+    {
+      "path": "data/Excel/results/papi_forecast_cv_Excel.csv",
+      "bytes": 2454,
+      "sha256": "7b1dd9139f6a56428a9caa5da0dd351e8109c1499008b0030380201613a360ff",
+      "role": "Bản xem Excel Việt Nam của results/papi_forecast_cv.csv"
+    },
+    {
+      "path": "data/Excel/results/papi_forecast_provinces_2024_Excel.csv",
+      "bytes": 7494,
+      "sha256": "945df72ab724875b9517e003bfa8e1207701e9c3cf44c57a5a95d4393549e239",
+      "role": "Bản xem Excel Việt Nam của results/papi_forecast_provinces_2024.csv"
+    },
+    {
+      "path": "data/Excel/results/papi_observed_grid_2024_Excel.csv",
+      "bytes": 5211,
+      "sha256": "4b5f44e45a510f58c46e60fe37387df07a65cd3e663b8b05d650a7ec0183e6f5",
+      "role": "Bản xem Excel Việt Nam của results/papi_observed_grid_2024.csv"
+    },
+    {
+      "path": "data/Excel/results/per_year_Excel.csv",
+      "bytes": 343,
+      "sha256": "6aee3790bc62033f05e6e069ac3758135ad4a9dd710a04f4632852c912747cfc",
+      "role": "Bản xem Excel Việt Nam của results/per_year.csv"
+    },
+    {
+      "path": "data/Excel/results/poverty_validation_Excel.csv",
+      "bytes": 5525,
+      "sha256": "fd25448adbfd4ee29cff49bc4a4e49ed4e3aea98b4bd7cd435d80d1810705ced",
+      "role": "Bản xem Excel Việt Nam của results/poverty_validation.csv"
+    },
+    {
+      "path": "data/Excel/results/predict_all_years_Excel.csv",
+      "bytes": 52533,
+      "sha256": "4328d6bb654f6521a19ce7bc3b2d8361532a54dc677d9ea742b53c4e9b6fb652",
+      "role": "Bản xem Excel Việt Nam của results/predict_all_years.csv"
+    },
+    {
+      "path": "data/Excel/results/predict_config_search_Excel.csv",
+      "bytes": 15601,
+      "sha256": "8ea2ca2c63ea47e5c6cf275bb97f10ebb0f7bfe7701e84261dfdf93b587e92e3",
+      "role": "Bản xem Excel Việt Nam của results/predict_config_search.csv"
+    },
+    {
+      "path": "data/Excel/results/preprocessing_audit_Excel.csv",
+      "bytes": 5127,
+      "sha256": "2dcc49a3ce41754b57c3c052d13006ecb0236656a94c7c3578db1f3ba380388e",
+      "role": "Bản xem Excel Việt Nam của results/preprocessing_audit.csv"
+    },
+    {
+      "path": "data/Excel/results/preprocessing_sensitivity_Excel.csv",
+      "bytes": 1106,
+      "sha256": "447e3a5c4f4d78cbfba08aa66e465e244dfcd2bffc5b2b75b818948db41b0213",
+      "role": "Bản xem Excel Việt Nam của results/preprocessing_sensitivity.csv"
+    },
+    {
+      "path": "data/Excel/results/protocol_sensitivity_Excel.csv",
+      "bytes": 29629,
+      "sha256": "4ca7abc885c05600e9bef661453053c7e5978bd5b6ddd76513cc0e0dce6a9906",
+      "role": "Bản xem Excel Việt Nam của results/protocol_sensitivity.csv"
+    },
+    {
+      "path": "data/Excel/results/regression_conformal_2024_Excel.csv",
+      "bytes": 18110,
+      "sha256": "53371cc6043b05956b6e96f60c63cc49a39304b67f7c5b48e9e6798db95af943",
+      "role": "Bản xem Excel Việt Nam của results/regression_conformal_2024.csv"
+    },
+    {
+      "path": "data/Excel/results/regression_deep_analysis_Excel.csv",
+      "bytes": 5606,
+      "sha256": "a06c15ea600e79f888b833cf94153c98b98638f365e6f99e96aadcb0ce6bff5a",
+      "role": "Bản xem Excel Việt Nam của results/regression_deep_analysis.csv"
+    },
+    {
+      "path": "data/Excel/results/rigor_classification_calibration_Excel.csv",
+      "bytes": 63662,
+      "sha256": "0b513254e7248efe8fcebea9524a8aa2b638982afc183751001d98352a88f8df",
+      "role": "Bản xem Excel Việt Nam của results/rigor_classification_calibration.csv"
+    },
+    {
+      "path": "data/Excel/results/rigor_nested_cv_Excel.csv",
+      "bytes": 16464,
+      "sha256": "af3aafc3db219ecca1c35b0b7361079b597277b0bb7e4debe19324916d67bc11",
+      "role": "Bản xem Excel Việt Nam của results/rigor_nested_cv.csv"
+    },
+    {
+      "path": "data/Excel/results/rigor_regime_and_sting_bench_Excel.csv",
+      "bytes": 38932,
+      "sha256": "22f66fa2038f43e0ab288ebd88c0988b4430e9755f3b9bb0158ebb99a66719f6",
+      "role": "Bản xem Excel Việt Nam của results/rigor_regime_and_sting_bench.csv"
+    },
+    {
+      "path": "data/Excel/results/rigor_regression_inference_conformal_Excel.csv",
+      "bytes": 35954,
+      "sha256": "86c5a0861baea7f8c4e8c4343847b10df9d2d2a0702614de90a3f60ec7cffeb7",
+      "role": "Bản xem Excel Việt Nam của results/rigor_regression_inference_conformal.csv"
+    },
+    {
+      "path": "data/Excel/results/rigor_unsupervised_baselines_Excel.csv",
+      "bytes": 11214,
+      "sha256": "3de2f6066278412652a562a8e39a520c9e4cdf230866051b34b0ae029ae82442",
+      "role": "Bản xem Excel Việt Nam của results/rigor_unsupervised_baselines.csv"
+    },
+    {
+      "path": "data/Excel/results/robustness_Excel.csv",
+      "bytes": 737,
+      "sha256": "e69aeaf7ace5dd0be7b3b78d3eab6eb63d307fbc544b387b309fb8b7221668d9",
+      "role": "Bản xem Excel Việt Nam của results/robustness.csv"
+    },
+    {
+      "path": "data/Excel/results/stakeholder_province_summary_2024_Excel.csv",
+      "bytes": 29521,
+      "sha256": "1248cae5eaa2bd6606601c2a39841fc4377b2a7cd9410f1b1200467a1d43ca92",
+      "role": "Bản xem Excel Việt Nam của results/stakeholder_province_summary_2024.csv"
+    },
+    {
+      "path": "data/Excel/results/sting_2d_deep_dive_Excel.csv",
+      "bytes": 15640,
+      "sha256": "aeef052a2684a3d03dd84190dc2d746a10cc328e84f6b46fb66a0738967aeac1",
+      "role": "Bản xem Excel Việt Nam của results/sting_2d_deep_dive.csv"
+    },
+    {
+      "path": "data/Excel/results/sting_2d_trajectories_63_Excel.csv",
+      "bytes": 20984,
+      "sha256": "656499d4238b4362083679994051aedefec8332622ca3729adb470e2212ae0d0",
+      "role": "Bản xem Excel Việt Nam của results/sting_2d_trajectories_63.csv"
+    },
+    {
+      "path": "data/Excel/results/sting_ablation_Excel.csv",
+      "bytes": 2080,
+      "sha256": "49c93f7d40e9d0a3c13388485ad4aaf9553764253b9ce8d29e6ff54e30a32bc8",
+      "role": "Bản xem Excel Việt Nam của results/sting_ablation.csv"
+    },
+    {
+      "path": "data/Excel/results/sting_efficiency_Excel.csv",
+      "bytes": 5037,
+      "sha256": "bf5339b6281e39e4c91183319e0764dbee2163a3a072b7d7683ced1289ea9677",
+      "role": "Bản xem Excel Việt Nam của results/sting_efficiency.csv"
+    },
+    {
+      "path": "data/Excel/results/sting_grid_anatomy_Excel.csv",
+      "bytes": 5049,
+      "sha256": "6adb770c2c90d81fd5928c7d6fbc17922f490d5d3811dee370b5c913e29caaab",
+      "role": "Bản xem Excel Việt Nam của results/sting_grid_anatomy.csv"
+    },
+    {
+      "path": "data/Excel/results/sting_query_benchmark_Excel.csv",
+      "bytes": 4468,
+      "sha256": "9f4d67fe97a4a5e75fad5aa2c8e673a99040506383e503c4b7ec126625e22025",
+      "role": "Bản xem Excel Việt Nam của results/sting_query_benchmark.csv"
+    },
+    {
+      "path": "data/Excel/results/sting_stability_2024_Excel.csv",
+      "bytes": 6023,
+      "sha256": "be793a8e1a609a36876627d46e4e9f2bdbd469435cc69100c1cc7e20ef8e1e48",
+      "role": "Bản xem Excel Việt Nam của results/sting_stability_2024.csv"
+    },
+    {
+      "path": "data/Excel/results/supervised_depth_Excel.csv",
+      "bytes": 12443,
+      "sha256": "9fb7945f61c825fc8f12d81ffc925c531657d7b80b6a602023ccc3f263634b6c",
+      "role": "Bản xem Excel Việt Nam của results/supervised_depth.csv"
+    },
+    {
+      "path": "data/Excel/results/supervised_metrics_Excel.csv",
+      "bytes": 974,
+      "sha256": "a52d72110fbf67f74deb2c16c9a6e53b0c55f2d4957abe83e7ddec2c6b88a767",
+      "role": "Bản xem Excel Việt Nam của results/supervised_metrics.csv"
     },
     {
       "path": "data/processed/DuLieu_STING_PAPI.xlsx",
@@ -1215,6 +1605,5 @@
       "sha256": "c8d0241b2cbe880a58965274af636669a1a34717aaf961486f991dc9f1fa6e82",
       "role": "Mã nguồn thuật toán STING cài đặt từ đầu"
     }
-  ],
-  "report_source": "report.docx"
+  ]
 }
