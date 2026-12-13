@@ -14,11 +14,10 @@ _Cập nhật ngày 11/12/2026 · Nhóm 15._
 | Báo cáo (report) | 2.5 |
 | Q&A | 2 |
 
-_Liên hệ đồ án thống nhất:_ phần cơ chế thuật toán giữa kỳ (định nghĩa, lưới 3×3,
-tiền xử lý, kết quả STING trên PAPI, bất biến z-score trên 869
-quan sát và đối chứng lịch sử trên 808 quan sát, với silhouette cùng mẫu 631 điểm) đã được hợp nhất trực tiếp vào `slides/Nhom15_STING_PAPI.pptx` (slide 2–5)
-và `notebooks/Nhom15_STING_PAPI.ipynb` (Phần 1–3; Phần 3.3–3.4 là phần đánh giá sau phân cụm và hiệu năng tính toán). Kiểm tra tiền xử lý tham chiếu bảng
-`results/preprocessing_audit.md`.
+_Liên hệ đồ án thống nhất:_ ví dụ DFS trên lưới 3 × 3 nằm trong notebook chính.
+Slide 2–5 dùng lưới 16 × 16 trên 808 quan sát lịch sử để giải thích cách tạo cụm,
+thử ngưỡng 5 và 6, rồi so sánh Silhouette trên cùng 631 điểm. Xem thêm
+phần 1–3 của `notebooks/Nhom15_STING_PAPI.ipynb` và `results/preprocessing_audit.md`.
 
 ### Tiêu chí chấm cuối kỳ
 

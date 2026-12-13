@@ -28,7 +28,8 @@ Tệp gồm 12 trang dữ liệu tương ứng với 12 CSV trong cùng thư m�
 Ví dụ, trang GRDP có 441 dòng dữ liệu và 7 cột. Trang PAPI gồm 882 dòng và 41 cột.
 Để xem kết quả phân cụm, mở [KetQua_STING_PAPI.xlsx](results/KetQua_STING_PAPI.xlsx).
 Trong trang “Thống kê 63 tỉnh 2024”, bấm dòng 4 để xem độ nhạy của mốc 6.1 ở dòng 70.
-Đối chiếu với mục 5.3 của báo cáo, phần 5c của notebook chính và ghi chú slide 11.
+Đối chiếu bốn mốc với mục 5.3 của báo cáo và phần 5c của notebook chính.
+Slide 11 minh họa mốc 1,8791.
 
 Ba trang “Thử thuật toán phân cụm”, “Thử mô hình hồi quy” và “Thử mô hình phân loại”
 đã chứa bảng thử nghiệm. Các tệp `candidates_*.csv` ghi ở mục lục được lưu trong kho
@@ -67,7 +68,7 @@ Danh sách mã kiểm tra workbook của Mendeley được giữ nguyên nội d
 ~~~text
 Nhom15_STING_PAPI/
 ├── Nhom15_BaoCao_STING_PAPI.docx       Báo cáo đồ án (Word có mục lục và danh mục tự động)
-├── Nhom15_STING_PAPI.pptx              Slide thuyết trình 12 trang 16:9 kèm ghi chú
+├── Nhom15_STING_PAPI.pptx              Slide thuyết trình 12 trang 16:9
 ├── Nhom15_STING_PAPI.ipynb             Notebook phân tích chính STING × PAPI (31 ô mã)
 ├── Nhom15_STING_PAPI_MoRong.ipynb      Notebook phân tích mở rộng (17 ô mã, gồm khởi tạo)
 ├── Nhom15_TienXuLy_PAPI.ipynb          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
@@ -186,9 +187,10 @@ sẵn. Thêm --with-excel để cập nhật năm sheet tương ứng trong
 results/KetQua_STING_PAPI.xlsx; tùy chọn này chỉ có tác dụng khi chạy đủ, không dùng
 cùng --skip-timing.
 
-4. ĐỐI CHIẾU NGUỒN TRONG WORD VÀ GHI CHÚ SLIDE
+4. ĐỐI CHIẾU NGUỒN TRONG WORD VÀ SLIDE
 --------------------------------------------------------------------------------
-Đường dẫn trích dẫn trong báo cáo và slide dùng cấu trúc repo gốc. Trong ZIP,
+Các số trong ngoặc vuông trên slide dẫn đến danh mục tài liệu tham khảo trong Word.
+Đường dẫn trong báo cáo dùng cấu trúc thư mục gốc của dự án. Trong ZIP,
 Word, slide và ba notebook được chuyển lên cấp đầu để mở thuận tiện:
   reports/Nhom15_BaoCao_STING_PAPI.docx -> Nhom15_BaoCao_STING_PAPI.docx
   slides/Nhom15_STING_PAPI.pptx -> Nhom15_STING_PAPI.pptx

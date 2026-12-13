@@ -187,7 +187,7 @@ def test_report_uses_the_user_final_template_geometry():
 
 
 def check_pptx_submission(prs: Presentation) -> list[str]:
-    """Kiểm tra 12 slide, kết luận gộp cảm ơn và ghi chú ở mọi trang."""
+    """Kiểm tra 12 slide, kết luận gộp cảm ơn và phần ghi chú trống ở mọi trang."""
     violations: list[str] = []
     count = len(prs.slides)
     if count != SLIDE_COUNT:
@@ -205,8 +205,8 @@ def check_pptx_submission(prs: Presentation) -> list[str]:
         if slide.has_notes_slide:
             frame = slide.notes_slide.notes_text_frame
             notes = (frame.text if frame is not None else "").strip()
-        if not notes:
-            violations.append(f"slide {index}: ghi chú trống")
+        if notes:
+            violations.append(f"slide {index}: còn ghi chú")
     return violations
 
 
@@ -263,9 +263,24 @@ def test_report_and_notebook_explain_the_complete_grid_shift_design(extended_not
     assert f"{coverage.min()}–{coverage.max()} trên {moved.n_eval.iloc[0]} tỉnh đủ điểm" in report_text
 
 
-def test_forecast_slide_matches_observed_outside_recall():
-    slide = Presentation(SUBMISSION_PPTX).slides[7]
-    text = slide.notes_slide.notes_text_frame.text
+@pytest.fixture(scope="module")
+def slide_evidence():
+    from scripts.deliverables.build_slides import build_evidence
+    from scripts.deliverables.slides_author import TEMPLATE, _compose_deck
+
+    deck, evidence = _compose_deck(build_evidence(), TEMPLATE)
+    assert not check_pptx_submission(deck)
+    return evidence
+
+
+def test_submission_rejects_presenter_notes():
+    deck = Presentation(SUBMISSION_PPTX)
+    deck.slides[0].notes_slide.notes_text_frame.text = "Lời trình bày"
+    assert "slide 1: còn ghi chú" in check_pptx_submission(deck)
+
+
+def test_forecast_slide_matches_observed_outside_recall(slide_evidence):
+    text = slide_evidence[8]
     rows = pd.read_csv(ROOT / "results/papi_forecast_provinces_2024.csv")
     assert rows.province_code.is_unique and rows.target_year.eq(2024).all()
     observed = rows.dropna(subset=["actual_cluster"])
@@ -278,8 +293,8 @@ def test_forecast_slide_matches_observed_outside_recall():
     assert f"Bỏ sót {len(outside) - hits}/{len(outside)}" in text
 
 
-def test_pci_slide_separates_pairwise_cr1_from_four_group_wald():
-    text = Presentation(SUBMISSION_PPTX).slides[9].notes_slide.notes_text_frame.text
+def test_pci_slide_separates_pairwise_cr1_from_four_group_wald(slide_evidence):
+    text = slide_evidence[10]
     assert "Cụm 2 so với −1" in text and "0,7007" in text
     assert "Wald bốn nhóm" in text
     assert "F = 0,1586, p = 0,9237" in text
@@ -352,7 +367,7 @@ def extended_notebook() -> dict:
     return json.loads(EXTENDED_NB.read_text(encoding="utf-8"))
 
 
-def test_unified_pptx_exists_notes_and_content():
+def test_unified_pptx_has_no_notes_and_matches_evidence(slide_evidence):
     assert SUBMISSION_PPTX.is_file(), "thiếu slides/Nhom15_STING_PAPI.pptx"
     presentation = Presentation(str(SUBMISSION_PPTX))
     violations = check_pptx_submission(presentation)
@@ -398,22 +413,33 @@ def test_unified_pptx_exists_notes_and_content():
     assert "bứt phá vượt chuẩn" not in full_text.lower()
     for required in ("Trong vùng dày", "76,2%", "12,7%", "7,9%", "3,2%", "2,235", "1,787"):
         assert required in visible[5], f"Slide 6 thiếu thống kê hoặc nhận xét: {required}"
-    assert all(term in visible[1] for term in ("109 ô 0→NaN", "0,015"))
+    assert all(term in slide_evidence[2] for term in ("109 ô 0→NaN", "0,015"))
+    assert all(term in visible[1] for term in ("808 điểm", "61 tỉnh", "19,6%", "24,6%"))
+    assert all(term in visible[3] for term in ("từ 5 lên 6", "56 còn 47", "từ 3 còn 2"))
+    assert all(term in visible[5] for term in ("Đồng Nai (11, 6)", "Quảng Ninh (14, 9)"))
     assert all(term in visible[6] for term in ("0,0738", "0,0488", "12 ≥ 5"))
-    assert "Nhận xét" in presentation.slides[5].notes_slide.notes_text_frame.text
+    assert "Nhận xét" in slide_evidence[6]
     assert all(term in visible[7] for term in ("59 tỉnh", "4/7", "+0,120", "+0,051", "Cả hai tăng"))
-    regression_notes = presentation.slides[7].notes_slide.notes_text_frame.text
+    regression_notes = slide_evidence[8]
     assert all(term in regression_notes for term in ("0,524", "74,6%", "0,0736", "0,0641", "0 / 11", "AUC 0,816", "Hồi cứu thăm dò", "0,2732", "Conformal 90%", "94,9%", "4/28"))
     assert all(term in visible[8] for term in ("Quantile", "CLIQUE", "49,0%"))
-    assert all(term in presentation.slides[9].notes_slide.notes_text_frame.text for term in ("Year-FE CR1", "0,7007"))
+    assert all(term in slide_evidence[10] for term in ("Year-FE CR1", "0,7007"))
     assert all(term in visible[9] for term in ("16 vị trí", "60/61", "Đồng Nai", "8/16", "Đổi trạng thái"))
-    inference_notes = presentation.slides[9].notes_slide.notes_text_frame.text
+    inference_notes = slide_evidence[10]
     assert all(term in inference_notes for term in ("0,0156", "0,047", "0,094", "117 BH-FDR", "0,7930"))
     assert all(
         term in visible[2]
-        for term in ("Wang, Yang & Muntz", "expm1", "bounds_max_", "QuantileSTING")
+        for term in ("Wang, Yang & Muntz", "56 ô dày", "chung cạnh", "5 điểm lịch sử")
     )
-    algorithm_notes = presentation.slides[2].notes_slide.notes_text_frame.text
+    grid, = [sh.table for sh in presentation.slides[2].shapes if sh.name == "reference-grid"]
+    counts = np.array([[int(cell.text or 0) for cell in row.cells] for row in grid.rows])
+    raw = pd.read_csv(ROOT / "data/processed/papi_panel_v1_LOCKED.csv")
+    values = raw.loc[raw.year <= 2023, ["sd_4_2", "sd_6_1"]].dropna()
+    expected = np.histogram2d(*values.to_numpy().T, bins=16)[0].T[::-1]
+    np.testing.assert_array_equal(counts, expected)
+    assert counts.sum() == 808 and (counts >= 5).sum() == 56
+    algorithm_notes = slide_evidence[3]
+    assert all(term in algorithm_notes for term in ("expm1", "bounds_max_", "QuantileSTING"))
     assert all(term in algorithm_notes for term in (
         "https://www.vldb.org/conf/1997/P186.PDF", "0,6321205588285577", "103/121", "106/121", "0,6811",
     ))
@@ -421,14 +447,14 @@ def test_unified_pptx_exists_notes_and_content():
         term in visible[4]
         for term in ("Agglomerative Ward", "GMM full", "0,874", "0,707", "869/869")
     )
-    notes5 = presentation.slides[4].notes_slide.notes_text_frame.text
+    notes5 = slide_evidence[5]
     assert len(visible[4].split()) < 135
     assert all(term in visible[4] for term in ("0,366", "0,457", "631 điểm", "200 lần"))
     assert all(term not in visible[4] for term in ("Ablation", "Hiệu năng", "0,361"))
     for term in ("Đánh giá sau phân cụm", "0,361", "0,445", "0,218", "0,647", "0,457",
                  "Ablation", "Hiệu năng", "50/61", "DB [9]", "CH [10]"):
         assert term in notes5, f"Ghi chú slide 5 thiếu {term}"
-    notes11 = presentation.slides[10].notes_slide.notes_text_frame.text
+    notes11 = slide_evidence[11]
     assert all(term in notes11 for term in ("1,9010", "1,8791", "1,8572", "1,8353", "9/48", "3/48"))
     assert all(
         term in visible[10]
@@ -475,7 +501,7 @@ def test_unified_pptx_exists_notes_and_content():
         orphan_media = [n for n in names if n.startswith("ppt/media/") and n not in referenced]
         assert not orphan_media, f"Tệp ảnh mồ côi trong slide PPTX: {orphan_media}"
 
-    notes = "\n".join(slide.notes_slide.notes_text_frame.text for slide in presentation.slides)
+    notes = "\n".join(slide_evidence.values())
     assert "khách hàng" not in notes.lower()
     assert "github.com/jasontm17/" not in notes.casefold()
     for name in ("Nhom15_BaoCao_STING_PAPI.docx", "Nhom15_STING_PAPI.ipynb", "Nhom15_TienXuLy_PAPI.ipynb"):
@@ -1161,7 +1187,7 @@ def test_report_cites_all_figures_and_tables_in_prose():
             assert link_text.startswith("https://"), f"Liên kết không hiển thị URL rõ ràng: {link_text}"
 
 
-def test_ieee_order_and_sting_attribution_in_office_files():
+def test_ieee_order_and_sting_attribution_in_office_files(slide_evidence):
     from scripts.deliverables.academic_references import REFERENCES
 
     report = Document(REPORT_DOCX)
@@ -1181,11 +1207,12 @@ def test_ieee_order_and_sting_attribution_in_office_files():
         assert tuple(report.part.rels[link.get(qn("r:id"))].target_ref for link in links) == urls
 
     deck = Presentation(SUBMISSION_PPTX)
-    for slide in deck.slides:
-        notes = slide.notes_slide.notes_text_frame.text
+    for number, slide in enumerate(deck.slides, 1):
+        notes = slide_evidence[number]
         assert notes.count("Tài liệu tham khảo theo số trong báo cáo") == 1
         visible = " ".join(sh.text for sh in slide.shapes if sh.has_text_frame)
         for index in re.findall(r"\[(\d+)\]", visible):
+            assert 1 <= int(index) <= len(entries)
             title, urls = REFERENCES[int(index) - 1]
             assert f"[{index}] " + title.replace("*", "") in notes
             assert all(url in notes for url in urls)

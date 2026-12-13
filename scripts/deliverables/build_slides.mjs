@@ -31,12 +31,8 @@ const FONT = 'Arial';
 const C = { navy: '#0F2B46', teal: '#146F78', blue: '#127EA1', orange: '#B9562A', gold: '#B17E20', gray: '#566574', light: '#F3F6F8', line: '#D7E0E7', ink: '#1B2834', white: '#FFFFFF', paleBlue: '#E9F2F8', paleTeal: '#E8F4F2' };
 const dec = (v, n = 3) => Number(v).toFixed(n).replace('.', ',').replace('-', '−');
 const pct = (v, n = 1) => `${(Number(v) * 100).toFixed(n).replace('.', ',')}%`;
-const pStr = (v) => (Number(v) < 1e-4 ? Number(v).toExponential(2).replace('.', ',') : Number(v).toFixed(4).replace('.', ','));
 const none = { style: 'solid', fill: 'none', width: 0 };
 const axisText = { typeface: FONT, fontSize: '16pt', color: C.gray };
-const notes = (slide, prose, files = [], links = []) => {
-  slide.speakerNotes.text = `${prose}\n\nNguồn kiểm chứng:\n${files.concat(links).join('\n')}`;
-};
 function text(slide, name, value, x, y, w, h, size = 26, color = C.ink, bold = false, align = 'left') {
   const box = slide.shapes.add({ name, geometry: 'textbox', position: { left: x, top: y, width: w, height: h }, fill: 'none', line: none });
   box.text = String(value);
@@ -92,7 +88,6 @@ function chart(s, type, name, config) {
   text(s, 'group', 'Nhóm 15   Chủ đề 6', 72, 514, 1080, 42, 28, '#D6B86D', true);
   text(s, 'authors', 'Nguyễn Tiến Sơn (24110054)\nTrần Thị Ngọc Quyên (24110051)', 72, 566, 680, 82, 25, C.white);
   text(s, 'supervisor', 'GVHD\nThS. Lê Minh Tân', 874, 566, 330, 80, 25, C.white);
-  notes(s, 'Thưa thầy và các bạn, nhóm 15 trình bày cài đặt STING và ứng dụng trên PAPI. Mục tiêu là giải thích cơ chế, kiểm tra kết quả phân cụm và tạo bảng mô tả hỗ trợ rà soát. Phần gán điểm đã quan sát năm 2024 được tách khỏi thí nghiệm dự báo điểm năm 2024.', ['reports/Nhom15_BaoCao_STING_PAPI.docx', 'notebooks/Nhom15_STING_PAPI.ipynb']);
 }
 // 02. Data, 6-step preprocessing audit & sensitivity.
 {
@@ -110,7 +105,6 @@ function chart(s, type, name, config) {
   text(s, 'protocol-heading', 'Phân tách chặt theo thời gian', 640, 190, 580, 34, 23, C.teal, true);
   table(s, 'protocol', [['Giai đoạn', 'Vai trò trong pipeline'], ['Đến 2020', 'Sàng lọc đặc trưng, fit cấu hình ứng viên'], ['2021–2022', 'Chọn cấu hình STING & CV hồi quy/phân loại'], ['2011–2023', 'Fit lại lưới 808 dòng (và nhánh 8D ≤ 2023)'], ['2024', 'Giữ scaler & lưới; gán 61 dòng / đánh giá 59 tỉnh']], 640, 240, [172, 408], [54, 72, 68, 66, 76], 22);
   text(s, 'train-only', 'StandardScaler chỉ fit trên tập huấn luyện ở từng bước; hoàn toàn không nội suy ô thiếu.', 640, 594, 580, 62, 21, C.navy, true);
-  notes(s, 'Slide 2 hợp nhất dữ liệu PAPI (882×41) với quy trình 6 bước PREPROCESSING_PIPELINE và bằng chứng kiểm định trong preprocessing_audit.csv & preprocessing_sensitivity.csv: 0/882 dòng trùng khóa; 109 ô điểm 0 quy về NaN (giữ nguyên 4.649/32.634 ô thiếu); đối chiếu Mendeley 756 khóa / 5.118 giá trị có max |diff| = 0.0; xóa 7 điểm |z|>3 trên train 2011–2023 làm co biên min/max của lưới đều STING khiến tỷ lệ nhiễu vọt từ 19,6% lên 24,6%, nên quyết định giữ nguyên. Thử nghiệm thay dropna bằng SimpleImputer(median) (biến thể B) hay TrainFoldWinsorizer (C) chỉ tạo |Δ CV| ≤ 0,015 (< cv_std của A là 0,056–0,130).', ['data/processed/papi_panel_v1_LOCKED.csv', 'reports/crosscheck_mendeley.md', 'src/preprocessing.py', 'results/preprocessing_audit.csv', 'results/preprocessing_sensitivity.csv', 'notebooks/Nhom15_TienXuLy_PAPI.ipynb'], ['https://papi.org.vn/', 'https://doi.org/10.17632/wbk42j9wc8.1']);
 }
 // 03. Mechanism: native table is an editable count grid, not decoration.
 {
@@ -148,8 +142,6 @@ function chart(s, type, name, config) {
   text(s, 'toy-result', 'DFS đi từ (0, 2) → (1, 2) và (2, 0) → (2, 1).\nHai cụm 7 điểm và một điểm lẻ (−1).', 775, 382, 445, 58, 17.5);
   text(s, 'implementation', 'PAPI 2D · Lưới 16 × 16 (L=3, f=4), min_count = 5.\nÁnh xạ từng trục xⱼ về [0, R−1], giữ bất biến\nz-score 869/869 ô và tắt mặc định significance_z.', 775, 456, 445, 142, 17.5, C.navy, true);
   text(s, 'synthetic', `Giả lập 240 điểm: ARI = ${dec(d.synthetic_ari)} · ${d.synthetic_clusters} cụm tách biệt · ${d.synthetic_noise}/240 điểm nhãn −1.`, 55, 620, 1165, 36, 19.5, C.teal, true);
-  const { train_n, validation_n, rows: [three, five, eight] } = d.min_count_comparison;
-  notes(s, `Wang, Yang và Muntz [1, pp. 190–191] chọn ô theo truy vấn và dùng BFS theo mật độ lân cận. Nhóm nối các ô từ 5 điểm có chung cạnh bằng DFS. Cùng đồ thị thì BFS và DFS tìm cùng thành phần. Nhóm cài đặt thêm kẹp biên, ổn định phép tính xác suất và tách bước dựng lưới, nối ô dày và gán điểm mới. Với P₁ = 10⁻¹⁸ và n = 10¹⁸, phép tính trực tiếp float64 cho 0. Dùng log1p và expm1 cho 0,6321205588285577. Ở minh họa 3 × 3, hai vùng đều có bảy điểm và chỉ chạm góc. Khi ngăn xếp rỗng, DFS bắt đầu cụm mới từ ô dày chưa thăm.\nChọn cấu hình trên ${train_n} quan sát học và ${validation_n} quan sát kiểm tra. Ngưỡng 5 phủ ${five.covered_validation}/${validation_n} và dẫn đầu lượt dò đã công bố với ${dec(five.score, 4)}. Ngưỡng 8 phủ ${eight.covered_validation}/${validation_n} và trượt bộ lọc. Ngưỡng 3 là phép tính bổ sung, phủ ${three.covered_validation}/${validation_n} và đạt ${dec(three.score, 4)}. Cụm lớn nhất ở ngưỡng 3 có ${three.largest_cluster} điểm, so với ${five.largest_cluster} ở ngưỡng 5.`, ['src/sting.py', 'src/high_dim.py', 'scripts/common/midterm_clustering.py', 'notebooks/Nhom15_STING_PAPI.ipynb', 'scripts/analysis/predict_sweep.py', 'results/predict_config_search.csv'], ['https://www.vldb.org/conf/1997/P186.PDF', 'https://doi.org/10.1145/276304.276314']);
 }
 // 04. Historical reference distribution.
 {
@@ -167,7 +159,6 @@ function chart(s, type, name, config) {
   text(s, 'dominance-detail', `${d.reference_counts['2']}/${clustered} quan sát\nđã vào cụm thuộc Cụm 2`, 865, 278, 350, 105, 29);
   text(s, 'noise-detail', `${d.reference_counts['-1']}/${d.reference_n} quan sát (${pct(d.reference_counts['-1'] / d.reference_n)})\nnhận nhãn −1`, 865, 433, 350, 103, 27);
   text(s, 'meaning', 'Ba nhãn cụm chưa cho thấy ba nhóm cân bằng hoặc ba cấp chất lượng quản trị.', 60, 593, 1155, 66, 29, C.navy, true);
-  notes(s, 'Lưới tham chiếu fit trên 808 quan sát đủ hai chỉ tiêu trong 2011–2023. Cụm 0 có 5, Cụm 1 có 16 và Cụm 2 có 629 quan sát; 158 nhận -1.', ['results/predict_all_years.csv', 'results/predict_summary.md', 'models/predict_config.json']);
 }
 // 05. Same-sample comparison and affine invariance.
 {
@@ -178,15 +169,8 @@ function chart(s, type, name, config) {
     ...methods.map(r => [r.method, String(r.clusters), pct(r.noise), dec(r.silhouette), r.retention === null ? 'Chưa đo' : dec(r.retention)])],
     55, 169, [361, 152, 178, 262, 217], [54, 56, 56, 56, 56, 56], 24);
   const pc = d.post_clustering;
-  const ms = v => Number(v).toFixed(1).replace('.', ',');
-  const dot = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  const list = values => (values.length === 1 ? values[0] : values.slice(0, -1).join(', ') + ' và ' + values[values.length - 1]);
-  const fastestBy = algo => Object.entries(pc.fastest).filter(([, a]) => a === algo).map(([n]) => dot(n));
   text(s, 'reading', `K-Means đạt Silhouette cao nhất (${dec(methods[1].silhouette)}). STING xác định ${pc.sting_noise}/808 điểm ngoài vùng dày.`, 55, 530, 1170, 78, 27, C.teal, true);
   text(s, 'affine', `Kiểm tra chuẩn hóa   ·   ${d.same_cells}/869 điểm giữ nguyên ô STING sau chuẩn hóa z-score.`, 55, 631, 1170, 48, 22, C.navy);
-  const details = methods.map(r => `${r.method} ${dec(r.db)} / ${dec(r.ch, 1)}`).join(' | ');
-  const stability = methods.filter(r => r.ari !== null).map(r => `${r.method} ${dec(r.ari)}`).join(' | ');
-  notes(s, `Đánh giá sau phân cụm trên tập riêng. Silhouette của STING ${dec(pc.silhouette['STING (đóng băng)'])}, K-Means ${dec(pc.silhouette['K-Means k=2'])}, DBSCAN ${dec(pc.silhouette['DBSCAN eps=0.2'])}. DBSCAN so với STING có ARI ${dec(pc.ari['DBSCAN eps=0.2'])} và NMI ${dec(pc.nmi['DBSCAN eps=0.2'])}. DB [9] / CH [10] · ${details}. ARI khi lấy mẫu lại · ${stability}. Ablation · Hạ ngưỡng từ 5 xuống 3 cho ${pc.lower_threshold_in}/${pc.holdout_n} tỉnh vào cụm. Hiệu năng · DBSCAN nhanh nhất ở ${list(fastestBy('DBSCAN'))} điểm (${ms(pc.total_ms['808'].DBSCAN)} ms tại 808 điểm). STING nhanh nhất ở ${list(fastestBy('STING'))} điểm trong các lượt đo.`, ['src/sting.py', 'results/rigor_unsupervised_baselines.csv', 'results/cluster_evaluation_metrics.csv', 'results/sting_ablation.csv', 'results/sting_efficiency.csv']);
 }
 // 06. Observed 2024 coordinates and the complete descriptive handoff table.
 {
@@ -205,7 +189,6 @@ function chart(s, type, name, config) {
   const fence = dec(d.threshold_61, 4);
   text(s, 'fence', `Ngoài vùng dày, nhóm 6.1 thấp có 6.1 < ${fence}. Nhóm phía điểm cao có 6.1 ≥ ${fence} và 4.2 ≥ ${dec(d.core_median_42, 4)}.`, 60, 586, 1160, 39, 23, C.navy, true);
   text(s, 'scope', `Mốc nội bộ tính từ 48 tỉnh trong vùng dày. Trong số đó, ${d.core_lower_n} tỉnh cũng có 6.1 dưới ngưỡng.`, 60, 628, 1160, 37, 23);
-  notes(s, 'Nhóm đưa điểm đã quan sát năm 2024 qua lưới khớp đến hết 2023. Trong 61 tỉnh đủ điểm, 48 vào Cụm 2, 12 ở ô thưa và Quảng Ninh ở ô rỗng. Hai tỉnh thiếu dữ liệu là Vĩnh Phúc và Tiền Giang.', ['results/papi_observed_grid_2024.csv', 'results/stakeholder_province_summary_2024.csv', 'scripts/analysis/stakeholder_summary.py', 'models/sting_predict_scaler.json', 'data/processed/external_gso_grdp_63.csv']);
 }
 // 07. Transition matrix and one auditable example.
 {
@@ -224,7 +207,6 @@ function chart(s, type, name, config) {
   text(s, 'trace-calculation', axisExamples.join('\n'), 708, 485, 512, 73, 24);
   const minCount = d.config.sting.min_count;
   text(s, 'trace-rule', `${earlier.count} < ${minCount} → nhãn −1   ·   ${latest.count} ≥ ${minCount} → Cụm ${latest.label}`, 708, 577, 512, 51, 24, C.navy, true);
-  notes(s, `Ma trận có tổng ${d.transition_n}: 43 giữ vùng dày, 7 rời vùng dày, 5 từ ngoài vào và 4 vẫn ngoài. Lạng Sơn chuyển từ (13, 9) count=2 lên (12, 10) count=12 năm 2024.`, ['src/sting.py', 'results/predict_all_years.csv', 'results/papi_observed_grid_2024.csv', 'scripts/common/papi_pred_common.py']);
 }
 // 08. Within-province changes on the fixed grid.
 {
@@ -234,7 +216,6 @@ function chart(s, type, name, config) {
     60, 200, [266,120,204,204,180,186], [60,55,55,55,55], 21);
   text(s,'delta','Δ là điểm năm 2024 trừ điểm năm 2023 của cùng tỉnh.',60,490,1150,55,24);
   text(s,'finding','4/7 tỉnh rời Cụm 2 tăng cả hai điểm PAPI.',60,560,1150,82,38,C.teal,true);
-  notes(s, 'Một tỉnh vào Cụm 2 dù cả hai điểm giảm. Dự báo chỉ nhận diện 0/11 tỉnh ngoài vùng dày. Phân biệt kết quả dự báo với nhãn từ điểm đã quan sát.', ['results/predict_all_years.csv']);
 }
 // 09. Diagonal joins and partial-cell counts.
 {
@@ -248,7 +229,6 @@ function chart(s, type, name, config) {
   table(s,'errors',[['Cách đếm','MAE (điểm)','Đếm thừa'],['Chỉ lấy ô nằm trọn',dec(w.mae_whole),'0/200'],['Ước lượng thêm ô biên',dec(w.mae_est),w.over+'/'+w.n]],650,255,[270,153,147],[60,70,70],20);
   text(s,'example','Hộp ở tâm có '+w.exact+' điểm. Chỉ đếm ô trọn cho '+w.whole+', ước lượng cho '+dec(w.estimate)+'.',650,475,570,125,24,C.teal,true);
   text(s,'subspace','Ngoài vùng dày có 19,6% với lưới đều và 49,0% với QuantileSTING. CLIQUE [4] tìm cụm trên tập con các chỉ tiêu.',60,610,1160,88,21);
-  notes(s,'MAE là sai số tuyệt đối trung bình so với quét từng điểm. Dùng 200 hộp có điểm, hạt giống 42 và confidence = 1. Ước lượng có sai số lớn hơn ở '+w.worse+' hộp. Kiểm tra các điểm chưa phân định ở biên khớp quét toàn bộ trên '+w.refined_matches+'/'+w.n+' hộp, trung bình đọc lại '+dec(w.mean_checked,2)+' điểm.', ['scripts/analysis/sting_walkthrough.py','results/high_dim_sting.csv']);
 }
 // 10. Shift the grid and remove each province’s history separately.
 {
@@ -264,7 +244,6 @@ function chart(s, type, name, config) {
   text(s,'legend','Xanh là trong vùng dày, cam là ngoài vùng dày ở lưới gốc.',55,641,605,55,18);
   table(s,'stability',[['61 tỉnh đủ điểm','Số tỉnh'],['Luôn trong vùng dày',a.always_in],['Luôn ngoài vùng dày',a.always_out],['Đổi trạng thái',a.border.length]],665,135,[400,150],[65,60,60,60],23);
   paragraph(s,'omit','Bỏ lịch sử của từng tỉnh',a.kept+'/61 tỉnh giữ trạng thái. Chỉ Đồng Nai chuyển ra ngoài khi dựng lại lưới. Đồng Nai vào vùng dày ở '+a.dong_nai+'/16 vị trí.',670,440,535,240,24);
-  notes(s,'Hai phép thử đo hai nguồn biến động khác nhau. Đối chiếu PCI cho Cụm 2 so với −1 có p = 0,7007. Wald bốn nhóm có F = 0,1586, p = 0,9237.', ['results/sting_stability_2024.csv']);
 }
 // 11. Public healthcare scores and counts below the reference threshold.
 {
@@ -289,8 +268,6 @@ function chart(s, type, name, config) {
     text(s, `health-share-${i}`, `${g.below}/${g.n} tỉnh (${pct(share)})`, 957, y, 263, 34, 24, C.ink, true);
   }
   text(s, 'health-takeaway', `Ngoài vùng dày có trung vị 4.2 cao hơn và trung vị 6.1 thấp hơn.\nTrong ${below} tỉnh dưới mốc 6.1, ${core.below} tỉnh thuộc Cụm 2.`, 60, 590, 1160, 67, 26, C.teal, true);
-  const trials = d.health_sensitivity.map(r => `k = ${dec(r.k, 2)} → T = ${dec(r.cutoff, 4)} · ${r.inside}/${r.n_inside} và ${r.outside}/${r.n_outside}`).join(' | ');
-  notes(s, `Đếm dưới mốc 6.1 trong cụm rồi ngoài vùng dày · ${trials}. Giữ nhãn STING cố định. Xem C28 và mục 5.3. Chỉ tiêu 4.2 đo cảm nhận về kiểm soát tham nhũng trong cung ứng dịch vụ công, còn 6.1 là y tế công lập. Trung vị 4.2 ngoài vùng dày cao hơn ${dec(zones[1].median_42 - core.median_42, 8)} điểm. Trung vị 6.1 thấp hơn ${dec(core.median - zones[1].median, 8)} điểm. Q1–Q3 là khoảng giữa hai tứ phân vị của 6.1. Nhóm tính mốc nội bộ ${threshold} bằng Q1 trừ nửa IQR của 48 tỉnh Cụm 2. Tỷ lệ dưới mốc cao hơn ở ngoài vùng dày, còn số ca nhiều hơn trong Cụm 2. Vì hai điểm tham gia tạo nhóm, các chênh lệch là thống kê mô tả năm 2024. Đối chiếu hồ sơ y tế cùng kỳ ở cả hai nhóm là bước kiểm chứng tiếp theo.`, ['results/papi_observed_grid_2024.csv', 'results/stakeholder_province_summary_2024.csv', 'reports/Nhom15_BaoCao_STING_PAPI.docx']);
 }
 // 12. Conclusions.
 {
@@ -299,7 +276,6 @@ function chart(s, type, name, config) {
   paragraph(s,'move','4/7 tỉnh rời Cụm 2 tăng cả hai chỉ tiêu','Đọc thay đổi điểm của cùng tỉnh qua hai năm trước khi diễn giải nhãn.',60,300,1150,125);
   paragraph(s,'stable','49/61 tỉnh giữ trạng thái qua 16 vị trí lưới','Với 12 tỉnh còn lại, cần đối chiếu số điểm trong ô và vị trí vạch chia.',60,465,1150,125);
   text(s,'thanks','Cảm ơn thầy và các bạn. Nhóm xin nhận câu hỏi.',60,630,1150,65,28,C.teal,true);
-  notes(s,'Nhãn STING mô tả mật độ quan sát. Hai tỉnh thiếu điểm được thống kê riêng.', ['results/sting_stability_2024.csv']);
 }
 if (ppt.slides.items.length !== d.slide_count) throw new Error('Slide count does not match evidence manifest');
 await fs.mkdir(path.dirname(path.resolve(args.output)), { recursive: true });

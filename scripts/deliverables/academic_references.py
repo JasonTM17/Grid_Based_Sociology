@@ -1,4 +1,4 @@
-"""IEEE references in order of first citation, shared by the report and speaker notes."""
+"""IEEE references in order of first citation, shared by the report and slide evidence."""
 
 PAPI_2024_REPORT_URL = (
     "https://www.undp.org/vi/vietnam/publications/"

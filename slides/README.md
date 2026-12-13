@@ -6,14 +6,14 @@
 
 | Trang | Trọng tâm |
 |---|---|
-| 1–3 | Câu hỏi nghiên cứu, hai chỉ tiêu PAPI và thứ tự DFS khi nối các ô dày |
-| 4–5 | Phân bố 808 quan sát lịch sử và so sánh thuật toán trên mẫu chung |
-| 6–7 | 63 tỉnh năm 2024, ma trận chuyển trạng thái và phép tính ô của Lạng Sơn |
+| 1–3 | Câu hỏi nghiên cứu, hai trục PAPI và lưới 16 × 16 với 56 ô dày nối cạnh bằng DFS |
+| 4–5 | Tác động của ngưỡng 5 và 6 trên 808 quan sát, đối chứng trên 631 điểm chung |
+| 6–7 | Đồng Nai và Quảng Ninh trên lưới lịch sử, ma trận chuyển trạng thái và phép tính ô của Lạng Sơn |
 | 8 | Thay đổi điểm của 59 tỉnh đủ dữ liệu hai năm |
 | 9–10 | Hai cặp ô chéo, sai số đếm trên 200 vùng truy vấn, dịch lưới 16 vị trí và bỏ lịch sử từng tỉnh |
 | 11–12 | Trung vị, khoảng tứ phân vị, mốc y tế và kết luận |
 
-Ghi chú trang 8 và 10 giải thích kết quả dự báo, hồi quy, PCI và kiểm định thống kê.
+Các số trong ngoặc vuông trên slide dẫn đến danh mục tài liệu tham khảo trong báo cáo Word.
 
 ## Tái tạo bản đã chốt
 
@@ -53,7 +53,7 @@ Nhánh này tự nhúng hai workbook Excel vào biểu đồ và đối chiếu 
 dữ liệu hiển thị trước khi ghi tệp đích. Các bảng, biểu đồ và dữ liệu biểu đồ vẫn
 có thể chỉnh sửa trong PowerPoint; không cần bước đóng gói workbook riêng.
 
-Kiểm tra toàn bộ 12 trang, số liệu, chú thích và ghi chú sau khi dựng. Khi bản mới
+Kiểm tra toàn bộ 12 trang, số liệu, chú thích và xác nhận phần ghi chú trống sau khi dựng. Khi bản mới
 đã được duyệt, lưu mẫu và đồng bộ lại gói nộp:
 
 ```bash

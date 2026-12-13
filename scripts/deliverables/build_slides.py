@@ -403,6 +403,8 @@ def build_evidence() -> dict:
         ),
         "holdout_n": int(_abl("3 điểm", "holdout_n")),
         "baseline_in": int(_abl("Tầng 2 · ngưỡng 5 · kề 4 hướng · không lọc", "holdout_in_cluster")),
+        "dense_at_six": int(_abl("6 điểm", "n_dense_cells")),
+        "clusters_at_six": int(_abl("6 điểm", "n_clusters")),
         "lower_threshold_in": int(_abl("3 điểm", "holdout_in_cluster")),
         "level_one_in": int(_abl("Tầng 1 (lưới 4×4)", "holdout_in_cluster")),
         "total_ms": {
@@ -456,7 +458,16 @@ def build_evidence() -> dict:
         return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
 
     source_sha256 = {name: _source_digest(name) for name in source_paths}
-    payload = {"walkthrough": walkthrough_evidence(), "province_stats": province_evidence(ROOT),
+    # Display the fitted cells, with 6.1 increasing upwards and 4.2 to the right.
+    cell_counts = np.zeros((resolution, resolution), dtype=int)
+    cell_labels = np.full_like(cell_counts, -1)
+    ix, iy = grid.point_cell_index(pars["cluster_level"]).T
+    np.add.at(cell_counts, (iy, ix), 1)
+    cell_labels[iy, ix] = labels
+    if not np.array_equal(cell_counts >= pars["min_count"], cell_labels >= 0):
+        raise ValueError("Dense cell mask differs from fitted STING labels")
+    payload = {"reference_grid": {"counts": cell_counts[::-1].tolist(), "labels": cell_labels[::-1].tolist()},
+               "walkthrough": walkthrough_evidence(), "province_stats": province_evidence(ROOT),
                "slide_count": SLIDE_COUNT, "config": config, "external_checks": external_checks,
                "preprocessing": preprocessing, "supervised_summary": supervised_summary,
                "regression_deep": regression_deep, "high_dim": high_dim,

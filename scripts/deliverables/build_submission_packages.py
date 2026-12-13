@@ -197,7 +197,7 @@ PACKAGE_FILES_CATALOG = {
     f"notebooks/{ANALYSIS_NOTEBOOK}": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024",
     f"notebooks/{EXTENDED_NOTEBOOK}": "Notebook phân tích mở rộng STING × PAPI",
     f"notebooks/{PREPROCESSING_NOTEBOOK}": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả",
-    "slides/Nhom15_STING_PAPI.pptx": "Slide trình bày thống nhất (12 trang 16:9 kèm ghi chú)",
+    "slides/Nhom15_STING_PAPI.pptx": "Slide trình bày thống nhất (12 trang 16:9)",
     "app.py": "Dashboard Streamlit tương tác gồm 6 tab",
     "src/sting.py": "Mã nguồn thuật toán STING cài đặt từ đầu",
     "src/preprocessing.py": "Mã nguồn pipeline tiền xử lý dữ liệu PAPI 6 bước",
@@ -323,7 +323,7 @@ PACKAGE_FILES_CATALOG = {
     "reports/huong-dan-dashboard-papi.md": "Hướng dẫn mở dashboard, đọc nhóm tỉnh và xuất kết quả",
     "reports/thong-ke-63-tinh-2024.md": "Thống kê điểm và cách diễn giải kết quả phân cụm 63 tỉnh",
     "reports/crosscheck_mendeley.md": "Kết quả đối chiếu PAPI với Mendeley",
-    "reports/external_data_expansion.md": "Phạm vi và nguồn dữ liệu đối chiếu được dẫn trong ghi chú slide",
+    "reports/external_data_expansion.md": "Phạm vi và nguồn dữ liệu đối chiếu bổ sung",
 }
 
 PAPI_REFERENCE_PDF = "data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf"
@@ -427,7 +427,8 @@ Tệp gồm 12 trang dữ liệu tương ứng với 12 CSV trong cùng thư m�
 Ví dụ, trang GRDP có 441 dòng dữ liệu và 7 cột. Trang PAPI gồm 882 dòng và 41 cột.
 Để xem kết quả phân cụm, mở [KetQua_STING_PAPI.xlsx](results/KetQua_STING_PAPI.xlsx).
 Trong trang “Thống kê 63 tỉnh 2024”, bấm dòng 4 để xem độ nhạy của mốc 6.1 ở dòng 70.
-Đối chiếu với mục 5.3 của báo cáo, phần 5c của notebook chính và ghi chú slide 11.
+Đối chiếu bốn mốc với mục 5.3 của báo cáo và phần 5c của notebook chính.
+Slide 11 minh họa mốc 1,8791.
 
 Ba trang “Thử thuật toán phân cụm”, “Thử mô hình hồi quy” và “Thử mô hình phân loại”
 đã chứa bảng thử nghiệm. Các tệp `candidates_*.csv` ghi ở mục lục được lưu trong kho
@@ -466,7 +467,7 @@ Danh sách mã kiểm tra workbook của Mendeley được giữ nguyên nội d
 ~~~text
 {PACKAGE_NAME}/
 ├── {REPORT_NAME}       Báo cáo đồ án (Word có mục lục và danh mục tự động)
-├── {SLIDES_NAME}              Slide thuyết trình 12 trang 16:9 kèm ghi chú
+├── {SLIDES_NAME}              Slide thuyết trình 12 trang 16:9
 ├── {ANALYSIS_NOTEBOOK}             Notebook phân tích chính STING × PAPI (31 ô mã)
 ├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (17 ô mã, gồm khởi tạo)
 ├── {PREPROCESSING_NOTEBOOK}          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
@@ -578,9 +579,10 @@ sẵn. Thêm --with-excel để cập nhật năm sheet tương ứng trong
 results/KetQua_STING_PAPI.xlsx; tùy chọn này chỉ có tác dụng khi chạy đủ, không dùng
 cùng --skip-timing.
 
-4. ĐỐI CHIẾU NGUỒN TRONG WORD VÀ GHI CHÚ SLIDE
+4. ĐỐI CHIẾU NGUỒN TRONG WORD VÀ SLIDE
 --------------------------------------------------------------------------------
-Đường dẫn trích dẫn trong báo cáo và slide dùng cấu trúc repo gốc. Trong ZIP,
+Các số trong ngoặc vuông trên slide dẫn đến danh mục tài liệu tham khảo trong Word.
+Đường dẫn trong báo cáo dùng cấu trúc thư mục gốc của dự án. Trong ZIP,
 Word, slide và ba notebook được chuyển lên cấp đầu để mở thuận tiện:
   reports/{REPORT_NAME} -> {REPORT_NAME}
   slides/{SLIDES_NAME} -> {SLIDES_NAME}

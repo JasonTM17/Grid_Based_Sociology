@@ -17,9 +17,9 @@
     },
     {
       "path": "Nhom15_STING_PAPI.pptx",
-      "bytes": 88312,
-      "sha256": "8326c7fe7baaf965d25b60eeb76838ddbe8fec269801989ce4ffda30bc97b672",
-      "role": "Slide trình bày thống nhất (12 trang 16:9 kèm ghi chú)"
+      "bytes": 75946,
+      "sha256": "2442997fb3692751b08faa859c9fad6a2210f33736570d7836ccee33e1dd80a6",
+      "role": "Slide trình bày thống nhất (12 trang 16:9)"
     },
     {
       "path": "Nhom15_STING_PAPI_MoRong.ipynb",
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 16022,
-      "sha256": "73e4f90bdd1f86ccd1df1a30c681b7c37fe5330f7e3bf6d8b10969ef959452ae",
+      "bytes": 16127,
+      "sha256": "24ba09149cf941c08d31dbd1485fe425a40b025eeb6e13c534027950cd955cd0",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
@@ -409,7 +409,7 @@
       "path": "reports/external_data_expansion.md",
       "bytes": 76188,
       "sha256": "09e1865a4b7758e9ef1ce4ef3f9e34af107465e180cb2224ce2035d07916ac09",
-      "role": "Phạm vi và nguồn dữ liệu đối chiếu được dẫn trong ghi chú slide"
+      "role": "Phạm vi và nguồn dữ liệu đối chiếu bổ sung"
     },
     {
       "path": "reports/huong-dan-dashboard-papi.md",

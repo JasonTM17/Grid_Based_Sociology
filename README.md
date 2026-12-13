@@ -53,7 +53,7 @@ Chạy `python scripts/data/check_data.py` để kiểm tra khóa tỉnh–năm,
 
 Trong [hướng dẫn bản nộp](submissions/Nhom15_STING_PAPI/README.md), mục 2 dùng bản giải nén nguyên gốc để kiểm tra nhanh và chạy notebook. Mục 3 dùng bản sao để tái tạo bảng và đo hiệu năng. Mã băm chỉ khớp khi tệp còn nguyên vẹn.
 
-Ô code 28 của notebook chính, mục 5.3 trong Word, ghi chú slide 11 và dòng 70 của trang “Thống kê 63 tỉnh 2024” đối chiếu bốn hệ số của mốc 6.1 trên cùng 48 tỉnh trong cụm và 13 tỉnh ngoài vùng dày.
+Ô code 28 của notebook chính, mục 5.3 trong Word và dòng 70 của trang “Thống kê 63 tỉnh 2024” đối chiếu bốn hệ số của mốc 6.1 trên cùng 48 tỉnh trong cụm và 13 tỉnh ngoài vùng dày.
 
 Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 12 slide, ba notebook và các tệp dữ liệu, mã nguồn cần để chạy lại. Các notebook đã lưu kết quả để mở xem và đối chiếu với báo cáo.
 
