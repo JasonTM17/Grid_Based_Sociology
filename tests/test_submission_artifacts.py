@@ -1037,6 +1037,20 @@ def test_excel_evaluation_sheets_mirror_the_saved_csv_files():
         wb.close()
 
 
+def test_excel_classification_verdicts_match_saved_experiment():
+    import openpyxl
+
+    saved = pd.read_csv(ROOT / "results/candidates_classification.csv")
+    expected = saved.loc[saved["metric"] == "verdict", ["key", "value"]]
+    book = openpyxl.load_workbook(ROOT / "results/KetQua_STING_PAPI.xlsx", read_only=True)
+    try:
+        rows = book["Thử mô hình phân loại"].iter_rows(min_row=6, values_only=True)
+        actual = [(key, value) for _, key, metric, value in rows if metric == "verdict"]
+        assert actual == list(expected.itertuples(index=False, name=None))
+    finally:
+        book.close()
+
+
 def test_excel_all_sheets_freeze_at_row_6_and_have_valid_toc_links():
     import openpyxl
 
