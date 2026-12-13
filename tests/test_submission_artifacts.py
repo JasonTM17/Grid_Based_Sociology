@@ -1561,15 +1561,19 @@ def test_report_post_clustering_sections_match_saved_results():
 
     ablation = pd.read_csv(ROOT / "results/sting_ablation.csv")
     baseline = ablation.loc[ablation["is_baseline"]].iloc[0]
-    rows, previous = [], None
+    rows = []
     for _, row in ablation.iterrows():
         rows.append([
-            row["component"] if row["component"] != previous else "", row["option"], str(int(row["n_clusters"])),
+            row["component"], row["option"], str(int(row["n_clusters"])),
             str(int(row["n_dense_cells"])), f"{100 * row['noise_ratio']:.1f}%".replace(".", ","), _vi(row["ari_vs_full"]),
             str(int(row["train_status_changed"])), str(int(row["holdout_in_cluster"])), str(int(row["holdout_status_kept"])),
         ])
-        previous = row["component"]
     assert _report_table_rows(report, "Ablation: đổi từng thành phần của STING và so với cấu hình đầy đủ") == rows
+    # Word exposes the first cell of a vertical merge for every row it spans.
+    ablation_table = report.tables[13]
+    first_cells = [row.cells[0]._tc for row in ablation_table.rows[1:]]
+    for i in range(1, len(first_cells)):
+        assert (first_cells[i] is first_cells[i - 1]) == (rows[i][0] == rows[i - 1][0])
     tighter = ablation.loc[ablation["option"].eq("6 điểm")].iloc[0]
     section = _report_section_text(report, "6.8")
     assert (
