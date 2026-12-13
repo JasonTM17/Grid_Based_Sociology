@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "slide_count": 12,
-  "evidence_sha256": "8a51bba142469fcb386ab9718077cc1ccb76ae88e081bc3ce1e602a749f5cb94",
-  "template_sha256": "2442997fb3692751b08faa859c9fad6a2210f33736570d7836ccee33e1dd80a6",
+  "evidence_sha256": "988c7b1efdb7fb71fac8dc1eae8f45b3ba9b1b2ec2066ab7eea0e1982a05b75f",
+  "template_sha256": "0967d3b67188ba900b51882e98ad17f60ef4002e8072e9d1efe1ff7dee75149b",
   "authoring_source_sha256": "c094caa599c63fb0c11040d2d54548add6500879276385a36239eec9f54fcf2a",
   "evidence": {
     "reference_grid": {
@@ -1018,7 +1018,7 @@
       "scripts/analysis/sting_walkthrough.py": "6cb6f974a1045ea878ee68afd39975d924ad85e564e115fd089bdc7178357876",
       "scripts/analysis/sting_grid_anatomy.py": "a72e21e463d8d796f39af4c1725d931e445429fc2a027047bd9b80a33b8c5d28",
       "scripts/deliverables/build_slides.py": "b4575aeb52c2fd42969237b825dc2aff08e758335c726e34fd561dfda1532915",
-      "scripts/deliverables/slides_author.py": "8a641039c2434feff38aca82fd9846b2617fb6faf4dc7ab6c9a053c63ee5f45a",
+      "scripts/deliverables/slides_author.py": "3769c1c7c9f70676fbd57592818582626f9c62bde851f669ee0b113e4e322703",
       "scripts/deliverables/slides_chart_workbooks.py": "67f39e5eb1f459ac31fadb777e2e04351265c07cb4de1c2e90219126cd2d54a7",
       "scripts/deliverables/sting_evidence.py": "ab6c4031cba1109e78df53b876739b4febaa8e807bc8b2cc76fac047acb72943",
       "results/sting_stability_2024.csv": "9490c09041196c23da935f5cfa66b6759e986770592bde735bd8aa188d90c702",

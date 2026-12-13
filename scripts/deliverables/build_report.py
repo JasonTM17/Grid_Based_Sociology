@@ -236,13 +236,15 @@ def body(text: str, italic: bool = False, align=WD_ALIGN_PARAGRAPH.JUSTIFY, keep
 def code_excerpt(text: str):
     para = doc.add_paragraph(style="Body Text")
     para.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    para.paragraph_format.left_indent = Cm(0.65)
+    # The longest Python statement uses all 88 columns of the text area.
+    wide = max(map(len, text.splitlines())) > 76
+    para.paragraph_format.left_indent = Cm(0 if wide else 0.65)
     para.paragraph_format.first_line_indent = Cm(0)
     para.paragraph_format.line_spacing = 1.05
     para.paragraph_format.space_before = Pt(4)
     para.paragraph_format.space_after = Pt(6)
     para.paragraph_format.keep_together = True
-    set_run(para.add_run(text.strip("\n")), size=9.5, name="Consolas")
+    set_run(para.add_run(text.strip("\n")), size=9.5 if wide else 10.5, name="Consolas")
 
 
 def front_title(text: str, *, new_page: bool = True):
@@ -740,8 +742,7 @@ body(
     "Cận hình học `bounds_min` và `bounds_max` khác với cực trị điểm được lưu trong "
     "`min_` và `max_`. Hàm tích lũy gán trực tiếp cận ngoài cho ô đầu và ô cuối. "
     "Điều này giữ cho truy vấn phủ toàn lưới bao gồm các ô sát mép ngay cả khi phép nhân "
-    "bề rộng ô có sai số làm tròn. Khi một trục bằng hằng số, phép gán dùng độ rộng dự phòng "
-    "để tránh chia cho 0."
+    "bề rộng ô có sai số làm tròn. Với trục hằng, mã dùng độ rộng dự phòng để tránh chia cho 0."
 )
 body(
     "Nhóm kiểm tra một lưới có bốn điểm ở mỗi góc đối diện, một điểm đúng biên trên và "
@@ -752,12 +753,13 @@ body(
 
 h2("2.6. Lọc ô dày và duyệt sâu để tạo cụm")
 body(
-    "`cluster()` tạo tập `dense_set` ở tầng được chọn. Trong cấu hình chính, "
-    "`_is_dense()` giữ ô khi số điểm đạt ngưỡng 5. Ô có đúng năm điểm được giữ. "
+    "Ở tầng được chọn, `cluster()` lập tập các ô dày `dense_set`. Hàm `_is_dense()` "
+    "giữ các ô có ít nhất 5 điểm. "
     "`significance_z` mặc định tắt trong phân tích chính. Khi bật, mã còn yêu cầu chênh lệch "
     "tuyệt đối giữa trung bình ô con và ô cha vượt ngưỡng theo ít nhất một trục. "
     "Mức so sánh dùng độ lệch chuẩn ô cha chia căn bậc hai số điểm ô con. "
-    "Đây là quy tắc lọc bổ sung của cài đặt, được đánh giá qua phép thử độ nhạy."
+    "Nhóm đánh giá bộ lọc này trong phép thử độ nhạy ở mục 6.8.",
+    align=WD_ALIGN_PARAGRAPH.LEFT,
 )
 code_excerpt(
     "while stack:\n"
@@ -800,11 +802,13 @@ code_excerpt(
     "    ]"
 )
 body(
-    "`predict()` kiểm tra số chiều và yêu cầu lưới đã qua `cluster()`. "
-    "`_in_training_support()` lấy cực trị đã quan sát trong ô gốc và kiểm tra các tọa độ "
-    "hữu hạn. Chỉ những điểm đạt điều kiện mới được đưa vào `_assign_for_level()`. Nhờ thứ tự này, "
+    "Trước khi gán nhãn, `predict()` kiểm tra số chiều và yêu cầu lưới đã qua `cluster()`. "
+    "Hàm `_in_training_support()` kiểm tra từng tọa độ có hữu hạn và nằm trong khoảng "
+    "từ cực tiểu đến cực đại đã quan sát ở ô gốc hay không. Chỉ những điểm đạt điều kiện "
+    "mới được đưa vào `_assign_for_level()`. Nhờ thứ tự này, "
     "điểm ở ngoài miền không bị kẹp nhầm vào ô cuối. Với trục hằng, phép kiểm tra vẫn dùng "
-    "giá trị đã quan sát dù cận hình học có thể đã được nới khi dựng lưới."
+    "giá trị đã quan sát dù cận hình học có thể đã được nới khi dựng lưới.",
+    align=WD_ALIGN_PARAGRAPH.LEFT,
 )
 body(
     "`_cell_comp_` chỉ có khóa của ô dày đã được gán cụm. Một điểm trong miền nhận −1 "
@@ -814,12 +818,16 @@ body(
     "điểm, còn hai tỉnh thiếu dữ liệu không được tính vào tỷ lệ này."
 )
 body(
-    "Lưới và bảng nhãn được dựng từ dữ liệu đến năm 2023. Điểm năm 2024 chỉ dùng để tra ô "
-    "và nhãn, giữ nguyên số đếm và cận. Bước hồi quy ước lượng trước điểm 4.2 và 6.1, "
-    "còn bước này nhận hai điểm làm đầu vào. Ca `test_predict_out_of_support_returns_noise` "
-    "kiểm tra điểm ngoài miền nhận −1. Ca `test_refit_requires_fresh_clustering` xác nhận "
-    "`fit()` xóa nhãn cũ và yêu cầu tạo cụm lại trước khi gán điểm mới."
+    "Nhóm cố định lưới và nhãn từ dữ liệu đến hết năm 2023. Để mô tả năm 2024, nhóm dùng "
+    "điểm 4.2 và 6.1 quan sát được. Trong thí nghiệm dự báo, hai điểm này do mô hình hồi quy "
+    "ước lượng. Cả hai trường hợp đều tra nhãn trên cùng một lưới, giữ nguyên số đếm và cận."
 )
+body(
+    "Nhóm kiểm tra hai trường hợp biên. "
+    "`test_predict_out_of_support_returns_noise` xác nhận điểm ngoài miền nhận −1. "
+    "`test_refit_requires_fresh_clustering` xác nhận `fit()` xóa nhãn cũ, nên phải tạo cụm lại trước khi gán điểm mới.",
+    align=WD_ALIGN_PARAGRAPH.LEFT,
+).paragraph_format.keep_together = True
 
 h2("2.8. Truy vấn thống kê và phạm vi của phép đối chiếu")
 body(
@@ -1548,11 +1556,11 @@ body(
     "Nhóm tính bốn chỉ số trong trên các quan sát đã vào cụm. WCSS là tổng bình phương khoảng cách từ mỗi điểm tới "
     "tâm cụm. Chỉ nên so WCSS trên cùng mẫu và thang đo vì bỏ các điểm xa cũng có thể làm tổng giảm. "
     "Silhouette [7] của một điểm bằng [b(i) − a(i)] / max{a(i), b(i)}, trong đó a(i) là khoảng cách trung bình tới "
-    "các điểm cùng cụm và b(i) là khoảng cách trung bình nhỏ nhất tới một cụm khác. "
-    "Davies–Bouldin [9] lấy trung bình trên các cụm của tỉ lệ (S_c + S_d) / M_cd lớn nhất, với S là độ tỏa trong "
+    "các điểm còn lại cùng cụm và b(i) là khoảng cách trung bình nhỏ nhất tới một cụm khác. "
+    "Davies–Bouldin [9] lấy trung bình trên các cụm của tỉ lệ (S_{c} + S_{d}) / M_{cd} lớn nhất, với S là độ tỏa trong "
     "cụm và M là khoảng cách giữa hai tâm cụm; chỉ số này càng nhỏ càng tốt. "
     "Calinski–Harabasz [10] bằng [B / (k − 1)] / [W / (n − k)], với B và W là độ tỏa giữa các cụm và trong cụm; "
-    "chỉ số này càng lớn càng tốt."
+    "n là số điểm được gán cụm và k là số cụm. Chỉ số này càng lớn càng tốt."
 )
 body(
     f"Bảng {TABLE_NO[0] + 1} trình bày các chỉ số của STING và năm phân hoạch đối chứng trên cùng "
@@ -1570,7 +1578,7 @@ report_table(
         ]
         for name, row in evaluation.iterrows()
     ],
-    [3.3, 1.2, 1.6, 1.4, 1.7, 1.9, 2.0, 1.6, 1.7],
+    [3.2, 1.2, 1.6, 1.65, 2.05, 1.9, 2.0, 1.4, 1.4],
     f"Chỉ số trong và chỉ số ngoài của STING và các phân hoạch đối chứng trên {int(sting_eval['n'])} quan sát 2011–2023",
     keep_together=True,
 )
@@ -1866,8 +1874,9 @@ body(
 )
 body(
     f"Bảng {TABLE_NO[0] + 1} tóm tắt kết quả. ARI tính trên {len(history)} điểm lịch sử, kể cả nhãn −1. Cột đổi trạng thái "
-    "đếm số quan sát lịch sử đổi giữa vào cụm và ngoài vùng dày. Trên tỉnh năm 2024, cột vào cụm là số tỉnh được gán vào "
-    "cụm; cột giữ trạng thái là số tỉnh vẫn ở trong hoặc vẫn ở ngoài vùng dày như với cấu hình đầy đủ.",
+    "đếm số quan sát lịch sử chuyển giữa trong và ngoài vùng dày. Với 61 tỉnh đủ điểm năm 2024, cột vào cụm "
+    "đếm các tỉnh được gán cụm. Cột giữ trạng thái đếm các tỉnh vẫn ở trong hoặc vẫn ở ngoài vùng dày như "
+    "với cấu hình đầy đủ.",
     keep_with_next=True,
 )
 ablation_rows = []
@@ -1880,13 +1889,20 @@ for _, row in ablation.iterrows():
         str(int(row["holdout_in_cluster"])), str(int(row["holdout_status_kept"])),
     ])
     previous_component = row["component"]
-report_table(
+ablation_table = report_table(
     ["Thành phần", "Lựa chọn", "Số cụm", "Số ô dày", "Ngoài vùng dày", "ARI", "Đổi trạng thái", "Vào cụm 2024", "Giữ trạng thái 2024"],
     ablation_rows,
     [3.1, 3.0, 1.2, 1.3, 1.7, 1.3, 1.7, 1.5, 1.6],
     "Ablation: đổi từng thành phần của STING và so với cấu hình đầy đủ",
     keep_together=True,
 )
+# One label spans each contiguous group of alternatives in the first column.
+group_start = 1
+for end in range(1, len(ablation_rows) + 1):
+    if end == len(ablation_rows) or ablation_rows[end][0]:
+        if end > group_start:
+            ablation_table.cell(group_start, 0).merge(ablation_table.cell(end, 0))
+        group_start = end + 1
 lowered, raised, tighter = ablation_option("3 điểm"), ablation_option("7 điểm"), ablation_option("6 điểm")
 raise_rows = ablation.loc[ablation["option"].isin(["6 điểm", "7 điểm", "8 điểm"])]
 assert raise_rows["holdout_in_cluster"].nunique() == 1
@@ -1950,8 +1966,8 @@ body(
 )
 body(
     f"Bảng {TABLE_NO[0] + 1} là thời gian để có nhãn của mọi điểm. Với STING là thời gian dựng lưới cộng tạo cụm, với K-Means "
-    "và DBSCAN là thời gian học. Dòng 808 dùng điểm thật, các dòng còn lại lấy lại mẫu từ 808 điểm đó. Chỗ ghi không đo là "
-    "phép đo không thực hiện vì quá lâu.",
+    "và DBSCAN là thời gian học. Dòng 808 dùng dữ liệu thực. Các dòng còn lại dùng mẫu lấy lại từ 808 điểm đó. "
+    "Nhóm giới hạn phép đo DBSCAN ở 100.000 điểm.",
     keep_with_next=True,
 )
 report_table(
@@ -1979,11 +1995,11 @@ slowdown_low, slowdown_high = vi(min(slowdown), 1), vi(max(slowdown), 1)
 slowdown_text = slowdown_low if slowdown_low == slowdown_high else f"{slowdown_low} đến {slowdown_high}"
 body(
     f"Ở 808 và 10^{{3}} điểm, DBSCAN nhanh nhất và STING chậm hơn DBSCAN khoảng {slowdown_text} lần. "
-    f"Từ 10^{{4}} điểm trở lên, STING nhanh nhất trong ba phương pháp. Khi số điểm tăng 100 lần (từ 10^{{4}} lên 10^{{6}}), "
+    f"Ở 10.000 và 100.000 điểm, STING nhanh nhất trong ba phương pháp. Khi số điểm tăng 100 lần (từ 10^{{4}} lên 10^{{6}}), "
     f"thời gian của STING tăng {vi(growth_sting, 0)} lần và của K-Means tăng {vi(growth_kmeans, 0)} lần; cả hai tăng gần tuyến "
     "tính theo số điểm. DBSCAN giữ ε cố định nên số láng giềng của mỗi điểm tăng theo mật độ; thời gian của nó tăng "
-    f"{vi(growth_dbscan, 0)} lần khi số điểm chỉ tăng 10 lần (từ 10^{{4}} lên 10^{{5}}). DBSCAN chỉ được đo đến 10^{{5}} điểm vì ở "
-    "10^{6} điểm thời gian chạy quá lâu."
+    f"{vi(growth_dbscan, 0)} lần khi số điểm tăng 10 lần (từ 10^{{4}} lên 10^{{5}}). Ở một triệu điểm, "
+    "nhóm chỉ so sánh STING với K-Means vì không có số đo cho DBSCAN."
 )
 body(
     f"Hình {FIG_NO[0] + 1} vẽ các giá trị của Bảng {efficiency_table} theo thang log ở khung trái. Khung phải là thời gian trả "
@@ -2130,8 +2146,8 @@ body(
     f"chỉ đo mức khớp với phân hoạch STING. DBSCAN khớp với STING ở ARI {vi(dbscan_eval['ari_vs_sting'])} vì giữ được "
     "nhiều điểm ngoài vùng dày ở cùng vị trí, trong khi ARI cao nhất của các phân hoạch K-Means chỉ là "
     f"{vi(km_best_ari)}. Ablation cho thấy ngưỡng ô dày, tầng lưới và bộ lọc ô làm đổi độ phủ năm 2024, còn quy tắc nối "
-    "ô chỉ làm đổi số cụm. Về hiệu năng, STING nhanh nhất từ 10^{4} điểm trở lên trong phép đo của nhóm, còn ở quy mô "
-    "808 điểm thì DBSCAN nhanh hơn."
+    "ô chỉ làm đổi số cụm. Trong phép đo của nhóm, DBSCAN nhanh nhất ở 808 và 1.000 điểm. "
+    "STING nhanh nhất ở 10.000 và 100.000 điểm, và nhanh hơn K-Means ở một triệu điểm."
 )
 h2("7.2. Sử dụng kết quả và tái lập")
 body(
@@ -2139,7 +2155,8 @@ body(
     "Nếu tiếp tục phân tích sau sắp xếp hành chính năm 2025, cần thống nhất đơn vị so sánh trước khi nối chuỗi [18]. "
     "Mục 9 của notebook mở rộng tái lập hai phép thử độ nhạy. Trong tệp sting_stability_2024.csv, "
     "các cột phase_* và inside_without_history dùng 1 cho trong vùng dày, 0 cho ngoài vùng dày và "
-    "để trống khi thiếu điểm. Hướng dẫn trong gói nộp nêu cách chạy lại ba notebook dưới đây."
+    "để trống khi thiếu điểm. Hướng dẫn trong gói nộp nêu cách chạy lại ba notebook dưới đây.",
+    align=WD_ALIGN_PARAGRAPH.LEFT,
 )
 for notebook_name in notebooks:
     body(f"**{notebook_name} ({notebook_cells[notebook_name]} ô mã).**")

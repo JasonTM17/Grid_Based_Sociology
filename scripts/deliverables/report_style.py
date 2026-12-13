@@ -302,6 +302,11 @@ def apply_reference_style(document):
         size = formats[name][0] if name in formats and name != "Normal" else None
         if name == "Heading 1" and paragraph.alignment == WD_ALIGN_PARAGRAPH.CENTER:
             size = 20
+        # Preserve the size chosen to fit a source excerpt without wrapping lines.
+        if name == "Body Text" and "\n" in paragraph.text and all(
+            run.font.name == "Consolas" for run in paragraph.runs
+        ):
+            size = None
         for run in paragraph.runs:
             if name == "Caption":
                 run.bold, run.italic = True, True

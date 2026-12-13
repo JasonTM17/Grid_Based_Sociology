@@ -18,9 +18,10 @@ Bản Học máy giữ cấu trúc bảy chương nghiên cứu STING trên PAPI
 | Bìa | Khung đen một nét 0,5 pt, cách mép trang 24 pt; logo FIT HCM-UTE từ mẫu, giữ tỷ lệ vuông; ba dòng đơn vị Tahoma 13 pt; sinh viên Times New Roman 14 pt; đề tài Tahoma 20 pt, dòng PAPI 16 pt; tên môn và giảng viên 14 pt; bỏ tô vàng của nội dung mẫu |
 | Trang đầu | Nhóm thực hiện và tóm tắt cùng trang. Mục lục, danh mục chữ viết tắt, hình và bảng giữ các trường tự động |
 | Khổ và lề | A4 11906 × 16838 twip; riêng bìa theo mẫu mới, trái 1699 twip (khoảng 3 cm), phải/trên/dưới 1138 twip (khoảng 2 cm); thân bài giữ lề trái 1417 twip (2,5 cm), phải/trên/dưới 1134 twip (2 cm) |
-| Thân bài | Times New Roman 13 pt, giãn dòng 1,5, cách đoạn 2 pt, căn đều hai lề, dòng đầu thụt 1,27 cm |
+| Thân bài | Times New Roman 13 pt, giãn dòng 1,5, cách đoạn 2 pt, căn đều hai lề, dòng đầu thụt 1,27 cm. Các đoạn có tên hàm hoặc tên cột dài gây giãn chữ được căn trái |
+| Mã nguồn | Khối mã dùng Consolas 10,5 pt, căn trái. Với dòng dài hơn 76 ký tự, dùng 9,5 pt và bỏ thụt lề cả khối để giữ nguyên câu lệnh |
 | Tiêu đề | Trang đầu 20 pt, chương 16 pt, đề mục 14 pt, tiểu mục 12 pt; chữ đen |
-| Bảng | Nền trắng, chữ và đường viền đen. Bảng nhỏ dùng 12 pt, bảng bốn cột dùng 11 pt, bảng từ năm cột dùng 10,5 pt. Hàng tiêu đề lặp khi bảng sang trang. Mỗi hàng dữ liệu nằm trọn trên một trang |
+| Bảng | Nền trắng, chữ và đường viền đen. Bảng nhỏ dùng 12 pt, bảng bốn cột dùng 11 pt, bảng từ năm cột dùng 10,5 pt. Hàng tiêu đề lặp khi bảng sang trang. Mỗi hàng dữ liệu nằm trọn trên một trang. Bảng thử nghiệm từng thành phần gộp dọc nhãn chung của các mức ngưỡng liên tiếp |
 | Chú thích | Đậm nghiêng 12 pt, đặt dưới hình hoặc bảng; trường SEQ giữ số thứ tự có thể cập nhật |
 | Mục lục và danh mục | Chữ 12 pt, liên kết nội bộ đến từng tiêu đề/chú thích, số trang có dấu chấm dẫn |
 | Phân trang | Phần đầu dùng số La Mã. Chương 1 bắt đầu lại từ trang 1. Các chương sau và tài liệu tham khảo nối tiếp theo dung lượng trang, với tiêu đề đi cùng đoạn đầu. Giới hạn 50 trang tính cả bìa, mục lục và tài liệu tham khảo |

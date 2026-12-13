@@ -263,7 +263,7 @@ def _reference_map(slide, grid):
     counts, labels = grid["counts"], grid["labels"]
     palette = {-1: "paleBlue", 0: "orange", 1: "blue", 2: "teal"}
     rows = [[str(n) if n else "" for n in row] for row in counts]
-    table = _add_table(slide, "reference-grid", rows, 735, 151, [29] * 16, [27] * 16, 16).table
+    table = _add_table(slide, "reference-grid", rows, 684, 132, [34] * 16, [30] * 16, 24).table
     for y, row in enumerate(counts):
         for x, count in enumerate(row):
             label = labels[y][x]
@@ -273,12 +273,15 @@ def _reference_map(slide, grid):
             paragraph = cell.text_frame.paragraphs[0]
             paragraph.alignment = PP_ALIGN.CENTER
             run = paragraph.runs[0]
-            run.font.bold = label >= 0
-            run.font.color.rgb = COLORS["white" if label >= 0 else "gray"]
-    _add_text(slide, "grid-axis", "↑ 6.1   Y tế công lập", 735, 112, 470, 35, 22, COLORS["navy"], True)
-    _add_text(slide, "grid-x", "4.2   Kiểm soát tham nhũng  →", 735, 624, 475, 36, 22, COLORS["navy"], True)
+            paragraph.line_spacing = _pt(27)
+            paragraph.space_before = paragraph.space_after = Pt(0)
+            cell.text_frame.word_wrap = False
+            run.font.bold = True
+            run.font.color.rgb = COLORS["white" if label >= 0 else "navy"]
+    _add_text(slide, "grid-axis", "↑ 6.1   Y tế công lập", 684, 96, 470, 35, 22, COLORS["navy"], True)
+    _add_text(slide, "grid-x", "4.2   Kiểm soát tham nhũng  →", 684, 619, 475, 36, 22, COLORS["navy"], True)
     for i, key in enumerate(("orange", "blue", "teal")):
-        _add_text(slide, f"grid-key-{i}", f"Cụm {i}", 735 + 158*i, 662, 135, 38, 23, COLORS[key], True)
+        _add_text(slide, f"grid-key-{i}", f"Cụm {i}", 684 + 182*i, 662, 135, 38, 23, COLORS[key], True)
 
 
 def _compose_deck(evidence: dict, template_path: Path):
@@ -333,10 +336,10 @@ def _compose_deck(evidence: dict, template_path: Path):
          "Mỗi vùng liên thông là một cụm. Các ô có 1–4 điểm nhận nhãn −1. Ô trắng chưa có điểm."),
     ]):
         y = 132 + 151*i
-        _add_text(s3, f"step-{i}", heading, 60, y, 635, 40, 27, COLORS["teal"], True)
-        _add_text(s3, f"details-{i}", body, 60, y+45, 628, 99, 25)
+        _add_text(s3, f"step-{i}", heading, 60, y, 595, 40, 27, COLORS["teal"], True)
+        _add_text(s3, f"details-{i}", body, 60, y+45, 595, 99, 25)
     _add_text(s3, "synthetic", f"Kiểm chứng trên 240 điểm giả lập\nARI = {_dec(evidence['synthetic_ari'])}",
-              60, 600, 630, 84, 24, COLORS["navy"], True)
+              60, 600, 595, 84, 24, COLORS["navy"], True)
     selection = evidence["min_count_comparison"]
     three, five, eight = selection["rows"]
     validation_n = selection["validation_n"]
