@@ -25,6 +25,8 @@ venv/
 /notebooks/.sting-papi-*/
 /submissions/.sting-papi-zip-*/
 /submissions/.sting-papi-mirror-*/
+# Bản xem Excel cục bộ gồm cả các nguồn không thuộc gói nộp
+/data/Excel/
 
 # Ảnh xem trước và bản ghi trung gian của PowerPoint
 /slide-previews/
