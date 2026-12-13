@@ -11,12 +11,25 @@ Sinh viên thực hiện:
   - Nguyễn Tiến Sơn     (MSSV: 24110054)
   - Trần Thị Ngọc Quyên (MSSV: 24110051)
 
+## Chọn cách xem bài
+
+| Mục đích | Cách thực hiện |
+|---|---|
+| Xem ngay | Mở báo cáo Word, 12 slide hoặc hai bảng Excel bên dưới. Các notebook đã lưu kết quả. |
+| Chạy nhanh | Mục 2A kiểm tra bản giải nén và mở dashboard. Mục 2B chạy 57 ô trên dữ liệu có sẵn. |
+| Tái tạo kết quả | Mục 3 chạy trên **bản giải nén thứ hai**. Các lệnh ghi lại dữ liệu, mô hình và thời gian đo. |
+
+> Giữ một bản giải nén nguyên gốc để kiểm tra mã băm (checksum). Nếu bản nguyên gốc báo lỗi, kiểm tra lại tệp tải về trước khi chạy phân tích.
+
 ## Xem dữ liệu trong Excel
 
 Mở [DuLieu_STING_PAPI.xlsx](data/processed/DuLieu_STING_PAPI.xlsx) và chọn tên bảng trong mục lục.
 Tệp gồm 12 trang dữ liệu tương ứng với 12 CSV trong cùng thư mục.
 Ví dụ, trang GRDP có 441 dòng dữ liệu và 7 cột. Trang PAPI gồm 882 dòng và 41 cột.
 Để xem kết quả phân cụm, mở [KetQua_STING_PAPI.xlsx](results/KetQua_STING_PAPI.xlsx).
+Trong trang “Thống kê 63 tỉnh 2024”, bấm dòng 4 để xem độ nhạy của mốc 6.1 ở dòng 70.
+Đối chiếu với mục 5.3 của báo cáo, phần 5c của notebook chính và ghi chú slide 11.
+
 Ba trang “Thử thuật toán phân cụm”, “Thử mô hình hồi quy” và “Thử mô hình phân loại”
 đã chứa bảng thử nghiệm. Các tệp `candidates_*.csv` ghi ở mục lục được lưu trong kho
 mã nguồn, không cần tải thêm để xem Excel hoặc chạy ba notebook.
@@ -59,7 +72,6 @@ Nhom15_STING_PAPI/
 ├── Nhom15_STING_PAPI_MoRong.ipynb      Notebook phân tích mở rộng (17 ô mã, gồm khởi tạo)
 ├── Nhom15_TienXuLy_PAPI.ipynb          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
-├── requirements.lock                   Danh mục thư viện Python cố định
 ├── README.md                           Tệp hướng dẫn này
 ├── src/                                Mã nguồn lõi STING, tiền xử lý & mở rộng đa chiều
 ├── scripts/                            Script tái lập panel, phân tích và dự báo
@@ -76,21 +88,34 @@ Gói mặc định không kèm PDF báo cáo PAPI 2024. Đây là tài liệu th
 data/raw/papi/PAPI_2024_REPORT_VIE_final.pdf
 Tùy chọn --include-reference-pdf của script đóng gói trong repo tạo gói kèm PDF này.
 
-2. CHẠY LẠI ĐỘC LẬP TRÊN MÁY KHÁC
+2. CHẠY NHANH TRÊN BẢN GIẢI NÉN NGUYÊN GỐC
 --------------------------------------------------------------------------------
 Giải nén toàn bộ ZIP và mở terminal tại thư mục Nhom15_STING_PAPI/.
-Dùng Python 3.14; kiểm tra bằng python --version. Tạo môi trường riêng với
-python -m venv .venv, kích hoạt môi trường hoặc dùng trực tiếp trình thông dịch
-trong .venv. Hướng dẫn theo Windows/Linux/macOS: reports/huong-dan-dashboard-papi.md.
-Sau khi kích hoạt môi trường, chạy các lệnh sau.
+Dùng Python 3.14. Cần kết nối mạng khi cài nếu máy chưa có các thư viện.
+
+### 2A. Kiểm tra và mở dashboard
+
+Tạo môi trường bằng `python -m venv .venv`. Kích hoạt trong PowerShell bằng
+`.\.venv\Scripts\Activate.ps1` hoặc trên macOS/Linux bằng `source .venv/bin/activate`.
+Hướng dẫn chi tiết ở reports/huong-dan-dashboard-papi.md.
 
 ~~~sh
-python -m pip install -r requirements.lock
+python --version
+python -m pip install numpy==2.4.1 pandas==2.3.3 scikit-learn==1.8.0 matplotlib==3.10.8 scipy==1.16.3 joblib==1.5.3 jupyter==1.1.1 nbformat==5.11.1 nbconvert==7.17.2 ipykernel==7.4.0 openpyxl==3.1.5 tabulate==0.10.0 plotly==6.5.0 streamlit==1.58.0
 python scripts/deliverables/demo_smoke.py
+python -m streamlit run app.py
+~~~
+
+Dừng dashboard bằng Ctrl+C trước khi nhập lệnh tiếp theo trong cùng cửa sổ.
+
+### 2B. Chạy lại ba notebook
+
+Dùng môi trường ở mục 2A. Các lệnh lưu bản mới có hậu tố `_chay_lai`, giữ nguyên tệp nộp.
+
+~~~sh
 python -m nbconvert --to notebook --execute Nhom15_TienXuLy_PAPI.ipynb --output Nhom15_TienXuLy_PAPI_chay_lai
 python -m nbconvert --to notebook --execute Nhom15_STING_PAPI.ipynb --output Nhom15_STING_PAPI_chay_lai
 python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_MoRong.ipynb --output Nhom15_STING_PAPI_MoRong_chay_lai
-python -m streamlit run app.py
 ~~~
 
 Mỗi notebook có thể chạy từ kernel mới. Mục 7.2 của báo cáo ghi số ô mã của từng
@@ -107,6 +132,17 @@ Dùng python scripts/data/check_data.py --write-coverage để tạo lại bản
 
 3. TÁI LẬP SỐ LIỆU VÀ THỐNG KÊ KẾT QUẢ PHÂN CỤM
 --------------------------------------------------------------------------------
+**Chạy đầy đủ trên bản sao.** Giải nén ZIP vào thư mục khác, mở terminal ở thư mục
+chứa app.py của bản sao và dùng lại môi trường Python đã cài ở mục 2A.
+Các lệnh dưới đây ghi lại kết quả. Sau đó, demo_smoke.py sẽ báo khác checksum
+nếu tệp đã thay đổi. Hãy kiểm tra checksum trên bản nguyên gốc ở mục 2A.
+Không sửa MANIFEST.json để bỏ qua cảnh báo.
+
+Bước đo hiệu năng thử đến 1.000.000 điểm. Muốn bỏ phép đo này, thay lệnh
+`python scripts/analysis/cluster_evaluation.py` trong khối dưới bằng
+`python scripts/analysis/cluster_evaluation.py --skip-timing`. Khi đó, các bảng
+thời gian vẫn là kết quả đã lưu của nhóm.
+
 ~~~sh
 python scripts/data/build_panel.py
 python scripts/data/build_scale_metadata.py

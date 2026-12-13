@@ -5,26 +5,26 @@
   "files": [
     {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
-      "bytes": 4782684,
-      "sha256": "7bba569b66dc0a339cb495686347e60b056c2e7b94d74d167456cf2f4bc5ee23",
+      "bytes": 4778154,
+      "sha256": "3cf6956eec4e843709407fdaba747f239b2c0379a95c1426c2e80db0b227e827",
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
       "path": "Nhom15_STING_PAPI.ipynb",
-      "bytes": 5161009,
-      "sha256": "1d1152f1e9777e4483b5b156a64a830396a47f72fd113a45d081305b80e3cccb",
+      "bytes": 5156025,
+      "sha256": "21b47006034d8a916ffb6cf2ff9451880444771c94b30610c5c0eeec05c559bc",
       "role": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024"
     },
     {
       "path": "Nhom15_STING_PAPI.pptx",
-      "bytes": 88177,
-      "sha256": "e8a07b4af67fdaac87cb5677b8c244d5b10624929ec1dc00909f0f67bc210f91",
+      "bytes": 88312,
+      "sha256": "8326c7fe7baaf965d25b60eeb76838ddbe8fec269801989ce4ffda30bc97b672",
       "role": "Slide trình bày thống nhất (12 trang 16:9 kèm ghi chú)"
     },
     {
       "path": "Nhom15_STING_PAPI_MoRong.ipynb",
       "bytes": 2348042,
-      "sha256": "73aebf95688f7e45a7115b662b473b90a651d30d65e8b81e6d3587be1af3ec1a",
+      "sha256": "511f9153bbd37b8c5ab79982e3748a61e857f2ae42fefe737cf777e69f40c8f8",
       "role": "Notebook phân tích mở rộng STING × PAPI"
     },
     {
@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 13934,
-      "sha256": "e1cca664755c49676e97ef618efded2ddb32673235574ef4ce6d7f5d6f5be4af",
+      "bytes": 16022,
+      "sha256": "73e4f90bdd1f86ccd1df1a30c681b7c37fe5330f7e3bf6d8b10969ef959452ae",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
@@ -413,8 +413,8 @@
     },
     {
       "path": "reports/huong-dan-dashboard-papi.md",
-      "bytes": 13414,
-      "sha256": "c86161c0c74e47c7b6b036df726e4f4c4a408a0e75a645600dd30d0d3ad1dc7d",
+      "bytes": 14043,
+      "sha256": "9664ed0c7d5fe4b5f7405600f1922d5390d98eb6c2da414b50d969c94edb723e",
       "role": "Hướng dẫn mở dashboard, đọc nhóm tỉnh và xuất kết quả"
     },
     {
@@ -430,15 +430,9 @@
       "role": "Thống kê điểm và cách diễn giải kết quả phân cụm 63 tỉnh"
     },
     {
-      "path": "requirements.lock",
-      "bytes": 226,
-      "sha256": "d1fb0c8d87b55680f7f936143eb47b5d27de467704661765bb7877ceafed26dc",
-      "role": "Danh mục thư viện Python cố định để chạy lại"
-    },
-    {
       "path": "results/KetQua_STING_PAPI.xlsx",
-      "bytes": 259012,
-      "sha256": "b9fa4bea0c9a638732169693109e1ef06dc3b514689bd817be64af654c70f7a6",
+      "bytes": 259894,
+      "sha256": "ec7501c23c16f067f1bb9342d7e88aa6123c8940809f615b6a00719cf916ef9a",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -538,18 +532,6 @@
       "role": "Hình đánh giá sau phân cụm: Silhouette từng cụm của STING và K-Means k = 2, ARI/NMI so với STING và thời gian chạy theo số điểm"
     },
     {
-      "path": "results/figs/course_confusion_matrix.png",
-      "bytes": 208813,
-      "sha256": "7c320b72c38b14d9e614619e2899131d23c10d447b063b8bbb49070125371dea",
-      "role": "Hình minh họa trong báo cáo, slide và notebook"
-    },
-    {
-      "path": "results/figs/deep_cluster_profile.png",
-      "bytes": 335283,
-      "sha256": "bfb4d2acf7e3347038f9087465224df743e691656ac7de7b710acb7801ae038f",
-      "role": "Hình minh họa trong báo cáo, slide và notebook"
-    },
-    {
       "path": "results/figs/evolution.png",
       "bytes": 196140,
       "sha256": "b2639d81130d74b90d259af08009f4284cbb7b57efc0f4e42f3951d9f1e53aed",
@@ -598,12 +580,6 @@
       "role": "Hình minh họa trong báo cáo, slide và notebook"
     },
     {
-      "path": "results/figs/kmeans_elbow.png",
-      "bytes": 117271,
-      "sha256": "42f13d680286b3598beffa0422170f9ece8ae8a72cf59dc0e8c4a28a096d58cc",
-      "role": "Hình minh họa trong báo cáo, slide và notebook"
-    },
-    {
       "path": "results/figs/map_2020.png",
       "bytes": 259821,
       "sha256": "762c22b60895f8ed2eb193b6bbad91a089814bf0aae6730b6f189bebd155475a",
@@ -646,12 +622,6 @@
       "role": "Hình minh họa trong báo cáo, slide và notebook"
     },
     {
-      "path": "results/figs/protocol_sensitivity_grid.png",
-      "bytes": 103296,
-      "sha256": "472f584483a198a1f75aae2cbaba404998618e9b8227b6995c3e2c1082e90027",
-      "role": "Hình minh họa trong báo cáo, slide và notebook"
-    },
-    {
       "path": "results/figs/regression_diagnostics_deep.png",
       "bytes": 822436,
       "sha256": "ffce066a72523e3ed3917dfee0dd821d3a97a03b8e91742de65ea8f0f14bdfdb",
@@ -671,8 +641,8 @@
     },
     {
       "path": "results/figs/stakeholder_quadrants_2024.png",
-      "bytes": 267562,
-      "sha256": "58a5792db9243aa8c62c41ea76aa079f75d05ea008352403c46d8e2b2ae39a48",
+      "bytes": 261809,
+      "sha256": "f66d7695611d20e7cb405ebb6319a7b675f6507045adeb83274609798ff195f8",
       "role": "Hình minh họa trong báo cáo, slide và notebook"
     },
     {
@@ -688,27 +658,9 @@
       "role": "Hình minh họa trong báo cáo, slide và notebook"
     },
     {
-      "path": "results/figs/sting_grid_levels.png",
-      "bytes": 364111,
-      "sha256": "f83fb51dde18774ca63d87b20b211bedc8adf0d1eeb7d9f9eac42355a814edd0",
-      "role": "Hình minh họa trong báo cáo, slide và notebook"
-    },
-    {
       "path": "results/figs/supervised_confusion.png",
       "bytes": 139290,
       "sha256": "3528f3ea6fea2c6623b36ab61fb862ee8d883e7cdc364630f05cec87c0ff5416",
-      "role": "Hình minh họa trong báo cáo, slide và notebook"
-    },
-    {
-      "path": "results/figs/supervised_importance.png",
-      "bytes": 354496,
-      "sha256": "5147bf1cd74de824644bfc82e7726b1ca7756cd20be1c91f67948437dc5483e7",
-      "role": "Hình minh họa trong báo cáo, slide và notebook"
-    },
-    {
-      "path": "results/figs/supervised_learning_curve.png",
-      "bytes": 338422,
-      "sha256": "71c333c686bb759a578e1bc2428245139440a2414dc1f243a88c4e9e1d7c57cc",
       "role": "Hình minh họa trong báo cáo, slide và notebook"
     },
     {
@@ -719,8 +671,8 @@
     },
     {
       "path": "results/future_work.md",
-      "bytes": 10914,
-      "sha256": "2389aa880a492f73e32300987d749ce5d9cea464226958436ce2aaebcb78dcb2",
+      "bytes": 10854,
+      "sha256": "9a2c12b706c5f209ac032b065d756b5c03f986954f76043c18d8fd64369b74ae",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -917,14 +869,14 @@
     },
     {
       "path": "results/stakeholder_province_summary_2024.csv",
-      "bytes": 27587,
-      "sha256": "bb14fdc57ecb89de57e154de1c867741319eadd5615398b14a85e60526b78525",
+      "bytes": 29457,
+      "sha256": "5b0ef0c934ee4c428a255df8401a9c88516c548cff35821a9f1cbebcbe6f7552",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
       "path": "results/stakeholder_summary.md",
-      "bytes": 10631,
-      "sha256": "a37a3d15db7e277a3ae7e3fb5507196b246254d39a64a2021efc0f4f072553ff",
+      "bytes": 11095,
+      "sha256": "a8ab1a0d74c2656ac2e4fd9d3303a61fb1e2774a3f9772455f05ba38ec324829",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -1037,8 +989,8 @@
     },
     {
       "path": "scripts/analysis/future_work.py",
-      "bytes": 36747,
-      "sha256": "9b4359f07ef3aaab67e6584117e41b41d76c3a4fb987cd65f29df32c60ecfb1a",
+      "bytes": 36687,
+      "sha256": "cdbe4303dbdc57a59492627594dd0084a37fad723568bf5b3a83039aa6ed0cf7",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1085,8 +1037,8 @@
     },
     {
       "path": "scripts/analysis/stakeholder_summary.py",
-      "bytes": 48234,
-      "sha256": "4ac29983d7cff246c8eab3998d71a77601c6a3b198f5ac73488dcc71dbc8a3ad",
+      "bytes": 52183,
+      "sha256": "5d4ef85aba806a773e1628d82c4dd532fa250ca7bf5fde76df4ccbc69642ef38",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {
@@ -1235,8 +1187,8 @@
     },
     {
       "path": "scripts/supervised/regression_deep_analysis.py",
-      "bytes": 57573,
-      "sha256": "b2b6c5474632a5db16d6e2d9067b19b88268ece7170377630cd35b5c2bfc6da3",
+      "bytes": 57642,
+      "sha256": "4daf0c52742538ffca2ac5d4fc2c80a08b05e6ce13fff7af809eef3945139175",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {

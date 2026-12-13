@@ -15,6 +15,17 @@ Trên 48 tỉnh thuộc Cụm 2 năm 2024, trung vị 4.2 là 2.03168142 (Q25–
 
 Tỷ lệ dưới mốc 6.1 cao hơn ở nhóm ngoài vùng dày. Bảy trong 12 tỉnh dưới mốc vẫn thuộc Cụm 2, nên cần đối chiếu điểm 6.1 ở cả hai nhóm. Chênh lệch trung vị mô tả các nhóm được hình thành từ chính hai điểm 4.2 và 6.1. Mốc 6.1 được tính hồi cứu trên đặc trưng của Cụm 2 năm 2024.
 
+### Độ nhạy của mốc 6.1 năm 2024
+
+Giữ nguyên nhãn và đếm điểm 6.1 dưới Q1 − k × IQR. Q1 và IQR lấy từ Cụm 2. Nhóm chọn nửa IQR làm khoảng đệm dưới Q1 để rà soát hồi cứu. Đây là quy ước mô tả.
+
+| k | Mốc 6.1 | Trong Cụm 2 | Ngoài vùng dày |
+|---:|---:|---:|---:|
+| 0.25 | 1.9010 | 9/48 | 7/13 |
+| 0.50 | 1.8791 | 7/48 | 5/13 |
+| 0.75 | 1.8572 | 7/48 | 5/13 |
+| 1.00 | 1.8353 | 3/48 | 5/13 |
+
 ### Bốn nhóm mô tả trên 63 tỉnh
 
 Trong 13 tỉnh ngoài vùng dày, 12 tỉnh vào ô có 1–3 quan sát tham chiếu và một tỉnh vào ô trống. Hai tỉnh thiếu điểm có dòng riêng trong bảng cơ cấu.

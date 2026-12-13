@@ -171,18 +171,22 @@ function chart(s, type, name, config) {
 }
 // 05. Same-sample comparison and affine invariance.
 {
-  const s = slide('Đối chứng 5 thuật toán & Bootstrap 200');
-  table(s, 'comparison', [['Phương pháp', 'Số cụm', 'Nhãn −1 / 808', 'Silhouette / 631'], ...d.comparison.map(r => [r.method, r.clusters, `${dec(r.noise_pct, 1)}%`, dec(r.silhouette)])], 55, 142, [440, 170, 260, 290], [66, 73, 73, 73], 24);
-  text(s, 'shared', `Silhouette dùng mẫu giao ${d.shared_n} điểm. DB và CH tính trên tập đã vào cụm của từng phương pháp.`, 55, 504, 1170, 38, 20.5, C.navy, true);
+  const s = slide('So sánh STING với bốn cách phân cụm khác');
+  const methods = d.comparison_five;
+  text(s, 'shared', `808 điểm lịch sử   ·   Silhouette [7] trên ${d.shared_n} điểm chung   ·   Giữ nhãn qua 200 lần lấy mẫu lại theo tỉnh`, 55, 109, 1170, 41, 21, C.navy);
+  table(s, 'comparison', [['Phương pháp', 'Số cụm', 'Nhãn −1', `Silhouette / ${d.shared_n}`, 'Giữ nhãn'],
+    ...methods.map(r => [r.method, String(r.clusters), pct(r.noise), dec(r.silhouette), r.retention === null ? 'Chưa đo' : dec(r.retention)])],
+    55, 169, [361, 152, 178, 262, 217], [54, 56, 56, 56, 56, 56], 24);
   const pc = d.post_clustering;
   const ms = v => Number(v).toFixed(1).replace('.', ',');
   const dot = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   const list = values => (values.length === 1 ? values[0] : values.slice(0, -1).join(', ') + ' và ' + values[values.length - 1]);
   const fastestBy = algo => Object.entries(pc.fastest).filter(([, a]) => a === algo).map(([n]) => dot(n));
-  text(s, 'post_cluster', `Đánh giá sau phân cụm trên 808 điểm gốc, mỗi thuật toán chỉ tính trên số điểm nó gán vào cụm — Silhouette STING ${dec(pc.silhouette['STING (đóng băng)'])} · K-Means k=2 ${dec(pc.silhouette['K-Means k=2'])} · DBSCAN ${dec(pc.silhouette['DBSCAN eps=0.2'])}; ARI / NMI so với phân hoạch STING: K-Means k=2 ${dec(pc.ari['K-Means k=2'])} / ${dec(pc.nmi['K-Means k=2'])} · DBSCAN ${dec(pc.ari['DBSCAN eps=0.2'])} / ${dec(pc.nmi['DBSCAN eps=0.2'])}.`, 55, 548, 1170, 56, 19);
-  text(s, 'affine', `Thí nghiệm toàn kỳ: ${d.same_cells}/869 điểm giữ nguyên ô STING sau z-score · Truy vấn top-down giảm 79,6%–82,8% số ô thăm.`, 55, 614, 1170, 36, 20, C.teal, true);
-  text(s, 'ablation_efficiency', `Ablation: hạ ngưỡng ô dày 5 → 3 điểm cho ${pc.lower_threshold_in}/${pc.holdout_n} tỉnh vào cụm, dùng tầng 1 cho ${pc.level_one_in}/${pc.holdout_n} (cấu hình đầy đủ ${pc.baseline_in}/${pc.holdout_n}).\nHiệu năng: DBSCAN nhanh nhất ở ${list(fastestBy('DBSCAN'))} điểm (${ms(pc.total_ms['808'].DBSCAN)} ms so với ${ms(pc.total_ms['808'].STING)} ms của STING); STING nhanh nhất ở ${list(fastestBy('STING'))} điểm.`, 55, 656, 1170, 58, 17.5, C.navy);
-  notes(s, `Ba thuật toán fit cùng 808 quan sát chuẩn hóa. Mẫu giao ${d.shared_n} loại những điểm STING hoặc DBSCAN gán -1. Phân tích sâu 2D (sting_2d_deep_dive.py) xác nhận: dịch pha lưới 16×16 giữ ARI TB = 0,6565 (đồng thuận 2024 >= 88,5%); kề 8 hướng gộp k=3→1 (ARI=0,9087) còn Elip Mahalanobis 2D Conformal phủ 98,3% (thu gọn 23,5% diện tích vs Bonferroni).`, ['src/sting.py', 'scripts/common/midterm_clustering.py', 'scripts/analysis/sting_2d_deep_dive.py', 'results/sting_2d_deep_dive.csv', 'results/metrics.csv']);
+  text(s, 'reading', `K-Means đạt Silhouette cao nhất (${dec(methods[1].silhouette)}). STING xác định ${pc.sting_noise}/808 điểm ngoài vùng dày.`, 55, 530, 1170, 78, 27, C.teal, true);
+  text(s, 'affine', `Kiểm tra chuẩn hóa   ·   ${d.same_cells}/869 điểm giữ nguyên ô STING sau chuẩn hóa z-score.`, 55, 631, 1170, 48, 22, C.navy);
+  const details = methods.map(r => `${r.method} ${dec(r.db)} / ${dec(r.ch, 1)}`).join(' | ');
+  const stability = methods.filter(r => r.ari !== null).map(r => `${r.method} ${dec(r.ari)}`).join(' | ');
+  notes(s, `Đánh giá sau phân cụm trên tập riêng. Silhouette của STING ${dec(pc.silhouette['STING (đóng băng)'])}, K-Means ${dec(pc.silhouette['K-Means k=2'])}, DBSCAN ${dec(pc.silhouette['DBSCAN eps=0.2'])}. DBSCAN so với STING có ARI ${dec(pc.ari['DBSCAN eps=0.2'])} và NMI ${dec(pc.nmi['DBSCAN eps=0.2'])}. DB [9] / CH [10] · ${details}. ARI khi lấy mẫu lại · ${stability}. Ablation · Hạ ngưỡng từ 5 xuống 3 cho ${pc.lower_threshold_in}/${pc.holdout_n} tỉnh vào cụm. Hiệu năng · DBSCAN nhanh nhất ở ${list(fastestBy('DBSCAN'))} điểm (${ms(pc.total_ms['808'].DBSCAN)} ms tại 808 điểm). STING nhanh nhất ở ${list(fastestBy('STING'))} điểm trong các lượt đo.`, ['src/sting.py', 'results/rigor_unsupervised_baselines.csv', 'results/cluster_evaluation_metrics.csv', 'results/sting_ablation.csv', 'results/sting_efficiency.csv']);
 }
 // 06. Observed 2024 coordinates and the complete descriptive handoff table.
 {
@@ -285,7 +289,8 @@ function chart(s, type, name, config) {
     text(s, `health-share-${i}`, `${g.below}/${g.n} tỉnh (${pct(share)})`, 957, y, 263, 34, 24, C.ink, true);
   }
   text(s, 'health-takeaway', `Ngoài vùng dày có trung vị 4.2 cao hơn và trung vị 6.1 thấp hơn.\nTrong ${below} tỉnh dưới mốc 6.1, ${core.below} tỉnh thuộc Cụm 2.`, 60, 590, 1160, 67, 26, C.teal, true);
-  notes(s, `Chỉ tiêu 4.2 đo cảm nhận về kiểm soát tham nhũng trong cung ứng dịch vụ công, còn 6.1 là y tế công lập. Trung vị 4.2 ngoài vùng dày cao hơn ${dec(zones[1].median_42 - core.median_42, 8)} điểm. Trung vị 6.1 thấp hơn ${dec(core.median - zones[1].median, 8)} điểm. Q1–Q3 là khoảng giữa hai tứ phân vị của 6.1. Nhóm tính mốc nội bộ ${threshold} bằng Q1 trừ nửa IQR của 48 tỉnh Cụm 2. Tỷ lệ dưới mốc cao hơn ở ngoài vùng dày, còn số ca nhiều hơn trong Cụm 2. Vì hai điểm tham gia tạo nhóm, các chênh lệch là thống kê mô tả năm 2024. Đối chiếu hồ sơ y tế cùng kỳ ở cả hai nhóm là bước kiểm chứng tiếp theo.`, ['results/papi_observed_grid_2024.csv', 'results/stakeholder_province_summary_2024.csv', 'reports/Nhom15_BaoCao_STING_PAPI.docx']);
+  const trials = d.health_sensitivity.map(r => `k = ${dec(r.k, 2)} → T = ${dec(r.cutoff, 4)} · ${r.inside}/${r.n_inside} và ${r.outside}/${r.n_outside}`).join(' | ');
+  notes(s, `Đếm dưới mốc 6.1 trong cụm rồi ngoài vùng dày · ${trials}. Giữ nhãn STING cố định. Xem C28 và mục 5.3. Chỉ tiêu 4.2 đo cảm nhận về kiểm soát tham nhũng trong cung ứng dịch vụ công, còn 6.1 là y tế công lập. Trung vị 4.2 ngoài vùng dày cao hơn ${dec(zones[1].median_42 - core.median_42, 8)} điểm. Trung vị 6.1 thấp hơn ${dec(core.median - zones[1].median, 8)} điểm. Q1–Q3 là khoảng giữa hai tứ phân vị của 6.1. Nhóm tính mốc nội bộ ${threshold} bằng Q1 trừ nửa IQR của 48 tỉnh Cụm 2. Tỷ lệ dưới mốc cao hơn ở ngoài vùng dày, còn số ca nhiều hơn trong Cụm 2. Vì hai điểm tham gia tạo nhóm, các chênh lệch là thống kê mô tả năm 2024. Đối chiếu hồ sơ y tế cùng kỳ ở cả hai nhóm là bước kiểm chứng tiếp theo.`, ['results/papi_observed_grid_2024.csv', 'results/stakeholder_province_summary_2024.csv', 'reports/Nhom15_BaoCao_STING_PAPI.docx']);
 }
 // 12. Conclusions.
 {

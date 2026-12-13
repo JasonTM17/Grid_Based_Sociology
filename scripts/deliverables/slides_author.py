@@ -8,7 +8,6 @@ Usage:
 """
 from __future__ import annotations
 
-import csv
 import posixpath
 import sys
 import xml.etree.ElementTree as ET
@@ -359,112 +358,51 @@ def build_detailed_deck(
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 05 / 15 (UPGRADED): 5-Algorithm Shared-Sample Comparison + Boot 200
-    # ------------------------------------------------------------------
-    with (ROOT / "results" / "rigor_unsupervised_baselines.csv").open(encoding="utf-8-sig", newline="") as _fh:
-        _unsup_rows = list(csv.DictReader(_fh))
-    _u631 = {
-        r["method"]: r
-        for r in _unsup_rows
-        if r["section"] == "common_sample_silhouette" and r["dataset"] == "2011-2023 (n=808)"
-    }
-    _uboot = {r["method"]: r for r in _unsup_rows if r["section"] == "province_bootstrap_200"}
-
-    def _uf(val: str, d: int = 3) -> str:
-        return _dec(float(val), d)
-
+    # Slide 5. Compare on one common sample, keep the other denominators in notes.
     s5 = prs.slides[4]
     _clear_slide_shapes(s5)
     _add_chrome(s5, "So sánh STING với bốn cách phân cụm khác")
-    _add_table(
-        s5,
-        "comparison",
-        [
-            ["Phương pháp (808 điểm)", "Cụm", "Nhiễu −1", "Silh. / 631", "DB / CH", "200 lần (giữ nhãn / ARI)"],
-            [
-                "STING (16 × 16)",
-                "3",
-                _pct(float(_u631["STING (3/4/5/2)"]["noise_ratio"])),
-                _uf(_u631["STING (3/4/5/2)"]["silhouette_common"]),
-                f"{_uf(_u631['STING (3/4/5/2)']['davies_bouldin'])} / {_uf(_u631['STING (3/4/5/2)']['calinski_harabasz'], 1)}",
-                f"{_uf(_uboot['STING (3/4/5/2)']['retention_mean'])} / {_uf(_uboot['STING (3/4/5/2)']['ari_full_vs_sting'])}",
-            ],
-            [
-                "K-Means (k = 2)",
-                "2",
-                "0,0%",
-                _uf(_u631["KMeans (k=2)"]["silhouette_common"]),
-                f"{_uf(_u631['KMeans (k=2)']['davies_bouldin'])} / {_uf(_u631['KMeans (k=2)']['calinski_harabasz'], 1)}",
-                f"{_uf(_uboot['KMeans (k=2)']['retention_mean'])} / {_uf(_uboot['KMeans (k=2)']['ari_full_vs_sting'])}",
-            ],
-            [
-                "Agglomerative Ward (k = 3)",
-                "3",
-                "0,0%",
-                _uf(_u631["Agglomerative Ward (k=3)"]["silhouette_common"]),
-                f"{_uf(_u631['Agglomerative Ward (k=3)']['davies_bouldin'])} / {_uf(_u631['Agglomerative Ward (k=3)']['calinski_harabasz'], 1)}",
-                f"{_uf(_uboot['Agglomerative Ward (k=3)']['retention_mean'])} / {_uf(_uboot['Agglomerative Ward (k=3)']['ari_full_vs_sting'])}",
-            ],
-            [
-                "GMM full (k = 3)",
-                "3",
-                "0,0%",
-                _uf(_u631["GMM full (k=3)"]["silhouette_common"]),
-                f"{_uf(_u631['GMM full (k=3)']['davies_bouldin'])} / {_uf(_u631['GMM full (k=3)']['calinski_harabasz'], 1)}",
-                "Chưa đo",
-            ],
-            [
-                "DBSCAN (ε = 0,2, MinPts = 5)",
-                "5",
-                _pct(float(_u631["DBSCAN (eps=0.2, min_samples=5)"]["noise_ratio"])),
-                _uf(_u631["DBSCAN (eps=0.2, min_samples=5)"]["silhouette_common"]),
-                f"{_uf(_u631['DBSCAN (eps=0.2, min_samples=5)']['davies_bouldin'])} / {_uf(_u631['DBSCAN (eps=0.2, min_samples=5)']['calinski_harabasz'], 1)}",
-                f"{_uf(_uboot['DBSCAN (eps=0.2, min_samples=5)']['retention_mean'])} / {_uf(_uboot['DBSCAN (eps=0.2, min_samples=5)']['ari_full_vs_sting'])}",
-            ],
-        ],
-        55,
-        142,
-        [335, 76, 130, 150, 195, 284],
-        [52, 49, 49, 49, 49, 49],
-        font_px=19,
-    )
-    _add_text(
-        s5,
-        "shared",
-        f"Silhouette [7] dùng mẫu giao {evidence['shared_n']} điểm. DB [9] và CH [10] tính trên các điểm vào cụm của từng phương pháp.",
-        55,
-        459,
-        1170,
-        38,
-        size_px=20.5,
-        color=COLORS["navy"],
-        bold=True,
-    )
+    methods = evidence["comparison_five"]
     pc = evidence["post_clustering"]
-
-    _add_text(s5, "post_cluster",
-              f"Đánh giá sau phân cụm trên các điểm được gán nhãn cụm. Silhouette của STING là "
-              f"{_dec(pc['silhouette']['STING (đóng băng)'])}, K-Means là {_dec(pc['silhouette']['K-Means k=2'])} "
-              f"và DBSCAN là {_dec(pc['silhouette']['DBSCAN eps=0.2'])}. "
-              f"Trong hai đối chứng này, DBSCAN gần STING hơn với ARI {_dec(pc['ari']['DBSCAN eps=0.2'])} và NMI {_dec(pc['nmi']['DBSCAN eps=0.2'])}.",
-              55, 505, 1170, 80, 21)
-    _add_text(s5, "affine",
-              f"Trên toàn kỳ, {evidence['same_cells']}/869 điểm giữ nguyên ô STING sau chuẩn hóa z-score.",
-              55, 585, 1170, 40, 22, COLORS["teal"], True)
-    _add_text(s5, "ablation_efficiency",
-              f"Ablation · Hạ ngưỡng từ 5 xuống 3 làm số tỉnh vào cụm tăng từ 48/61 lên {pc['lower_threshold_in']}/61.\n"
-              "Hiệu năng · DBSCAN nhanh nhất ở 808 điểm. STING nhanh nhất từ 10.000 điểm trong các lần đo.",
-              55, 630, 1170, 68, 20, COLORS["navy"])
+    _add_text(s5, "shared", f"808 điểm lịch sử   ·   Silhouette [7] trên {evidence['shared_n']} điểm chung   ·   Giữ nhãn qua 200 lần lấy mẫu lại theo tỉnh",
+              55, 109, 1170, 41, size_px=21, color=COLORS["navy"])
+    _add_table(
+        s5, "comparison",
+        [["Phương pháp", "Số cụm", "Nhãn −1", f"Silhouette / {evidence['shared_n']}", "Giữ nhãn"]]
+        + [[r["method"], str(r["clusters"]), _pct(r["noise"]), _dec(r["silhouette"]),
+            _dec(r["retention"]) if r["retention"] is not None else "Chưa đo"] for r in methods],
+        55, 169, [361, 152, 178, 262, 217], [54, 56, 56, 56, 56, 56], font_px=24,
+    )
+    _add_text(s5, "reading",
+              f"K-Means đạt Silhouette cao nhất ({_dec(methods[1]['silhouette'])}). "
+              f"STING xác định {pc['sting_noise']}/808 điểm ngoài vùng dày.",
+              55, 530, 1170, 78, size_px=27, color=COLORS["teal"], bold=True)
+    _add_text(s5, "affine", f"Kiểm tra chuẩn hóa   ·   {evidence['same_cells']}/869 điểm giữ nguyên ô STING sau chuẩn hóa z-score.",
+              55, 631, 1170, 48, size_px=22, color=COLORS["navy"])
+    diagnostics = " | ".join(
+        f"{r['method']} {_dec(r['db'])} / {_dec(r['ch'], 1)}" for r in methods
+    )
+    stability = " | ".join(
+        f"{r['method']} {_dec(r['ari'])}" for r in methods if r["ari"] is not None
+    )
     s2d = evidence.get("sting_2d_deep", {})
     if s2d:
         _set_notes(
             s5,
-            f"Năm họ thuật toán fit cùng 808 quan sát chuẩn hóa. Mẫu giao 631 loại những điểm STING hoặc DBSCAN gán -1. "
-            f"Tỷ lệ giữ nhãn trung bình của STING là 0,874 qua 200 lần lấy mẫu lại theo tỉnh (ARI = 0,637), vượt Ward (0,707 / 0,475); GMM full k=2 đạt BIC thấp nhất (4.300,3). "
+            "Năm thuật toán dùng cùng 808 điểm lịch sử. Mẫu giao 631 loại các điểm STING hoặc DBSCAN gán −1. "
+            "DBSCAN dùng MinPts = 5. Nhóm chọn STING để thống kê và truy vết từng ô.\n"
+            f"Đánh giá sau phân cụm trên tập riêng của mỗi phương pháp. Silhouette của STING trên 650 điểm là "
+            f"{_dec(pc['silhouette']['STING (đóng băng)'])}, K-Means k = 2 là {_dec(pc['silhouette']['K-Means k=2'])}, "
+            f"DBSCAN là {_dec(pc['silhouette']['DBSCAN eps=0.2'])}. So với STING, DBSCAN có ARI "
+            f"{_dec(pc['ari']['DBSCAN eps=0.2'])} và NMI {_dec(pc['nmi']['DBSCAN eps=0.2'])}.\n"
+            f"DB [9] / CH [10] trên tập riêng · {diagnostics}.\nARI khi lấy mẫu lại theo tỉnh · {stability}.\n"
+            f"Ablation · Hạ ngưỡng từ 5 xuống 3 làm số tỉnh vào cụm tăng từ 48/61 lên {pc['lower_threshold_in']}/61. "
+            "Hiệu năng · DBSCAN nhanh nhất ở 808 điểm. STING nhanh nhất từ 10.000 điểm trong các lần đo. "
+            "Ở một triệu điểm chỉ so STING với K-Means.\n"
+            "GMM trên bảng dùng 3 cụm để so sánh. Trong các cấu hình GMM, mô hình 2 cụm có BIC thấp nhất. "
             f"Phân tích sâu 2D (sting_2d_deep_dive.py) xác nhận: dịch gốc lưới 15 pha giữ ARI TB = {_dec(s2d['gs_ari_mean'], 4)} "
             f"(đồng thuận nhị phân 2024 tối thiểu {_pct(s2d['gs_agree_min'])}); nới kề 4→8 hướng (mc=5) gộp k=3→1 (ARI={_dec(s2d['conn8_ari'], 4)}); "
             f"và Elip Mahalanobis 2D Conformal 90% phủ {_pct(s2d['mah_cov'])} (giảm {100 * (1 - s2d['mah_area_ratio']):.1f}% diện tích so với Bonferroni).\n"
-            f"Dòng đánh giá sau phân cụm: các chỉ số tính trên chính các điểm mỗi phương pháp gán vào cụm (khác cột Silh./631 ở trên). "
             f"ARI và NMI đo mức khớp với phân hoạch STING, không đo độ đúng. ARI cao nhất của K-Means chỉ là {_dec(pc['kmeans_max_ari'])} vì K-Means không có nhãn nhiễu; "
             f"DBSCAN khớp hơn vì {pc['shared_noise']}/{pc['sting_noise']} điểm ngoài vùng dày của STING cũng là nhiễu của DBSCAN. WCSS chỉ so được khi cùng số cụm. "
             f"Ablation đổi một thành phần của STING và giữ nguyên phần còn lại. Thời gian đo trên một máy, chỉ dùng để so tốc độ tăng theo số điểm.",
@@ -791,12 +729,19 @@ def build_detailed_deck(
         f"Ngoài vùng dày có trung vị 4.2 cao hơn và trung vị 6.1 thấp hơn.\nTrong {below} tỉnh dưới mốc 6.1, {core_below} tỉnh thuộc Cụm 2.",
         60, 590, 1160, 67, size_px=26, color=COLORS["teal"], bold=True,
     )
+    trial_text = " | ".join(
+        f"k = {_dec(r['k'], 2)} → T = {_dec(r['cutoff'], 4)} · {r['inside']}/{r['n_inside']} và "
+        f"{r['outside']}/{r['n_outside']}" for r in evidence["health_sensitivity"]
+    )
     _set_notes(
         s11,
         "Chỉ tiêu 4.2 đo cảm nhận về kiểm soát tham nhũng trong cung ứng dịch vụ công, còn 6.1 là y tế công lập. "
         f"Trung vị 4.2 ngoài vùng dày cao hơn {_dec(zones[1]['median_42'] - zones[0]['median_42'], 8)} điểm. "
         f"Trung vị 6.1 thấp hơn {_dec(zones[0]['median'] - zones[1]['median'], 8)} điểm. Q1–Q3 là khoảng giữa hai tứ phân vị của 6.1. "
         f"Nhóm tính mốc nội bộ {threshold} bằng Q1 trừ nửa IQR của 48 tỉnh Cụm 2. "
+        "Nhóm dùng nửa IQR làm khoảng đệm dưới Q1 để rà soát hồi cứu, không dùng để học lưới. "
+        f"Giữ nhãn cố định, đếm điểm 6.1 dưới T trong cụm rồi ngoài vùng dày · {trial_text}. "
+        "Hệ số 0,50 và 0,75 cho cùng số ca ở cả hai nhóm. Xem ô C28 và bảng độ nhạy ở mục 5.3. "
         "Tỷ lệ dưới mốc cao hơn ở ngoài vùng dày, còn số ca nhiều hơn trong Cụm 2. "
         "Vì hai điểm tham gia tạo nhóm, các chênh lệch là thống kê mô tả năm 2024. Đối chiếu hồ sơ y tế cùng kỳ ở cả hai nhóm là bước kiểm chứng tiếp theo.",
         ["results/papi_observed_grid_2024.csv", "results/stakeholder_province_summary_2024.csv", "reports/Nhom15_BaoCao_STING_PAPI.docx"],

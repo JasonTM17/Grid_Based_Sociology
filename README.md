@@ -29,6 +29,18 @@ Trong [phân tích STING trên PAPI](notebooks/Nhom15_STING_PAPI.ipynb#cum-papi)
 
 Trong [CSV của 63 tỉnh](results/sting_stability_2024.csv), các cột `phase_*` và `inside_without_history` dùng `1` cho trong vùng dày, `0` cho ngoài vùng dày và để trống khi thiếu điểm. Số lần vào vùng dày phản ánh độ nhạy với các vị trí lưới đã thử, không dùng để ước lượng xác suất dự báo.
 
+### Năm tỉnh nằm sát ngưỡng mật độ
+
+[Kiểm tra độc lập](tests/test_sting_reference_grid.py) dùng `numpy.histogram2d` trên 808 cặp điểm gốc đến hết 2023 và `scipy.ndimage.label` để nối ô chung cạnh. Phép kiểm đối chiếu từng ô và tập ô của từng cụm với STING sau chuẩn hóa. Sau đó, 61 tỉnh đủ điểm năm 2024 được tra trên cùng lưới 16 × 16.
+
+| Số quan sát lịch sử tối thiểu mỗi ô | Ô dày | Cụm lịch sử | Tỉnh trong vùng dày năm 2024 |
+|---:|---:|---:|---:|
+| 4 | 67 | 4 | 48/61 |
+| **5 (đã chọn)** | **56** | **3** | **48/61** |
+| 6 | 47 | 2 | 43/61 |
+
+Hai ô (13, 10) và (11, 6) đều có đúng 5 quan sát lịch sử. Khi tăng ngưỡng lên 6, Hà Giang, Phú Thọ, Bạc Liêu ở ô thứ nhất và Đồng Nai, TP. Hồ Chí Minh ở ô thứ hai chuyển ra ngoài vùng dày dù điểm giữ nguyên. Khi giảm xuống 4, số cụm lịch sử thay đổi nhưng cả 61 tỉnh giữ trạng thái trong hoặc ngoài. Đây là phép kiểm độ nhạy với `min_count`. Hệ số k của mốc y tế 6.1 ở mục 5.3 được áp dụng sau khi phân cụm. Hai tỉnh thiếu điểm được tách riêng trong cả hai phép kiểm.
+
 ### Kiểm tra dữ liệu trước khi chạy STING
 
 [Bảng số tỉnh đủ điểm theo năm](data/processed/papi_sting_coverage.csv) ghi số tỉnh có đủ cặp 4.2 và 6.1, số tỉnh thiếu từng chỉ tiêu và tên tỉnh bị loại khỏi phân cụm. Trong 882 dòng tỉnh–năm, 9 dòng thiếu cả hai điểm, 4 dòng chỉ thiếu 4.2. Còn 869 dòng dùng được, gồm 808 dòng đến hết 2023 và 61 dòng năm 2024. Vĩnh Phúc và Tiền Giang thiếu điểm năm 2024 nên vẫn có dòng trong bảng 63 tỉnh và để trống nhãn.
@@ -38,6 +50,10 @@ Chạy `python scripts/data/check_data.py` để kiểm tra khóa tỉnh–năm,
 Để tạo lại riêng bảng số tỉnh, chạy `python scripts/data/check_data.py --write-coverage`. Lệnh này chỉ ghi bảng dẫn xuất sau khi đối chiếu dữ liệu với bản khóa. Nếu có sai khác, kiểm tra workbook và quy trình tiền xử lý trước khi thay đổi dữ liệu.
 
 ## Hồ sơ nộp và thống kê kết quả phân cụm
+
+Trong [hướng dẫn bản nộp](submissions/Nhom15_STING_PAPI/README.md), mục 2 dùng bản giải nén nguyên gốc để kiểm tra nhanh và chạy notebook. Mục 3 dùng bản sao để tái tạo bảng và đo hiệu năng. Mã băm chỉ khớp khi tệp còn nguyên vẹn.
+
+Ô code 28 của notebook chính, mục 5.3 trong Word, ghi chú slide 11 và dòng 70 của trang “Thống kê 63 tỉnh 2024” đối chiếu bốn hệ số của mốc 6.1 trên cùng 48 tỉnh trong cụm và 13 tỉnh ngoài vùng dày.
 
 Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 12 slide, ba notebook và các tệp dữ liệu, mã nguồn cần để chạy lại. Các notebook đã lưu kết quả để mở xem và đối chiếu với báo cáo.
 

@@ -57,9 +57,16 @@ jobs:
           python-version: "3.14"
 
       - name: Install the ZIP's pinned dependencies
+        shell: python
         run: |
-          python -X utf8 -c "from pathlib import Path; from zipfile import ZipFile; p = Path('submissions/Nhom15_STING_PAPI.zip'); z = ZipFile(p); Path('package-requirements.lock').write_bytes(z.read(p.stem + '/requirements.lock')); z.close()"
-          python -m pip install -r package-requirements.lock
+          import re, subprocess, sys, zipfile
+          with zipfile.ZipFile("submissions/Nhom15_STING_PAPI.zip") as archive:
+              guide = archive.read("Nhom15_STING_PAPI/README.md").decode("utf-8")
+          prefix = "python -m pip install "
+          pins, = [line.removeprefix(prefix).split() for line in guide.splitlines() if line.startswith(prefix)]
+          if len(pins) != 14 or not all(re.fullmatch(r"[a-zA-Z0-9.-]+==[0-9.]+", pin) for pin in pins):
+              raise ValueError("Invalid dependency list in the submitted README")
+          subprocess.run([sys.executable, "-m", "pip", "install", *pins], check=True)
 
       - name: Replay all three notebooks from the extracted ZIP
         run: python -X utf8 scripts/deliverables/build_submission_packages.py --verify

@@ -1376,7 +1376,7 @@ for fig_name, cap in fig_captions_p4:
 
 **48/61 tỉnh đủ điểm** thuộc Cụm 2 (78,7%), tương ứng **48/63 tỉnh** toàn danh sách (76,2%). Có 13 tỉnh ngoài vùng dày. Vĩnh Phúc và Tiền Giang thiếu điểm, không gán `−1`.
 
-Mốc 6.1 là `Q1 − 0,5 × IQR ≈ 1,8791` của Cụm 2 năm 2024, chỉ để rà soát nội bộ cùng năm."""))
+Mốc 6.1 là `Q1 − 0,5 × IQR ≈ 1,8791` của Cụm 2 năm 2024, chỉ để rà soát nội bộ cùng năm. Hệ số 0,5 đặt mốc cách tứ phân vị dưới nửa IQR. Đây là quy ước mô tả sau khi gán nhãn."""))
 
     cd(nbf.v4.new_code_cell("""# [Phần 5] Tổng hợp kết quả mô tả 63 tỉnh năm 2024
 # Tổng hợp theo nhãn và điểm gốc.
@@ -1502,6 +1502,20 @@ show_md(
     f"Có tỉnh dưới mốc rà soát {fence} ở cả hai nhóm. Khi chọn tỉnh để đối chiếu hồ sơ y tế, "
     "cần xem điểm 6.1 cùng với nhãn STING. Bảng 5.4 cho phép tra các trường hợp này trong Cụm 2."
 )
+# Giữ nguyên nhãn. Chỉ thay hệ số k của mốc 6.1, đếm trước khi làm tròn.
+sensitivity = stake["sensitivity"]
+q1, q3 = quantiles.loc["in_cluster", "sd_6_1"]
+assert np.allclose(sensitivity.cutoff, q1 - sensitivity.k * (q3 - q1))
+assert sensitivity.loc[sensitivity.k.eq(0.5), ["inside", "outside"]].iloc[0].tolist() == density_stats.loc[
+    ["in_cluster", "sparse_cell"], "n_below_61"
+].tolist()
+show_md("**Độ nhạy của mốc 6.1** · T = Q1 − k × (Q3 − Q1). Đếm các tỉnh có điểm 6.1 < T.")
+show_md(pd.DataFrame([{
+    "k": format_stat(r.k, 2), "Mốc T": format_stat(r.cutoff, 4),
+    "Trong Cụm 2": f"{r.inside}/{r.n_inside}", "Ngoài vùng dày": f"{r.outside}/{r.n_outside}",
+} for r in sensitivity.itertuples()]).to_markdown(index=False, disable_numparse=True))
+show_md("Ở k = 0,50 và 0,75, số tỉnh dưới mốc giống nhau. Khi tăng k lên 1,00, "
+        "số tỉnh dưới mốc trong Cụm 2 giảm từ 7 xuống 3. Nhãn STING giữ nguyên.")
 show_md(
     f"**Hình 5.1.** Phân bố {len(eligible_2024)} tỉnh đủ điểm và mốc rà soát 6.1 (trái), "
     "trung vị hai điểm PAPI theo nhóm (phải trên) và trung vị GRDP/người theo nhóm (phải dưới)."

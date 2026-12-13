@@ -202,15 +202,13 @@ def test_2024_notebook_statistics_use_the_observed_points(final_notebook: dict):
         return f"{value:.{digits}f}".replace(".", ",")
 
     groups = {
-        "Trong vùng dày (Cụm 2)": "Vùng lõi ổn định (Cụm 2)",
-        "Ngoài vùng dày phía điểm cao": "Biên bứt phá vượt chuẩn",
-        "Ngoài vùng dày, 6.1 thấp": "Ưu tiên cải thiện Y tế 6.1",
-        "Thiếu dữ liệu 2024": "Thiếu dữ liệu 2024",
+        "Trong vùng dày (Cụm 2)", "Ngoài vùng dày phía điểm cao",
+        "Ngoài vùng dày, 6.1 thấp", "Thiếu dữ liệu 2024",
     }
     actual_groups = rows(group_table)
     assert {row[0] for row in actual_groups} == set(groups)
     for group, count, share, *_ in actual_groups:
-        expected = sum(row["action_group"] == groups[group] for row in grouped)
+        expected = sum(row["action_group"] == group for row in grouped)
         assert (int(count), share) == (expected, number(100 * expected / len(observed), 1))
     assert sum(int(row[1]) for row in actual_groups) == len(observed) == 63
 

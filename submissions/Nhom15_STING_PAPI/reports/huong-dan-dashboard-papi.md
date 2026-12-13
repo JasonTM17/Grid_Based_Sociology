@@ -26,14 +26,18 @@ Giữ nguyên cấu trúc thư mục sau khi giải nén `Nhom15_STING_PAPI.zip`
 
 ## 2. Khởi động ứng dụng
 
-Mở terminal tại thư mục chứa `app.py`. Dùng Python 3.14. Các lệnh sau áp dụng cho bản ZIP. Trong kho mã nguồn đầy đủ, thay `requirements.lock` bằng `requirements.txt`. Có thể mở trực tiếp `data/processed/DuLieu_STING_PAPI.xlsx` để xem dữ liệu đã chia cột trong Excel.
+Để xem nhanh, kiểm tra bản giải nén nguyên gốc bằng `demo_smoke.py` rồi mở dashboard.
+Để tính lại các bảng, dùng **bản giải nén thứ hai** theo mục 3 của README. Bước này ghi đè kết quả nên mã kiểm tra sẽ thay đổi.
+
+Mở terminal tại thư mục chứa `app.py` và dùng Python 3.14. Trong bản ZIP, sau khi kích hoạt môi trường, hãy chạy dòng `python -m pip install` đầy đủ ở mục 2 của `README.md` tại thư mục gốc. Nếu dùng kho mã nguồn đầy đủ, chạy `python -m pip install -r requirements.txt`. Có thể mở `data/processed/DuLieu_STING_PAPI.xlsx` để xem dữ liệu đã chia cột.
 
 **Windows PowerShell**
 
 ```powershell
 python --version
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.lock
+.\.venv\Scripts\Activate.ps1
+# Chạy lệnh cài thư viện trong README.md trước khi tiếp tục.
 .\.venv\Scripts\python.exe scripts/deliverables/demo_smoke.py
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
@@ -42,7 +46,8 @@ python -m venv .venv
 
 ```sh
 python3.14 -m venv .venv
-./.venv/bin/python -m pip install -r requirements.lock
+. .venv/bin/activate
+# Chạy lệnh cài thư viện trong README.md trước khi tiếp tục.
 ./.venv/bin/python scripts/deliverables/demo_smoke.py
 ./.venv/bin/python -m streamlit run app.py
 ```
@@ -83,16 +88,18 @@ Thẻ và bảng tổng hợp ở đầu tab luôn phản ánh 63 tỉnh. Bản 
 
 Mốc rà soát `6.1 = 1,8791` tính từ `Q25 − 0,5×IQR` của 48 tỉnh trong vùng dày năm 2024. Mốc này được chọn hồi cứu, không phải chuẩn chất lượng quốc gia hay ngưỡng đã được kiểm chứng trước năm 2024. Năm tỉnh giữ nhãn Cụm 2 cả 14 năm là các ca tham chiếu để nghiên cứu thêm.
 
-Giao diện, CSV tải từ giao diện, phiếu và bảng Excel tổng hợp 63 tỉnh dùng tên mô tả. CSV nguồn giữ tên lịch sử để đối chiếu với mã nguồn.
+Giao diện, phiếu, CSV nguồn, CSV tải về và Excel dùng cùng tên nhóm mô tả. Bảng dưới đây giải thích quan hệ giữa nhóm và nhãn lưới.
 
-| Tên trong tệp nguồn | Tên hiển thị cho người nhận |
-|---|---|
-| Biên bứt phá vượt chuẩn | Ngoài vùng dày phía điểm cao |
-| Vùng lõi ổn định (Cụm 2) | Trong vùng dày (Cụm 2) |
-| Ưu tiên cải thiện Y tế 6.1 | Ngoài vùng dày, 6.1 thấp |
-| Thiếu dữ liệu 2024 | Thiếu dữ liệu 2024 |
+| Nhóm mô tả năm 2024 | Số tỉnh | Nhãn STING |
+|---|---:|---|
+| Trong vùng dày (Cụm 2) | 48 | 2 |
+| Ngoài vùng dày phía điểm cao | 8 | −1 |
+| Ngoài vùng dày, 6.1 thấp | 5 | −1 |
+| Thiếu dữ liệu 2024 | 2 | Trống |
 
-Tên lưu trữ không xác nhận một chuẩn chất lượng hay hiệu quả quản lý. Các phép chuyển tên chỉ thay cách diễn đạt; số liệu, mã tỉnh, nhãn mô hình và cấu hình thực nghiệm được giữ nguyên.
+**Độ nhạy của mốc 6.1.** Trong trang “Thống kê 63 tỉnh 2024”, bấm vào dòng 4 để xem bốn hệ số ở dòng 70. Với k = 0,50 và 0,75, có 7/48 tỉnh trong cụm và 5/13 tỉnh ngoài vùng dày dưới mốc. Thay k chỉ đổi tiêu chí rà soát sau khi gán nhãn.
+
+**Ví dụ Phú Thọ.** Trên lưới cố định, tỉnh thuộc Cụm 2 cả 14 năm. Với cùng điểm 2024, tỉnh vào vùng dày ở 2/16 vị trí lưới. Phép thứ nhất thay năm quan sát, phép thứ hai thay vị trí vạch chia.
 
 ## 5. Phân biệt các kết quả dự báo
 
@@ -120,7 +127,7 @@ Khi nghiệm thu, thử lọc một tỉnh có điểm, một tỉnh thiếu d�
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Thiếu mô-đun hoặc API Streamlit | Kiểm tra Python 3.14 và cài lại đúng `requirements.lock` bằng Python trong `.venv`; khởi động Streamlit bằng cùng trình thông dịch. |
+| Thiếu mô-đun hoặc API Streamlit | Kiểm tra Python 3.14, cài lại các phiên bản ghi trong README.md và mở Streamlit bằng cùng trình thông dịch. |
 | Báo thiếu dữ liệu hoặc mô hình | Kiểm tra đang đứng tại thư mục chứa `app.py`, đã giải nén toàn bộ gói và giữ nguyên cấu trúc. |
 | Cổng 8501 đang dùng | Dừng phiên cũ hoặc thêm `--server.port 8502` vào lệnh chạy Streamlit. |
 | Số tỉnh ít hơn 63 | Xem bộ lọc tỉnh và nhóm; bảng tổng hợp toàn bộ vẫn giữ 63 tỉnh. |

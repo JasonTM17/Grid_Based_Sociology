@@ -197,7 +197,6 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         PREPROCESSING_NOTEBOOK,
         "app.py",
         "README.md",
-        "requirements.lock",
         "src/sting.py",
         "src/preprocessing.py",
         "src/high_dim.py",
@@ -259,7 +258,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
 
     visible = {
         REPORT_NAME, SLIDES_NAME, ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK, PREPROCESSING_NOTEBOOK,
-        "app.py", "README.md", "requirements.lock",
+        "app.py", "README.md",
     }
     assert {p for p in files if "/" not in p} == visible
     assert not any(
@@ -307,9 +306,14 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         assert archive.read(f"{PACKAGE_NAME}/{EXTENDED_NOTEBOOK}") == (ROOT / "notebooks" / EXTENDED_NOTEBOOK).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{PREPROCESSING_NOTEBOOK}") == (ROOT / PREPROCESSING_SOURCE).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/app.py") == (ROOT / "app.py").read_bytes()
-        assert archive.read(f"{PACKAGE_NAME}/requirements.lock") == packaging._trimmed_requirements(ROOT)
-        assert b"tabulate==" in archive.read(f"{PACKAGE_NAME}/requirements.lock")
-        assert b"streamlit==" in archive.read(f"{PACKAGE_NAME}/requirements.lock")
+        assert not any(name.endswith((".lock", ".txt")) for name in archive.namelist())
+        prefix = "python -m pip install "
+        pins, = [line.removeprefix(prefix).split() for line in guide.splitlines() if line.startswith(prefix)]
+        assert pins == packaging._package_pins(ROOT)
+        assert len(pins) == 14 and all(re.fullmatch(r"[a-zA-Z0-9.-]+==[0-9.]+", pin) for pin in pins)
+        assert {"tabulate", "streamlit"} <= {pin.split("==")[0] for pin in pins}
+        dashboard = archive.read(f"{PACKAGE_NAME}/reports/huong-dan-dashboard-papi.md").decode()
+        assert "requirements.lock" not in guide + dashboard
 
 
 def test_processed_excel_matches_every_packaged_csv(unified_package):
@@ -357,7 +361,19 @@ def test_post_clustering_evaluation_group_is_complete_in_the_catalog():
     assert stability in PACKAGE_FILES_CATALOG
     assert archive_path(stability) == stability
     assert (ROOT / stability).is_file()
-    assert len(PACKAGE_FIGURES) == 32
+    assert len(PACKAGE_FIGURES) == 25
+    # Các hình xuất bổ sung vẫn được giữ trong kho và có thể dựng lại từ mã nguồn.
+    optional_figures = {
+        "course_confusion_matrix",
+        "deep_cluster_profile",
+        "kmeans_elbow",
+        "protocol_sensitivity_grid",
+        "sting_grid_levels",
+        "supervised_importance",
+        "supervised_learning_curve",
+    }
+    assert optional_figures.isdisjoint(PACKAGE_FIGURES)
+    assert all(f"results/figs/{name}.png" not in PACKAGE_FILES_CATALOG for name in optional_figures)
     assert {"common/cluster_evaluation", "analysis/cluster_evaluation"} <= set(PACKAGE_SCRIPTS)
     assert "cluster_evaluation" in PACKAGE_FIGURES
     assert {Path(relative).name for relative in EVALUATION_RESULTS} <= set(PACKAGE_RESULTS)
@@ -395,6 +411,10 @@ def test_guide_documents_post_clustering_evaluation_with_the_real_script_syntax(
     script = (ROOT / "scripts/analysis/cluster_evaluation.py").read_text(encoding="utf-8")
     assert EVALUATION_COMMAND in guide
     assert "đánh giá sau phân cụm" in guide
+    quick, rebuild = guide.split("3. TÁI LẬP SỐ LIỆU", 1)
+    assert "demo_smoke.py" in quick and quick.count("python -m nbconvert") == 3
+    assert "bản sao" in rebuild and "checksum" in rebuild and "--skip-timing" in rebuild
+    assert quick.index("demo_smoke.py") < quick.index("python -m streamlit run app.py")
     for relative in (*EVALUATION_SCRIPTS, *EVALUATION_RESULTS, EVALUATION_FIGURE):
         assert relative in guide, f"README.md chưa nhắc {relative}"
     for option in ("--skip-timing", "--with-excel"):
@@ -473,7 +493,7 @@ def test_default_package_omits_reference_pdf_and_keeps_replication_zip(unified_p
 def test_reference_pdf_can_be_explicitly_included_without_replication_zip(tmp_path):
     present = PAPI_REFERENCE_PDF
     checkout = tmp_path / "checkout"
-    for relative in (*PACKAGE_FILES_CATALOG, present):
+    for relative in (*PACKAGE_FILES_CATALOG, "requirements.txt", present):
         destination = checkout / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / relative, destination)
@@ -504,8 +524,6 @@ def test_delivered_zip_matches_sources_notebooks_and_loose_mirror():
             assert archive.read(f"{PACKAGE_NAME}/{dest_name}") == (ROOT / src_rel).read_bytes()
             assert (loose_dir / dest_name).read_bytes() == (ROOT / src_rel).read_bytes()
         for src_rel in PACKAGE_FILES_CATALOG:
-            if src_rel == "requirements.txt":
-                continue
             pkg_rel = archive_path(src_rel)
             assert archive.read(f"{PACKAGE_NAME}/{pkg_rel}") == (ROOT / src_rel).read_bytes(), (
                 f"{pkg_rel} trong ZIP lệch bản gốc {src_rel}"

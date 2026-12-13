@@ -167,8 +167,6 @@ PACKAGE_RESULTS = (
 PACKAGE_FIGURES = (
     "00_synthetic_sting",
     "cluster_evaluation",
-    "course_confusion_matrix",
-    "deep_cluster_profile",
     "evolution",
     "external_grdp_by_cluster",
     "external_health_density_2020",
@@ -177,7 +175,6 @@ PACKAGE_FIGURES = (
     "external_wdi_panel",
     "future_work_overview",
     "high_dim_sting_analysis",
-    "kmeans_elbow",
     "map_2020",
     "map_2024",
     "panel_inference_diagnostics",
@@ -185,16 +182,12 @@ PACKAGE_FIGURES = (
     "papi_forecast_values",
     "papi_zscore_comparison",
     "predict_2024",
-    "protocol_sensitivity_grid",
     "regression_diagnostics_deep",
     "rigor_calibration_and_nested_cv",
     "rigor_inference_conformal_and_sting",
     "stakeholder_quadrants_2024",
     "sting_2d_deep_dive",
     "sting_first_real",
-    "sting_grid_levels",
-    "supervised_importance",
-    "supervised_learning_curve",
     "supervised_regression",
     "supervised_confusion",
 )
@@ -209,7 +202,6 @@ PACKAGE_FILES_CATALOG = {
     "src/sting.py": "Mã nguồn thuật toán STING cài đặt từ đầu",
     "src/preprocessing.py": "Mã nguồn pipeline tiền xử lý dữ liệu PAPI 6 bước",
     "src/high_dim.py": "Mã nguồn mở rộng STING đa chiều: QuantileSTING, SubspaceCLIQUE và thang thưa lưới",
-    "requirements.txt": "Danh mục thư viện Python cố định để chạy lại",
     **{f"scripts/{name}.py": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard" for name in PACKAGE_SCRIPTS},
     **{
         f"data/raw/papi/{name}": "Bảng tính PAPI gốc"
@@ -368,8 +360,6 @@ def sha256(data: bytes) -> str:
 def archive_path(relative: str, milestone: str = "final") -> str:
     if relative == "MANIFEST.json":
         return MANIFEST_REL
-    if relative == "requirements.txt":
-        return "requirements.lock"
     if relative == "data/raw/mendeley/Replication_package/data/SHA256_PAPI_ORIGINALS.txt":
         return str(PurePosixPath(relative).with_suffix(".sha256"))
     return VISIBLE.get(relative, relative)
@@ -394,7 +384,7 @@ def package_files(
     return files
 
 
-def instructions(*, source_references: tuple[str, ...] = ()) -> str:
+def instructions(*, root: Path = ROOT, source_references: tuple[str, ...] = ()) -> str:
     reference_lines = ""
     if source_references:
         listed = "\n".join(f"├── {relative}  {RAW_REFERENCES[relative]}" for relative in source_references)
@@ -420,12 +410,25 @@ Sinh viên thực hiện:
   - Nguyễn Tiến Sơn     (MSSV: 24110054)
   - Trần Thị Ngọc Quyên (MSSV: 24110051)
 
+## Chọn cách xem bài
+
+| Mục đích | Cách thực hiện |
+|---|---|
+| Xem ngay | Mở báo cáo Word, 12 slide hoặc hai bảng Excel bên dưới. Các notebook đã lưu kết quả. |
+| Chạy nhanh | Mục 2A kiểm tra bản giải nén và mở dashboard. Mục 2B chạy 57 ô trên dữ liệu có sẵn. |
+| Tái tạo kết quả | Mục 3 chạy trên **bản giải nén thứ hai**. Các lệnh ghi lại dữ liệu, mô hình và thời gian đo. |
+
+> Giữ một bản giải nén nguyên gốc để kiểm tra mã băm (checksum). Nếu bản nguyên gốc báo lỗi, kiểm tra lại tệp tải về trước khi chạy phân tích.
+
 ## Xem dữ liệu trong Excel
 
 Mở [DuLieu_STING_PAPI.xlsx](data/processed/DuLieu_STING_PAPI.xlsx) và chọn tên bảng trong mục lục.
 Tệp gồm 12 trang dữ liệu tương ứng với 12 CSV trong cùng thư mục.
 Ví dụ, trang GRDP có 441 dòng dữ liệu và 7 cột. Trang PAPI gồm 882 dòng và 41 cột.
 Để xem kết quả phân cụm, mở [KetQua_STING_PAPI.xlsx](results/KetQua_STING_PAPI.xlsx).
+Trong trang “Thống kê 63 tỉnh 2024”, bấm dòng 4 để xem độ nhạy của mốc 6.1 ở dòng 70.
+Đối chiếu với mục 5.3 của báo cáo, phần 5c của notebook chính và ghi chú slide 11.
+
 Ba trang “Thử thuật toán phân cụm”, “Thử mô hình hồi quy” và “Thử mô hình phân loại”
 đã chứa bảng thử nghiệm. Các tệp `candidates_*.csv` ghi ở mục lục được lưu trong kho
 mã nguồn, không cần tải thêm để xem Excel hoặc chạy ba notebook.
@@ -468,7 +471,6 @@ Danh sách mã kiểm tra workbook của Mendeley được giữ nguyên nội d
 ├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (17 ô mã, gồm khởi tạo)
 ├── {PREPROCESSING_NOTEBOOK}          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
-├── requirements.lock                   Danh mục thư viện Python cố định
 ├── README.md                           Tệp hướng dẫn này
 ├── src/                                Mã nguồn lõi STING, tiền xử lý & mở rộng đa chiều
 ├── scripts/                            Script tái lập panel, phân tích và dự báo
@@ -478,21 +480,34 @@ Danh sách mã kiểm tra workbook của Mendeley được giữ nguyên nội d
 └── results/                            Bảng CSV/MD/Excel (KetQua_STING_PAPI.xlsx) & hình PNG
 ~~~
 {reference_lines}{reference_pdf_note}
-2. CHẠY LẠI ĐỘC LẬP TRÊN MÁY KHÁC
+2. CHẠY NHANH TRÊN BẢN GIẢI NÉN NGUYÊN GỐC
 --------------------------------------------------------------------------------
 Giải nén toàn bộ ZIP và mở terminal tại thư mục {PACKAGE_NAME}/.
-Dùng Python 3.14; kiểm tra bằng python --version. Tạo môi trường riêng với
-python -m venv .venv, kích hoạt môi trường hoặc dùng trực tiếp trình thông dịch
-trong .venv. Hướng dẫn theo Windows/Linux/macOS: reports/huong-dan-dashboard-papi.md.
-Sau khi kích hoạt môi trường, chạy các lệnh sau.
+Dùng Python 3.14. Cần kết nối mạng khi cài nếu máy chưa có các thư viện.
+
+### 2A. Kiểm tra và mở dashboard
+
+Tạo môi trường bằng `python -m venv .venv`. Kích hoạt trong PowerShell bằng
+`.\\.venv\\Scripts\\Activate.ps1` hoặc trên macOS/Linux bằng `source .venv/bin/activate`.
+Hướng dẫn chi tiết ở reports/huong-dan-dashboard-papi.md.
 
 ~~~sh
-python -m pip install -r requirements.lock
+python --version
+python -m pip install {" ".join(_package_pins(root))}
 python scripts/deliverables/demo_smoke.py
+python -m streamlit run app.py
+~~~
+
+Dừng dashboard bằng Ctrl+C trước khi nhập lệnh tiếp theo trong cùng cửa sổ.
+
+### 2B. Chạy lại ba notebook
+
+Dùng môi trường ở mục 2A. Các lệnh lưu bản mới có hậu tố `_chay_lai`, giữ nguyên tệp nộp.
+
+~~~sh
 python -m nbconvert --to notebook --execute {PREPROCESSING_NOTEBOOK} --output {Path(PREPROCESSING_NOTEBOOK).stem}_chay_lai
 python -m nbconvert --to notebook --execute {ANALYSIS_NOTEBOOK} --output {Path(ANALYSIS_NOTEBOOK).stem}_chay_lai
 python -m nbconvert --to notebook --execute {EXTENDED_NOTEBOOK} --output {Path(EXTENDED_NOTEBOOK).stem}_chay_lai
-python -m streamlit run app.py
 ~~~
 
 Mỗi notebook có thể chạy từ kernel mới. Mục 7.2 của báo cáo ghi số ô mã của từng
@@ -509,6 +524,17 @@ Dùng python scripts/data/check_data.py --write-coverage để tạo lại bản
 
 3. TÁI LẬP SỐ LIỆU VÀ THỐNG KÊ KẾT QUẢ PHÂN CỤM
 --------------------------------------------------------------------------------
+**Chạy đầy đủ trên bản sao.** Giải nén ZIP vào thư mục khác, mở terminal ở thư mục
+chứa app.py của bản sao và dùng lại môi trường Python đã cài ở mục 2A.
+Các lệnh dưới đây ghi lại kết quả. Sau đó, demo_smoke.py sẽ báo khác checksum
+nếu tệp đã thay đổi. Hãy kiểm tra checksum trên bản nguyên gốc ở mục 2A.
+Không sửa MANIFEST.json để bỏ qua cảnh báo.
+
+Bước đo hiệu năng thử đến 1.000.000 điểm. Muốn bỏ phép đo này, thay lệnh
+`python scripts/analysis/cluster_evaluation.py` trong khối dưới bằng
+`python scripts/analysis/cluster_evaluation.py --skip-timing`. Khi đó, các bảng
+thời gian vẫn là kết quả đã lưu của nhóm.
+
 ~~~sh
 python scripts/data/build_panel.py
 python scripts/data/build_scale_metadata.py
@@ -648,10 +674,10 @@ def verify_report_fields(data: bytes) -> None:
         raise ValueError("Mục lục hoặc danh mục Word chưa đầy đủ/không khớp thân bài; chạy update_report_fields.py để cập nhật trường và số trang.")
 
 
-def _trimmed_requirements(root: Path) -> bytes:
+def _package_pins(root: Path) -> list[str]:
     lines = (root / "requirements.txt").read_text(encoding="utf-8").splitlines()
     pins = {line.split("==", 1)[0]: line for line in lines if "==" in line}
-    return ("\n".join(pins[pkg] for pkg in PACKAGED_REQUIREMENTS) + "\n").encode("utf-8")
+    return [pins[pkg] for pkg in PACKAGED_REQUIREMENTS]
 
 
 def build_package(
@@ -678,8 +704,6 @@ def build_package(
     for path, data in payload.items():
         verify_result_csv(path, data)
 
-    payload["requirements.lock"] = _trimmed_requirements(root)
-    mtimes["requirements.lock"] = now_dt
     report = REPORT_NAME
     if report_source is not None:
         payload[report] = report_source.read_bytes()
@@ -687,7 +711,7 @@ def build_package(
     verify_report_fields(payload[report])
 
     refs = tuple(relative for relative in RAW_REFERENCES if relative in sources)
-    payload["README.md"] = instructions(source_references=refs).encode("utf-8")
+    payload["README.md"] = instructions(root=root, source_references=refs).encode("utf-8")
     files["README.md"] = "Hướng dẫn mở và chạy lại đồ án"
     mtimes["README.md"] = now_dt
 

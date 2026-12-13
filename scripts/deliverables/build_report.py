@@ -39,6 +39,7 @@ from scripts.common.papi_pred_common import load_config  # noqa: E402
 from scripts.deliverables.academic_references import REFERENCES  # noqa: E402
 from scripts.deliverables.report_style import apply_reference_style  # noqa: E402
 from sting import STING  # noqa: E402
+from scripts.analysis.stakeholder_summary import health_sensitivity  # noqa: E402
 from scripts.analysis.sting_walkthrough import walkthrough_evidence  # noqa: E402
 from scripts.deliverables.sting_evidence import province_evidence  # noqa: E402
 
@@ -1335,6 +1336,7 @@ groups_2024 = [
     np.asarray([[float(row[axis]) for axis in axes] for row in observed if row["grid_status"] in statuses])
     for statuses in ({"in_cluster"}, {"sparse_cell"})
 ]
+sensitivity_61 = health_sensitivity(pd.read_csv(ROOT / "results/papi_observed_grid_2024.csv"))
 core_cutoffs = np.quantile(groups_2024[0][:, 1], [0.25, 0.75])
 health_cutoff = core_cutoffs[0] - (core_cutoffs[1] - core_cutoffs[0]) / 2
 below_cutoff = [int((points[:, 1] < health_cutoff).sum()) for points in groups_2024]
@@ -1365,6 +1367,26 @@ body(
     "Nhóm ngoài vùng dày có trung vị 4.2 cao hơn nhưng trung vị 6.1 thấp hơn Cụm 2. "
     "Tỷ lệ dưới mốc y tế cũng cao hơn ở nhóm ngoài vùng dày. Ngay trong Cụm 2 vẫn có "
     f"{below_cutoff[0]} tỉnh dưới mốc, vì vậy nhóm đọc điểm trên từng trục cùng với nhãn STING."
+)
+
+body(
+    f"Bảng {TABLE_NO[0] + 1} cho thấy độ nhạy của mốc 6.1. Nhóm dùng T = Q1 − k × (Q3 − Q1), chọn k = 0,50 để tạo khoảng đệm "
+    "nửa khoảng tứ phân vị dưới Q1. Đây là quy ước rà soát hồi cứu. Khi thay k, nhóm giữ nguyên "
+    "nhãn STING và đếm điểm 6.1 dưới T trước khi làm tròn.",
+    keep_with_next=True,
+)
+report_table(
+    ["Hệ số k", "Mốc T", "Dưới T trong Cụm 2", "Dưới T ngoài vùng dày"],
+    [[vi(r.k, 2), vi(r.cutoff, 4), f"{r.inside}/{r.n_inside}", f"{r.outside}/{r.n_outside}"]
+     for r in sensitivity_61.itertuples()],
+    [2.6, 2.8, 5.3, 5.8],
+    "Độ nhạy của số tỉnh dưới mốc 6.1 khi thay hệ số k năm 2024",
+    keep_together=True,
+)
+body(
+    "Hai hệ số 0,50 và 0,75 cho cùng số tỉnh dưới mốc ở mỗi nhóm. Khi tăng k lên 1,00, "
+    "số tỉnh dưới mốc trong Cụm 2 giảm từ 7 xuống 3. Vì vậy, số tỉnh cần xem xét phụ thuộc "
+    "vào mốc mô tả, ngay cả khi lưới giữ nguyên."
 )
 
 h2("5.4. Chuyển trạng thái 2023–2024")

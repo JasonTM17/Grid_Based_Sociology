@@ -13,6 +13,7 @@ from scripts.analysis.stakeholder_summary import (
     OUT_FIG,
     OUT_MD,
     build_stakeholder_tables,
+    health_sensitivity,
     compute_core_benchmarks,
 )
 from scripts.common.papi_pred_common import ROOT
@@ -31,9 +32,9 @@ def test_stakeholder_summary_covers_all_63_provinces_and_counts_match():
     assert int(transitions["n_provinces"].sum()) == 63
 
     counts_by_group = dict(zip(group_stats["action_group"], group_stats["n_provinces"]))
-    assert counts_by_group["Vùng lõi ổn định (Cụm 2)"] == 48
-    assert counts_by_group["Biên bứt phá vượt chuẩn"] == 8
-    assert counts_by_group["Ưu tiên cải thiện Y tế 6.1"] == 5
+    assert counts_by_group["Trong vùng dày (Cụm 2)"] == 48
+    assert counts_by_group["Ngoài vùng dày phía điểm cao"] == 8
+    assert counts_by_group["Ngoài vùng dày, 6.1 thấp"] == 5
     assert counts_by_group["Thiếu dữ liệu 2024"] == 2
     assert len(benchmarks_14y) == 5
     assert data["n_forecast_matched"] == 59
@@ -66,8 +67,8 @@ def test_stakeholder_separates_frontier_from_low_health_without_hardcoding():
     summary: pd.DataFrame = data["summary"]
     bench = data["bench"]
 
-    frontier = summary.loc[summary["action_group"].eq("Biên bứt phá vượt chuẩn")]
-    priority = summary.loc[summary["action_group"].eq("Ưu tiên cải thiện Y tế 6.1")]
+    frontier = summary.loc[summary["action_group"].eq("Ngoài vùng dày phía điểm cao")]
+    priority = summary.loc[summary["action_group"].eq("Ngoài vùng dày, 6.1 thấp")]
 
     assert (frontier["grid_status"] == "sparse_cell").all()
     assert (frontier["sd_4_2"] >= bench["med_42"]).all()
@@ -127,6 +128,13 @@ def test_stakeholder_excel_sheet_and_toc_table_are_consistent():
     assert "PapiStakeholder2024" in ws.tables
     assert ws.tables["PapiStakeholder2024"].ref == "A5:P68"
     assert "1,8791" in ws["A4"].value
+    assert ws["A4"].hyperlink.location == "'Thống kê 63 tỉnh 2024'!A70"
+    expected = health_sensitivity(pd.read_csv(OUT_CSV))
+    for i, trial in enumerate(expected.itertuples(), 72):
+        assert [ws.cell(i, j).value for j in range(1, 7)] == pytest.approx([
+            trial.k, trial.cutoff, trial.inside, trial.outside,
+            trial.inside / trial.n_inside, trial.outside / trial.n_outside,
+        ])
     assert Counter(cell.value for cell in ws["C"][5:68]) == {
         "Trong vùng dày (Cụm 2)": 48,
         "Ngoài vùng dày phía điểm cao": 8,
@@ -147,3 +155,14 @@ def test_stakeholder_excel_sheet_and_toc_table_are_consistent():
     )
     assert "PapiDanhMuc" in ws_toc.tables
     assert ws_toc.tables["PapiDanhMuc"].ref == f"A5:F{ws_toc.max_row}"
+
+
+def test_health_sensitivity_counts_unrounded_values_on_fixed_groups():
+    data = build_stakeholder_tables(ROOT)
+    trials = data["sensitivity"]
+    assert trials.k.tolist() == [0.25, 0.50, 0.75, 1.00]
+    assert trials.cutoff.round(4).tolist() == [1.9010, 1.8791, 1.8572, 1.8353]
+    assert trials.inside.tolist() == [9, 7, 7, 3]
+    assert trials.outside.tolist() == [7, 5, 5, 5]
+    assert trials.n_inside.eq(48).all() and trials.n_outside.eq(13).all()
+    assert trials.cutoff.iloc[1] == pytest.approx(data["bench"]["lower_61_fence"])

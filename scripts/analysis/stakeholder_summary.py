@@ -55,24 +55,23 @@ OUT_MD = ROOT / "results" / "stakeholder_summary.md"
 OUT_FIG = ROOT / "results" / "figs" / "stakeholder_quadrants_2024.png"
 
 ACTION_GROUP_ORDER = [
-    "Biên bứt phá vượt chuẩn",
-    "Vùng lõi ổn định (Cụm 2)",
-    "Ưu tiên cải thiện Y tế 6.1",
-    "Ngoại vi biến động khác",
+    "Ngoài vùng dày phía điểm cao",
+    "Trong vùng dày (Cụm 2)",
+    "Ngoài vùng dày, 6.1 thấp",
+    "Ngoài vùng dày, trường hợp khác",
     "Thiếu dữ liệu 2024",
 ]
 
 ACTION_GROUP_COLORS = {
-    "Biên bứt phá vượt chuẩn": PALETTE["blue"],
-    "Vùng lõi ổn định (Cụm 2)": PALETTE["green"],
-    "Ưu tiên cải thiện Y tế 6.1": "#D55E00",
-    "Ngoại vi biến động khác": PALETTE["purple"],
+    "Ngoài vùng dày phía điểm cao": PALETTE["blue"],
+    "Trong vùng dày (Cụm 2)": PALETTE["green"],
+    "Ngoài vùng dày, 6.1 thấp": "#D55E00",
+    "Ngoài vùng dày, trường hợp khác": PALETTE["purple"],
     "Thiếu dữ liệu 2024": PALETTE["gray"],
 }
 
 
-# Saved result files retain their historical labels for reproducibility.
-# Display labels describe positions in the reference grid and score ranges.
+# Normalize legacy exports on input. New CSVs, workbooks and views share descriptive labels.
 CUSTOMER_GROUP_LABELS = {
     "Biên bứt phá vượt chuẩn": "Ngoài vùng dày phía điểm cao",
     "Vùng lõi ổn định (Cụm 2)": "Trong vùng dày (Cụm 2)",
@@ -80,6 +79,7 @@ CUSTOMER_GROUP_LABELS = {
     "Ngoại vi biến động khác": "Ngoài vùng dày, trường hợp khác",
     "Thiếu dữ liệu 2024": "Thiếu dữ liệu 2024",
 }
+CUSTOMER_GROUP_LABELS.update({label: label for label in ACTION_GROUP_ORDER})
 _CUSTOMER_TEXT = {
     "action_group": CUSTOMER_GROUP_LABELS,
     "action_subtier": {
@@ -150,6 +150,25 @@ def compute_core_benchmarks(observed_2024: pd.DataFrame) -> dict[str, float]:
     }
 
 
+def health_sensitivity(observed: pd.DataFrame) -> pd.DataFrame:
+    """Vary only the retrospective 6.1 cutoff, keeping observed grid assignments fixed."""
+    eligible = observed.dropna(subset=["sd_4_2", "sd_6_1"])
+    inside = eligible.loc[eligible.grid_status.eq("in_cluster"), "sd_6_1"]
+    outside = eligible.loc[eligible.grid_status.eq("sparse_cell"), "sd_6_1"]
+    if inside.empty or outside.empty:
+        raise ValueError("Cần điểm quan sát ở cả trong và ngoài vùng dày.")
+    q1, q3 = inside.quantile([0.25, 0.75])
+    rows = []
+    for k in (0.25, 0.50, 0.75, 1.00):
+        cutoff = q1 - k * (q3 - q1)
+        rows.append({
+            "k": k, "cutoff": float(cutoff),
+            "inside": int(inside.lt(cutoff).sum()), "n_inside": len(inside),
+            "outside": int(outside.lt(cutoff).sum()), "n_outside": len(outside),
+        })
+    return pd.DataFrame(rows)
+
+
 def _classify_row(row: pd.Series, bench: dict[str, float]) -> tuple[str, str, str]:
     status = str(row["grid_status"])
     sd42 = row["sd_4_2"]
@@ -170,18 +189,18 @@ def _classify_row(row: pd.Series, bench: dict[str, float]) -> tuple[str, str, st
     if status == "in_cluster":
         if years_scored == 14 and years_c2 == 14:
             return (
-                "Vùng lõi ổn định (Cụm 2)",
+                "Trong vùng dày (Cụm 2)",
                 "Chuẩn tham chiếu 14/14 năm",
                 "Duy trì ổn định dài hạn và dùng làm điểm chuẩn đối sánh (benchmark).",
             )
         if float(sd61) < fence_61:
             return (
-                "Vùng lõi ổn định (Cụm 2)",
+                "Trong vùng dày (Cụm 2)",
                 "Trong cụm nhưng rìa dưới Y tế 6.1",
                 "Theo dõi sát y tế công lập 6.1 vì điểm nằm dưới ngưỡng phân vị lõi dù vẫn ở ô dày.",
             )
         return (
-            "Vùng lõi ổn định (Cụm 2)",
+            "Trong vùng dày (Cụm 2)",
             "Lõi ổn định chuẩn",
             "Duy trì cân bằng giữa kiểm soát tham nhũng (4.2) và y tế công lập (6.1).",
         )
@@ -189,12 +208,12 @@ def _classify_row(row: pd.Series, bench: dict[str, float]) -> tuple[str, str, st
     if float(sd61) < fence_61:
         if float(sd42) >= med_42:
             return (
-                "Ưu tiên cải thiện Y tế 6.1",
+                "Ngoài vùng dày, 6.1 thấp",
                 "Lệch pha: 4.2 đạt/vượt chuẩn, 6.1 tụt sâu",
                 "Rà soát các thành phần của chỉ tiêu y tế công lập 6.1 và xác minh bằng dữ liệu địa phương.",
             )
         return (
-            "Ưu tiên cải thiện Y tế 6.1",
+            "Ngoài vùng dày, 6.1 thấp",
             "Thấp hơn lõi trên cả 2 trục (đặc biệt 6.1)",
             "Ưu tiên rà soát toàn diện chất lượng y tế công lập 6.1 và kiểm soát tham nhũng 4.2.",
         )
@@ -202,18 +221,18 @@ def _classify_row(row: pd.Series, bench: dict[str, float]) -> tuple[str, str, st
     if float(sd42) >= med_42:
         if float(sd61) >= med_61:
             return (
-                "Biên bứt phá vượt chuẩn",
+                "Ngoài vùng dày phía điểm cao",
                 "Vượt trội kép (4.2 & 6.1 > trung vị lõi)",
                 "Khảo sát điển hình quản trị tốt trên cả hai trục để chia sẻ kinh nghiệm liên tỉnh.",
             )
         return (
-            "Biên bứt phá vượt chuẩn",
+            "Ngoài vùng dày phía điểm cao",
             "Dẫn đầu trục 4.2 (6.1 quanh vùng cụm)",
             "Nhân rộng thực hành tốt về kiểm soát tham nhũng trong dịch vụ công 4.2 và giữ ổn định y tế 6.1.",
         )
 
     return (
-        "Ngoại vi biến động khác",
+        "Ngoài vùng dày, trường hợp khác",
         "Ô thưa ngoài lõi khác",
         "Theo dõi thêm biến động hai trục qua các kỳ khảo sát tiếp theo.",
     )
@@ -234,9 +253,9 @@ def _transition_2023_2024_label(c2023: float, c2024: float, action_group: str) -
     if c23 != 2 and c24 == 2:
         return "Vào Cụm 2 từ ngoài lõi"
     if c23 == 2 and c24 == -1:
-        if action_group == "Biên bứt phá vượt chuẩn":
+        if action_group == "Ngoài vùng dày phía điểm cao":
             return "Rời Cụm 2 lên biên bứt phá"
-        if action_group == "Ưu tiên cải thiện Y tế 6.1":
+        if action_group == "Ngoài vùng dày, 6.1 thấp":
             return "Rời Cụm 2 xuống rìa Y tế 6.1"
         return "Rời Cụm 2 sang ô thưa khác"
     return f"Chuyển {c23} → {c24}"
@@ -350,6 +369,7 @@ def build_stakeholder_tables(root: Path = ROOT) -> dict[str, object]:
         axis=1,
     )
 
+    summary = customer_display_frame(summary)
     order_map = {name: idx for idx, name in enumerate(ACTION_GROUP_ORDER)}
     summary["_group_rank"] = summary["action_group"].map(order_map).fillna(99)
     summary = (
@@ -451,6 +471,7 @@ def build_stakeholder_tables(root: Path = ROOT) -> dict[str, object]:
         "density_stats": density_stats,
         "core_low_61": core_low_61,
         "bench": bench,
+        "sensitivity": health_sensitivity(summary),
         "transitions": transitions,
         "benchmarks_14y": benchmarks_14y,
         "watchlist": watchlist,
@@ -465,10 +486,10 @@ def make_stakeholder_figure(data: dict[str, object], out_path: Path = OUT_FIG) -
     bench: dict[str, float] = data["bench"]  # type: ignore[assignment]
 
     scored = summary.loc[summary["grid_status"].ne("missing_score")].copy()
-    core = scored.loc[scored["action_group"].eq("Vùng lõi ổn định (Cụm 2)")]
+    core = scored.loc[scored["action_group"].eq("Trong vùng dày (Cụm 2)")]
     bench_14 = scored.loc[scored["action_subtier"].eq("Chuẩn tham chiếu 14/14 năm")]
-    frontier = scored.loc[scored["action_group"].eq("Biên bứt phá vượt chuẩn")]
-    priority = scored.loc[scored["action_group"].eq("Ưu tiên cải thiện Y tế 6.1")]
+    frontier = scored.loc[scored["action_group"].eq("Ngoài vùng dày phía điểm cao")]
+    priority = scored.loc[scored["action_group"].eq("Ngoài vùng dày, 6.1 thấp")]
     missing = summary.loc[summary["action_group"].eq("Thiếu dữ liệu 2024")]
 
     # Vị trí nhãn theo tọa độ dữ liệu để đảm bảo tách biệt hoàn toàn giữa các điểm và đường ngưỡng
@@ -511,7 +532,7 @@ def make_stakeholder_figure(data: dict[str, object], out_path: Path = OUT_FIG) -
             core["sd_4_2"],
             core["sd_6_1"],
             s=46,
-            color=ACTION_GROUP_COLORS["Vùng lõi ổn định (Cụm 2)"],
+            color=ACTION_GROUP_COLORS["Trong vùng dày (Cụm 2)"],
             alpha=0.72,
             edgecolors="white",
             linewidths=0.6,
@@ -533,7 +554,7 @@ def make_stakeholder_figure(data: dict[str, object], out_path: Path = OUT_FIG) -
             frontier["sd_4_2"],
             frontier["sd_6_1"],
             s=80,
-            color=ACTION_GROUP_COLORS["Biên bứt phá vượt chuẩn"],
+            color=ACTION_GROUP_COLORS["Ngoài vùng dày phía điểm cao"],
             marker="D",
             edgecolors="white",
             linewidths=0.8,
@@ -544,7 +565,7 @@ def make_stakeholder_figure(data: dict[str, object], out_path: Path = OUT_FIG) -
             priority["sd_4_2"],
             priority["sd_6_1"],
             s=84,
-            color=ACTION_GROUP_COLORS["Ưu tiên cải thiện Y tế 6.1"],
+            color=ACTION_GROUP_COLORS["Ngoài vùng dày, 6.1 thấp"],
             marker="s",
             edgecolors="white",
             linewidths=0.8,
@@ -629,14 +650,14 @@ def make_stakeholder_figure(data: dict[str, object], out_path: Path = OUT_FIG) -
 
         # Panel (b1): Trung vị hai trục PAPI 2024 giữa 3 nhóm có điểm
         scored_groups = group_stats.loc[group_stats["action_group"].isin([
-            "Biên bứt phá vượt chuẩn",
-            "Vùng lõi ổn định (Cụm 2)",
-            "Ưu tiên cải thiện Y tế 6.1",
+            "Ngoài vùng dày phía điểm cao",
+            "Trong vùng dày (Cụm 2)",
+            "Ngoài vùng dày, 6.1 thấp",
         ])].copy()
         short_names = {
-            "Biên bứt phá vượt chuẩn": "Ngoài vùng dày,\nphía điểm cao",
-            "Vùng lõi ổn định (Cụm 2)": "Trong vùng dày",
-            "Ưu tiên cải thiện Y tế 6.1": "Ngoài vùng dày,\n6.1 thấp",
+            "Ngoài vùng dày phía điểm cao": "Ngoài vùng dày,\nphía điểm cao",
+            "Trong vùng dày (Cụm 2)": "Trong vùng dày",
+            "Ngoài vùng dày, 6.1 thấp": "Ngoài vùng dày,\n6.1 thấp",
         }
         x_tick_labels = [
             f"{short_names[g]}\n(n={int(n)})"
@@ -738,6 +759,16 @@ def write_stakeholder_markdown(data: dict[str, object], out_path: Path = OUT_MD)
         "Tỷ lệ dưới mốc 6.1 cao hơn ở nhóm ngoài vùng dày. Bảy trong 12 tỉnh dưới mốc vẫn thuộc Cụm 2, "
         "nên cần đối chiếu điểm 6.1 ở cả hai nhóm. Chênh lệch trung vị mô tả các nhóm được hình thành "
         "từ chính hai điểm 4.2 và 6.1. Mốc 6.1 được tính hồi cứu trên đặc trưng của Cụm 2 năm 2024.",
+        "",
+        "### Độ nhạy của mốc 6.1 năm 2024",
+        "",
+        "Giữ nguyên nhãn và đếm điểm 6.1 dưới Q1 − k × IQR. Q1 và IQR lấy từ Cụm 2. "
+        "Nhóm chọn nửa IQR làm khoảng đệm dưới Q1 để rà soát hồi cứu. Đây là quy ước mô tả.",
+        "",
+        "| k | Mốc 6.1 | Trong Cụm 2 | Ngoài vùng dày |",
+        "|---:|---:|---:|---:|",
+        *(f"| {r.k:.2f} | {r.cutoff:.4f} | {r.inside}/{r.n_inside} | {r.outside}/{r.n_outside} |"
+          for r in data["sensitivity"].itertuples()),
         "",
         "### Bốn nhóm mô tả trên 63 tỉnh",
         "",
@@ -854,11 +885,12 @@ def update_excel_workbook(
 
     wb = openpyxl.load_workbook(xlsx_path)
     sheet_name = "Thống kê 63 tỉnh 2024"
+    position = wb.sheetnames.index(sheet_name) if sheet_name in wb.sheetnames else 1
     for existing in wb.worksheets:
         if existing.title == sheet_name or "PapiStakeholder2024" in existing.tables:
             wb.remove(existing)
 
-    ws = wb.create_sheet(title=sheet_name, index=1)
+    ws = wb.create_sheet(title=sheet_name, index=position)
     ws.views.sheetView[0].showGridLines = False
 
     white_fill = PatternFill("solid", fgColor="FFFFFF")
@@ -959,6 +991,41 @@ def update_excel_workbook(
     )
     ws.add_table(table)
     ws.freeze_panes = "A6"
+
+    # Keep the province table and its filters intact. Use numeric cells below it.
+    from openpyxl.worksheet.hyperlink import Hyperlink
+
+    offset = ws.max_row + 2
+    ws["A4"].value += f"  ·  Xem độ nhạy ở dòng {offset} ↓"
+    ws["A4"].hyperlink = Hyperlink(ref="A4", location=f"'{sheet_name}'!A{offset}")
+    ws["A4"].font = Font(name="Arial", size=10, color="106968", underline="single")
+    sensitivity = health_sensitivity(summary)
+    for row, title in (
+        (offset, "Độ nhạy của mốc 6.1 năm 2024   |   T = Q1 − k × IQR"),
+        (offset + 6, "Tính Q1 và IQR từ Cụm 2. Đếm điểm dưới T trước khi làm tròn. Hai tỉnh thiếu điểm được tách riêng."),
+        (offset + 7, "Dòng tô màu dùng k = 0,50 để rà soát hồi cứu. Thay đổi k giữ nguyên ô và nhãn STING."),
+    ):
+        ws.merge_cells(start_row=row, end_row=row, start_column=1, end_column=8)
+        cell = ws.cell(row, 1, title)
+        cell.fill = PatternFill("solid", fgColor="143B52" if row == offset else "EFF5F8")
+        cell.font = Font(name="Arial", size=11, bold=row == offset, color="FFFFFF" if row == offset else "183D52")
+        cell.alignment = Alignment(vertical="center", indent=1, wrap_text=True)
+        ws.row_dimensions[row].height = 32
+    ni, no = sensitivity.loc[0, ["n_inside", "n_outside"]].astype(int)
+    rows = [("k", "Mốc 6.1", "Cụm 2 dưới mốc", "Ngoài vùng dày dưới mốc", "Tỷ lệ trong", "Tỷ lệ ngoài")]
+    rows.extend((r.k, r.cutoff, r.inside, r.outside, r.inside / r.n_inside, r.outside / r.n_outside)
+                for r in sensitivity.itertuples())
+    for i, values in enumerate(rows):
+        row = offset + i + 1
+        ws.row_dimensions[row].height = 28
+        for j, value in enumerate(values, 1):
+            cell = ws.cell(row, j, value)
+            cell.font = Font(name="Arial", size=10, bold=i == 0 or values[0] == 0.5, color="133950")
+            fill = "C4E8E2" if values[0] == 0.5 else ("E1ECF2" if i == 0 else "F6F9FB")
+            cell.fill = PatternFill("solid", fgColor=fill)
+            cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            if i:
+                cell.number_format = ("0.00", "0.0000", f'0"/{ni}"', f'0"/{no}"', "0.0%", "0.0%")[j - 1]
 
     ws_toc = wb["Mục lục"]
     csv_col = 6

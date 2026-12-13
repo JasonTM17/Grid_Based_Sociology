@@ -170,7 +170,7 @@ def test_report_uses_the_user_final_template_geometry():
         ".//{http://schemas.openxmlformats.org/officeDocument/2006/math}oMath"
     )
     assert not omml_nodes
-    assert len(report.tables) == 15  # Thirteen numbered tables plus the roster and abbreviations.
+    assert len(report.tables) == 16  # Fourteen numbered tables plus the roster and abbreviations.
     body_xml_text = "".join(t.text or "" for t in report.element.body.findall(f".//{qn('w:t')}"))
     assert "Wei Wang, Jiong Yang" in body_xml_text and "Muntz" in body_xml_text
     assert "https://www.vldb.org/conf/1997/P186.PDF" in body_xml_text
@@ -416,13 +416,15 @@ def test_unified_pptx_exists_notes_and_content():
         term in visible[4]
         for term in ("Agglomerative Ward", "GMM full", "0,874", "0,707", "869/869")
     )
-    # Hai dòng mới của slide 5: đánh giá sau phân cụm; ablation và hiệu năng.
-    # Số mili giây trong dòng hiệu năng lấy từ CSV lúc dựng slide nên không ghim ở đây.
-    missing = [
-        term for term in ("Đánh giá sau phân cụm", "0,361", "0,445", "0,218", "0,647", "0,457", "Ablation", "Hiệu năng", "50/61")
-        if term not in visible[4]
-    ]
-    assert not missing, f"Slide 5 thiếu nội dung đánh giá sau phân cụm: {missing}"
+    notes5 = presentation.slides[4].notes_slide.notes_text_frame.text
+    assert len(visible[4].split()) < 135
+    assert all(term in visible[4] for term in ("0,366", "0,457", "631 điểm", "200 lần"))
+    assert all(term not in visible[4] for term in ("Ablation", "Hiệu năng", "0,361"))
+    for term in ("Đánh giá sau phân cụm", "0,361", "0,445", "0,218", "0,647", "0,457",
+                 "Ablation", "Hiệu năng", "50/61", "DB [9]", "CH [10]"):
+        assert term in notes5, f"Ghi chú slide 5 thiếu {term}"
+    notes11 = presentation.slides[10].notes_slide.notes_text_frame.text
+    assert all(term in notes11 for term in ("1,9010", "1,8791", "1,8572", "1,8353", "9/48", "3/48"))
     assert all(
         term in visible[10]
         for term in (
@@ -1134,7 +1136,7 @@ def test_report_cites_all_figures_and_tables_in_prose():
                 continue
             cited_refs.update(nums)
     assert fig_caps == 21
-    assert tbl_caps == 13
+    assert tbl_caps == 14
     assert prose_figs == set(range(1, fig_caps + 1)), f"Tham chiếu hình lệch: {sorted(prose_figs)}"
     assert prose_tbls == set(range(1, tbl_caps + 1)), f"Tham chiếu bảng lệch: {sorted(prose_tbls)}"
     assert ref_nums == set(range(1, 19)), f"Tài liệu tham khảo thiếu hoặc lệch: {sorted(ref_nums)}"
@@ -1594,6 +1596,24 @@ def test_report_code_excerpts_match_the_implementation(chapter, source_file, exp
             source_lines[offset:offset + len(lines)] == lines
             for offset in range(len(source_lines) - len(lines) + 1)
         ), excerpt
+
+
+def test_report_and_notebook_agree_on_health_cutoff_sensitivity(submission_notebook):
+    observed = pd.read_csv(ROOT / "results/papi_observed_grid_2024.csv")
+    inside = observed.loc[observed.cluster.eq(2), "sd_6_1"]
+    outside = observed.loc[observed.cluster.eq(-1), "sd_6_1"]
+    q1, q3 = inside.quantile([0.25, 0.75])
+    expected = []
+    for k in (0.25, 0.5, 0.75, 1.0):
+        t = q1 - k * (q3 - q1)
+        expected.append([_vi(k, 2), _vi(t, 4), f"{inside.lt(t).sum()}/{len(inside)}",
+                         f"{outside.lt(t).sum()}/{len(outside)}"])
+    word = _report_table_rows(Document(REPORT_DOCX), "Độ nhạy của số tỉnh dưới mốc 6.1 khi thay hệ số k năm 2024")
+    assert word == expected
+    cell = _code_cell_starting(submission_notebook, "# [Phần 5c]")
+    tables = ["".join(out.get("data", {}).get("text/markdown", [])) for out in cell["outputs"]]
+    rendered, = [v for v in tables if "Mốc T" in v and "Trong Cụm 2" in v]
+    assert [[cell.strip() for cell in row.strip("|").split("|")] for row in rendered.splitlines()[2:]] == expected
 
 
 def test_historical_silhouette_uses_same_period_across_deliverables():

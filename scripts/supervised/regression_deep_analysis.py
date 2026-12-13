@@ -921,7 +921,9 @@ def run_study(root: Path = ROOT, *, write_outputs: bool = True) -> dict[str, Any
             if pc in stake_2024.index:
                 row_s = stake_2024.loc[pc]
                 actual_outside[idx_i] = str(row_s["grid_status"]) != "in_cluster"
-                actual_low61[idx_i] = str(row_s["action_group"]) == "Ưu tiên cải thiện Y tế 6.1"
+                actual_low61[idx_i] = row_s["action_group"] in {
+                    "Ngoài vùng dày, 6.1 thấp", "Ưu tiên cải thiện Y tế 6.1",
+                }
 
     conformal_df = pd.DataFrame(
         {

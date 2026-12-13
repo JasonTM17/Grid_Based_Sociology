@@ -44,6 +44,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 from preprocessing import scale_audit, score_columns  # noqa: E402
 from sting import STING  # noqa: E402
+from scripts.analysis.stakeholder_summary import health_sensitivity  # noqa: E402
 from scripts.analysis.sting_walkthrough import walkthrough_evidence  # noqa: E402
 from scripts.deliverables.sting_evidence import province_evidence  # noqa: E402
 from scripts.analysis.panel_inference import evaluate_subspace_fdr  # noqa: E402
@@ -99,6 +100,29 @@ def build_evidence() -> dict:
     if any(sum(c.count for c in cells.values()) != len(syn_x) for cells in syn_grid.cells_.values()):
         raise ValueError("Synthetic count conservation failed")
     observed = pd.read_csv(ROOT / "results/papi_observed_grid_2024.csv")
+    sensitivity = health_sensitivity(observed)
+    robustness = pd.read_csv(ROOT / "results/rigor_unsupervised_baselines.csv")
+    historical = robustness.loc[
+        robustness.section.eq("common_sample_silhouette") & robustness.dataset.eq("2011-2023 (n=808)")
+    ].set_index("method", verify_integrity=True)
+    boot = robustness.loc[robustness.section.eq("province_bootstrap_200")].set_index("method", verify_integrity=True)
+    methods = [
+        ("STING (3/4/5/2)", "STING (16 × 16)"), ("KMeans (k=2)", "K-Means (k = 2)"),
+        ("Agglomerative Ward (k=3)", "Agglomerative Ward"),
+        ("GMM full (k=3)", "GMM full"), ("DBSCAN (eps=0.2, min_samples=5)", "DBSCAN (ε = 0,2)"),
+    ]
+    comparison_five = []
+    for method, label in methods:
+        row = historical.loc[method]
+        if row.n_common != common.sum():
+            raise ValueError(f"Mẫu đối chiếu không khớp ở {method}")
+        comparison_five.append({
+            "method": label, "clusters": int(row.k), "noise": float(row.noise_ratio),
+            "silhouette": float(row.silhouette_common),
+            "retention": float(boot.loc[method, "retention_mean"]) if method in boot.index else None,
+            "ari": float(boot.loc[method, "ari_full_vs_sting"]) if method in boot.index else None,
+            "db": float(row.davies_bouldin), "ch": float(row.calinski_harabasz),
+        })
     stake = pd.read_csv(ROOT / "results/stakeholder_province_summary_2024.csv")
     core = stake.loc[stake.cluster.eq(2)]
     q1, q3 = core.sd_6_1.quantile([0.25, 0.75])
@@ -448,6 +472,7 @@ def build_evidence() -> dict:
                "synthetic_clusters": len(set(syn_labels[syn_labels >= 0])), "synthetic_noise": int((syn_labels == -1).sum()),
                "observed": _records(observed), "stakeholders": _records(stake),
                "groups": groups, "threshold_61": lower, "core_median_42": core_median_42,
+               "health_sensitivity": sensitivity.to_dict("records"), "comparison_five": comparison_five,
                "health_by_zone": health_by_zone, "min_count_comparison": compare_min_counts(panel, config),
                "grid_raw_lo": raw_lo.tolist(), "grid_raw_step": raw_step.tolist(),
                "transitions": transitions, "transition_n": len(codes), "trace": trace,
