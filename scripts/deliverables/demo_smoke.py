@@ -149,7 +149,7 @@ if PACKAGE_LAYOUT:
     except Exception as e:
         check("checksum goi giai nen", False, str(e))
 else:
-    file_nonempty("reports/on-tap/qa_final.md", min_bytes=500)
+    file_nonempty("reports/huong-dan-dashboard-papi.md", min_bytes=500)
     file_nonempty("submissions/Nhom15_STING_PAPI.zip", min_bytes=500)
 
 try:

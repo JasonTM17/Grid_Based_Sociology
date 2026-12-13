@@ -66,6 +66,10 @@ data/raw/mendeley/Replication_package/data/*
 # Tài liệu nội bộ môn học (slide bài giảng của GV — chỉ lưu local, không commit)
 data/raw/course/
 
+# Tài liệu ôn tập và kịch bản trình diễn riêng của nhóm
+/reports/on-tap/
+/scripts/deliverables/resources/submission_demo.md
+
 # Hệ điều hành
 Thumbs.db
 Desktop.ini

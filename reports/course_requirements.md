@@ -70,7 +70,7 @@ Thân báo cáo có bảy chương. Chương 2 giải thích các bước STING 
 - [x] **Phản hồi giữa kỳ đã xử lý** — đã trình bày giữa kỳ và bổ sung thống kê, nhận xét từ kết quả phân cụm (`scripts/analysis/stakeholder_summary.py`).
 - [x] **Trọng số cuối kỳ** — bài giảng nhập môn học máy, trang 10 ghi 8 điểm nhóm và 2 điểm vấn đáp cá nhân.
 - [ ] **Hạn và cổng nộp cuối kỳ chính thức** — theo thông báo của giảng viên trên LMS.
-- [ ] **Phân công vấn đáp cuối kỳ** — nhóm rà soát trước buổi vấn đáp bằng `reports/on-tap/qa_final.md`.
+- [ ] **Phân công vấn đáp cuối kỳ** — mỗi thành viên rà soát phần phụ trách và các số liệu trên slide.
 
 ## Định dạng gói nộp thống nhất
 
@@ -81,7 +81,7 @@ vào `submissions/Nhom15_STING_PAPI.zip` (kèm thư mục giải nén sẵn `sub
 - Thành phần trọng tâm gồm báo cáo Word, slide và [ba notebook](../notebooks/) cho phân tích chính, phân tích mở rộng và tiền xử lý.
 - Mã nguồn, dữ liệu, model và kết quả đi kèm: `src/`, `data/`, `scripts/`, `models/`, `results/`, `reports/`.
 
-`submissions/Nhom15_STING_PAPI/HUONG_DAN.txt` chỉ cách chạy lại các notebook và phân tích. `submissions/Nhom15_STING_PAPI/results/MANIFEST.json` (bên trong gói ZIP) liệt kê tệp kèm theo và mã SHA-256. [Kịch bản thuyết trình 12 slide](on-tap/presentation_script.md)
+`submissions/Nhom15_STING_PAPI/README.md` chỉ cách chạy lại các notebook và phân tích. `submissions/Nhom15_STING_PAPI/results/MANIFEST.json` (bên trong gói ZIP) liệt kê tệp kèm theo và mã SHA-256.
 
 ## Liêm chính học thuật
 
@@ -97,7 +97,7 @@ unsupervised bằng goodness of fit/WCSS/elbow ở tr.25–31; HC/linkage/dendro
 ở tr.32–47. Tr.48 ghi rõ bài tập **cá nhân** trên dữ liệu tổng hợp hai cột,
 KMeans + HC + dendrogram. Không có yêu cầu mới trong PDF này buộc đồ án nhóm
 Topic 6 đổi thuật toán hoặc bổ sung dataset thật. Quy mô PAPI 882×41 vẫn đủ
-ngưỡng hiện có. Xem Q&A 39–45 trong `reports/on-tap/qa_course_concepts.md`.
+ngưỡng hiện có.
 
 Quy trình chính gom các ô dày liên thông ở mức lưới được chọn. Notebook minh
 họa thêm `query_top_down`, phép truy vấn theo mô hình phân phối chuẩn từng
@@ -116,6 +116,4 @@ STING đóng băng nên chỉ đo mức khớp, không đo độ đúng. Quy cá
 `scripts/common/cluster_evaluation.py` (Silhouette từng điểm, đếm cặp, RI kỳ
 vọng, ARI, đồng hồ bấm giờ) và `scripts/analysis/cluster_evaluation.py` (WCSS
 tính từ tâm cụm, Davies–Bouldin, Calinski–Harabasz và NMI gọi từ scikit-learn,
-ablation, các phép đo hiệu năng). Câu hỏi ôn tập liên quan: 51–55
-trong `reports/on-tap/qa_final.md` và 64–66 trong
-`reports/on-tap/qa_course_concepts.md`.
+ablation, các phép đo hiệu năng).

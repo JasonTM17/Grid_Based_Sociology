@@ -1151,8 +1151,8 @@
     },
     {
       "path": "scripts/deliverables/demo_smoke.py",
-      "bytes": 8207,
-      "sha256": "1d88254c792dc1b506b5598651fd73ea64b0729a0c4ffeb9884743eac6cfd49a",
+      "bytes": 8216,
+      "sha256": "9a6ca518c9d5fda1fe4d4dff6cbdb4568d23180c5979f705dbaeba69604befe7",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {

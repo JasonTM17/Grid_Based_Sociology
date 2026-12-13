@@ -1,4 +1,4 @@
-"""Kiểm tra mọi tham chiếu `path:line` trong các file Q&A của repo.
+"""Kiểm tra tham chiếu `path:line` khi có bộ Q&A riêng trên máy.
 
 Hai kiểu tham chiếu được hiểu:
 - khối ``(nguồn: path:line; path:line)`` — qa_final.md, qa_midterm.md;
@@ -176,6 +176,9 @@ def main() -> int:
     warnings: list[str] = []
     checked = 0
     for qa in QA_FILES:
+        if not qa.is_file():
+            errors.append(f"{qa.name}: thiếu tài liệu Q&A cục bộ (không kèm theo bản GitHub)")
+            continue
         text = qa.read_text(encoding="utf-8")
         hard = qa.name in HARD_CONTENT_FILES
         refs, broken_lines = source_refs(text)

@@ -66,7 +66,7 @@ Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 12 slid
 | Notebook tiền xử lý PAPI | [`notebooks/Nhom15_TienXuLy_PAPI.ipynb`](notebooks/Nhom15_TienXuLy_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_TienXuLy_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_TienXuLy_PAPI.ipynb) |
 | Gói ZIP tự chứa toàn đồ án | [`submissions/Nhom15_STING_PAPI.zip`](submissions/Nhom15_STING_PAPI.zip) | [Cách mở và chạy](submissions/Nhom15_STING_PAPI/README.md) · [Kiểm tra ZIP](submissions/verification.json) |
 
-Xem [12 bảng dữ liệu trong Excel](data/processed/DuLieu_STING_PAPI.xlsx). Chạy `python scripts/deliverables/build_processed_workbook.py` sau khi cập nhật CSV để tạo lại bản xem. Trong ZIP, mở `README.md` trước. Kịch bản demo dành cho nhóm và các bản diễn giải trùng với bảng CSV được giữ riêng trong kho mã nguồn.
+Xem [12 bảng dữ liệu trong Excel](data/processed/DuLieu_STING_PAPI.xlsx). Chạy `python scripts/deliverables/build_processed_workbook.py` sau khi cập nhật CSV để tạo lại bản xem. Trong ZIP, mở `README.md` trước.
 
 ZIP kèm 4 CSV World Bank, dữ liệu cơ sở y tế OD Mekong, 3 tệp chỉ tiêu PCI gốc và hai bảng Excel trích từ nguồn [GSO](data/raw/gso/BangNguon_GSO.xlsx) và [PCI](data/raw/pci/XepHang_PCI.xlsx). Khi cần dựng lại hai bảng trích từ kho đầy đủ, cài thêm `xlrd` và `PyMuPDF` rồi chạy `python -m scripts.deliverables.build_source_workbooks` trước bước đóng gói. Ba notebook không cần các thư viện bổ sung này.
 
@@ -109,7 +109,7 @@ Bộ trình bày gồm **12 slide**. Trang 1–5 giới thiệu dữ liệu, cơ
 
 Nguồn: [panel đã kiểm tra](data/processed/papi_panel_63_2011_2024.csv), [gán lưới quan sát 2024](results/papi_observed_grid_2024.csv), [kết quả dự báo](results/papi_forecast_2024.json). Nhãn do STING sinh là nhãn tham chiếu của mô hình, chưa phải nhãn xã hội do chuyên gia xác nhận. Các phân tích bổ sung trên năm 2024 mang tính hồi cứu; một năm đánh giá không đủ kết luận khả năng tổng quát hóa.
 
-Tài liệu ôn tập hỏi đáp, kịch bản thuyết trình và ghi nhận phản biện nằm trong `reports/on-tap/`: [`qa_midterm.md`](reports/on-tap/qa_midterm.md), [`qa_final.md`](reports/on-tap/qa_final.md), [`qa_course_concepts.md`](reports/on-tap/qa_course_concepts.md) và [`presentation_script.md`](reports/on-tap/presentation_script.md). Các lệnh kiểm tra sau khi giải nén nằm trong [hướng dẫn của gói nộp](submissions/Nhom15_STING_PAPI/README.md).
+Các lệnh kiểm tra sau khi giải nén nằm trong [hướng dẫn của gói nộp](submissions/Nhom15_STING_PAPI/README.md).
 
 ### Đánh giá sau phân cụm
 
@@ -143,7 +143,6 @@ Grid_Based_Sociology/
 ├── notebooks/                 # Notebook phân tích chính, phân tích mở rộng và tiền xử lý
 ├── slides/                    # Slide PowerPoint thống nhất (Nhom15_STING_PAPI.pptx — 12 trang)
 ├── reports/                   # Báo cáo Word thống nhất (Nhom15_BaoCao_STING_PAPI.docx) & hồ sơ kỹ thuật
-│   └── on-tap/                #   Hỏi đáp, phản hồi giữa kỳ và kịch bản thuyết trình
 ├── submissions/               # Sản phẩm đóng gói thống nhất
 │   ├── Nhom15_STING_PAPI/     #   Thư mục giải nén sẵn 1-1 với gói ZIP
 │   └── Nhom15_STING_PAPI.zip  #   Gói ZIP tự chứa duy nhất để nộp bài & chạy lại
@@ -162,7 +161,7 @@ Grid_Based_Sociology/
 | Xem thống kê 63 tỉnh | `python scripts/analysis/stakeholder_summary.py`, bảng `results/stakeholder_province_summary_2024.csv` hoặc phần thống kê trên `app.py` (kèm bản đồ Choropleth 63 tỉnh và Phiếu rà soát tỉnh từ `scripts/analysis/client_product.py`). |
 | Tìm dữ liệu | [`data/`](data/README.md): `data/raw/` chứa workbook và nguồn tham chiếu; `data/processed/` chứa panel PAPI và dữ liệu đã xử lý. |
 | Xem kết quả đã lưu | `models/` chứa model và cấu hình. [`results/`](results/README.md) chứa bảng CSV/MD/JSON, Excel và hình `figs/`. |
-| Tái tạo bài nộp & ôn tập | [`notebooks/`](notebooks/), `slides/` và [`reports/`](reports/README.md) chứa ba notebook, slide, báo cáo nguồn và tài liệu ôn tập. |
+| Tái tạo bài nộp | [Ba notebook](notebooks/), [12 slide](slides/) và [báo cáo cùng hồ sơ kỹ thuật](reports/README.md). |
 | Kiểm tra hoặc chỉnh tài liệu | `tests/` có bộ kiểm thử. `scripts/deliverables/resources/` chứa các mẫu dựng bài nộp. |
 
 Tư liệu bài giảng của giảng viên được lưu cục bộ trong `data/raw/course/` để nhóm ôn tập.
@@ -222,7 +221,6 @@ Bảng liên kết các nội dung học máy với mã nguồn, kết quả và
 | K-Means, TRAP, Phân cụm phân cấp (HC/Linkage) & GMM vs STING | Mục 1–3 của `notebooks/Nhom15_STING_PAPI.ipynb` (lưới `3×3`, phản biện nhãn `−1`, đối chứng K-Means/DBSCAN), `scripts/analysis/academic_rigor_experiments.py` (`Exp D`: Agglomerative Ward/Average/Complete/Single, GMM BIC/AIC & `200` bootstrap cụm tỉnh) và `hc_linkage_and_dendrogram_figure()` (`scripts/common/midterm_clustering.py`). Đối chiếu nghèo GSO `V14.47` nằm ở Mục 3 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb`. |
 | Đánh giá sau phân cụm: chỉ số trong, chỉ số ngoài, ablation, hiệu năng tính toán | Chỉ số trong (WCSS, Silhouette, Davies–Bouldin, Calinski–Harabasz) và chỉ số ngoài (Rand index đếm theo cặp, ARI, NMI so với phân hoạch STING đóng băng) ở Phần 3.3, hiệu năng của STING/K-Means/DBSCAN và truy vấn vùng ở Phần 3.4 của `notebooks/Nhom15_STING_PAPI.ipynb`; ablation từng thành phần ở Mục 10, quy trình thí nghiệm và các loại đánh giá ở Mục 11, giải phẫu lưới STING (thống kê ô, tầng lưới, độ tin cậy truy vấn từ trên xuống, bậc tăng trưởng) ở Mục 12 của `notebooks/Nhom15_STING_PAPI_MoRong.ipynb`. Mã: `scripts/analysis/cluster_evaluation.py`, `scripts/common/cluster_evaluation.py` và `scripts/analysis/sting_grid_anatomy.py` → `results/cluster_evaluation_metrics.csv`, `results/cluster_silhouette_by_cluster.csv`, `results/cluster_label_crosstab.csv`, `results/sting_ablation.csv`, `results/sting_efficiency.csv`, `results/sting_query_benchmark.csv`, `results/cluster_evaluation.md`, `results/figs/cluster_evaluation.png`, `results/sting_grid_anatomy.csv`. Báo cáo: mục 4.5, 5.9, 6.8, 6.9. |
 | Thống kê trên 63 tỉnh năm 2024 | `scripts/analysis/stakeholder_summary.py`, Mục 5 của `notebooks/Nhom15_STING_PAPI.ipynb`, Mục 5.3–5.4 báo cáo Word và Slide 6–8, 10–11 |
-| Q&A thi / vấn đáp theo slide | `reports/on-tap/qa_course_concepts.md`, `reports/on-tap/qa_midterm.md`, `reports/on-tap/qa_final.md` |
 
 Tái tạo audit, bảng classifier và thí nghiệm bổ sung chuẩn mực (`Exp A–E`):
 
@@ -406,7 +404,7 @@ khi học xuyên năm trên panel.
 
 ## Khai báo sử dụng công cụ hỗ trợ
 
-Nhóm sử dụng trợ lý AI lập trình cho một số phần của đồ án: khung code ban đầu cho một số script dữ liệu/trực quan, gỡ lỗi, rà soát nội dung và bố cục Word/PowerPoint, kiểm thử và chạy thử kỹ thuật chuẩn bị demo. Mục A của `reports/on-tap/rehearsal_log.md` mô tả các lệnh kiểm tra và nơi đối chiếu kết quả; không xác nhận hai thành viên đã luyện thuyết trình hoặc hỏi đáp. Hai thành viên chịu trách nhiệm rà soát nguồn, chạy lại kết quả và giải thích phương pháp, lựa chọn cấu hình cùng giới hạn của đồ án. Nhóm ghi nhận việc sử dụng công cụ hỗ trợ và chịu trách nhiệm về nội dung bài nộp.
+Nhóm sử dụng trợ lý AI lập trình cho một số phần của đồ án: khung code ban đầu cho một số script dữ liệu/trực quan, gỡ lỗi, rà soát nội dung và bố cục Word/PowerPoint, kiểm thử và chạy thử kỹ thuật chuẩn bị demo. Hai thành viên chịu trách nhiệm rà soát nguồn, chạy lại kết quả và giải thích phương pháp, lựa chọn cấu hình cùng giới hạn của đồ án. Nhóm ghi nhận việc sử dụng công cụ hỗ trợ và chịu trách nhiệm về nội dung bài nộp.
 
 ## Giấy phép
 

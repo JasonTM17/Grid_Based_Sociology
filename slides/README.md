@@ -13,7 +13,7 @@
 | 9–10 | Hai cặp ô chéo, sai số đếm trên 200 vùng truy vấn, dịch lưới 16 vị trí và bỏ lịch sử từng tỉnh |
 | 11–12 | Trung vị, khoảng tứ phân vị, mốc y tế và kết luận |
 
-[Kịch bản 15 phút](../reports/on-tap/presentation_script.md) đi theo thứ tự trên. Ghi chú trang 8 và 10 dành cho câu hỏi về dự báo, hồi quy, PCI và kiểm định thống kê.
+Ghi chú trang 8 và 10 giải thích kết quả dự báo, hồi quy, PCI và kiểm định thống kê.
 
 ## Tái tạo bản đã chốt
 

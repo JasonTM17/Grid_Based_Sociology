@@ -263,14 +263,19 @@ def test_report_and_notebook_explain_the_complete_grid_shift_design(extended_not
     assert f"{coverage.min()}–{coverage.max()} trên {moved.n_eval.iloc[0]} tỉnh đủ điểm" in report_text
 
 
-def test_forecast_slide_and_script_agree_on_zero_outside_recall():
+def test_forecast_slide_matches_observed_outside_recall():
     slide = Presentation(SUBMISSION_PPTX).slides[7]
     text = slide.notes_slide.notes_text_frame.text
-    script = (ROOT / "reports/on-tap/presentation_script.md").read_text(encoding="utf-8")
-    assert "0 / 11" in text
+    rows = pd.read_csv(ROOT / "results/papi_forecast_provinces_2024.csv")
+    assert rows.province_code.is_unique and rows.target_year.eq(2024).all()
+    observed = rows.dropna(subset=["actual_cluster"])
+    assert len(observed) == 59 and observed.forecast_cluster.notna().all()
+    outside = observed.loc[observed.actual_cluster.eq(-1)]
+    hits = int(outside.forecast_cluster.eq(-1).sum())
+    assert (hits, len(outside)) == (0, 11)
+    assert f"{hits} / {len(outside)}" in text
     assert "tỉnh ngoài vùng dày được nhận diện" in text
-    assert "Bỏ sót 11/11" in text
-    assert "nhận diện 0/11 tỉnh ngoài vùng dày" in script
+    assert f"Bỏ sót {len(outside) - hits}/{len(outside)}" in text
 
 
 def test_pci_slide_separates_pairwise_cr1_from_four_group_wald():

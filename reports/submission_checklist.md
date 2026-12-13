@@ -27,7 +27,7 @@ _Cập nhật ngày 12/12/2026 · Nhóm 15._
 - [x] **Ablation từng thành phần của STING** — `results/sting_ablation.csv` + sheet `Ablation STING` trong Excel; trình bày ở Mục 10 của notebook phân tích mở rộng và Mục 6.8 báo cáo. Mỗi cấu hình đổi đúng một thành phần (ngưỡng ô dày, tầng lưới, quy tắc nối ô, bộ lọc ô cha–con) trên 808 quan sát lịch sử và 61 tỉnh đủ điểm năm 2024.
 - [x] **Hiệu năng tính toán và truy vấn vùng** — `results/sting_efficiency.csv` + `results/sting_query_benchmark.csv` + sheet `Hiệu năng STING` và `Truy vấn vùng STING` trong Excel; trình bày ở Phần 3.4 của notebook phân tích chính, Mục 6.9 báo cáo và dòng hiệu năng của Slide 5. Thời gian là trung vị các lần lặp trên một máy của nhóm, chỉ dùng để so tốc độ tăng theo số điểm.
 - [x] **Quy trình thí nghiệm và các loại đánh giá** — Mục 11 của notebook phân tích mở rộng và Mục 4.5 báo cáo (Bảng 3): sáu bước từ xác định mục đích đến thảo luận, năm loại thí nghiệm (ablation, đánh giá kết quả, hiệu năng tính toán, khả năng diễn giải, độ bền); chia dữ liệu theo thời gian trước khi ước lượng bộ chuẩn hóa.
-- [x] **Q&A theo khái niệm bài giảng & phản biện GV** — `reports/on-tap/qa_course_concepts.md`, `qa_midterm.md`, `qa_final.md`. Phần đánh giá sau phân cụm có lời thuyết trình cho hai dòng mới của Slide 5 trong `reports/on-tap/presentation_script.md`, năm câu hỏi 51–55 trong `qa_final.md` và ba câu 64–66 trong `qa_course_concepts.md`; tham chiếu nguồn của các câu hỏi kiểm tra bằng `python scripts/deliverables/check_qa_sources.py`.
+- [x] **Đánh giá sau phân cụm** — Slide 5 trình bày kết quả trên mẫu chung. Các chỉ số bổ sung nằm trong ghi chú của slide.
 
 ## Tái lập / chất lượng mã
 
@@ -51,10 +51,9 @@ _Cập nhật ngày 12/12/2026 · Nhóm 15._
 
 ## Các bước nhóm cần thực hiện trước khi nộp bài
 
-- [x] Báo cáo xong giữa kỳ + ghi nhận phản hồi thầy tại `reports/on-tap/midterm_feedback.md`. Bản hiện tại có bảng thống kê điểm PAPI theo nhóm tỉnh và ghi rõ mẫu số.
+- [x] Báo cáo giữa kỳ đã hoàn thành. Bản hiện tại có bảng thống kê điểm PAPI theo nhóm tỉnh và ghi rõ mẫu số.
 - [x] Điền họ tên và MSSV ở trang Nhóm thực hiện (Nguyễn Tiến Sơn — 24110054 · Trần Thị Ngọc Quyên — 24110051).
-- [ ] Luyện trình bày cuối kỳ ≤ 15' + Q&A 5' (`reports/on-tap/rehearsal_log.md`)
-- [ ] Tập hỏi đáp bảo vệ cuối kỳ (`reports/on-tap/mock_defense_log.md`)
+- [ ] Luyện trình bày cuối kỳ trong 15 phút và dành 5 phút để trả lời câu hỏi.
 - [ ] Nộp gói `submissions/Nhom15_STING_PAPI.zip` lên cổng LMS theo thông báo giảng viên
 
 ## Tạo & kiểm chứng gói thống nhất
@@ -75,7 +74,6 @@ Nếu dữ liệu hoặc cấu hình đã đổi, chạy lại `python scripts/a
 
 Verifier xóa output cũ ở bản sao notebook, dùng kernel mới, kiểm tra đếm lần chạy
 và chặn đọc kho mã gốc. Cách mở tệp và chạy lại được ghi trong [hướng dẫn nộp bài](../submissions/Nhom15_STING_PAPI/README.md).
-Kịch bản 12 slide: `reports/on-tap/presentation_script.md`.
 
 ## Git tag
 
