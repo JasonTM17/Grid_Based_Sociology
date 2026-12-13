@@ -52,6 +52,8 @@ Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 12 slid
 
 Xem [12 bảng dữ liệu trong Excel](data/processed/DuLieu_STING_PAPI.xlsx). Chạy `python scripts/deliverables/build_processed_workbook.py` sau khi cập nhật CSV để tạo lại bản xem. Trong ZIP, mở `README.md` trước. Kịch bản demo dành cho nhóm và các bản diễn giải trùng với bảng CSV được giữ riêng trong kho mã nguồn.
 
+ZIP kèm 4 CSV World Bank, dữ liệu cơ sở y tế OD Mekong, 3 tệp chỉ tiêu PCI gốc và hai bảng Excel trích từ nguồn [GSO](data/raw/gso/BangNguon_GSO.xlsx) và [PCI](data/raw/pci/XepHang_PCI.xlsx). Khi cần dựng lại hai bảng trích từ kho đầy đủ, cài thêm `xlrd` và `PyMuPDF` rồi chạy `python -m scripts.deliverables.build_source_workbooks` trước bước đóng gói. Ba notebook không cần các thư viện bổ sung này.
+
 Gói nộp kèm bằng chứng cho phần mở rộng được dẫn trong Word/slide: bốn bảng
 `future_work_*.csv`, bản diễn giải, hình tổng hợp và mã tái lập. Đây vẫn là
 thực nghiệm thăm dò; các mốc sớm chưa đánh giá độc lập toàn bộ quá trình chọn

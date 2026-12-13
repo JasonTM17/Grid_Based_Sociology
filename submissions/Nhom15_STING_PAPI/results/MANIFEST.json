@@ -35,8 +35,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 12402,
-      "sha256": "7b5a0627aef05d373e7e1daa836a71ce07cf6c35f250b26d7e9fd9f98b33b17f",
+      "bytes": 13934,
+      "sha256": "e1cca664755c49676e97ef618efded2ddb32673235574ef4ce6d7f5d6f5be4af",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {
@@ -142,6 +142,12 @@
       "role": "Ranh giới hành chính cấp tỉnh Việt Nam"
     },
     {
+      "path": "data/raw/gso/BangNguon_GSO.xlsx",
+      "bytes": 46729,
+      "sha256": "d1032577399d943742c518acfbb42870f0df41efa35060e0741b27684afe69e0",
+      "role": "Trích bảng PX-Web và Niên giám thống kê 2020, 2021"
+    },
+    {
       "path": "data/raw/gso/PROVENANCE.md",
       "bytes": 20348,
       "sha256": "378b67770652f5b766fb8021b495d2ac71624f0194fd94575c36c4bd9ed6a2ac",
@@ -194,6 +200,12 @@
       "bytes": 7362,
       "sha256": "d0e3a4a8a7124efab7118be607823cbc5c0ad92072ca52ab47f8aa287ac720c1",
       "role": "Nguồn và giấy phép dữ liệu ngoài"
+    },
+    {
+      "path": "data/raw/odmekong/health/mekong_countries_hospitals_dump.csv",
+      "bytes": 261244,
+      "sha256": "7dca3ff594ee9d3b3c3e7375a7701619791a8cc29702db00e70f3aeecd6ad386",
+      "role": "Dữ liệu gốc cơ sở y tế OD Mekong 2020"
     },
     {
       "path": "data/raw/papi/1.2021PAPI_ProvincialIndicators_BangChiTieuCapTinh.xlsx",
@@ -286,16 +298,64 @@
       "role": "Nguồn và mã kiểm tra dữ liệu PAPI"
     },
     {
+      "path": "data/raw/pci/Appendix_1_Table_Indicator_PCI2023_VN_web.xlsx",
+      "bytes": 178259,
+      "sha256": "efecb26ea200543d450879cbc2338c02bb3356646426204195910660c5e5d1e8",
+      "role": "Bảng chỉ tiêu PCI gốc của VCCI và USAID"
+    },
+    {
+      "path": "data/raw/pci/Appendix_1_Table_Indicator_PCI_2024_EN_web.xlsx",
+      "bytes": 178889,
+      "sha256": "8997f2712b096198e9867ae9542ab47765021358e03c2f25b789e19b43eb9a15",
+      "role": "Bảng chỉ tiêu PCI gốc của VCCI và USAID"
+    },
+    {
+      "path": "data/raw/pci/Indicator_PCI2011_EN.xls",
+      "bytes": 274944,
+      "sha256": "d438840246b847531d73b3c3545ee8303292b0cb18bcb870df69db778e3bdbea",
+      "role": "Bảng chỉ tiêu PCI gốc của VCCI và USAID"
+    },
+    {
       "path": "data/raw/pci/PROVENANCE.md",
       "bytes": 6043,
       "sha256": "3779edfb87025b14138e99adf5c9db53f79b48baab64d02f542a8037dd1d3d9b",
       "role": "Nguồn và giấy phép dữ liệu ngoài"
     },
     {
+      "path": "data/raw/pci/XepHang_PCI.xlsx",
+      "bytes": 11854,
+      "sha256": "65d521f9443512239f1bda54abfff508ca347c5617c42edb642035961fd865a0",
+      "role": "Bảng xếp hạng PCI trích từ trang VCCI theo năm"
+    },
+    {
+      "path": "data/raw/worldbank/NY.GDP.PCAP.CD.csv",
+      "bytes": 1535,
+      "sha256": "6cca544643a610bb2dab20b373f1c3b41bb91abb58a39096ff3005927809d990",
+      "role": "Bảng WDI gốc của World Bank cho Việt Nam"
+    },
+    {
       "path": "data/raw/worldbank/PROVENANCE.md",
       "bytes": 3194,
       "sha256": "848eb7fb47c911ce4a3ba1f54d6dce5b4908deab3b2bc0acc19ab0bab07fbbcc",
       "role": "Nguồn và giấy phép dữ liệu ngoài"
+    },
+    {
+      "path": "data/raw/worldbank/SH.MED.BEDS.ZS.csv",
+      "bytes": 1027,
+      "sha256": "06a8cae9f3a6e97a50b5ea8ba666d773d117b5644c741072ae40fd9220acce70",
+      "role": "Bảng WDI gốc của World Bank cho Việt Nam"
+    },
+    {
+      "path": "data/raw/worldbank/SH.XPD.CHEX.GD.ZS.csv",
+      "bytes": 1134,
+      "sha256": "3e25b40470a8636c0f9066db5438fced9878d3d9ad2b0d1d32b639dbf650e6ba",
+      "role": "Bảng WDI gốc của World Bank cho Việt Nam"
+    },
+    {
+      "path": "data/raw/worldbank/SP.URB.TOTL.IN.ZS.csv",
+      "bytes": 1948,
+      "sha256": "7aa87c67df20bf83b30b01ceb5e60dc8e8a39ad18116735537cef50c2b271483",
+      "role": "Bảng WDI gốc của World Bank cho Việt Nam"
     },
     {
       "path": "models/README.md",
@@ -377,8 +437,8 @@
     },
     {
       "path": "results/KetQua_STING_PAPI.xlsx",
-      "bytes": 259022,
-      "sha256": "679dcbaf1f0ec8a6d04e155a6ab98731124a9d859c432bafad9d27f17f633a50",
+      "bytes": 259012,
+      "sha256": "b9fa4bea0c9a638732169693109e1ef06dc3b514689bd817be64af654c70f7a6",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {

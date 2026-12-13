@@ -228,6 +228,21 @@ PACKAGE_FILES_CATALOG = {
     "data/raw/mendeley/PROVENANCE.md": "Nguồn và giấy phép dữ liệu đối chiếu Mendeley",
     "data/raw/mendeley/README.md": "Hướng dẫn sử dụng gói đối chiếu Mendeley đã kèm theo",
     "data/raw/boundaries/diaphantinh.geojson": "Ranh giới hành chính cấp tỉnh Việt Nam",
+    "data/raw/gso/BangNguon_GSO.xlsx": "Trích bảng PX-Web và Niên giám thống kê 2020, 2021",
+    "data/raw/pci/XepHang_PCI.xlsx": "Bảng xếp hạng PCI trích từ trang VCCI theo năm",
+    **{
+        f"data/raw/pci/{name}": "Bảng chỉ tiêu PCI gốc của VCCI và USAID"
+        for name in (
+            "Indicator_PCI2011_EN.xls",
+            "Appendix_1_Table_Indicator_PCI2023_VN_web.xlsx",
+            "Appendix_1_Table_Indicator_PCI_2024_EN_web.xlsx",
+        )
+    },
+    "data/raw/odmekong/health/mekong_countries_hospitals_dump.csv": "Dữ liệu gốc cơ sở y tế OD Mekong 2020",
+    **{
+        f"data/raw/worldbank/{code}.csv": "Bảng WDI gốc của World Bank cho Việt Nam"
+        for code in ("NY.GDP.PCAP.CD", "SH.MED.BEDS.ZS", "SH.XPD.CHEX.GD.ZS", "SP.URB.TOTL.IN.ZS")
+    },
     **{
         f"data/raw/{source}/PROVENANCE.md": "Nguồn và giấy phép dữ liệu ngoài"
         for source in ("boundaries", "pci", "gso", "odmekong", "worldbank")
@@ -411,18 +426,29 @@ Mở [DuLieu_STING_PAPI.xlsx](data/processed/DuLieu_STING_PAPI.xlsx) và chọn 
 Tệp gồm 12 trang dữ liệu tương ứng với 12 CSV trong cùng thư mục.
 Ví dụ, trang GRDP có 441 dòng dữ liệu và 7 cột. Trang PAPI gồm 882 dòng và 41 cột.
 Để xem kết quả phân cụm, mở [KetQua_STING_PAPI.xlsx](results/KetQua_STING_PAPI.xlsx).
+Ba trang “Thử thuật toán phân cụm”, “Thử mô hình hồi quy” và “Thử mô hình phân loại”
+đã chứa bảng thử nghiệm. Các tệp `candidates_*.csv` ghi ở mục lục được lưu trong kho
+mã nguồn, không cần tải thêm để xem Excel hoặc chạy ba notebook.
 Các tệp CSV dùng cho Python. Nếu mở trực tiếp bằng Excel, thiết lập vùng có thể làm các cột dính vào nhau.
 
 ## Dữ liệu đối chiếu trong gói
 
-PAPI có đủ 14 bảng Excel gốc để chạy lại tiền xử lý. Các nguồn ngoài được dùng
-để đối chiếu sau phân cụm. ZIP lưu bảng đã xử lý trong `data/processed/`.
-Các thư mục `data/raw/` tương ứng lưu thông tin xuất xứ và cách truy nguyên nguồn.
-Tệp tải về đầy đủ của bốn nguồn dưới đây nằm trong kho dự án, ngoài ZIP.
+PAPI có đủ 14 bảng Excel gốc để chạy lại tiền xử lý. Các nguồn ngoài dùng để
+đối chiếu sau phân cụm. Mỗi thư mục nguồn có tệp PROVENANCE.md ghi xuất xứ.
+
+- **GSO** · [Bảng nguồn GSO](data/raw/gso/BangNguon_GSO.xlsx) gồm 5 bảng PX-Web và phần trích từ Niên giám 2020, 2021 cho tỷ lệ hộ nghèo 2017–2019. Ký hiệu `..` theo nguồn là thiếu số liệu.
+- **PCI** · [Xếp hạng PCI](data/raw/pci/XepHang_PCI.xlsx) kèm 3 bảng chỉ tiêu gốc trong cùng thư mục. Năm 2023 lấy điểm tổng từ bảng xếp hạng vì phụ lục chỉ có các chỉ số thành phần. Điểm không được công bố để trống.
+- **OD Mekong** · [Cơ sở y tế](data/raw/odmekong/health/mekong_countries_hospitals_dump.csv) là dữ liệu gốc trước khi lọc theo ranh giới tỉnh.
+- **World Bank** · Bốn CSV gốc trong `data/raw/worldbank/` gồm [GDP bình quân](data/raw/worldbank/NY.GDP.PCAP.CD.csv), [tỷ lệ dân số đô thị](data/raw/worldbank/SP.URB.TOTL.IN.ZS.csv), [chi y tế](data/raw/worldbank/SH.XPD.CHEX.GD.ZS.csv) và [giường bệnh](data/raw/worldbank/SH.MED.BEDS.ZS.csv).
+
+Hai bảng Excel trích từ web và niên giám giữ thông tin nguồn ở đầu mỗi trang.
+Các trang web và PDF toàn văn được lưu riêng trong kho dự án. Một số bảng
+nguồn có cả năm 2025. Phân tích STING chỉ dùng PAPI giai đoạn 2011–2024.
+Dữ liệu nền PCI 2012–2022, dân số và rác thải có trong gói Mendeley tại `data/raw/mendeley/`.
 
 | Nguồn | Tệp trong data/processed/ | Trang Excel |
 | --- | --- | --- |
-| GSO | external_gso_grdp_63.csv, external_gso_population_63_full.csv, external_gso_waste_63.csv | GRDP, Dân số, Rác thải |
+| GSO | external_gso_grdp_63.csv, external_gso_population_63_full.csv, external_gso_waste_63.csv, external_poverty_63.csv | GRDP, Dân số, Rác thải, Nghèo |
 | PCI | external_pci_63_full.csv | PCI |
 | OD Mekong | external_odm_health_63.csv | Y tế |
 | World Bank | external_worldbank_vnm.csv | World Bank |

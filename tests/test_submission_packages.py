@@ -123,6 +123,65 @@ def unified_package(tmp_path_factory):
     return build_package(ROOT, output, "final")
 
 
+def test_external_data_is_available_offline(unified_package):
+    import openpyxl
+
+    with zipfile.ZipFile(unified_package) as archive:
+        def read(path):
+            return archive.read(f"{PACKAGE_NAME}/data/{path}")
+
+        def records(stem):
+            text = read(f"processed/external_{stem}.csv").decode("utf-8-sig")
+            return list(csv.DictReader(io.StringIO(text)))
+
+        def original(path):
+            data = read("raw/" + path)
+            source = path.split("/")[0]
+            log = read(f"raw/{source}/PROVENANCE.md").decode("utf-8")
+            assert any(Path(path).name in line and hashlib.sha256(data).hexdigest() in line
+                       for line in log.splitlines())
+            return data
+
+        for source in (
+            "odmekong/health/mekong_countries_hospitals_dump.csv",
+            "pci/Indicator_PCI2011_EN.xls",
+            "pci/Appendix_1_Table_Indicator_PCI2023_VN_web.xlsx",
+            "pci/Appendix_1_Table_Indicator_PCI_2024_EN_web.xlsx",
+        ):
+            original(source)
+
+        wdi = {}
+        for code in ("NY.GDP.PCAP.CD", "SH.MED.BEDS.ZS", "SH.XPD.CHEX.GD.ZS", "SP.URB.TOTL.IN.ZS"):
+            raw = original(f"worldbank/{code}.csv").decode("utf-8-sig")
+            header, row = [r for r in csv.reader(io.StringIO(raw)) if r][-2:]
+            assert (row[1], row[3]) == ("VNM", code)
+            for year, value in zip(header, row, strict=True):
+                if "2010" <= year <= "2024" and value:
+                    wdi[code, year] = float(value)
+        processed = {(r["indicator_code"], r["year"]): float(r["value"]) for r in records("worldbank_vnm")}
+        assert len(wdi) == 52 and wdi == pytest.approx(processed)
+
+        pci = openpyxl.load_workbook(io.BytesIO(read("raw/pci/XepHang_PCI.xlsx")))
+        for year, count in ((2011, 63), (2023, 30), (2024, 30)):
+            sheet = pci[f"PCI {year}"]
+            assert sheet.max_row == 66
+            assert sum(cell.value is not None for cell in sheet["B"][3:]) == count
+        assert pci["PCI 2023"]["B4"].value == 71.25
+
+        gso = openpyxl.load_workbook(io.BytesIO(read("raw/gso/BangNguon_GSO.xlsx")))
+        assert len(gso.sheetnames) == 7
+        assert gso["GRDP"]["A5"].value == "Hà Nội" and gso["GRDP"]["H5"].value == 162.92
+        poverty = {(r["province_vi"], int(r["year"])): float(r["poverty_rate_pct"])
+                   for r in records("poverty_63") if 2017 <= int(r["year"]) <= 2019}
+        for title in ("Niên giám 2020", "Niên giám 2021"):
+            sheet = gso[title]
+            years = [int(c.value) for c in sheet[3][1:]]
+            for name, *values in sheet.iter_rows(min_row=4, values_only=True):
+                for year, value in zip(years, values, strict=True):
+                    assert value == poverty.pop((name, year))
+        assert not poverty
+
+
 def test_unified_archive_includes_all_dependencies_and_excludes_private_material(unified_package):
     manifest = verify_package(unified_package)
     files = {row["path"] for row in manifest["files"]}
