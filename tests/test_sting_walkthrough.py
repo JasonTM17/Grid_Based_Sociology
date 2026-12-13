@@ -83,11 +83,36 @@ def test_dfs_and_real_grid_examples_match_deliverables():
     deck = Presentation(ROOT / "slides/Nhom15_STING_PAPI.pptx")
     report = Document(ROOT / "reports/Nhom15_BaoCao_STING_PAPI.docx")
     body = " ".join(p.text for p in report.paragraphs)
-    dfs = " ".join(sh.text for sh in deck.slides[2].shapes if sh.has_text_frame)
-    for path in ("(0, 2) → (1, 2)", "(2, 0) → (2, 1)"):
-        assert path in dfs
-        start, end = path.split(" → ")
-        assert start in body and end in body
+    # The worked 3 × 3 DFS trace remains in the report and main notebook.
+    trace, = (p.text for p in report.paragraphs if "DFS lấy ô (0, 2)" in p.text)
+    path = ["(0, 2)", "(1, 2)", "(2, 0)", "(2, 1)"]
+    positions = [trace.index(cell) for cell in path]
+    assert positions == sorted(positions)
+    example, = (c for c in notebook("") if "dfs_figure(counts_3x3, trace)" in "".join(c["source"]))
+    assert any(out.get("data", {}).get("image/png") for out in example["outputs"])
+
+    # Slide 3 now shows the actual fitted grid. PowerPoint rows run from top to bottom.
+    shapes = deck.slides[2].shapes
+    grid, = (sh.table for sh in shapes if sh.name == "reference-grid")
+    colors = {
+        sh.text: sh.text_frame.paragraphs[0].runs[0].font.color.rgb
+        for sh in shapes if sh.name.startswith("grid-key-")
+    }
+    model, _ = walk.frozen_model(walk.load_config())
+    ids, _, _ = walk.connectivity(model)
+    assert len(grid.rows) == len(grid.columns) == 16
+    assert len(ids) == 56 and len(set(colors.values())) == 3
+    for row, line in enumerate(grid.rows):
+        for x, cell in enumerate(line.cells):
+            key = (x, 15 - row)
+            stats = model.cells_[2].get(key)
+            assert cell.text == (str(stats.count) if stats else "")
+            color = cell.fill.fore_color.rgb
+            if key in ids:
+                assert color == colors[f"Cụm {ids[key]}"]
+            else:
+                assert color not in colors.values()
+
     shapes = deck.slides[8].shapes
     tables = [[[cell.text for cell in row.cells] for row in sh.table.rows] for sh in shapes if sh.has_table]
     assert evidence["detail"] in tables
