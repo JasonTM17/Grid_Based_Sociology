@@ -4,18 +4,6 @@
   "root": "Nhom15_STING_PAPI",
   "files": [
     {
-      "path": "DEMO.md",
-      "bytes": 15780,
-      "sha256": "227b6d7b64d05ebd14dff905179521cdb28436e1a063120b995ddaa6835769aa",
-      "role": "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt"
-    },
-    {
-      "path": "HUONG_DAN.txt",
-      "bytes": 10735,
-      "sha256": "c874fc875fa34007d23670b5b9ac45fa0e218fe787473d27f72fd3396e5ed2e5",
-      "role": "Hướng dẫn mở và chạy lại đồ án"
-    },
-    {
       "path": "Nhom15_BaoCao_STING_PAPI.docx",
       "bytes": 4782684,
       "sha256": "7bba569b66dc0a339cb495686347e60b056c2e7b94d74d167456cf2f4bc5ee23",
@@ -46,10 +34,22 @@
       "role": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả"
     },
     {
+      "path": "README.md",
+      "bytes": 12402,
+      "sha256": "7b5a0627aef05d373e7e1daa836a71ce07cf6c35f250b26d7e9fd9f98b33b17f",
+      "role": "Hướng dẫn mở và chạy lại đồ án"
+    },
+    {
       "path": "app.py",
       "bytes": 114680,
       "sha256": "f2d1ee4096385410847964102fd2a06e07a1f33b786c87dec198fb2786f1138c",
       "role": "Dashboard Streamlit tương tác gồm 6 tab"
+    },
+    {
+      "path": "data/processed/DuLieu_STING_PAPI.xlsx",
+      "bytes": 1295320,
+      "sha256": "86877b9435c732aef8dfd181d28329dfcf977cdd7f67c1e4414d8e9e334ae0eb",
+      "role": "Bản Excel của 12 bảng CSV đã xử lý, có mục lục và bộ lọc"
     },
     {
       "path": "data/processed/external_gso_grdp_63.csv",
@@ -160,7 +160,7 @@
       "role": "Hướng dẫn sử dụng gói đối chiếu Mendeley đã kèm theo"
     },
     {
-      "path": "data/raw/mendeley/Replication_package/data/SHA256_PAPI_ORIGINALS.txt",
+      "path": "data/raw/mendeley/Replication_package/data/SHA256_PAPI_ORIGINALS.sha256",
       "bytes": 1609,
       "sha256": "2a5af90b2b511e3d244ef4f34461dc37d888623fb2a2119a88790599ea6a51c1",
       "role": "Bảng tra mã tỉnh và dữ liệu đối chiếu Mendeley"
@@ -353,15 +353,9 @@
     },
     {
       "path": "reports/huong-dan-dashboard-papi.md",
-      "bytes": 13358,
-      "sha256": "055263792d66a6d1c1920e04b21b3af8308f5427474502764d6256a80fef4ddf",
+      "bytes": 13414,
+      "sha256": "c86161c0c74e47c7b6b036df726e4f4c4a408a0e75a645600dd30d0d3ad1dc7d",
       "role": "Hướng dẫn mở dashboard, đọc nhóm tỉnh và xuất kết quả"
-    },
-    {
-      "path": "reports/model_deep_dive.md",
-      "bytes": 61602,
-      "sha256": "2713d4745d308eeb9d3475eeeb0a580dcd425e7ccc62e380451ae98dae2d1e23",
-      "role": "Minh chứng các phép phân tích bổ sung trong báo cáo"
     },
     {
       "path": "reports/panel_lock.md",
@@ -371,12 +365,12 @@
     },
     {
       "path": "reports/thong-ke-63-tinh-2024.md",
-      "bytes": 7896,
-      "sha256": "7419483ec1d1c9f9230bb230a2759b755fae2e38b2aa4c1545a874e5e3ca990f",
+      "bytes": 7892,
+      "sha256": "120d4629d0cea8895a9826398bd576658b1b76299586206ff05061b114eb5696",
       "role": "Thống kê điểm và cách diễn giải kết quả phân cụm 63 tỉnh"
     },
     {
-      "path": "requirements.txt",
+      "path": "requirements.lock",
       "bytes": 226,
       "sha256": "d1fb0c8d87b55680f7f936143eb47b5d27de467704661765bb7877ceafed26dc",
       "role": "Danh mục thư viện Python cố định để chạy lại"
@@ -403,12 +397,6 @@
       "path": "results/classifier_label_baselines.csv",
       "bytes": 3950,
       "sha256": "68e0c98b4315b04d375e0cc3c1d46f81f252e4d61da69feeae316f7f85385940",
-      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
-    },
-    {
-      "path": "results/classifier_label_baselines.md",
-      "bytes": 5730,
-      "sha256": "1f70ca5fa7efe5117902b863de9dd32802cde74e33036e9255017ea2b01a800d",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -442,12 +430,6 @@
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
-      "path": "results/cluster_profile.md",
-      "bytes": 10753,
-      "sha256": "5f0d400c03b0d9d09540c675e4b0d25f6a33aade087dee9b81d808e1d1a56a24",
-      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
-    },
-    {
       "path": "results/cluster_silhouette_by_cluster.csv",
       "bytes": 1807,
       "sha256": "a7951319b0b3eb3f6c10c6fc3625493abb3529a1a71b7f6ea83ba2a5e14c4b4c",
@@ -457,12 +439,6 @@
       "path": "results/course_supervised_baselines.csv",
       "bytes": 720,
       "sha256": "881f20ce79905ee930bac899b7c98c0e699a2d7bd4d573afcb17b45d20199cc2",
-      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
-    },
-    {
-      "path": "results/course_supervised_baselines.md",
-      "bytes": 5328,
-      "sha256": "6428ece15634ca71c7792d5c91d2a361a52fd09f2323b46ae8efbb7f9f9942fb",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -814,33 +790,15 @@
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
-      "path": "results/preprocessing_audit.md",
-      "bytes": 9496,
-      "sha256": "39c0cf8007a137be1a142328e356aa5c853a0f308764e15b53715062e21c27e0",
-      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
-    },
-    {
       "path": "results/preprocessing_sensitivity.csv",
       "bytes": 1096,
       "sha256": "9045a8bb778702ade5cdd75e682d92fb9ae1e1325a9b22e877073ee6f448707e",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
-      "path": "results/preprocessing_sensitivity.md",
-      "bytes": 3494,
-      "sha256": "b3571e9c87d673ada583a28e2c0e47523afa3240d51be21dc234ae446f113428",
-      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
-    },
-    {
       "path": "results/protocol_sensitivity.csv",
       "bytes": 29524,
       "sha256": "05cf028ae34d38ca524cad197ade8ef046e712e5cfd27b23b137e2733cec609a",
-      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
-    },
-    {
-      "path": "results/protocol_sensitivity.md",
-      "bytes": 10199,
-      "sha256": "834dffc54f8e586755e5c7dffd90fcc01093395ef0b66f3577b34a3f29aaab83",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -961,12 +919,6 @@
       "path": "results/supervised_depth.csv",
       "bytes": 12203,
       "sha256": "1d6bec508c68d679235125e51ca55ac2ff8f23d061d411596444d05bb289924e",
-      "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
-    },
-    {
-      "path": "results/supervised_depth.md",
-      "bytes": 8510,
-      "sha256": "03b59b0d11897b46ba602da451022d1062fe9c43c71d316d38f215fa86f6fc5d",
       "role": "Bảng kết quả thực nghiệm và thống kê bàn giao"
     },
     {
@@ -1187,8 +1139,8 @@
     },
     {
       "path": "scripts/deliverables/demo_smoke.py",
-      "bytes": 8215,
-      "sha256": "985d4a1d13f0c9d883d341aaded43bc82da5c738d2abff1ccda4a479560afc24",
+      "bytes": 8207,
+      "sha256": "1d88254c792dc1b506b5598651fd73ea64b0729a0c4ffeb9884743eac6cfd49a",
       "role": "Mã tái lập dữ liệu, phân tích, hình vẽ và dashboard"
     },
     {

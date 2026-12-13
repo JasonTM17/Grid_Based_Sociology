@@ -46,11 +46,9 @@ PACKAGES = {
     "final": (PACKAGE_NAME, ANALYSIS_NOTEBOOK),
 }
 PREPROCESSING_SOURCE = f"notebooks/{PREPROCESSING_NOTEBOOK}"
-DEMO_SOURCE = "scripts/deliverables/resources/submission_demo.md"
 MANIFEST_REL = "results/MANIFEST.json"
 
 VISIBLE = {
-    DEMO_SOURCE: "DEMO.md",
     "reports/Nhom15_BaoCao_STING_PAPI.docx": REPORT_NAME,
     **{f"notebooks/{name}": name for name in NOTEBOOKS},
     "slides/Nhom15_STING_PAPI.pptx": SLIDES_NAME,
@@ -101,21 +99,19 @@ PACKAGE_SCRIPTS = (
     "deliverables/demo_smoke",
 )
 
+# Keep cited evidence and dashboard dependencies. Secondary summaries can be rebuilt from the scripts.
 PACKAGE_RESULTS = (
     "KetQua_STING_PAPI.xlsx",
     "academic_rigor_summary.md",
     "analysis_summary.md",
     "classifier_label_baselines.csv",
-    "classifier_label_baselines.md",
     "cluster_evaluation.md",
     "cluster_evaluation_metrics.csv",
     "cluster_label_crosstab.csv",
     "cluster_labels.csv",
     "cluster_profile.csv",
-    "cluster_profile.md",
     "cluster_silhouette_by_cluster.csv",
     "course_supervised_baselines.csv",
-    "course_supervised_baselines.md",
     "course_supervised_sensitivity.csv",
     "external_master_summary.md",
     "external_validation.csv",
@@ -142,11 +138,8 @@ PACKAGE_RESULTS = (
     "predict_config_search.csv",
     "predict_summary.md",
     "preprocessing_audit.csv",
-    "preprocessing_audit.md",
     "preprocessing_sensitivity.csv",
-    "preprocessing_sensitivity.md",
     "protocol_sensitivity.csv",
-    "protocol_sensitivity.md",
     "regression_conformal_2024.csv",
     "regression_deep_analysis.csv",
     "regression_deep_analysis.md",
@@ -167,7 +160,6 @@ PACKAGE_RESULTS = (
     "sting_grid_anatomy.csv",
     "sting_query_benchmark.csv",
     "supervised_depth.csv",
-    "supervised_depth.md",
     "supervised_metrics.csv",
     "supervised_summary.md",
 )
@@ -214,7 +206,6 @@ PACKAGE_FILES_CATALOG = {
     f"notebooks/{PREPROCESSING_NOTEBOOK}": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả",
     "slides/Nhom15_STING_PAPI.pptx": "Slide trình bày thống nhất (12 trang 16:9 kèm ghi chú)",
     "app.py": "Dashboard Streamlit tương tác gồm 6 tab",
-    DEMO_SOURCE: "Kịch bản demo và cách đọc kết quả; đường dẫn tài liệu gốc được đối chiếu trong HUONG_DAN.txt",
     "src/sting.py": "Mã nguồn thuật toán STING cài đặt từ đầu",
     "src/preprocessing.py": "Mã nguồn pipeline tiền xử lý dữ liệu PAPI 6 bước",
     "src/high_dim.py": "Mã nguồn mở rộng STING đa chiều: QuantileSTING, SubspaceCLIQUE và thang thưa lưới",
@@ -241,6 +232,7 @@ PACKAGE_FILES_CATALOG = {
         f"data/raw/{source}/PROVENANCE.md": "Nguồn và giấy phép dữ liệu ngoài"
         for source in ("boundaries", "pci", "gso", "odmekong", "worldbank")
     },
+    "data/processed/DuLieu_STING_PAPI.xlsx": "Bản Excel của 12 bảng CSV đã xử lý, có mục lục và bộ lọc",
     "data/processed/external_provenance.md": "Nguồn và quy trình xử lý dữ liệu đối chiếu",
     **{
         f"data/processed/{name}.csv": "Dữ liệu đã chuẩn hóa để chạy lại"
@@ -324,7 +316,6 @@ PACKAGE_FILES_CATALOG = {
     "reports/huong-dan-dashboard-papi.md": "Hướng dẫn mở dashboard, đọc nhóm tỉnh và xuất kết quả",
     "reports/thong-ke-63-tinh-2024.md": "Thống kê điểm và cách diễn giải kết quả phân cụm 63 tỉnh",
     "reports/crosscheck_mendeley.md": "Kết quả đối chiếu PAPI với Mendeley",
-    "reports/model_deep_dive.md": "Minh chứng các phép phân tích bổ sung trong báo cáo",
     "reports/external_data_expansion.md": "Phạm vi và nguồn dữ liệu đối chiếu được dẫn trong ghi chú slide",
 }
 
@@ -362,6 +353,10 @@ def sha256(data: bytes) -> str:
 def archive_path(relative: str, milestone: str = "final") -> str:
     if relative == "MANIFEST.json":
         return MANIFEST_REL
+    if relative == "requirements.txt":
+        return "requirements.lock"
+    if relative == "data/raw/mendeley/Replication_package/data/SHA256_PAPI_ORIGINALS.txt":
+        return str(PurePosixPath(relative).with_suffix(".sha256"))
     return VISIBLE.get(relative, relative)
 
 
@@ -397,8 +392,8 @@ def instructions(*, source_references: tuple[str, ...] = ()) -> str:
             f"{PAPI_REFERENCE_PDF}\n"
             "Tùy chọn --include-reference-pdf của script đóng gói trong repo tạo gói kèm PDF này.\n"
         )
-    return f"""================================================================================
-HỒ SƠ ĐỒ ÁN MÔN HỌC MÁY — BẢN THỐNG NHẤT HOÀN CHỈNH
+    return f"""# Đồ án Học máy · STING và thống kê PAPI
+
 Nhóm 15 · Chủ đề 6 · Phân cụm dựa trên lưới (Grid-based Clustering — STING)
 
 Kính gửi Thầy Lê Minh Tân,
@@ -409,10 +404,37 @@ quy trình tiền xử lý 6 bước, phân tích PAPI 2011–2024, thống kê 
 Sinh viên thực hiện:
   - Nguyễn Tiến Sơn     (MSSV: 24110054)
   - Trần Thị Ngọc Quyên (MSSV: 24110051)
-================================================================================
 
-1. CẤU TRÚC THƯ MỤC ({PACKAGE_NAME}/)
---------------------------------------------------------------------------------
+## Xem dữ liệu trong Excel
+
+Mở [DuLieu_STING_PAPI.xlsx](data/processed/DuLieu_STING_PAPI.xlsx) và chọn tên bảng trong mục lục.
+Tệp gồm 12 trang dữ liệu tương ứng với 12 CSV trong cùng thư mục.
+Ví dụ, trang GRDP có 441 dòng dữ liệu và 7 cột. Trang PAPI gồm 882 dòng và 41 cột.
+Để xem kết quả phân cụm, mở [KetQua_STING_PAPI.xlsx](results/KetQua_STING_PAPI.xlsx).
+Các tệp CSV dùng cho Python. Nếu mở trực tiếp bằng Excel, thiết lập vùng có thể làm các cột dính vào nhau.
+
+## Dữ liệu đối chiếu trong gói
+
+PAPI có đủ 14 bảng Excel gốc để chạy lại tiền xử lý. Các nguồn ngoài được dùng
+để đối chiếu sau phân cụm. ZIP lưu bảng đã xử lý trong `data/processed/`.
+Các thư mục `data/raw/` tương ứng lưu thông tin xuất xứ và cách truy nguyên nguồn.
+Tệp tải về đầy đủ của bốn nguồn dưới đây nằm trong kho dự án, ngoài ZIP.
+
+| Nguồn | Tệp trong data/processed/ | Trang Excel |
+| --- | --- | --- |
+| GSO | external_gso_grdp_63.csv, external_gso_population_63_full.csv, external_gso_waste_63.csv | GRDP, Dân số, Rác thải |
+| PCI | external_pci_63_full.csv | PCI |
+| OD Mekong | external_odm_health_63.csv | Y tế |
+| World Bank | external_worldbank_vnm.csv | World Bank |
+
+Xem [nguồn và cách ghép](data/processed/external_provenance.md). Chỉ tiêu World Bank ở cấp quốc gia.
+Bảng đối chiếu theo tỉnh dùng khóa mã tỉnh và năm. Ô trống biểu thị dữ liệu thiếu.
+Danh sách mã kiểm tra workbook của Mendeley được giữ nguyên nội dung trong
+`data/raw/mendeley/Replication_package/data/SHA256_PAPI_ORIGINALS.sha256` thay cho đuôi .txt ở nguồn.
+
+## 1. Cấu trúc thư mục
+
+~~~text
 {PACKAGE_NAME}/
 ├── {REPORT_NAME}       Báo cáo đồ án (Word có mục lục và danh mục tự động)
 ├── {SLIDES_NAME}              Slide thuyết trình 12 trang 16:9 kèm ghi chú
@@ -420,14 +442,15 @@ Sinh viên thực hiện:
 ├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (17 ô mã, gồm khởi tạo)
 ├── {PREPROCESSING_NOTEBOOK}          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
-├── requirements.txt                    Danh mục thư viện Python cố định
-├── HUONG_DAN.txt                       Tệp hướng dẫn này
+├── requirements.lock                   Danh mục thư viện Python cố định
+├── README.md                           Tệp hướng dẫn này
 ├── src/                                Mã nguồn lõi STING, tiền xử lý & mở rộng đa chiều
 ├── scripts/                            Script tái lập panel, phân tích và dự báo
 ├── reports/                            Hướng dẫn sử dụng, nguồn dữ liệu và phân tích bổ sung
 ├── data/                               14 workbook PAPI gốc, Mendeley & nguồn đối chiếu ngoài
 ├── models/                             Cấu hình, scaler & model đã khóa
 └── results/                            Bảng CSV/MD/Excel (KetQua_STING_PAPI.xlsx) & hình PNG
+~~~
 {reference_lines}{reference_pdf_note}
 2. CHẠY LẠI ĐỘC LẬP TRÊN MÁY KHÁC
 --------------------------------------------------------------------------------
@@ -435,14 +458,16 @@ Giải nén toàn bộ ZIP và mở terminal tại thư mục {PACKAGE_NAME}/.
 Dùng Python 3.14; kiểm tra bằng python --version. Tạo môi trường riêng với
 python -m venv .venv, kích hoạt môi trường hoặc dùng trực tiếp trình thông dịch
 trong .venv. Hướng dẫn theo Windows/Linux/macOS: reports/huong-dan-dashboard-papi.md.
-Sau đó chạy:
+Sau khi kích hoạt môi trường, chạy các lệnh sau.
 
-python -m pip install -r requirements.txt
+~~~sh
+python -m pip install -r requirements.lock
 python scripts/deliverables/demo_smoke.py
 python -m nbconvert --to notebook --execute {PREPROCESSING_NOTEBOOK} --output {Path(PREPROCESSING_NOTEBOOK).stem}_chay_lai
 python -m nbconvert --to notebook --execute {ANALYSIS_NOTEBOOK} --output {Path(ANALYSIS_NOTEBOOK).stem}_chay_lai
 python -m nbconvert --to notebook --execute {EXTENDED_NOTEBOOK} --output {Path(EXTENDED_NOTEBOOK).stem}_chay_lai
 python -m streamlit run app.py
+~~~
 
 Mỗi notebook có thể chạy từ kernel mới. Mục 7.2 của báo cáo ghi số ô mã của từng
 tệp: 31 ô thuộc notebook chính, 17 ô thuộc notebook phân tích mở rộng và 9 ô thuộc
@@ -458,6 +483,7 @@ Dùng python scripts/data/check_data.py --write-coverage để tạo lại bản
 
 3. TÁI LẬP SỐ LIỆU VÀ THỐNG KÊ KẾT QUẢ PHÂN CỤM
 --------------------------------------------------------------------------------
+~~~sh
 python scripts/data/build_panel.py
 python scripts/data/build_scale_metadata.py
 python scripts/data/check_data.py
@@ -471,6 +497,7 @@ python -E scripts/analysis/sting_2d_deep_dive.py
 python scripts/figures/forecast_papi_grid.py
 python scripts/analysis/cluster_evaluation.py
 python scripts/analysis/sting_grid_anatomy.py
+~~~
 
 Các bảng CSV do nhóm xuất dùng UTF-8 (có thể có BOM), dấu phẩy giữa cột và
 dấu chấm thập phân. Trong Excel, chọn Dữ liệu → Từ Văn bản/CSV, chọn mã hóa
@@ -531,8 +558,9 @@ chính và Mục 10–11 của notebook phân tích mở rộng được kèm đ
 kết quả này khi chạy lại. Riêng giải phẫu lưới STING (thống kê ô, tầng lưới, độ tin
 cậy truy vấn từ trên xuống và bậc tăng trưởng) nằm ở results/sting_grid_anatomy.csv
 do scripts/analysis/sting_grid_anatomy.py ghi, đọc ở Mục 12 của notebook mở rộng.
-Các bản thử nghiệm ứng viên lẻ (`candidates_*.md`), tài liệu ôn tập và phiếu rà soát chuyên viên
-nằm trong kho mã nguồn đầy đủ.
+Bảng kiểm tra tiền xử lý và độ nhạy nằm trong results/preprocessing_audit.csv
+và results/preprocessing_sensitivity.csv. Các script phân tích có thể tạo lại
+bản diễn giải Markdown từ dữ liệu kèm theo.
 
 Để dựng lại Word và PowerPoint, dùng kho mã nguồn đầy đủ. Kho này chứa scripts/deliverables/build_report.py, build_slides.py, mẫu và công cụ
 định dạng; ZIP tập trung vào mở tài liệu đã hoàn thiện và chạy lại phân tích.
@@ -624,8 +652,8 @@ def build_package(
     for path, data in payload.items():
         verify_result_csv(path, data)
 
-    payload["requirements.txt"] = _trimmed_requirements(root)
-    mtimes["requirements.txt"] = now_dt
+    payload["requirements.lock"] = _trimmed_requirements(root)
+    mtimes["requirements.lock"] = now_dt
     report = REPORT_NAME
     if report_source is not None:
         payload[report] = report_source.read_bytes()
@@ -633,9 +661,9 @@ def build_package(
     verify_report_fields(payload[report])
 
     refs = tuple(relative for relative in RAW_REFERENCES if relative in sources)
-    payload["HUONG_DAN.txt"] = instructions(source_references=refs).encode("utf-8")
-    files["HUONG_DAN.txt"] = "Hướng dẫn mở và chạy lại đồ án"
-    mtimes["HUONG_DAN.txt"] = now_dt
+    payload["README.md"] = instructions(source_references=refs).encode("utf-8")
+    files["README.md"] = "Hướng dẫn mở và chạy lại đồ án"
+    mtimes["README.md"] = now_dt
 
     manifest = {
         "schema_version": 2,
@@ -710,7 +738,7 @@ def verify_package(archive: Path, milestone: str = "final") -> dict:
         if len(expected) != len(rows) + 1 or set(names) != expected:
             raise ValueError("ZIP thiếu/thừa file so với manifest")
         delivery = {f"{PACKAGE_NAME}/{archive_path(p, milestone)}" for p in PACKAGE_FILES_CATALOG}
-        delivery.update((manifest_path, f"{PACKAGE_NAME}/HUONG_DAN.txt"))
+        delivery.update((manifest_path, f"{PACKAGE_NAME}/README.md"))
         raw_references = {f"{PACKAGE_NAME}/{archive_path(p, milestone)}" for p in RAW_REFERENCES}
         if not delivery <= expected <= (delivery | raw_references):
             raise ValueError("ZIP lệch danh mục tệp nộp")
@@ -889,42 +917,6 @@ def sync_loose_deliverable(archive: Path, output: Path) -> Path:
     return target_dir
 
 
-def write_submissions_guide(output: Path, *, include_reference_pdf: bool = False) -> None:
-    reference_pdf_note = (
-        "PDF báo cáo PAPI 2024 được kèm theo tùy chọn --include-reference-pdf."
-        if include_reference_pdf else
-        "Gói mặc định không kèm PDF báo cáo PAPI 2024 để giảm dung lượng."
-    )
-    guide = f"""HƯỚNG DẪN BÀI NỘP THỐNG NHẤT — NHÓM 15 (STING × PAPI 2011–2024)
-
-Thư mục này chứa 1 gói hoàn thiện duy nhất (gộp đầy đủ phần giữa kỳ, cuối kỳ,
-tiền xử lý 6 bước từ Excel gốc và thống kê trên 63 tỉnh năm 2024):
-
-1. {PACKAGE_NAME}.zip
-   - Gói nén tự chạy độc lập toàn bộ đồ án (báo cáo Word, slide, 3 notebook,
-     dashboard app.py, mã nguồn, 14 workbook PAPI gốc, model & kết quả).
-   - Xác thực toàn vẹn qua SHA256SUMS.txt và verification.json.
-
-2. {PACKAGE_NAME}/
-   - Bản giải nén đồng nhất 1-1 với {PACKAGE_NAME}.zip để xem hoặc mở trực tiếp:
-     + {REPORT_NAME}  (Báo cáo Word đầy đủ có mục lục & danh mục)
-     + {SLIDES_NAME}           (Bộ slide bảo vệ 12 trang 16:9)
-     + {ANALYSIS_NOTEBOOK}          (Notebook phân tích chính)
-     + {EXTENDED_NOTEBOOK}   (Notebook phân tích mở rộng)
-     + {PREPROCESSING_NOTEBOOK}    (Notebook tiền xử lý PAPI 6 bước)
-     + app.py                          (Dashboard tương tác Streamlit)
-     + reports/huong-dan-dashboard-papi.md       (Hướng dẫn người nhận sử dụng và xuất kết quả)
-
-3. PDF THAM KHẢO PAPI 2024
-   - {reference_pdf_note}
-   - PDF là tài liệu tham khảo, không cần khi chạy notebook.
-   - Bản nguồn được giữ tại:
-     {PAPI_REFERENCE_PDF}
-   - Trong repo đầy đủ, dùng --include-reference-pdf khi chạy script đóng gói để kèm thêm PDF.
-"""
-    (output / "HUONG-DAN.txt").write_text(guide, encoding="utf-8", newline="\n")
-
-
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         if stream is not None and hasattr(stream, "reconfigure"):
@@ -966,15 +958,9 @@ def main() -> int:
         include_reference_pdf=args.include_reference_pdf,
     )
     manifest = verify_package(archive, "final")
-    (args.output_dir / "SHA256SUMS.txt").write_text(
-        f"{sha256(archive.read_bytes())}  {archive.name}\n",
-        encoding="utf-8",
-        newline="\n",
-    )
     if args.output_dir == OUTPUT.resolve():
         sync_loose_deliverable(archive, args.output_dir)
-        write_submissions_guide(args.output_dir, include_reference_pdf=args.include_reference_pdf)
-    print(f"{archive.name}: {len(manifest['files'])} files, {archive.stat().st_size / 1e6:.2f} MB")
+    print(f"{archive.name}: {len(manifest['files']) + 1} files, {archive.stat().st_size / 1e6:.2f} MB")
     return 0
 
 

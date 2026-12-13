@@ -26,14 +26,14 @@ Giữ nguyên cấu trúc thư mục sau khi giải nén `Nhom15_STING_PAPI.zip`
 
 ## 2. Khởi động ứng dụng
 
-Mở terminal tại thư mục chứa `app.py` và `requirements.txt`. Dự án dùng **Python 3.14**; `python --version` cần trả về phiên bản 3.14.x. Cài các phiên bản thư viện đã khóa trong tệp yêu cầu của chính bộ nhận được.
+Mở terminal tại thư mục chứa `app.py`. Dùng Python 3.14. Các lệnh sau áp dụng cho bản ZIP. Trong kho mã nguồn đầy đủ, thay `requirements.lock` bằng `requirements.txt`. Có thể mở trực tiếp `data/processed/DuLieu_STING_PAPI.xlsx` để xem dữ liệu đã chia cột trong Excel.
 
 **Windows PowerShell**
 
 ```powershell
 python --version
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock
 .\.venv\Scripts\python.exe scripts/deliverables/demo_smoke.py
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
@@ -42,7 +42,7 @@ python -m venv .venv
 
 ```sh
 python3.14 -m venv .venv
-./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python -m pip install -r requirements.lock
 ./.venv/bin/python scripts/deliverables/demo_smoke.py
 ./.venv/bin/python -m streamlit run app.py
 ```
@@ -120,7 +120,7 @@ Khi nghiệm thu, thử lọc một tỉnh có điểm, một tỉnh thiếu d�
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Thiếu mô-đun hoặc API Streamlit | Kiểm tra Python 3.14 và cài lại đúng `requirements.txt` bằng Python trong `.venv`; khởi động Streamlit bằng cùng trình thông dịch. |
+| Thiếu mô-đun hoặc API Streamlit | Kiểm tra Python 3.14 và cài lại đúng `requirements.lock` bằng Python trong `.venv`; khởi động Streamlit bằng cùng trình thông dịch. |
 | Báo thiếu dữ liệu hoặc mô hình | Kiểm tra đang đứng tại thư mục chứa `app.py`, đã giải nén toàn bộ gói và giữ nguyên cấu trúc. |
 | Cổng 8501 đang dùng | Dừng phiên cũ hoặc thêm `--server.port 8502` vào lệnh chạy Streamlit. |
 | Số tỉnh ít hơn 63 | Xem bộ lọc tỉnh và nhóm; bảng tổng hợp toàn bộ vẫn giữ 63 tỉnh. |

@@ -69,12 +69,12 @@ Nếu dữ liệu hoặc cấu hình đã đổi, chạy lại `python scripts/a
 
 Đầu ra tại `submissions/`:
 
-- `Nhom15_STING_PAPI.zip` và thư mục giải nén sẵn đặt báo cáo, slide, ba notebook `Nhom15_STING_PAPI.ipynb`, `Nhom15_STING_PAPI_MoRong.ipynb` và `Nhom15_TienXuLy_PAPI.ipynb`, cùng `HUONG_DAN.txt`, `requirements.txt`, `src/`, `data/`, `scripts/`, `models/`, `results/` và `reports/` ở cấp đầu.
-- `SHA256SUMS.txt`: hash gói ZIP; trong thư mục giải nén có `results/MANIFEST.json` ghi hash/vai trò từng file.
+- `Nhom15_STING_PAPI.zip` và thư mục giải nén sẵn đặt báo cáo, slide, ba notebook `Nhom15_STING_PAPI.ipynb`, `Nhom15_STING_PAPI_MoRong.ipynb` và `Nhom15_TienXuLy_PAPI.ipynb`, cùng `README.md`, `requirements.lock`, `src/`, `data/`, `scripts/`, `models/`, `results/` và `reports/` ở cấp đầu.
+- `verification.json`: ghi SHA-256 của ZIP. Trong thư mục giải nén có `results/MANIFEST.json` ghi hash/vai trò từng file.
 - `verification.json` ghi kết quả chạy lại cả ba notebook từ gói giải nén.
 
 Verifier xóa output cũ ở bản sao notebook, dùng kernel mới, kiểm tra đếm lần chạy
-và chặn đọc kho mã gốc. Cách mở tệp và chạy lại được ghi trong [hướng dẫn nộp bài](../submissions/HUONG-DAN.txt).
+và chặn đọc kho mã gốc. Cách mở tệp và chạy lại được ghi trong [hướng dẫn nộp bài](../submissions/Nhom15_STING_PAPI/README.md).
 Kịch bản 12 slide: `reports/on-tap/presentation_script.md`.
 
 ## Git tag

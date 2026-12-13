@@ -54,7 +54,7 @@ Dự báo điểm nhận ra **0/11** tỉnh thực tế ngoài vùng dày trong 
 | Lọc 63 tỉnh và chọn nhóm mô tả | [CSV cấp tỉnh](../results/stakeholder_province_summary_2024.csv) hoặc sheet **Thống kê 63 tỉnh 2024** trong [Excel](../results/KetQua_STING_PAPI.xlsx). |
 | Xem mốc đối sánh, dịch chuyển, danh sách chi tiết và hình | [Bảng phân tích](../results/stakeholder_summary.md), [biểu đồ](../results/figs/stakeholder_quadrants_2024.png), [dự báo theo tỉnh](../results/papi_forecast_provinces_2024.csv). |
 | Xuất Phiếu rà soát tỉnh | Vào tab **Thống kê 63 tỉnh**, tải phiếu HTML và in một trang A4. [Hướng dẫn sử dụng](huong-dan-dashboard-papi.md) |
-| Xem phương pháp, báo cáo và cách chạy lại | Mở `Nhom15_BaoCao_STING_PAPI.docx`, `Nhom15_STING_PAPI.pptx` và `HUONG_DAN.txt` ở cấp đầu gói ZIP. Trong kho mã nguồn, xem bảng đường dẫn tương ứng tại [hướng dẫn sử dụng](huong-dan-dashboard-papi.md). |
+| Xem phương pháp, báo cáo và cách chạy lại | Mở `Nhom15_BaoCao_STING_PAPI.docx`, `Nhom15_STING_PAPI.pptx` và `README.md` ở cấp đầu gói ZIP. Trong kho mã nguồn, xem bảng đường dẫn tương ứng tại [hướng dẫn sử dụng](huong-dan-dashboard-papi.md). |
 
 ## 5. Đối chiếu số liệu khi chạy lại
 

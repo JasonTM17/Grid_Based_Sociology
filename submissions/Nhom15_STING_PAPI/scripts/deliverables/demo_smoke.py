@@ -25,7 +25,7 @@ except Exception:
     pass
 
 RESULTS: list[tuple[str, bool, str]] = []
-PACKAGE_LAYOUT = (ROOT / "HUONG_DAN.txt").is_file() and (ROOT / "results/MANIFEST.json").is_file()
+PACKAGE_LAYOUT = (ROOT / "README.md").is_file() and (ROOT / "results/MANIFEST.json").is_file()
 DELIVERABLES = {
     "notebooks/Nhom15_STING_PAPI.ipynb": "Nhom15_STING_PAPI.ipynb",
     "notebooks/Nhom15_STING_PAPI_MoRong.ipynb": "Nhom15_STING_PAPI_MoRong.ipynb",
@@ -199,7 +199,7 @@ print("=" * 64)
 if n_fail == 0:
     print(f"KET LUAN: SAN SANG DEMO ({len(RESULTS)}/{len(RESULTS)} muc dat). Chuc ban bao cao thanh cong!")
     if PACKAGE_LAYOUT:
-        print("Da kiem tra ban giai nen. Dung cac lenh nbconvert trong HUONG_DAN.txt de chay lai notebook.")
+        print("Da kiem tra ban giai nen. Dung cac lenh nbconvert trong README.md de chay lai notebook.")
     else:
         print("Goi nop thong nhat: submissions/Nhom15_STING_PAPI/ va submissions/Nhom15_STING_PAPI.zip")
     raise SystemExit(0)

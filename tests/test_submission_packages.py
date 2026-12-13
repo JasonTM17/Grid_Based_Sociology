@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -126,6 +127,8 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
     manifest = verify_package(unified_package)
     files = {row["path"] for row in manifest["files"]}
 
+    assert not any(p.lower().endswith(".txt") for p in files)
+    assert "data/processed/DuLieu_STING_PAPI.xlsx" in files
     assert sum(p.endswith(".xlsx") and p.startswith("data/raw/papi/") for p in files) == 14
     assert {
         REPORT_NAME,
@@ -134,8 +137,8 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         EXTENDED_NOTEBOOK,
         PREPROCESSING_NOTEBOOK,
         "app.py",
-        "HUONG_DAN.txt",
-        "requirements.txt",
+        "README.md",
+        "requirements.lock",
         "src/sting.py",
         "src/preprocessing.py",
         "src/high_dim.py",
@@ -197,7 +200,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
 
     visible = {
         REPORT_NAME, SLIDES_NAME, ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK, PREPROCESSING_NOTEBOOK,
-        "app.py", "DEMO.md", "HUONG_DAN.txt", "requirements.txt",
+        "app.py", "README.md", "requirements.lock",
     }
     assert {p for p in files if "/" not in p} == visible
     assert not any(
@@ -207,6 +210,14 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
     assert {p for p in files if p.startswith("scripts/deliverables/")} == {
         "scripts/deliverables/demo_smoke.py"
     }
+    assert not {"DEMO.md", "reports/model_deep_dive.md"} & files
+    assert not any(p.lower().endswith((".html", ".htm")) for p in files)
+    for stem in (
+        "classifier_label_baselines", "cluster_profile", "course_supervised_baselines",
+        "preprocessing_audit", "preprocessing_sensitivity", "protocol_sensitivity", "supervised_depth",
+    ):
+        assert f"results/{stem}.md" not in files
+        assert f"results/{stem}.csv" in files
     assert "results/model_improvement_candidates.md" not in files
     assert "pytest.ini" not in files
     assert not any("__pycache__" in p or "probe" in p for p in files)
@@ -219,7 +230,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
     with zipfile.ZipFile(unified_package) as archive:
         for info in archive.infolist():
             assert info.date_time[0] >= 2020, f"Timestamp lỗi 1980: {info.filename}"
-        guide = archive.read(f"{PACKAGE_NAME}/HUONG_DAN.txt").decode("utf-8")
+        guide = archive.read(f"{PACKAGE_NAME}/README.md").decode("utf-8")
         assert f"--execute {ANALYSIS_NOTEBOOK}" in guide
         assert f"--execute {EXTENDED_NOTEBOOK}" in guide
         assert "Notebook phân tích mở rộng" in guide
@@ -237,15 +248,51 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         assert archive.read(f"{PACKAGE_NAME}/{EXTENDED_NOTEBOOK}") == (ROOT / "notebooks" / EXTENDED_NOTEBOOK).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{PREPROCESSING_NOTEBOOK}") == (ROOT / PREPROCESSING_SOURCE).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/app.py") == (ROOT / "app.py").read_bytes()
-        assert b"tabulate==" in archive.read(f"{PACKAGE_NAME}/requirements.txt")
-        assert b"streamlit==" in archive.read(f"{PACKAGE_NAME}/requirements.txt")
+        assert archive.read(f"{PACKAGE_NAME}/requirements.lock") == packaging._trimmed_requirements(ROOT)
+        assert b"tabulate==" in archive.read(f"{PACKAGE_NAME}/requirements.lock")
+        assert b"streamlit==" in archive.read(f"{PACKAGE_NAME}/requirements.lock")
+
+
+def test_processed_excel_matches_every_packaged_csv(unified_package):
+    from openpyxl import load_workbook
+
+    from scripts.deliverables.build_processed_workbook import BOOK, TABLES
+
+    folder = f"{PACKAGE_NAME}/data/processed/"
+    with zipfile.ZipFile(unified_package) as archive:
+        paths = {p for p in archive.namelist() if p.startswith(folder) and p.endswith(".csv")}
+        assert len(paths) == 12
+        assert paths == {f"{folder}{stem}.csv" for _, stem, _ in TABLES}
+        book = load_workbook(io.BytesIO(archive.read(folder + BOOK)), read_only=True)
+        try:
+            assert book.sheetnames == ["Mục lục", *(title for title, _, _ in TABLES)]
+            for title, stem, _ in TABLES:
+                raw = archive.read(f"{folder}{stem}.csv").decode("utf-8-sig")
+                headers, *rows = csv.reader(io.StringIO(raw), strict=True)
+                sheet = book[title]
+                assert (sheet.max_row, sheet.max_column) == (len(rows) + 2, len(headers))
+                cell_rows = sheet.iter_rows(min_row=2, values_only=True)
+                assert list(next(cell_rows)) == headers
+                for row, cells in zip(rows, cell_rows, strict=True):
+                    for source, value in zip(row, cells, strict=True):
+                        if source == "":
+                            assert value is None
+                        elif source in ("True", "False"):
+                            assert value is (source == "True")
+                        elif re.fullmatch(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", source):
+                            assert type(value) in (int, float)
+                            assert math.isclose(value, float(source), rel_tol=1e-14, abs_tol=1e-15)
+                        else:
+                            assert value == source
+        finally:
+            book.close()
 
 
 def test_post_clustering_evaluation_group_is_complete_in_the_catalog():
     assert len(PACKAGE_SCRIPTS) == 42
     assert "analysis/sting_walkthrough" in PACKAGE_SCRIPTS
     assert "common/papi_quality" in PACKAGE_SCRIPTS
-    assert len(PACKAGE_RESULTS) == 68
+    assert len(PACKAGE_RESULTS) == 61
     assert "sting_stability_2024.csv" in PACKAGE_RESULTS
     stability = "results/sting_stability_2024.csv"
     assert stability in PACKAGE_FILES_CATALOG
@@ -290,7 +337,7 @@ def test_guide_documents_post_clustering_evaluation_with_the_real_script_syntax(
     assert EVALUATION_COMMAND in guide
     assert "đánh giá sau phân cụm" in guide
     for relative in (*EVALUATION_SCRIPTS, *EVALUATION_RESULTS, EVALUATION_FIGURE):
-        assert relative in guide, f"HUONG_DAN.txt chưa nhắc {relative}"
+        assert relative in guide, f"README.md chưa nhắc {relative}"
     for option in ("--skip-timing", "--with-excel"):
         assert option in guide and f'"{option}"' in script
 
@@ -358,7 +405,7 @@ def test_default_package_omits_reference_pdf_and_keeps_replication_zip(unified_p
     with zipfile.ZipFile(unified_package) as archive:
         assert f"{PACKAGE_NAME}/{PAPI_REFERENCE_PDF}" not in archive.namelist()
         assert archive.read(f"{PACKAGE_NAME}/{replication_zip}") == (ROOT / replication_zip).read_bytes()
-        guide = archive.read(f"{PACKAGE_NAME}/HUONG_DAN.txt").decode("utf-8")
+        guide = archive.read(f"{PACKAGE_NAME}/README.md").decode("utf-8")
         assert "Gói mặc định không kèm PDF báo cáo PAPI 2024" in guide
         assert "--include-reference-pdf" in guide
         assert f"Bản nguồn vẫn được giữ trong repo:\n{PAPI_REFERENCE_PDF}\n" in guide
@@ -377,7 +424,7 @@ def test_reference_pdf_can_be_explicitly_included_without_replication_zip(tmp_pa
     sources = {row["path"] for row in manifest["files"]}
     assert sources.intersection(RAW_REFERENCES) == {present}
     with zipfile.ZipFile(path) as archive:
-        guide = archive.read(f"{PACKAGE_NAME}/HUONG_DAN.txt").decode("utf-8")
+        guide = archive.read(f"{PACKAGE_NAME}/README.md").decode("utf-8")
         assert present in guide and "mendeley_replication.zip" not in guide
         assert "Gói mặc định không kèm PDF báo cáo PAPI 2024" not in guide
 
@@ -400,7 +447,7 @@ def test_delivered_zip_matches_sources_notebooks_and_loose_mirror():
         for src_rel in PACKAGE_FILES_CATALOG:
             if src_rel == "requirements.txt":
                 continue
-            pkg_rel = VISIBLE.get(src_rel, src_rel)
+            pkg_rel = archive_path(src_rel)
             assert archive.read(f"{PACKAGE_NAME}/{pkg_rel}") == (ROOT / src_rel).read_bytes(), (
                 f"{pkg_rel} trong ZIP lệch bản gốc {src_rel}"
             )
@@ -415,7 +462,7 @@ def test_delivered_zip_matches_sources_notebooks_and_loose_mirror():
         references = tuple(
             relative for relative in RAW_REFERENCES if f"{PACKAGE_NAME}/{relative}" in archive.namelist()
         )
-        guide = archive.read(f"{PACKAGE_NAME}/HUONG_DAN.txt").decode("utf-8")
+        guide = archive.read(f"{PACKAGE_NAME}/README.md").decode("utf-8")
         assert guide == instructions(source_references=references)
         preprocessing = json.loads(archive.read(f"{PACKAGE_NAME}/{PREPROCESSING_NOTEBOOK}"))
         sensitivity = next(
@@ -593,7 +640,7 @@ def test_failed_archive_write_keeps_previous_package(tmp_path, monkeypatch):
 def test_failed_unpack_keeps_previous_mirror(tmp_path):
     mirror = tmp_path / PACKAGE_NAME
     mirror.mkdir()
-    prior = mirror / "HUONG_DAN.txt"
+    prior = mirror / "README.md"
     prior.write_text("previous mirror", encoding="utf-8")
     broken = tmp_path / "broken.zip"
     broken.write_bytes(b"not an archive")

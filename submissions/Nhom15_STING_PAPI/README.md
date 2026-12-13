@@ -1,5 +1,5 @@
-================================================================================
-HỒ SƠ ĐỒ ÁN MÔN HỌC MÁY — BẢN THỐNG NHẤT HOÀN CHỈNH
+# Đồ án Học máy · STING và thống kê PAPI
+
 Nhóm 15 · Chủ đề 6 · Phân cụm dựa trên lưới (Grid-based Clustering — STING)
 
 Kính gửi Thầy Lê Minh Tân,
@@ -10,10 +10,37 @@ quy trình tiền xử lý 6 bước, phân tích PAPI 2011–2024, thống kê 
 Sinh viên thực hiện:
   - Nguyễn Tiến Sơn     (MSSV: 24110054)
   - Trần Thị Ngọc Quyên (MSSV: 24110051)
-================================================================================
 
-1. CẤU TRÚC THƯ MỤC (Nhom15_STING_PAPI/)
---------------------------------------------------------------------------------
+## Xem dữ liệu trong Excel
+
+Mở [DuLieu_STING_PAPI.xlsx](data/processed/DuLieu_STING_PAPI.xlsx) và chọn tên bảng trong mục lục.
+Tệp gồm 12 trang dữ liệu tương ứng với 12 CSV trong cùng thư mục.
+Ví dụ, trang GRDP có 441 dòng dữ liệu và 7 cột. Trang PAPI gồm 882 dòng và 41 cột.
+Để xem kết quả phân cụm, mở [KetQua_STING_PAPI.xlsx](results/KetQua_STING_PAPI.xlsx).
+Các tệp CSV dùng cho Python. Nếu mở trực tiếp bằng Excel, thiết lập vùng có thể làm các cột dính vào nhau.
+
+## Dữ liệu đối chiếu trong gói
+
+PAPI có đủ 14 bảng Excel gốc để chạy lại tiền xử lý. Các nguồn ngoài được dùng
+để đối chiếu sau phân cụm. ZIP lưu bảng đã xử lý trong `data/processed/`.
+Các thư mục `data/raw/` tương ứng lưu thông tin xuất xứ và cách truy nguyên nguồn.
+Tệp tải về đầy đủ của bốn nguồn dưới đây nằm trong kho dự án, ngoài ZIP.
+
+| Nguồn | Tệp trong data/processed/ | Trang Excel |
+| --- | --- | --- |
+| GSO | external_gso_grdp_63.csv, external_gso_population_63_full.csv, external_gso_waste_63.csv | GRDP, Dân số, Rác thải |
+| PCI | external_pci_63_full.csv | PCI |
+| OD Mekong | external_odm_health_63.csv | Y tế |
+| World Bank | external_worldbank_vnm.csv | World Bank |
+
+Xem [nguồn và cách ghép](data/processed/external_provenance.md). Chỉ tiêu World Bank ở cấp quốc gia.
+Bảng đối chiếu theo tỉnh dùng khóa mã tỉnh và năm. Ô trống biểu thị dữ liệu thiếu.
+Danh sách mã kiểm tra workbook của Mendeley được giữ nguyên nội dung trong
+`data/raw/mendeley/Replication_package/data/SHA256_PAPI_ORIGINALS.sha256` thay cho đuôi .txt ở nguồn.
+
+## 1. Cấu trúc thư mục
+
+~~~text
 Nhom15_STING_PAPI/
 ├── Nhom15_BaoCao_STING_PAPI.docx       Báo cáo đồ án (Word có mục lục và danh mục tự động)
 ├── Nhom15_STING_PAPI.pptx              Slide thuyết trình 12 trang 16:9 kèm ghi chú
@@ -21,14 +48,15 @@ Nhom15_STING_PAPI/
 ├── Nhom15_STING_PAPI_MoRong.ipynb      Notebook phân tích mở rộng (17 ô mã, gồm khởi tạo)
 ├── Nhom15_TienXuLy_PAPI.ipynb          Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc
 ├── app.py                              Dashboard Streamlit (chạy: streamlit run app.py)
-├── requirements.txt                    Danh mục thư viện Python cố định
-├── HUONG_DAN.txt                       Tệp hướng dẫn này
+├── requirements.lock                   Danh mục thư viện Python cố định
+├── README.md                           Tệp hướng dẫn này
 ├── src/                                Mã nguồn lõi STING, tiền xử lý & mở rộng đa chiều
 ├── scripts/                            Script tái lập panel, phân tích và dự báo
 ├── reports/                            Hướng dẫn sử dụng, nguồn dữ liệu và phân tích bổ sung
 ├── data/                               14 workbook PAPI gốc, Mendeley & nguồn đối chiếu ngoài
 ├── models/                             Cấu hình, scaler & model đã khóa
 └── results/                            Bảng CSV/MD/Excel (KetQua_STING_PAPI.xlsx) & hình PNG
+~~~
 
 Tài liệu đối chiếu kèm theo:
 ├── data/raw/mendeley/mendeley_replication.zip  Dữ liệu và mã đối chiếu của Le và cộng sự (2026), Mendeley Data, DOI 10.17632/wbk42j9wc8.1, CC BY 4.0
@@ -43,14 +71,16 @@ Giải nén toàn bộ ZIP và mở terminal tại thư mục Nhom15_STING_PAPI/
 Dùng Python 3.14; kiểm tra bằng python --version. Tạo môi trường riêng với
 python -m venv .venv, kích hoạt môi trường hoặc dùng trực tiếp trình thông dịch
 trong .venv. Hướng dẫn theo Windows/Linux/macOS: reports/huong-dan-dashboard-papi.md.
-Sau đó chạy:
+Sau khi kích hoạt môi trường, chạy các lệnh sau.
 
-python -m pip install -r requirements.txt
+~~~sh
+python -m pip install -r requirements.lock
 python scripts/deliverables/demo_smoke.py
 python -m nbconvert --to notebook --execute Nhom15_TienXuLy_PAPI.ipynb --output Nhom15_TienXuLy_PAPI_chay_lai
 python -m nbconvert --to notebook --execute Nhom15_STING_PAPI.ipynb --output Nhom15_STING_PAPI_chay_lai
 python -m nbconvert --to notebook --execute Nhom15_STING_PAPI_MoRong.ipynb --output Nhom15_STING_PAPI_MoRong_chay_lai
 python -m streamlit run app.py
+~~~
 
 Mỗi notebook có thể chạy từ kernel mới. Mục 7.2 của báo cáo ghi số ô mã của từng
 tệp: 31 ô thuộc notebook chính, 17 ô thuộc notebook phân tích mở rộng và 9 ô thuộc
@@ -66,6 +96,7 @@ Dùng python scripts/data/check_data.py --write-coverage để tạo lại bản
 
 3. TÁI LẬP SỐ LIỆU VÀ THỐNG KÊ KẾT QUẢ PHÂN CỤM
 --------------------------------------------------------------------------------
+~~~sh
 python scripts/data/build_panel.py
 python scripts/data/build_scale_metadata.py
 python scripts/data/check_data.py
@@ -79,6 +110,7 @@ python -E scripts/analysis/sting_2d_deep_dive.py
 python scripts/figures/forecast_papi_grid.py
 python scripts/analysis/cluster_evaluation.py
 python scripts/analysis/sting_grid_anatomy.py
+~~~
 
 Các bảng CSV do nhóm xuất dùng UTF-8 (có thể có BOM), dấu phẩy giữa cột và
 dấu chấm thập phân. Trong Excel, chọn Dữ liệu → Từ Văn bản/CSV, chọn mã hóa
@@ -139,8 +171,9 @@ chính và Mục 10–11 của notebook phân tích mở rộng được kèm đ
 kết quả này khi chạy lại. Riêng giải phẫu lưới STING (thống kê ô, tầng lưới, độ tin
 cậy truy vấn từ trên xuống và bậc tăng trưởng) nằm ở results/sting_grid_anatomy.csv
 do scripts/analysis/sting_grid_anatomy.py ghi, đọc ở Mục 12 của notebook mở rộng.
-Các bản thử nghiệm ứng viên lẻ (`candidates_*.md`), tài liệu ôn tập và phiếu rà soát chuyên viên
-nằm trong kho mã nguồn đầy đủ.
+Bảng kiểm tra tiền xử lý và độ nhạy nằm trong results/preprocessing_audit.csv
+và results/preprocessing_sensitivity.csv. Các script phân tích có thể tạo lại
+bản diễn giải Markdown từ dữ liệu kèm theo.
 
 Để dựng lại Word và PowerPoint, dùng kho mã nguồn đầy đủ. Kho này chứa scripts/deliverables/build_report.py, build_slides.py, mẫu và công cụ
 định dạng; ZIP tập trung vào mở tài liệu đã hoàn thiện và chạy lại phân tích.

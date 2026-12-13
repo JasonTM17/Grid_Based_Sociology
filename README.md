@@ -48,12 +48,14 @@ Bộ hồ sơ trong [`submissions/`](submissions/) gồm báo cáo Word, 12 slid
 | Notebook phân tích chính | [`notebooks/Nhom15_STING_PAPI.ipynb`](notebooks/Nhom15_STING_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI.ipynb) |
 | Notebook phân tích mở rộng | [`notebooks/Nhom15_STING_PAPI_MoRong.ipynb`](notebooks/Nhom15_STING_PAPI_MoRong.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_MoRong.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_STING_PAPI_MoRong.ipynb) |
 | Notebook tiền xử lý PAPI | [`notebooks/Nhom15_TienXuLy_PAPI.ipynb`](notebooks/Nhom15_TienXuLy_PAPI.ipynb) | [`submissions/Nhom15_STING_PAPI/Nhom15_TienXuLy_PAPI.ipynb`](submissions/Nhom15_STING_PAPI/Nhom15_TienXuLy_PAPI.ipynb) |
-| Gói ZIP tự chứa toàn đồ án | [`submissions/Nhom15_STING_PAPI.zip`](submissions/Nhom15_STING_PAPI.zip) | [`HUONG-DAN.txt`](submissions/HUONG-DAN.txt) · [`SHA256SUMS.txt`](submissions/SHA256SUMS.txt) |
+| Gói ZIP tự chứa toàn đồ án | [`submissions/Nhom15_STING_PAPI.zip`](submissions/Nhom15_STING_PAPI.zip) | [Cách mở và chạy](submissions/Nhom15_STING_PAPI/README.md) · [Kiểm tra ZIP](submissions/verification.json) |
+
+Xem [12 bảng dữ liệu trong Excel](data/processed/DuLieu_STING_PAPI.xlsx). Chạy `python scripts/deliverables/build_processed_workbook.py` sau khi cập nhật CSV để tạo lại bản xem. Trong ZIP, mở `README.md` trước. Kịch bản demo dành cho nhóm và các bản diễn giải trùng với bảng CSV được giữ riêng trong kho mã nguồn.
 
 Gói nộp kèm bằng chứng cho phần mở rộng được dẫn trong Word/slide: bốn bảng
 `future_work_*.csv`, bản diễn giải, hình tổng hợp và mã tái lập. Đây vẫn là
 thực nghiệm thăm dò; các mốc sớm chưa đánh giá độc lập toàn bộ quá trình chọn
-đặc trưng và cấu hình. `HUONG_DAN.txt` đối chiếu đường dẫn repo với tài liệu
+đặc trưng và cấu hình. `README.md` đối chiếu đường dẫn repo với tài liệu
 ở cấp đầu ZIP và phân biệt lệnh chạy phân tích với lệnh dựng lại
 Word/PowerPoint từ repo đầy đủ.
 
@@ -89,7 +91,7 @@ Bộ trình bày gồm **12 slide**. Trang 1–5 giới thiệu dữ liệu, cơ
 
 Nguồn: [panel đã kiểm tra](data/processed/papi_panel_63_2011_2024.csv), [gán lưới quan sát 2024](results/papi_observed_grid_2024.csv), [kết quả dự báo](results/papi_forecast_2024.json). Nhãn do STING sinh là nhãn tham chiếu của mô hình, chưa phải nhãn xã hội do chuyên gia xác nhận. Các phân tích bổ sung trên năm 2024 mang tính hồi cứu; một năm đánh giá không đủ kết luận khả năng tổng quát hóa.
 
-Tài liệu ôn tập hỏi đáp, kịch bản thuyết trình và ghi nhận phản biện nằm trong `reports/on-tap/`: [`qa_midterm.md`](reports/on-tap/qa_midterm.md), [`qa_final.md`](reports/on-tap/qa_final.md), [`qa_course_concepts.md`](reports/on-tap/qa_course_concepts.md) và [`presentation_script.md`](reports/on-tap/presentation_script.md). Có thể mở [Hướng dẫn demo](submissions/Nhom15_STING_PAPI/DEMO.md) để chạy kiểm tra trước khi trình bày.
+Tài liệu ôn tập hỏi đáp, kịch bản thuyết trình và ghi nhận phản biện nằm trong `reports/on-tap/`: [`qa_midterm.md`](reports/on-tap/qa_midterm.md), [`qa_final.md`](reports/on-tap/qa_final.md), [`qa_course_concepts.md`](reports/on-tap/qa_course_concepts.md) và [`presentation_script.md`](reports/on-tap/presentation_script.md). Các lệnh kiểm tra sau khi giải nén nằm trong [hướng dẫn của gói nộp](submissions/Nhom15_STING_PAPI/README.md).
 
 ### Đánh giá sau phân cụm
 
@@ -251,7 +253,7 @@ python scripts/deliverables/build_submission_packages.py --include-reference-pdf
 python scripts/deliverables/build_submission_packages.py --verify
 ```
 
-`HUONG_DAN.txt` trong gói liệt kê các tài liệu tham khảo đi kèm. Notebook chạy với dữ liệu có sẵn trong gói.
+`README.md` trong gói liệt kê các tài liệu tham khảo đi kèm. Notebook chạy với dữ liệu có sẵn trong gói.
 
 ## Dự báo hai chỉ tiêu và đối chiếu trên lưới STING
 
