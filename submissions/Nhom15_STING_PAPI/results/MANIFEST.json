@@ -10,6 +10,12 @@
       "role": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)"
     },
     {
+      "path": "Nhom15_BaoCao_STING_PAPI.pdf",
+      "bytes": 3266272,
+      "sha256": "96a6599e3a3c596bff325b4fdcbaaf78d09c8aa22072ff220e669962a57f35bd",
+      "role": "Bản PDF của báo cáo Word, có dấu trang để tra cứu"
+    },
+    {
       "path": "Nhom15_STING_PAPI.ipynb",
       "bytes": 5156025,
       "sha256": "21b47006034d8a916ffb6cf2ff9451880444771c94b30610c5c0eeec05c559bc",
@@ -35,8 +41,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 17235,
-      "sha256": "3e688f0e71de8eb8da8c43ea20ef405410ff94d16332bf2875d36d45cc27ffb1",
+      "bytes": 17425,
+      "sha256": "5f35a7b7ce6f20659829b5ada542d4cfced9305bf47219efee13f4c6223358d5",
       "role": "Hướng dẫn mở và chạy lại đồ án"
     },
     {

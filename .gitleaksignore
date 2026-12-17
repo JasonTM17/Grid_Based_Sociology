@@ -34,3 +34,5 @@ scripts/deliverables/demo_smoke.py:generic-api-key:29
 submissions/Nhom15_STING_PAPI/HUONG_DAN.txt:generic-api-key:96
 submissions/Nhom15_STING_PAPI/scripts/deliverables/demo_smoke.py:generic-api-key:29
 tests/test_notebook_checks.py:generic-api-key:130
+# Đường dẫn công khai của bản PDF báo cáo Word trong hướng dẫn gói nộp.
+submissions/Nhom15_STING_PAPI/README.md:generic-api-key:212

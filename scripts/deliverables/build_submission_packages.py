@@ -41,6 +41,7 @@ EXTENDED_NOTEBOOK = "Nhom15_STING_PAPI_MoRong.ipynb"
 PREPROCESSING_NOTEBOOK = "Nhom15_TienXuLy_PAPI.ipynb"
 NOTEBOOKS = (PREPROCESSING_NOTEBOOK, ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK)
 REPORT_NAME = "Nhom15_BaoCao_STING_PAPI.docx"
+REPORT_PDF = "Nhom15_BaoCao_STING_PAPI.pdf"
 SLIDES_NAME = "Nhom15_STING_PAPI.pptx"
 
 PACKAGES = {
@@ -51,6 +52,7 @@ MANIFEST_REL = "results/MANIFEST.json"
 
 VISIBLE = {
     "reports/Nhom15_BaoCao_STING_PAPI.docx": REPORT_NAME,
+    f"reports/{REPORT_PDF}": REPORT_PDF,
     **{f"notebooks/{name}": name for name in NOTEBOOKS},
     "slides/Nhom15_STING_PAPI.pptx": SLIDES_NAME,
 }
@@ -195,6 +197,7 @@ PACKAGE_FIGURES = (
 
 PACKAGE_FILES_CATALOG = {
     "reports/Nhom15_BaoCao_STING_PAPI.docx": "Báo cáo đồ án thống nhất (Word có mục lục và danh mục tự động)",
+    f"reports/{REPORT_PDF}": "Bản PDF của báo cáo Word, có dấu trang để tra cứu",
     f"notebooks/{ANALYSIS_NOTEBOOK}": "Notebook phân tích chính STING × PAPI và thống kê 63 tỉnh năm 2024",
     f"notebooks/{EXTENDED_NOTEBOOK}": "Notebook phân tích mở rộng STING × PAPI",
     f"notebooks/{PREPROCESSING_NOTEBOOK}": "Notebook tiền xử lý PAPI 6 bước từ 14 Excel gốc đã lưu kết quả",
@@ -415,7 +418,7 @@ Sinh viên thực hiện:
 
 | Mục đích | Cách thực hiện |
 |---|---|
-| Xem ngay | Mở báo cáo Word, 12 slide hoặc hai bảng Excel bên dưới. Các notebook đã lưu kết quả. |
+| Xem ngay | Mở [báo cáo PDF]({REPORT_PDF}), bản Word, 12 slide hoặc hai bảng Excel bên dưới. Các notebook đã lưu kết quả. |
 | Chạy nhanh | Mục 2A kiểm tra bản giải nén và mở dashboard. Mục 2B chạy 57 ô trên dữ liệu có sẵn. |
 | Tái tạo kết quả | Mục 3 chạy trên **bản giải nén thứ hai**. Các lệnh ghi lại dữ liệu, mô hình và thời gian đo. |
 
@@ -483,6 +486,7 @@ Danh sách mã kiểm tra workbook của Mendeley được giữ nguyên nội d
 ~~~text
 {PACKAGE_NAME}/
 ├── {REPORT_NAME}       Báo cáo đồ án (Word có mục lục và danh mục tự động)
+├── {REPORT_PDF}        Báo cáo PDF có dấu trang
 ├── {SLIDES_NAME}              Slide thuyết trình 12 trang 16:9
 ├── {ANALYSIS_NOTEBOOK}             Notebook phân tích chính STING × PAPI (31 ô mã)
 ├── {EXTENDED_NOTEBOOK}      Notebook phân tích mở rộng (17 ô mã, gồm khởi tạo)
@@ -601,6 +605,7 @@ Các số trong ngoặc vuông trên slide dẫn đến danh mục tài liệu t
 Đường dẫn trong báo cáo dùng cấu trúc thư mục gốc của dự án. Trong ZIP,
 Word, slide và ba notebook được chuyển lên cấp đầu để mở thuận tiện:
   reports/{REPORT_NAME} -> {REPORT_NAME}
+  reports/{REPORT_PDF} -> {REPORT_PDF}
   slides/{SLIDES_NAME} -> {SLIDES_NAME}
   notebooks/{ANALYSIS_NOTEBOOK} -> {ANALYSIS_NOTEBOOK}
   notebooks/{EXTENDED_NOTEBOOK} -> {EXTENDED_NOTEBOOK}

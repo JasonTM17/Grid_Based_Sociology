@@ -15,7 +15,7 @@ Sinh viên thực hiện:
 
 | Mục đích | Cách thực hiện |
 |---|---|
-| Xem ngay | Mở báo cáo Word, 12 slide hoặc hai bảng Excel bên dưới. Các notebook đã lưu kết quả. |
+| Xem ngay | Mở [báo cáo PDF](Nhom15_BaoCao_STING_PAPI.pdf), bản Word, 12 slide hoặc hai bảng Excel bên dưới. Các notebook đã lưu kết quả. |
 | Chạy nhanh | Mục 2A kiểm tra bản giải nén và mở dashboard. Mục 2B chạy 57 ô trên dữ liệu có sẵn. |
 | Tái tạo kết quả | Mục 3 chạy trên **bản giải nén thứ hai**. Các lệnh ghi lại dữ liệu, mô hình và thời gian đo. |
 
@@ -83,6 +83,7 @@ Danh sách mã kiểm tra workbook của Mendeley được giữ nguyên nội d
 ~~~text
 Nhom15_STING_PAPI/
 ├── Nhom15_BaoCao_STING_PAPI.docx       Báo cáo đồ án (Word có mục lục và danh mục tự động)
+├── Nhom15_BaoCao_STING_PAPI.pdf        Báo cáo PDF có dấu trang
 ├── Nhom15_STING_PAPI.pptx              Slide thuyết trình 12 trang 16:9
 ├── Nhom15_STING_PAPI.ipynb             Notebook phân tích chính STING × PAPI (31 ô mã)
 ├── Nhom15_STING_PAPI_MoRong.ipynb      Notebook phân tích mở rộng (17 ô mã, gồm khởi tạo)
@@ -208,6 +209,7 @@ Các số trong ngoặc vuông trên slide dẫn đến danh mục tài liệu t
 Đường dẫn trong báo cáo dùng cấu trúc thư mục gốc của dự án. Trong ZIP,
 Word, slide và ba notebook được chuyển lên cấp đầu để mở thuận tiện:
   reports/Nhom15_BaoCao_STING_PAPI.docx -> Nhom15_BaoCao_STING_PAPI.docx
+  reports/Nhom15_BaoCao_STING_PAPI.pdf -> Nhom15_BaoCao_STING_PAPI.pdf
   slides/Nhom15_STING_PAPI.pptx -> Nhom15_STING_PAPI.pptx
   notebooks/Nhom15_STING_PAPI.ipynb -> Nhom15_STING_PAPI.ipynb
   notebooks/Nhom15_STING_PAPI_MoRong.ipynb -> Nhom15_STING_PAPI_MoRong.ipynb

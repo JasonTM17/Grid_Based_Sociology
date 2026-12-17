@@ -32,6 +32,7 @@ from scripts.deliverables.build_submission_packages import (
     PREPROCESSING_SOURCE,
     RAW_REFERENCES,
     REPORT_NAME,
+    REPORT_PDF,
     ROOT,
     SLIDES_NAME,
     VISIBLE,
@@ -257,7 +258,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         assert roles[relative] == PACKAGE_FILES_CATALOG[relative], f"{relative} có mô tả sai trong manifest"
 
     visible = {
-        REPORT_NAME, SLIDES_NAME, ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK, PREPROCESSING_NOTEBOOK,
+        REPORT_NAME, REPORT_PDF, SLIDES_NAME, ANALYSIS_NOTEBOOK, EXTENDED_NOTEBOOK, PREPROCESSING_NOTEBOOK,
         "app.py", "README.md",
     }
     assert {p for p in files if "/" not in p} == visible
@@ -281,7 +282,7 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
     assert not any("__pycache__" in p or "probe" in p for p in files)
 
     bundled_references = {p for p in files if p.endswith((".pdf", ".zip", ".rar"))}
-    assert bundled_references == {
+    assert bundled_references == {REPORT_PDF} | {
         path for path in RAW_REFERENCES if path != PAPI_REFERENCE_PDF and (ROOT / path).is_file()
     }
 
@@ -301,6 +302,9 @@ def test_unified_archive_includes_all_dependencies_and_excludes_private_material
         assert EVALUATION_COMMAND in guide
         assert "đánh giá sau phân cụm" in guide
         assert archive.read(f"{PACKAGE_NAME}/{REPORT_NAME}") == (ROOT / "reports" / REPORT_NAME).read_bytes()
+        pdf = archive.read(f"{PACKAGE_NAME}/{REPORT_PDF}")
+        assert pdf == (ROOT / "reports" / REPORT_PDF).read_bytes()
+        assert pdf.startswith(b"%PDF-") and pdf.rstrip().endswith(b"%%EOF")
         assert archive.read(f"{PACKAGE_NAME}/{SLIDES_NAME}") == (ROOT / "slides" / SLIDES_NAME).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{ANALYSIS_NOTEBOOK}") == (ROOT / "notebooks" / ANALYSIS_NOTEBOOK).read_bytes()
         assert archive.read(f"{PACKAGE_NAME}/{EXTENDED_NOTEBOOK}") == (ROOT / "notebooks" / EXTENDED_NOTEBOOK).read_bytes()
